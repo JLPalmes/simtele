@@ -21,6 +21,7 @@ SIMTELE es un simulador de un centro de atención de teleasistencia para Formaci
 - [Prototipo 0.1 de referencia](prototipo/index.html): conservado sin cambios para comparar y detectar regresiones.
 - Funciones 0.1 conservadas: ventanas movibles, redimensionables y acoplables; expedientes sintéticos; alarmas; agendas, llamadas simuladas, cierre de llamadas.
 - Novedades 0.2: edición de datos autorizados del expediente, notas, nuevos contactos, creación y modificación de agendas, campo de periodicidad, solicitudes de recursos simuladas y agendas de seguimiento.
+- Corrección **0.2.1**: botón «Editar expediente» fijo junto al selector de persona (fuera de la zona desplazable), editor con pestañas de domicilio, riesgos e información sociosanitaria y observaciones. Se conserva el enlace de descarga de v0.2 y no cambia v0.1.
 - **La recurrencia 0.2 solo registra la periodicidad**: todavía no genera automáticamente nuevas ocurrencias. Los recursos y seguimientos se registran solo en memoria de la sesión.
 - **Limitaciones:** sin audio, servidor, persistencia, evaluación, control de concurrencia ni biblioteca final de 100 expedientes/escenarios. Recargar reinicia el estado.
 - Se ha comprobado la sintaxis JavaScript de ambas versiones. **Pendiente prueba manual completa en navegador de la v0.2**.
