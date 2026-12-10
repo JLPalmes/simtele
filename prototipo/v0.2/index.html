@@ -5,7 +5,7 @@
 :root{font:14px/1.35 Arial,Helvetica,sans-serif;color:#1c3143;background:#e8eff5;--blue:#174e77;--line:#b6c6d3;--light:#eff6fa;--focus:#ce6600}*{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}button{background:#f8fbfd;border:1px solid #aebdcb;border-radius:4px;padding:7px 10px;color:#1c3143;cursor:pointer}button:hover:not(:disabled){background:#dcebf6}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:1px}button:disabled{opacity:.5;cursor:not-allowed}button.primary{background:#17639b;color:white;border-color:#17639b}button.primary:hover:not(:disabled){background:#0d4b7e}button.danger{color:#8e2020}.appheader{height:60px;background:#d3e6f4;border-bottom:1px solid #9db9ca;display:flex;align-items:center;justify-content:space-between;padding:8px 18px;gap:12px}.brand{font-size:21px;font-weight:bold;color:#13466d}.brand small{font-size:12px;font-weight:normal;display:block}.banner{background:#174e77;color:#fff;padding:6px 15px;display:flex;justify-content:space-between;align-items:center;min-height:32px;gap:10px}.banner.active{background:#aa3030}.toolbar{background:#f1f6fa;padding:9px 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line)}.toolbar button[aria-pressed=true]{background:#c9e6f7;border-color:#427ea3;font-weight:bold}.workspace{position:relative;height:calc(100vh - 151px);min-height:600px;overflow:auto;background:linear-gradient(125deg,#dcecf4,#e8eef4);padding:10px}.window{position:absolute;background:#fff;border:1px solid #819db0;border-radius:5px;box-shadow:0 6px 18px #49687a35;min-width:330px;min-height:170px;display:flex;flex-direction:column;overflow:hidden}.window.hidden{display:none}.window.maximized{left:10px!important;top:10px!important;width:calc(100% - 20px)!important;height:calc(100% - 20px)!important}.windowhead{background:var(--blue);color:#fff;padding:7px 9px;display:flex;justify-content:space-between;align-items:center;cursor:move;user-select:none;gap:8px}.windowhead strong{font-size:13px}.windowhead button{font-size:12px;padding:2px 6px;background:#edf4f9;color:#17364d}.windowcontent{overflow:auto;flex:1;padding:10px}.resize{position:absolute;width:18px;height:18px;right:0;bottom:0;cursor:nwse-resize;background:linear-gradient(135deg,transparent 58%,#7396ae 59%,#7396ae 65%,transparent 66%,transparent 77%,#7396ae 78%)}.maximized .resize{display:none}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.grow{flex:1}.muted{color:#526a78;font-size:12px}.badge{display:inline-block;padding:3px 7px;border-radius:3px;background:#e0e9ef;color:#184260;font-size:12px;font-weight:bold}.critical{background:#ffe5e5;color:#982626}.warn{background:#fff0d6;color:#81510a}.success{background:#d9f2e4;color:#216342}table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}th{background:#d9e8f3;text-align:left;position:sticky;top:0;color:#214c69}td,th{border-bottom:1px solid #d5e0e7;padding:7px 8px}tr.selectable{cursor:pointer}tr.selectable:hover{background:#e8f4fa}tr.selected{background:#cdeafa}tr.overdue{background:#fff0e8}tr.selected.overdue{background:#fddcc9}.tablewrap{overflow:auto;max-height:290px;border:1px solid #cedce6}.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}.tabs button{padding:6px 9px}.tabs button.active{background:#17639b;color:#fff}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.field{background:#edf4f8;border:1px solid #d2e0e9;padding:7px;min-width:0}.field b{display:block;color:#365b72;font-size:11px}.section{font-size:13px;font-weight:bold;border-bottom:1px solid #c0d0dc;margin:12px 0 7px;padding-bottom:5px}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:bold}input,select,textarea{border:1px solid #a9bac8;border-radius:3px;padding:7px;width:100%;background:#fff;color:#203849}textarea{min-height:58px;resize:vertical}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.footer{height:30px;background:#dee9f1;border-top:1px solid #b2c5d3;padding:6px 12px;font-size:12px;color:#34546a}.callcard{padding:9px;border:1px solid #c4d5e1;margin:7px 0;background:#f6fafc}.callcard strong{display:block}.event{border-left:3px solid #91abc0;margin:6px 0;padding:4px 8px;background:#f2f7fa;font-size:12px}.dialogshade{position:fixed;inset:0;background:#17324866;display:flex;align-items:center;justify-content:center;z-index:2000;padding:12px}.dialog{width:min(590px,100%);background:#fff;border:1px solid #64849b;box-shadow:0 12px 35px #0f243d5c;border-radius:6px;padding:17px;max-height:95vh;overflow:auto}.dialog h2{margin:0 0 10px;font-size:18px;color:#164b72}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}@media(max-width:850px){.workspace{height:calc(100vh - 174px)}.window{min-width:300px}.appheader{height:auto}.grid2{grid-template-columns:1fr}}@media(prefers-reduced-motion:no-preference){button{transition:background .12s}}
 .filecontrols{display:flex;align-items:end;gap:8px;flex-wrap:wrap;padding:9px 10px;background:#edf5fa;border-bottom:1px solid #b6c6d3;flex-shrink:0}.filecontrols label{min-width:180px}.filecontrols button{white-space:nowrap;margin-bottom:1px}.editsection{padding:9px 0}.editsection[hidden]{display:none}.editor-tabs{margin-top:8px}</style></head>
 <body>
-<header class="appheader"><div class="brand">SIMTELE <small>Simulador docente · Consola 0.2.2 · Datos ficticios</small></div><div class="row"><span class="badge">Operador: Alumno 07</span><span class="badge success" id="operatorStatus">Disponible</span><button id="reset">Reiniciar demostración</button></div></header>
+<header class="appheader"><div class="brand">SIMTELE <small>Simulador docente · Consola 0.2.3 · Datos ficticios</small></div><div class="row"><span class="badge">Operador: Alumno 07</span><span class="badge success" id="operatorStatus">Disponible</span><button id="reset">Reiniciar demostración</button></div></header>
 <div id="activeBanner" class="banner"><span id="bannerTitle">SIN LLAMADA ACTIVA</span><span id="bannerTime">Modo prototipo · Sin telefonía real</span></div>
 <nav class="toolbar" aria-label="Ventanas de trabajo"><button data-open="calls" aria-pressed="true">Llamadas</button><button data-open="file" aria-pressed="true">Residente / Vivienda</button><button data-open="agenda" aria-pressed="true">Agendas</button><button data-open="record" aria-pressed="true">Intervención</button><button id="dock">Acoplar ventanas</button><button id="undock">Distribución libre</button><span class="muted">Arrastra las barras azules para mover; utiliza la esquina para redimensionar.</span></nav>
 <main id="workspace" class="workspace" aria-label="Área de trabajo">
@@ -70,7 +70,7 @@ $('#agendaFilter').onchange=renderAgenda;$('#agendaSearch').oninput=renderAgenda
 /* SIMTELE 0.2 — Extensiones docentes. No se modifica la referencia 0.1. */
 let notesHistory={}, resourceRequests=[],followUps=[],agendaNext=100, contactsAudit=[];
 const oldReset=resetState;
-resetState=function(){oldReset();notesHistory={};resourceRequests=[];followUps=[];contactsAudit=[];Object.keys(inactiveContacts).forEach(k=>delete inactiveContacts[k]);selectedContactIndex=0;agendaNext=100};
+resetState=function(){oldReset();notesHistory={};resourceRequests=[];followUps=[];contactsAudit=[];Object.keys(inactiveContacts).forEach(k=>delete inactiveContacts[k]);Object.keys(contactMetadata).forEach(k=>delete contactMetadata[k]);selectedContactIndex=0;agendaNext=100};
 function fieldInput(id,label,value,kind='text'){return '<label>'+clean(label)+(kind==='textarea'?'<textarea id="'+id+'">'+clean(value)+'</textarea>':'<input id="'+id+'" type="text" value="'+clean(value)+'">')+'</label>'}
 const previousFile=renderFile;
 renderFile=function(){
@@ -121,6 +121,8 @@ function editPerson(p){
 }
 let selectedContactIndex=0;
 const inactiveContacts={};
+const contactMetadata={};
+function metaFor(p,index){return contactMetadata[p.id+'::'+index]||null}
 function inactiveFor(p){return inactiveContacts[p.id]??(inactiveContacts[p.id]=[])}
 function renderContacts(p,area){
  const inactive=inactiveFor(p);
@@ -131,7 +133,10 @@ function renderContacts(p,area){
  +contacts.map(({c,i})=>'<tr class="selectable '+(selectedContactIndex===i?'selected':'')+'" data-contact="'+i+'" role="button" tabindex="0" aria-label="Seleccionar '+clean(c[1])+'"><td>'+clean(c[0])+'</td><td>'+clean(c[1])+'</td><td>'+clean(c[2])+'</td><td>'+(inactive.includes(i)?'Baja':'Activo')+'</td></tr>').join('')
  +'</tbody></table></div>'
  +'<div class="actions"><button id="addContact" class="primary">Añadir contacto</button><button id="editContact" '+(!selected||inactive.includes(selected.i)?'disabled':'')+'>Editar seleccionado</button><button id="deactivateContact" class="danger" '+(!selected||inactive.includes(selected.i)?'disabled':'')+'>Dar de baja</button></div>'
- +'<div class="section">Cambios de contactos en esta sesión</div><div class="muted">'+(contactsAudit.filter(x=>x.person===p.id).map(x=>clean(x.time+' · '+x.action+' · '+x.contact+' · Fuente: '+x.source)).join('<div class="event">')||'Sin modificaciones registradas.')+'</div>';
+ +'<div class="section">Procedencia y justificación del contacto seleccionado</div>'
+ +(selected&&metaFor(p,selected.i)?'<div class="event"><strong>Procedencia:</strong> '+clean(metaFor(p,selected.i).source)+'<div><strong>Justificación:</strong> '+clean(metaFor(p,selected.i).reason)+'</div><span class="muted">Última actualización: '+clean(metaFor(p,selected.i).time)+'</span></div>':'<p class="muted">No consta procedencia o justificación registrada en esta demostración.</p>')
+ +'<div class="section">Historial de cambios de contactos</div>'
+ +(contactsAudit.filter(x=>x.person===p.id).map(x=>'<div class="event">'+clean(x.time+' · '+x.action+' · '+x.contact+' · Procedencia: '+x.source)+'<div>Justificación: '+clean(x.reason)+'</div></div>').join('')||'<p class="muted">Sin modificaciones registradas.</p>');
  area.querySelectorAll('[data-contact]').forEach(row=>{
   const choose=()=>{selectedContactIndex=Number(row.dataset.contact);renderContacts(p,area)};
   row.onclick=choose;row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose()}};
@@ -140,12 +145,16 @@ function renderContacts(p,area){
  $('#editContact').onclick=()=>contactDialog(p,selectedContactIndex);
  $('#deactivateContact').onclick=()=>deactivateContact(p,selectedContactIndex);
 }
-function contactSourceFields(){
- return '<label>Información facilitada por<select id="cSource"><option value="">Seleccione procedencia</option><option>Persona usuaria</option><option>Familiar</option><option>Profesional</option><option>Supervisor</option></select></label>'
- +'<label>Justificación / verificación<textarea id="cReason" placeholder="Indique cómo se verificó la información"></textarea></label>';
+function contactSourceFields(metadata=null){
+ const source=metadata?.source||'',reason=metadata?.reason||'';
+ return '<label>Información facilitada por<select id="cSource"><option value="">Seleccione procedencia</option>'
+ +['Persona usuaria','Familiar','Profesional','Supervisor'].map(v=>'<option value="'+v+'" '+(source===v?'selected':'')+'>'+v+'</option>').join('')
+ +'</select></label><label>Justificación / verificación<textarea id="cReason" placeholder="Indique cómo se verificó la información">'+clean(reason)+'</textarea></label>';
 }
-function recordContactChange(p,action,contact,source,reason){
- contactsAudit.push({person:p.id,action,contact,source,reason,time:new Date().toLocaleString('es-ES')});
+function recordContactChange(p,index,action,contact,source,reason){
+ const time=new Date().toLocaleString('es-ES');
+ contactMetadata[p.id+'::'+index]={source,reason,time};
+ contactsAudit.push({person:p.id,index,action,contact,source,reason,time});
  log('Contacto en '+p.id+' · '+action+' · '+contact+' · Fuente: '+source+' · '+reason);
 }
 function contactDialog(p,index){
@@ -154,7 +163,7 @@ function contactDialog(p,index){
  if(editing&&inactiveFor(p).includes(index))return;
  modal('<h2>'+(editing?'Editar':'Nuevo')+' contacto · '+clean(p.name)+'</h2>'
  +'<div class="grid2">'+fieldInput('cRole','Relación / Tipo',c[0])+fieldInput('cName','Nombre ficticio',c[1])+fieldInput('cPhone','Teléfono simulado',c[2])+'</div>'
- +contactSourceFields()+'<p class="muted">Solo datos ficticios. El prototipo no hace llamadas telefónicas.</p>'
+ +contactSourceFields(editing?metaFor(p,index):null)+'<p class="muted">Se muestran la procedencia y la justificación registradas para este contacto. Al guardar modificaciones, confirme o actualice estos datos. El prototipo no hace llamadas reales.</p>'
  +'<div id="validation" role="alert" style="color:#982626"></div><div class="actions"><button id="saveContact" class="primary">'+(editing?'Guardar modificaciones':'Añadir contacto')+'</button><button id="dialogCancel">Cancelar</button></div>',()=>{
   $('#dialogCancel').onclick=closeModal;
   $('#saveContact').onclick=()=>{
@@ -163,10 +172,10 @@ function contactDialog(p,index){
    if(editing){
     const previous=[...p.contacts[index]];
     p.contacts[index]=parts;
-    recordContactChange(p,'Modificación',parts[1],source,reason+' (antes: '+previous.join(' / ')+')');
+    recordContactChange(p,index,'Modificación',parts[1],source,reason+' (antes: '+previous.join(' / ')+')');
    }else{
     p.contacts.push(parts);selectedContactIndex=p.contacts.length-1;
-    recordContactChange(p,'Alta',parts[1],source,reason);
+    recordContactChange(p,selectedContactIndex,'Alta',parts[1],source,reason);
    }
    closeModal();tab='Grupo de contacto';renderFile();
   };
@@ -182,7 +191,7 @@ function deactivateContact(p,index){
    const source=$('#cSource').value,reason=$('#cReason').value.trim();
    if(!source||!reason){$('#validation').textContent='Indique procedencia y justificación.';return}
    inactiveFor(p).push(index);
-   recordContactChange(p,'Baja',c[1],source,reason);
+   recordContactChange(p,index,'Baja',c[1],source,reason);
    closeModal();tab='Grupo de contacto';renderFile();
   };
  });
