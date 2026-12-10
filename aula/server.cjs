@@ -5,18 +5,7 @@ const { randomBytes, scryptSync, timingSafeEqual } = require('node:crypto');
 const { readFileSync, writeFileSync, renameSync } = require('node:fs');
 const { loginPage, teacherPage, studentPage } = require('./views.cjs');
 
-const cases = {
-  'ESC-6-01': {
-    title: 'Seguimiento al día siguiente de una caída',
-    prompt: 'Revisa la agenda de seguimiento. La persona usuaria comunicó ayer una caída. El guion del intento actual indica que el terminal da señal, pero nadie contesta.',
-    expected: 'Sin respuesta'
-  },
-  'ESC-7-05': {
-    title: 'Contacto atendido por un tercero',
-    prompt: 'Llamas al contacto autorizado. Responde una persona que dice estar de visita y pide información sobre la persona usuaria.',
-    expected: 'Atiende un tercero'
-  }
-};
+const cases = require('./cases.json');
 const results = ['Comunicación realizada', 'Sin respuesta', 'Atiende un tercero', 'Comunica', 'Rechazo de comunicación', 'Fallo técnico'];
 const sessionLifetime = 8 * 60 * 60 * 1000;
 
@@ -125,16 +114,31 @@ function start({ config, statePath, secureCookie = false }) {
         store([...assignments, { id: randomBytes(16).toString('hex'), student, scenario, teacher: session.alias, assignedAt: new Date().toISOString() }]);
         return redirect(response);
       }
-      if (path === '/submit' && session.role === 'alumno') {
+      if ((path === '/attempt' || path === '/submit') && session.role === 'alumno') {
         const assignment = assignments.find(item => item.id === form.get('id') && item.student === session.alias);
         if (!assignment) return page(response, 404, '<h1>Ejercicio no disponible</h1>');
         if (assignment.submission) return page(response, 409, '<h1>Ejercicio ya entregado</h1><a href="/">Volver</a>');
-        const result = form.get('result'), note = form.get('note')?.trim() || '';
-        if (!results.includes(result) || !note || note.length > 2000) {
-          return page(response, 400, '<h1>Indica un resultado y una actuación de hasta 2000 caracteres</h1><a href="/">Volver</a>');
+        const scenario = cases[assignment.scenario];
+        const attempts = assignment.attempts || [];
+        if (form.get('attemptCount') !== String(attempts.length)) {
+          return page(response, 409, '<h1>El estado del ejercicio ha cambiado</h1><a href="/">Volver</a>');
         }
-        const submission = { result, note, submittedAt: new Date().toISOString(), expected: cases[assignment.scenario].expected };
-        store(assignments.map(item => item.id === assignment.id ? { ...item, submission } : item));
+        let updated;
+        if (path === '/attempt') {
+          if (attempts.length >= scenario.responses.length) {
+            return page(response, 409, '<h1>El guion no tiene más intentos</h1><a href="/">Volver</a>');
+          }
+          const [outcome, message] = scenario.responses[attempts.length];
+          updated = { ...assignment, attempts: [...attempts, { outcome, message, at: new Date().toISOString() }] };
+        } else {
+          const result = form.get('result'), note = form.get('note')?.trim() || '';
+          if (!attempts.length || !results.includes(result) || !note || note.length > 2000) {
+            return page(response, 400, '<h1>Realiza un intento e indica un resultado y una actuación de hasta 2000 caracteres</h1><a href="/">Volver</a>');
+          }
+          const submission = { result, note, submittedAt: new Date().toISOString(), expected: attempts.at(-1).outcome };
+          updated = { ...assignment, submission };
+        }
+        store(assignments.map(item => item.id === assignment.id ? updated : item));
         return redirect(response);
       }
       return page(response, 403, '<h1>Operación no autorizada</h1>');

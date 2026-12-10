@@ -29,6 +29,11 @@ function loginPage(error='') {
     +'<form method="post" action="/login"><label>Alias <input name="alias" autocomplete="username" required></label>'
     +'<label>Clave <input name="password" type="password" autocomplete="current-password" required></label><button>Entrar</button></form>');
 }
+function attemptsList(attempts, discloseOutcome) {
+  if (!attempts?.length) return '';
+  return '<h4>Intentos de llamada</h4><ol>'+attempts.map(item=>'<li>'+esc(item.message)
+    +(discloseOutcome?' <strong>'+esc(item.outcome)+'</strong>':'')+'</li>').join('')+'</ol>';
+}
 function teacherPage(session, students, cases, assignments) {
   return page('Puesto docente',logout(session)+'<h2>Asignar ejercicio</h2>'
     +'<form method="post" action="/assign">'+input('csrf',session.csrf)
@@ -38,17 +43,26 @@ function teacherPage(session, students, cases, assignments) {
     +(assignments.map(item=>'<article><h3>'+esc(item.student+' · '+cases[item.scenario].title)+'</h3>'
       +(item.submission?'<p><strong>Entregado</strong> · '+esc(item.submission.submittedAt)+'</p>'
        +'<p>Resultado registrado: '+esc(item.submission.result)+'</p><p>Resultado del guion: '+esc(item.submission.expected)+'</p>'
-       +'<h4>Actuación documentada</h4><pre>'+esc(item.submission.note)+'</pre>':'<p>Pendiente de entrega</p>')+'</article>').join('')
+       +attemptsList(item.attempts,true)+'<h4>Actuación documentada</h4><pre>'+esc(item.submission.note)+'</pre>':'<p>Pendiente de entrega</p>')+'</article>').join('')
      ||'<p>Sin ejercicios asignados.</p>'));
 }
 function studentPage(session, cases, assignments, results) {
   return page('Puesto del alumno',logout(session)+'<h2>Mis ejercicios</h2>'
-    +(assignments.map(item=>'<article><h3>'+esc(cases[item.scenario].title)+'</h3><p>'+esc(cases[item.scenario].prompt)+'</p>'
-      +(item.submission?'<p><strong>Entregado</strong> · '+esc(item.submission.submittedAt)+'</p>':
-       '<form method="post" action="/submit">'+input('csrf',session.csrf)+input('id',item.id)
-       +'<label>Resultado <select name="result" required><option value="">Selecciona un resultado</option>'
-       +options(results.map(result=>[result,result]))+'</select></label>'
-       +'<label>Actuación y seguimiento <textarea name="note" required maxlength="2000"></textarea></label>'
-       +'<button>Entregar ejercicio</button></form>')+'</article>').join('')||'<p>No tienes ejercicios asignados.</p>'));
+    +(assignments.map(item=>{
+      const scenario=cases[item.scenario],count=item.attempts?.length||0;
+      const hidden=input('csrf',session.csrf)+input('id',item.id)+input('attemptCount',count);
+      return '<article><h3>'+esc(scenario.title)+'</h3><p>'+esc(scenario.objective)+'</p>'
+       +'<p>Destinatario: '+esc(scenario.recipient)+'</p>'
+       +attemptsList(item.attempts,false)
+       +(item.submission?'<p><strong>Entregado</strong> · '+esc(item.submission.submittedAt)+'</p>':
+        (count<scenario.responses.length?'<form method="post" action="/attempt">'+hidden
+          +'<button>'+(count?'Reintentar llamada':'Iniciar llamada simulada')+'</button></form>':'')
+        +(count?'<form method="post" action="/submit">'+hidden
+          +'<label>Resultado del último intento <select name="result" required><option value="">Selecciona un resultado</option>'
+          +options(results.map(result=>[result,result]))+'</select></label>'
+          +'<label>Actuación y seguimiento <textarea name="note" required maxlength="2000"></textarea></label>'
+          +'<button>Entregar ejercicio</button></form>':''))
+       +'</article>';
+    }).join('')||'<p>No tienes ejercicios asignados.</p>'));
 }
 module.exports = { loginPage, teacherPage, studentPage };

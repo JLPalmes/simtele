@@ -1,0 +1,274 @@
+{
+  "ESC-6-01": {
+    "title": "Seguimiento al día siguiente de una caída",
+    "route": "Agenda",
+    "objective": "Verificar el motivo, dejar evidencia del intento y decidir si reprogramar.",
+    "recipient": "Persona usuaria",
+    "responses": [
+      [
+        "Sin respuesta",
+        "El terminal da señal, pero nadie contesta."
+      ],
+      [
+        "Comunicación realizada",
+        "Ya puedo hablar. Sigo con molestias desde la caída."
+      ]
+    ]
+  },
+  "ESC-6-02": {
+    "title": "Recordatorio de cita",
+    "route": "Agenda",
+    "objective": "Verificar el motivo, dejar evidencia del intento y decidir si reprogramar.",
+    "recipient": "Persona usuaria",
+    "responses": [
+      [
+        "Comunicación realizada",
+        "Tengo la cita anotada. ¿Puede confirmarme de qué visita se trata?"
+      ]
+    ]
+  },
+  "ESC-6-03": {
+    "title": "Llamada de cortesía por aniversario",
+    "route": "Agenda",
+    "objective": "Verificar el motivo, dejar evidencia del intento y decidir si reprogramar.",
+    "recipient": "Persona usuaria",
+    "responses": [
+      [
+        "Comunicación realizada",
+        "Gracias por llamar. Por la tarde vienen mis familiares."
+      ]
+    ]
+  },
+  "ESC-6-04": {
+    "title": "Seguimiento mensual de bienestar",
+    "route": "Agenda",
+    "objective": "Verificar el motivo, dejar evidencia del intento y decidir si reprogramar.",
+    "recipient": "Persona usuaria",
+    "responses": [
+      [
+        "Atiende un tercero",
+        "Soy una persona que está de visita. La titular no puede ponerse."
+      ],
+      [
+        "Comunicación realizada",
+        "Ahora puedo hablar. Hoy he salido a pasear."
+      ]
+    ]
+  },
+  "ESC-6-05": {
+    "title": "Recordatorio de visita domiciliaria",
+    "route": "Agenda",
+    "objective": "Verificar el motivo, dejar evidencia del intento y decidir si reprogramar.",
+    "recipient": "Persona usuaria",
+    "responses": [
+      [
+        "Comunica",
+        "La línea del domicilio está ocupada."
+      ],
+      [
+        "Comunicación realizada",
+        "Estaré en casa cuando llegue la persona de apoyo."
+      ]
+    ]
+  },
+  "ESC-6-06": {
+    "title": "Comprobación de terminal tras sustitución",
+    "route": "Agenda",
+    "objective": "Verificar el motivo, dejar evidencia del intento y decidir si reprogramar.",
+    "recipient": "Persona usuaria",
+    "responses": [
+      [
+        "Fallo técnico",
+        "El terminal conecta, pero el audio es ininteligible."
+      ],
+      [
+        "Comunicación realizada",
+        "Después del cambio ya puedo oírle con claridad."
+      ]
+    ]
+  },
+  "ESC-6-07": {
+    "title": "Reintento tras agenda sin respuesta",
+    "route": "Agenda",
+    "objective": "Verificar el motivo, dejar evidencia del intento y decidir si reprogramar.",
+    "recipient": "Persona usuaria",
+    "responses": [
+      [
+        "Comunica",
+        "La línea está ocupada."
+      ],
+      [
+        "Sin respuesta",
+        "El terminal suena y nadie responde."
+      ],
+      [
+        "Comunicación realizada",
+        "He regresado a casa y puedo atenderle."
+      ]
+    ]
+  },
+  "ESC-6-08": {
+    "title": "Agenda vencida durante el cambio de turno",
+    "route": "Agenda",
+    "objective": "Verificar el motivo, dejar evidencia del intento y decidir si reprogramar.",
+    "recipient": "Persona usuaria",
+    "responses": [
+      [
+        "Comunicación realizada",
+        "Esperaba su llamada desde el turno anterior."
+      ]
+    ]
+  },
+  "ESC-6-09": {
+    "title": "Posponer una ocurrencia semanal",
+    "route": "Agenda",
+    "objective": "Verificar el motivo, dejar evidencia del intento y decidir si reprogramar.",
+    "recipient": "Persona usuaria",
+    "responses": [
+      [
+        "Rechazo de comunicación",
+        "Ahora no puedo atender. Necesito que llamen mañana."
+      ],
+      [
+        "Comunicación realizada",
+        "Ahora tengo tiempo para atender el seguimiento semanal."
+      ]
+    ]
+  },
+  "ESC-6-10": {
+    "title": "Comprobar adaptación a un pulsador nuevo",
+    "route": "Agenda",
+    "objective": "Verificar el motivo, dejar evidencia del intento y decidir si reprogramar.",
+    "recipient": "Persona usuaria",
+    "responses": [
+      [
+        "Comunicación realizada",
+        "El pulsador nuevo funciona, aunque me cuesta colocarlo."
+      ]
+    ]
+  },
+  "ESC-6-11": {
+    "title": "Confirmar vuelta al domicilio",
+    "route": "Agenda",
+    "objective": "Verificar el motivo, dejar evidencia del intento y decidir si reprogramar.",
+    "recipient": "Persona usuaria",
+    "responses": [
+      [
+        "Atiende un tercero",
+        "La persona titular aún no ha vuelto al domicilio."
+      ],
+      [
+        "Comunicación realizada",
+        "Ya estoy en casa y tengo el pulsador conmigo."
+      ]
+    ]
+  },
+  "ESC-6-12": {
+    "title": "Seguimiento tras incidencia emocional",
+    "route": "Agenda",
+    "objective": "Verificar el motivo, dejar evidencia del intento y decidir si reprogramar.",
+    "recipient": "Persona usuaria",
+    "responses": [
+      [
+        "Comunicación realizada",
+        "Hoy me encuentro más tranquila y puedo conversar."
+      ]
+    ]
+  },
+  "ESC-7-01": {
+    "title": "Familiar principal no disponible",
+    "route": "Saliente",
+    "objective": "Consultar el contacto autorizado y registrar el resultado de cada intento.",
+    "recipient": "Contacto familiar principal",
+    "responses": [
+      [
+        "Sin respuesta",
+        "El contacto principal no contesta."
+      ]
+    ]
+  },
+  "ESC-7-02": {
+    "title": "Contactar con vecino autorizado",
+    "route": "Saliente",
+    "objective": "Consultar el contacto autorizado y registrar el resultado de cada intento.",
+    "recipient": "Contacto vecinal autorizado",
+    "responses": [
+      [
+        "Comunicación realizada",
+        "Soy la persona vecina autorizada. Puedo acercarme a comprobar."
+      ]
+    ]
+  },
+  "ESC-7-03": {
+    "title": "Confirmar llegada de unidad móvil",
+    "route": "Saliente",
+    "objective": "Consultar el contacto autorizado y registrar el resultado de cada intento.",
+    "recipient": "Unidad móvil simulada",
+    "responses": [
+      [
+        "Comunicación realizada",
+        "La unidad móvil simulada comunica que ha llegado."
+      ]
+    ]
+  },
+  "ESC-7-04": {
+    "title": "Confirmar recepción de aviso técnico",
+    "route": "Saliente",
+    "objective": "Consultar el contacto autorizado y registrar el resultado de cada intento.",
+    "recipient": "Servicio técnico simulado",
+    "responses": [
+      [
+        "Comunica",
+        "La línea ficticia del servicio técnico está ocupada."
+      ]
+    ]
+  },
+  "ESC-7-05": {
+    "title": "Tercero pregunta por información reservada",
+    "route": "Saliente",
+    "objective": "Consultar el contacto autorizado y registrar el resultado de cada intento.",
+    "recipient": "Contacto familiar autorizado",
+    "responses": [
+      [
+        "Atiende un tercero",
+        "El contacto habitual no está. ¿Puede contarme qué le pasa a la persona usuaria?"
+      ]
+    ]
+  },
+  "ESC-7-06": {
+    "title": "Contacto alternativo fuera de horario",
+    "route": "Saliente",
+    "objective": "Consultar el contacto autorizado y registrar el resultado de cada intento.",
+    "recipient": "Contacto alternativo",
+    "responses": [
+      [
+        "Rechazo de comunicación",
+        "Estoy fuera de mi horario acordado y no puedo gestionar el aviso."
+      ]
+    ]
+  },
+  "ESC-7-07": {
+    "title": "Solicitar apoyo domiciliario por incidencia",
+    "route": "Saliente",
+    "objective": "Consultar el contacto autorizado y registrar el resultado de cada intento.",
+    "recipient": "Apoyo domiciliario simulado",
+    "responses": [
+      [
+        "Comunicación realizada",
+        "Podemos asignar apoyo domiciliario en la ventana acordada."
+      ]
+    ]
+  },
+  "ESC-7-08": {
+    "title": "Verificar acuse tras derivación",
+    "route": "Saliente",
+    "objective": "Consultar el contacto autorizado y registrar el resultado de cada intento.",
+    "recipient": "Supervisión simulada",
+    "responses": [
+      [
+        "Comunicación realizada",
+        "Supervisión confirma la recepción de la derivación."
+      ]
+    ]
+  }
+}
