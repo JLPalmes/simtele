@@ -17,6 +17,8 @@ SIMTELE es un simulador de un centro de atención de teleasistencia para Formaci
 
 ## Prototipo de interfaz
 
+- [Prototipo 0.11.0](prototipo/v0.11/index.html): seis prácticas de expediente y revisión de decisiones, propuestas y justificaciones. Véase [Prácticas de expediente](docs/fichas-0.11.md).
+
 - [Prototipo 0.10.0](prototipo/v0.10/index.html): 20 escenarios con guion de llamada saliente o agenda y registro del resultado simulado. Véase [Llamadas salientes y agendas guiadas](docs/salientes-0.10.md).
 
 - [Prototipo 0.9.0](prototipo/v0.9/index.html): 100 expedientes ficticios y banco de 100 escenarios, 74 de ellos disponibles como alarmas entrantes. Véase [Expedientes y escenarios](docs/catalogo-0.9.md).
@@ -43,7 +45,7 @@ SIMTELE es un simulador de un centro de atención de teleasistencia para Formaci
 - Novedad **0.4 / corrección 0.4.2**: reloj docente con avance temporal, agendas recurrentes diarias, semanales y mensuales; ejecuciones independientes, prevención de duplicados e historial de intentos y resultados de llamadas. Al avanzar el reloj se marcan como atrasadas las agendas pendientes cuya fecha ya ha pasado, sin alterar las realizadas o canceladas. Al editar una agenda recurrente, la serie futura se actualiza sin modificar las ejecuciones ya realizadas. Importación de copias JSON de v0.3 y v0.4; migración del almacenamiento de v0.3 cuando el navegador lo comparte.
 - **Advertencia:** al abrir archivos mediante `file://`, el almacenamiento local puede variar por navegador, perfil y ruta. No se garantiza migración automática al renombrar o mover el archivo: conservar copia JSON para trasladar datos a una nueva versión. El archivo JSON contiene datos de la práctica en texto legible. No usar información personal real.
 - **Limitaciones:** sin audio, servidor, base de datos centralizada, evaluación completa, control de concurrencia ni biblioteca final de 100 expedientes/escenarios.
-- Comprobadas sintaxis, inicialización, recurrencia diaria, antduplicados, cálculo mensual (fin de mes) y recuperación en un entorno DOM simulado. **v0.4.2 validada funcionalmente en Brave por el usuario; v0.5.2 probada por script con DOM simulado (14 comprobaciones de recepción, concurrencia, incidentes, auditoría, guardado y reinicio). Pendiente navegador real de v0.5.2.**
+- Comprobadas sintaxis, inicialización, recurrencia diaria, antduplicados, cálculo mensual (fin de mes) y recuperación en un entorno DOM simulado. **v0.10.0 comprobada por el responsable funcional; v0.4.2 validada funcionalmente en Brave por el usuario; v0.5.2 probada por script con DOM simulado (14 comprobaciones de recepción, concurrencia, incidentes, auditoría, guardado y reinicio). Pendiente navegador real de v0.5.2.**
 
 ## Documentación
 - [Especificación funcional](docs/especificacion-funcional.md)
