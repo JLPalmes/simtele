@@ -392,7 +392,7 @@ function classifyIncoming(){
   $('#saveAssessment').onclick=()=>{
    const notes=$('#inNotes').value.trim();
    if(!notes){$('#validation').textContent='Registre los datos observados o indique expresamente que no se obtuvo información.';return}
-   const steps=(PROTOCOL_STEPS[$('#inProtocol').value]||[]).map((label,index)=>({label,completed:!!$('[data-step]').find(el=>+el.dataset.step===index)?.checked}));
+   const steps=(PROTOCOL_STEPS[$('#inProtocol').value]||[]).map((label,index)=>({label,completed:!!$$('[data-step]').find(el=>+el.dataset.step===index)?.checked}));
    c.assessment={identity:$('#inIdentity').value,priority:$('#inPriority').value,category:$('#inCategory').value,protocol:$('#inProtocol').value,notes,steps,registeredAt:new Date().toISOString()};
    c.priority=c.assessment.priority;
    auditIncoming(c,'Valoración',c.assessment.identity+' · '+c.assessment.category+' · '+c.assessment.priority+' · '+c.assessment.protocol+' · '+notes+' · Pasos documentados: '+steps.filter(v=>v.completed).map(v=>v.label).join('; '));
