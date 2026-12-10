@@ -9,3 +9,9 @@ El servidor verifica el rol y la propiedad de las asignaciones. Las cuentas se p
 ## Prueba de desarrollo
 
 `node --test aula/server.test.cjs` ejecuta la prueba HTTP con un docente y dos alumnos ficticios, permisos por rol, intento de entrega de otro alumno, secuencia de reintentos, entrega única, persistencia y cierre de sesión. El piloto aún no integra la consola completa, el resto de escenarios entrantes, el audio por parejas ni un instalador.
+
+## Cierre del piloto
+
+El panel docente distingue los ejercicios sin entregar, las entregas por revisar y las revisadas. El docente asignador guarda un comentario por entrega. El comentario se muestra al alumno titular y queda asociado a la fecha de revisión. La prueba HTTP verifica permisos, conteos, persistencia y que otro alumno no recibe ese comentario. Se repitieron también las regresiones de sesiones e impresión del prototipo local 0.14.
+
+El piloto de desarrollo está cerrado. Para el piloto presencial hacen falta un equipo servidor autorizado, HTTPS de confianza en los puestos y una prueba real con dos equipos de la red del centro. Siguen fuera de este piloto la integración completa de la consola y el audio por parejas.

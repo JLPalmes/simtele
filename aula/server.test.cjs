@@ -88,6 +88,14 @@ test('puestos separados, permisos, entrega única y persistencia', async t => {
   const review=await (await get(teacher.cookie)).text();
   assert.match(review,/Procedencia: Tercero ficticio/);
   assert.match(review,/Prioridad registrada: Alta · Prioridad del guion: Alta/);
+  const feedback='Justifica cuándo corresponde reintentar.';
+  assert.equal((await post('/review',{id,feedback,csrf:student.csrf},student.cookie)).status,403);
+  assert.equal((await post('/review',{id,feedback,csrf:teacher.csrf},teacher.cookie)).status,303);
+  assert.equal((await post('/review',{id,feedback,csrf:teacher.csrf},teacher.cookie)).status,409);
+  assert.match(await (await get(teacher.cookie)).text(),/2 por revisar.*1 revisadas/);
+  assert.match(await (await get(student.cookie)).text(),/Justifica cuándo corresponde reintentar/);
+  assert.doesNotMatch(await (await get(other.cookie)).text(),/Justifica cuándo corresponde reintentar/);
+  assert.equal(JSON.parse(readFileSync(statePath,'utf8'))[0].review.feedback,feedback);
   assert.equal((await post('/logout',{csrf:student.csrf},student.cookie)).status,303);
   assert.match(await (await get(student.cookie)).text(),/Acceso a SIMTELE Aula/);
 });

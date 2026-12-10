@@ -37,8 +37,19 @@ function attemptsList(attempts, discloseOutcome) {
 function resultLabel(scenario) {
   return ({ Entrante:'Clasificación', Expediente:'Decisión' })[scenario.route] || 'Resultado';
 }
+function reviewForm(session, assignment) {
+  if (assignment.review) {
+    return '<p><strong>Revisada</strong></p><h4>Comentario docente</h4><pre>'+esc(assignment.review.feedback)+'</pre>';
+  }
+  return '<form method="post" action="/review">'+input('csrf',session.csrf)+input('id',assignment.id)
+    +'<label>Comentario docente <textarea name="feedback" required maxlength="2000"></textarea></label>'
+    +'<button>Guardar revisión</button></form>';
+}
 function teacherPage(session, students, cases, assignments) {
-  return page('Puesto docente',logout(session)+'<h2>Asignar ejercicio</h2>'
+  const waiting = assignments.filter(item=>!item.submission).length;
+  const reviewed = assignments.filter(item=>item.review).length;
+  const pending = assignments.length - waiting - reviewed;
+  return page('Puesto docente',logout(session)+'<p><strong>'+pending+' por revisar</strong> · '+waiting+' sin entregar · '+reviewed+' revisadas</p><h2>Asignar ejercicio</h2>'
     +'<form method="post" action="/assign">'+input('csrf',session.csrf)
     +'<label>Alumno <select name="student">'+options(students.map(student=>[student,student]))+'</select></label>'
     +'<label>Caso <select name="scenario">'+options(Object.entries(cases).map(([id,item])=>[id,item.title]))+'</select></label>'
@@ -49,7 +60,7 @@ function teacherPage(session, students, cases, assignments) {
        +'<p>'+ (cases[item.scenario].route==='Expediente'?'Pauta docente':'Resultado del guion')+': '+esc(item.submission.expected)+'</p>'
        +(item.submission.priority?'<p>Prioridad registrada: '+esc(item.submission.priority)+' · Prioridad del guion: '+esc(item.submission.expectedPriority)+'</p>':'')
        +(item.submission.source?'<p>Procedencia: '+esc(item.submission.source)+'</p>':'')
-       +attemptsList(item.attempts,true)+'<h4>Actuación documentada</h4><pre>'+esc(item.submission.note)+'</pre>':'<p>Pendiente de entrega</p>')+'</article>').join('')
+       +attemptsList(item.attempts,true)+'<h4>Actuación documentada</h4><pre>'+esc(item.submission.note)+'</pre>'+reviewForm(session,item):'<p>Pendiente de entrega</p>')+'</article>').join('')
      ||'<p>Sin ejercicios asignados.</p>'));
 }
 function studentPage(session, cases, assignments, choicesFor, priorities) {
@@ -62,7 +73,8 @@ function studentPage(session, cases, assignments, choicesFor, priorities) {
       return '<article><h3>'+esc(scenario.title)+'</h3><p>'+esc(scenario.objective)+'</p>'
        +(scenario.recipient?'<p>Destinatario: '+esc(scenario.recipient)+'</p>':'')
        +attemptsList(item.attempts,false)
-       +(item.submission?'<p><strong>Entregado</strong> · '+esc(item.submission.submittedAt)+'</p>':
+       +(item.submission?'<p><strong>Entregado</strong> · '+esc(item.submission.submittedAt)+'</p>'
+         +(item.review?'<h4>Comentario docente</h4><pre>'+esc(item.review.feedback)+'</pre>':''):
         (count<(scenario.responses?.length||0)?'<form method="post" action="/attempt">'+hidden
           +'<button>'+(isIncoming?'Atender alarma':count?'Reintentar llamada':'Iniciar llamada simulada')+'</button></form>':'')
         +(count||isFile?'<form method="post" action="/submit">'+hidden

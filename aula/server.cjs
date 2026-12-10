@@ -123,6 +123,18 @@ function start({ config, statePath, secureCookie = false }) {
         store([...assignments, { id: randomBytes(16).toString('hex'), student, scenario, teacher: session.alias, assignedAt: new Date().toISOString() }]);
         return redirect(response);
       }
+      if (path === '/review' && session.role === 'docente') {
+        const assignment = assignments.find(item => item.id === form.get('id') && item.teacher === session.alias);
+        if (!assignment?.submission) return page(response, 404, '<h1>Entrega no disponible</h1>');
+        if (assignment.review) return page(response, 409, '<h1>La entrega ya está revisada</h1><a href="/">Volver</a>');
+        const feedback = form.get('feedback')?.trim() || '';
+        if (!feedback || feedback.length > 2000) {
+          return page(response, 400, '<h1>Escribe un comentario de hasta 2000 caracteres</h1><a href="/">Volver</a>');
+        }
+        const review = { feedback, reviewedAt: new Date().toISOString(), teacher: session.alias };
+        store(assignments.map(item => item.id === assignment.id ? { ...assignment, review } : item));
+        return redirect(response);
+      }
       if ((path === '/attempt' || path === '/submit') && session.role === 'alumno') {
         const assignment = assignments.find(item => item.id === form.get('id') && item.student === session.alias);
         if (!assignment) return page(response, 404, '<h1>Ejercicio no disponible</h1>');
