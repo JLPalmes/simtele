@@ -1,7 +1,7 @@
 # SIMTELE — Simulador docente de teleasistencia
 
 **Responsable funcional:** Juan Luis Palmés Martín  
-**Fase:** especificación y diseño (0.4). **No se ha iniciado la programación.**  
+**Fase:** prototipo navegable de interfaz (0.1) basado en especificación 0.5. **No existe aún aplicación de aula ni backend.**  
 **Referencia funcional y visual:** Tunstall PNC 8.3 (sin código ni recursos propietarios).
 
 SIMTELE es un simulador de un centro de atención de teleasistencia para Formación Profesional. Permitirá practicar recepción y emisión de llamadas, expedientes, agendas, incidencias, protocolos, movilización ficticia de recursos y evaluación configurable.
@@ -15,9 +15,17 @@ SIMTELE es un simulador de un centro de atención de teleasistencia para Formaci
 - Sin telefonía exterior ni avisos reales a servicios de emergencia.
 - La inteligencia artificial se reserva para una versión posterior.
 
+## Prototipo de interfaz
+
+- [Abrir archivo fuente del prototipo](prototipo/index.html). Es un HTML autónomo para descargar y abrir en el navegador; GitHub muestra su código, no lo ejecuta.
+- Funciones de demostración: ventanas movibles, redimensionables y acoplables; expedientes sintéticos; cola de alarmas; agendas con filtro, llamadas simuladas, registro de motivo/acciones/resultado, aplazamiento y cancelación.
+- **Limitaciones:** sin audio, servidor, persistencia, evaluación, control de concurrencia ni biblioteca final de 100 expedientes/escenarios. Recargar reinicia el estado.
+- Se ha comprobado lectura desde GitHub y sintaxis JavaScript; **pendiente probar interfaz e interacciones en navegador**.
+
 ## Documentación
 - [Especificación funcional](docs/especificacion-funcional.md)
 - [Pantallas y navegación](docs/interfaz.md)
+- [Diseño de consola 0.5](docs/diseno-consola-0.5.md)
 - [Modelo de datos](docs/modelo-de-datos.md)
 - [Arquitectura y despliegue](docs/arquitectura.md)
 - [Protocolos](docs/protocolos.md)
@@ -28,7 +36,7 @@ SIMTELE es un simulador de un centro de atención de teleasistencia para Formaci
 - Validar conectividad y permisos del centro, navegadores, micrófonos y auriculares.
 - Aportar, si es posible, capturas legítimas de PNC 8.3 para contrastar la apariencia.
 - Aprobar licencia: AGPL-3.0 es una **propuesta**, no se ha aplicado.
-- Validar el detalle de las pantallas y los campos antes de iniciar la programación.
+- Revisar y validar visualmente el prototipo en un navegador antes de iniciar la implementación del sistema completo.
 
 Los materiales y expedientes utilizarán identidades ficticias. Cualquier documento de terceros se revisará antes de incorporarlo al repositorio.
 
