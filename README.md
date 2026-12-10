@@ -17,6 +17,8 @@ SIMTELE es un simulador de un centro de atención de teleasistencia para Formaci
 
 ## Prototipo de interfaz
 
+- [Prototipo 0.12.0](prototipo/v0.12/index.html): evaluación formativa con pesos configurables, evidencias y revisiones que conservan la rúbrica aplicada. Véase [Evaluación formativa](docs/evaluacion-0.12.md).
+
 - [Prototipo 0.11.0](prototipo/v0.11/index.html): seis prácticas de expediente y revisión de decisiones, propuestas y justificaciones. Véase [Prácticas de expediente](docs/fichas-0.11.md).
 
 - [Prototipo 0.10.0](prototipo/v0.10/index.html): 20 escenarios con guion de llamada saliente o agenda y registro del resultado simulado. Véase [Llamadas salientes y agendas guiadas](docs/salientes-0.10.md).
