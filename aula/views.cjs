@@ -1,0 +1,54 @@
+'use strict';
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
+}
+const esc = escapeHtml;
+function page(title, body) {
+  return '<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+    +'<title>'+esc(title)+' · SIMTELE</title><style>body{font:1rem/1.5 system-ui;margin:0;background:#f1f5f8;color:#142536}'
+    +'main{max-width:48rem;margin:2rem auto;padding:0 1rem}form,article{background:white;border:1px solid #becbd6;border-radius:.5rem;padding:1rem;margin:1rem 0}'
+    +'label{display:block;margin:.75rem 0}input,select,textarea,button{box-sizing:border-box;font:inherit;padding:.45rem;max-width:100%}textarea{width:100%;min-height:6rem}'
+    +'button{cursor:pointer;background:#15476e;color:white;border:1px solid #15476e;border-radius:.25rem}pre{white-space:pre-wrap;font:inherit}</style>'
+    +'<main><h1>'+esc(title)+'</h1>'+body+'<p>SIMTELE · Juan Luis Palmés Martín</p></main></html>';
+}
+function input(name, value) {
+  return '<input type="hidden" name="'+esc(name)+'" value="'+esc(value)+'">';
+}
+function options(values) {
+  return values.map(([value, name])=>'<option value="'+esc(value)+'">'+esc(name)+'</option>').join('');
+}
+function logout(session) {
+  return '<form method="post" action="/logout">'+input('csrf',session.csrf)
+    +'<p>Sesión: '+esc(session.alias)+'</p><button>Cerrar sesión</button></form>';
+}
+function loginPage(error='') {
+  return page('Acceso a SIMTELE Aula',(error?'<p role="alert">'+esc(error)+'</p>':'')
+    +'<form method="post" action="/login"><label>Alias <input name="alias" autocomplete="username" required></label>'
+    +'<label>Clave <input name="password" type="password" autocomplete="current-password" required></label><button>Entrar</button></form>');
+}
+function teacherPage(session, students, cases, assignments) {
+  return page('Puesto docente',logout(session)+'<h2>Asignar ejercicio</h2>'
+    +'<form method="post" action="/assign">'+input('csrf',session.csrf)
+    +'<label>Alumno <select name="student">'+options(students.map(student=>[student,student]))+'</select></label>'
+    +'<label>Caso <select name="scenario">'+options(Object.entries(cases).map(([id,item])=>[id,item.title]))+'</select></label>'
+    +'<button>Asignar</button></form><h2>Entregas</h2>'
+    +(assignments.map(item=>'<article><h3>'+esc(item.student+' · '+cases[item.scenario].title)+'</h3>'
+      +(item.submission?'<p><strong>Entregado</strong> · '+esc(item.submission.submittedAt)+'</p>'
+       +'<p>Resultado registrado: '+esc(item.submission.result)+'</p><p>Resultado del guion: '+esc(item.submission.expected)+'</p>'
+       +'<h4>Actuación documentada</h4><pre>'+esc(item.submission.note)+'</pre>':'<p>Pendiente de entrega</p>')+'</article>').join('')
+     ||'<p>Sin ejercicios asignados.</p>'));
+}
+function studentPage(session, cases, assignments, results) {
+  return page('Puesto del alumno',logout(session)+'<h2>Mis ejercicios</h2>'
+    +(assignments.map(item=>'<article><h3>'+esc(cases[item.scenario].title)+'</h3><p>'+esc(cases[item.scenario].prompt)+'</p>'
+      +(item.submission?'<p><strong>Entregado</strong> · '+esc(item.submission.submittedAt)+'</p>':
+       '<form method="post" action="/submit">'+input('csrf',session.csrf)+input('id',item.id)
+       +'<label>Resultado <select name="result" required><option value="">Selecciona un resultado</option>'
+       +options(results.map(result=>[result,result]))+'</select></label>'
+       +'<label>Actuación y seguimiento <textarea name="note" required maxlength="2000"></textarea></label>'
+       +'<button>Entregar ejercicio</button></form>')+'</article>').join('')||'<p>No tienes ejercicios asignados.</p>'));
+}
+module.exports = { loginPage, teacherPage, studentPage };

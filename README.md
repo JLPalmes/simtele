@@ -57,6 +57,10 @@ SIMTELE es un simulador de un centro de atención de teleasistencia para Formaci
 - **Limitaciones:** sin audio, servidor, base de datos centralizada, evaluación completa, control de concurrencia ni biblioteca final de 100 expedientes/escenarios.
 - Comprobadas sintaxis, inicialización, recurrencia diaria, antduplicados, cálculo mensual (fin de mes) y recuperación en un entorno DOM simulado. **v0.10.0 comprobada por el responsable funcional; v0.4.2 validada funcionalmente en Brave por el usuario; v0.5.2 probada por script con DOM simulado (14 comprobaciones de recepción, concurrencia, incidentes, auditoría, guardado y reinicio). Pendiente navegador real de v0.5.2.**
 
+## SIMTELE Aula en desarrollo
+
+El [piloto de examen con puestos separados](docs/piloto-aula.md) asigna casos a un alumno y recibe entregas en el puesto docente. Se ejecuta como servicio de desarrollo desde el directorio `aula/` y aún requiere preparación y prueba de red para su uso en el centro.
+
 ## Documentación
 - [Especificación funcional](docs/especificacion-funcional.md)
 - [Pantallas y navegación](docs/interfaz.md)

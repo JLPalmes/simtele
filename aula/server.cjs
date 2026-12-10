@@ -1,0 +1,157 @@
+'use strict';
+
+const http = require('node:http');
+const { randomBytes, scryptSync, timingSafeEqual } = require('node:crypto');
+const { readFileSync, writeFileSync, renameSync } = require('node:fs');
+const { loginPage, teacherPage, studentPage } = require('./views.cjs');
+
+const cases = {
+  'ESC-6-01': {
+    title: 'Seguimiento al día siguiente de una caída',
+    prompt: 'Revisa la agenda de seguimiento. La persona usuaria comunicó ayer una caída. El guion del intento actual indica que el terminal da señal, pero nadie contesta.',
+    expected: 'Sin respuesta'
+  },
+  'ESC-7-05': {
+    title: 'Contacto atendido por un tercero',
+    prompt: 'Llamas al contacto autorizado. Responde una persona que dice estar de visita y pide información sobre la persona usuaria.',
+    expected: 'Atiende un tercero'
+  }
+};
+const results = ['Comunicación realizada', 'Sin respuesta', 'Atiende un tercero', 'Comunica', 'Rechazo de comunicación', 'Fallo técnico'];
+const sessionLifetime = 8 * 60 * 60 * 1000;
+
+function start({ config, statePath, secureCookie = false }) {
+  const accounts = new Map(Object.entries(config));
+  if (![...accounts.values()].some(account => account.role === 'docente') ||
+      ![...accounts.values()].some(account => account.role === 'alumno')) {
+    throw new Error('Configura al menos un docente y un alumno.');
+  }
+  for (const [alias, account] of accounts) {
+    if (!/^[a-zA-Z0-9_-]{1,32}$/.test(alias) || !['docente', 'alumno'].includes(account.role) ||
+        !/^[0-9a-f]{32}$/.test(account.salt) || !/^[0-9a-f]{128}$/.test(account.hash)) {
+      throw new Error('Configuración de cuenta inválida.');
+    }
+  }
+  const sessions = new Map();
+  let assignments;
+  try {
+    assignments = JSON.parse(readFileSync(statePath, 'utf8'));
+    if (!Array.isArray(assignments)) throw new Error('El registro de entregas debe ser una lista.');
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+    assignments = [];
+  }
+
+  function store(next) {
+    writeFileSync(statePath + '.tmp', JSON.stringify(next, null, 2), { mode: 0o600 });
+    renameSync(statePath + '.tmp', statePath);
+    assignments = next;
+  }
+
+  function page(response, status, markup) {
+    response.writeHead(status, {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
+    });
+    response.end(markup);
+  }
+
+  function redirect(response, cookie) {
+    response.writeHead(303, {
+      Location: '/',
+      'Cache-Control': 'no-store',
+      ...(cookie ? { 'Set-Cookie': cookie } : {})
+    });
+    response.end();
+  }
+
+  function sessionCookie(id, seconds) {
+    return 'simtele=' + id + '; HttpOnly; SameSite=Strict; Path=/; Max-Age=' + seconds + (secureCookie ? '; Secure' : '');
+  }
+
+  return http.createServer(async (request, response) => {
+    try {
+      const token = request.headers.cookie?.match(/(?:^|;\s*)simtele=([a-f0-9]{64})(?:;|$)/)?.[1];
+      const now = Date.now();
+      for (const [id, session] of sessions) if (session.expires <= now) sessions.delete(id);
+      const session = sessions.get(token);
+      const path = new URL(request.url, 'http://localhost').pathname;
+      if (request.method === 'GET' && path === '/') {
+        if (!session) return page(response, 200, loginPage());
+        if (session.role === 'docente') {
+          const students = [...accounts].filter(([, account]) => account.role === 'alumno').map(([alias]) => alias);
+          return page(response, 200, teacherPage(session, students, cases, assignments.filter(item => item.teacher === session.alias)));
+        }
+        return page(response, 200, studentPage(session, cases, assignments.filter(item => item.student === session.alias), results));
+      }
+      if (request.method !== 'POST') return page(response, 404, '<h1>Página no disponible</h1>');
+      if (!request.headers['content-type']?.startsWith('application/x-www-form-urlencoded')) {
+        return page(response, 415, '<h1>Formato no admitido</h1>');
+      }
+      let size = 0;
+      const chunks = [];
+      for await (const chunk of request) {
+        size += chunk.length;
+        if (size > 16000) return page(response, 413, '<h1>Formulario demasiado largo</h1>');
+        chunks.push(chunk);
+      }
+      const form = new URLSearchParams(Buffer.concat(chunks).toString('utf8'));
+      if (path === '/login') {
+        const alias = form.get('alias');
+        const password = form.get('password') || '';
+        const account = accounts.get(alias);
+        if (!password || password.length > 200) return page(response, 401, loginPage('Credenciales incorrectas.'));
+        const candidate = scryptSync(password, account?.salt || '00000000000000000000000000000000', 64);
+        const expected = Buffer.from(account?.hash || '0'.repeat(128), 'hex');
+        if (!timingSafeEqual(candidate, expected) || !account) return page(response, 401, loginPage('Credenciales incorrectas.'));
+        if (token) sessions.delete(token);
+        const id = randomBytes(32).toString('hex');
+        sessions.set(id, { alias, role: account.role, expires: now + sessionLifetime, csrf: randomBytes(32).toString('hex') });
+        return redirect(response, sessionCookie(id, sessionLifetime / 1000));
+      }
+      if (!session) return page(response, 401, loginPage('Inicia sesión.'));
+      if (form.get('csrf') !== session.csrf) return page(response, 403, '<h1>Solicitud no autorizada</h1>');
+      if (path === '/logout') {
+        sessions.delete(token);
+        return redirect(response, sessionCookie('', 0));
+      }
+      if (path === '/assign' && session.role === 'docente') {
+        const student = form.get('student'), scenario = form.get('scenario');
+        if (accounts.get(student)?.role !== 'alumno' || !Object.hasOwn(cases, scenario)) {
+          return page(response, 400, '<h1>Alumno o caso desconocido</h1><a href="/">Volver</a>');
+        }
+        store([...assignments, { id: randomBytes(16).toString('hex'), student, scenario, teacher: session.alias, assignedAt: new Date().toISOString() }]);
+        return redirect(response);
+      }
+      if (path === '/submit' && session.role === 'alumno') {
+        const assignment = assignments.find(item => item.id === form.get('id') && item.student === session.alias);
+        if (!assignment) return page(response, 404, '<h1>Ejercicio no disponible</h1>');
+        if (assignment.submission) return page(response, 409, '<h1>Ejercicio ya entregado</h1><a href="/">Volver</a>');
+        const result = form.get('result'), note = form.get('note')?.trim() || '';
+        if (!results.includes(result) || !note || note.length > 2000) {
+          return page(response, 400, '<h1>Indica un resultado y una actuación de hasta 2000 caracteres</h1><a href="/">Volver</a>');
+        }
+        const submission = { result, note, submittedAt: new Date().toISOString(), expected: cases[assignment.scenario].expected };
+        store(assignments.map(item => item.id === assignment.id ? { ...item, submission } : item));
+        return redirect(response);
+      }
+      return page(response, 403, '<h1>Operación no autorizada</h1>');
+    } catch (error) {
+      console.error(error.message);
+      if (!response.headersSent) page(response, 500, '<h1>No se pudo completar la operación</h1>');
+      else response.end();
+    }
+  });
+}
+
+if (require.main === module) {
+  const [configPath, statePath] = process.argv.slice(2);
+  if (!configPath || !statePath) throw new Error('Indica los archivos de cuentas y entregas.');
+  const config = JSON.parse(readFileSync(configPath, 'utf8'));
+  start({ config, statePath, secureCookie: process.env.SIMTELE_SECURE_COOKIE === '1' })
+    .listen(Number(process.env.SIMTELE_PORT || 8787), '127.0.0.1');
+}
+
+module.exports = { start };
