@@ -17,6 +17,8 @@ SIMTELE es un simulador de un centro de atención de teleasistencia para Formaci
 
 ## Prototipo de interfaz
 
+- [Prototipo 0.13.0](prototipo/v0.13/index.html): sesiones locales por alias, con guardado independiente y recuperación de la sesión anterior como «Alumno 07». Véase [Sesiones locales](docs/sesiones-0.13.md).
+
 - [Prototipo 0.12.2](prototipo/v0.12.2/index.html): acceso directo «Prácticas de expediente» a los seis ejercicios de administración.
 
 - [Prototipo 0.12.1](prototipo/v0.12.1/index.html): progreso visible de la evaluación, acceso a la siguiente revisión e historial por actuación. Conserva las revisiones de la 0.12.0.
