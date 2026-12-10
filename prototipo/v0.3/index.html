@@ -278,7 +278,7 @@ function saveSnapshot(){
 function applyState(d){
  if(!validState(d))throw new Error('El archivo no contiene una copia compatible de SIMTELE 0.3.');
  people.splice(0,people.length,...clone(d.people));
- agendas=clone(d.agendas);calls=clone(d.calls);active=clone(d.active);person=d.person;selected=d.selected;tab=d.tab;
+ agendas=clone(d.agendas);calls=clone(d.calls);active=d.active?calls.find(c=>c.id===d.active.id)||null:null;person=d.person;selected=d.selected;tab=d.tab;
  events=clone(d.events);notesHistory=clone(d.notesHistory);resourceRequests=clone(d.resourceRequests);
  followUps=clone(d.followUps);agendaNext=d.agendaNext;contactsAudit=clone(d.contactsAudit);
  Object.keys(inactiveContacts).forEach(k=>delete inactiveContacts[k]);
@@ -339,7 +339,6 @@ resetState=function(){
 };
 resetState();loadSaved();renderAll();layout();
 /* RESTABLECER: guardar estado limpio después de confirmar el diálogo */
-const originalResetClick=$('#reset').onclick;
 $('#reset').onclick=()=>modal('<h2>Restaurar datos de demostración</h2><p>Se perderán los cambios de esta copia local (expedientes, contactos, agendas y registros).</p><p class="muted">Exporta una copia antes si deseas conservarlos.</p><div class="actions"><button id="confirmReset" class="danger">Restaurar datos iniciales</button><button id="dialogCancel">Cancelar</button></div>',()=>{
  $('#confirmReset').onclick=()=>{closeModal();resetState();$('#agendaSearch').value='';$('#agendaFilter').value='all';renderAll();layout();saveSnapshot()};
  $('#dialogCancel').onclick=closeModal;
