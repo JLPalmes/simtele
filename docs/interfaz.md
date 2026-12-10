@@ -1,6 +1,6 @@
 # SIMTELE — Diseño de interfaz y navegación 0.4
 
-**Estado:** propuesta de pantallas funcionales, no copia gráfica de PNC 8.3. Sin capturas disponibles.
+**Estado:** propuesta preliminar. Se han recibido ocho capturas de referencia, de versión exacta no confirmada. Véase [diseño detallado de consola 0.5](diseno-consola-0.5.md); este documento mantiene la cobertura global de diez pantallas.
 
 ## Patrones comunes
 Diseño de escritorio priorizado; alto contraste, texto legible, foco de teclado visible y avisos no dependientes solo del color. Cabecera persistente: sesión, operador, estado disponible/ocupado/postllamada/pausa, reloj real y simulado, conexión y audio. Navegación sin perder contexto de intervención. Modal de confirmación en acciones destructivas; emergencia sin bloqueo por validaciones administrativas.
