@@ -17,6 +17,8 @@ SIMTELE es un simulador de un centro de atención de teleasistencia para Formaci
 
 ## Prototipo de interfaz
 
+- [Prototipo 0.8.0](prototipo/v0.8/index.html): alarmas duplicadas, cortes de comunicación, transferencia y escalado con acuse simulado. Véase [Eventos de alarmas entrantes](docs/alarmas-0.8.md).
+
 - [Prototipo 0.7.0](prototipo/v0.7/index.html): seguimiento de recursos con estados auditables después de la llamada. Véase [Seguimiento de recursos simulados](docs/recursos-0.7.md).
 
 - [Prototipo 0.6.0](prototipo/v0.6/index.html): priorización de alarmas, recepción sin expediente, cierre documental independiente y búsqueda de expedientes. Véase la [auditoría y verificación](docs/auditoria-0.6.md).
