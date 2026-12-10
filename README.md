@@ -1,7 +1,7 @@
 # SIMTELE — Simulador docente de teleasistencia
 
 **Responsable funcional:** Juan Luis Palmés Martín  
-**Fase:** prototipo navegable de interfaz 0.3 (en validación), basado en especificación 0.5. **No existe aún aplicación de aula ni backend.**  
+**Fase:** prototipo navegable de interfaz 0.4 (en validación), basado en especificación 0.5. **No existe aún aplicación de aula ni backend.**  
 **Referencia funcional y visual:** Tunstall PNC 8.3 (sin código ni recursos propietarios).
 
 SIMTELE es un simulador de un centro de atención de teleasistencia para Formación Profesional. Permitirá practicar recepción y emisión de llamadas, expedientes, agendas, incidencias, protocolos, movilización ficticia de recursos y evaluación configurable.
@@ -17,7 +17,8 @@ SIMTELE es un simulador de un centro de atención de teleasistencia para Formaci
 
 ## Prototipo de interfaz
 
-- [Prototipo 0.3 con persistencia local](prototipo/v0.3/index.html): descargar HTML y abrir en navegador. GitHub muestra el código, no lo ejecuta.
+- [Prototipo 0.4 con recurrencia de agendas](prototipo/v0.4/index.html): descargar HTML y abrir en navegador. GitHub muestra código, no lo ejecuta.
+- [Prototipo 0.3 con persistencia local](prototipo/v0.3/index.html): se conserva intacto como referencia validada en Brave.
 - [Prototipo 0.2.3 validado por el usuario](prototipo/v0.2/index.html): conservado intacto como referencia.
 - [Prototipo 0.1 de referencia](prototipo/index.html): conservado sin cambios para comparar y detectar regresiones.
 - Funciones 0.1 conservadas: ventanas movibles, redimensionables y acoplables; expedientes sintéticos; alarmas; agendas, llamadas simuladas, cierre de llamadas.
@@ -27,9 +28,10 @@ SIMTELE es un simulador de un centro de atención de teleasistencia para Formaci
 - Corrección **0.2.3**: procedencia y justificación visibles en el detalle del contacto, precargadas al reabrir su edición y conservadas en el historial de cambios de la sesión. No es persistencia entre recargas. Se conserva intacta v0.1.
 - **La recurrencia 0.2 solo registra la periodicidad**: todavía no genera automáticamente nuevas ocurrencias. Los recursos y seguimientos se registran solo en memoria de la sesión.
 - Novedad **0.3**: guardado automático en almacenamiento del navegador (cuando esté disponible), recuperación de sesión, guardar ahora, exportar/importar copia JSON con confirmación y restaurar datos iniciales. Se ha probado la recuperación y restauración en un entorno DOM simulado.
+- Novedad **0.4**: reloj docente con avance temporal, agendas recurrentes diarias, semanales y mensuales; ejecuciones independientes, prevención de duplicados e historial de intentos y resultados de llamadas. Al editar una agenda recurrente, la serie futura se actualiza sin modificar las ejecuciones ya realizadas. Importación de copias JSON de v0.3 y v0.4; migración del almacenamiento de v0.3 cuando el navegador lo comparte.
 - **Advertencia:** al abrir archivos mediante `file://`, el almacenamiento local puede variar por navegador, perfil y ruta. No se garantiza migración automática al renombrar o mover el archivo: conservar copia JSON para trasladar datos a una nueva versión. El archivo JSON contiene datos de la práctica en texto legible. No usar información personal real.
 - **Limitaciones:** sin audio, servidor, base de datos centralizada, evaluación completa, control de concurrencia ni biblioteca final de 100 expedientes/escenarios.
-- Comprobadas sintaxis y recuperación/restauración de sesión en un entorno DOM simulado. **Pendiente prueba interactiva de 0.3 en Safari/Chrome y validación del guardado en cada navegador**.
+- Comprobadas sintaxis, inicialización, recurrencia diaria, antduplicados, cálculo mensual (fin de mes) y recuperación en un entorno DOM simulado. **Pendiente prueba interactiva de v0.4 en Brave con llamadas, reloj y persistencia**.
 
 ## Documentación
 - [Especificación funcional](docs/especificacion-funcional.md)
