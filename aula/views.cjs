@@ -34,6 +34,9 @@ function attemptsList(attempts, discloseOutcome) {
   return '<h4>Intentos de llamada</h4><ol>'+attempts.map(item=>'<li>'+esc(item.message)
     +(discloseOutcome?' <strong>'+esc(item.outcome)+'</strong>':'')+'</li>').join('')+'</ol>';
 }
+function resultLabel(scenario) {
+  return ({ Entrante:'Clasificación', Expediente:'Decisión' })[scenario.route] || 'Resultado';
+}
 function teacherPage(session, students, cases, assignments) {
   return page('Puesto docente',logout(session)+'<h2>Asignar ejercicio</h2>'
     +'<form method="post" action="/assign">'+input('csrf',session.csrf)
@@ -42,25 +45,33 @@ function teacherPage(session, students, cases, assignments) {
     +'<button>Asignar</button></form><h2>Entregas</h2>'
     +(assignments.map(item=>'<article><h3>'+esc(item.student+' · '+cases[item.scenario].title)+'</h3>'
       +(item.submission?'<p><strong>Entregado</strong> · '+esc(item.submission.submittedAt)+'</p>'
-       +'<p>Resultado registrado: '+esc(item.submission.result)+'</p><p>Resultado del guion: '+esc(item.submission.expected)+'</p>'
+       +'<p>'+resultLabel(cases[item.scenario])+': '+esc(item.submission.result)+'</p>'
+       +'<p>'+ (cases[item.scenario].route==='Expediente'?'Pauta docente':'Resultado del guion')+': '+esc(item.submission.expected)+'</p>'
+       +(item.submission.priority?'<p>Prioridad registrada: '+esc(item.submission.priority)+' · Prioridad del guion: '+esc(item.submission.expectedPriority)+'</p>':'')
+       +(item.submission.source?'<p>Procedencia: '+esc(item.submission.source)+'</p>':'')
        +attemptsList(item.attempts,true)+'<h4>Actuación documentada</h4><pre>'+esc(item.submission.note)+'</pre>':'<p>Pendiente de entrega</p>')+'</article>').join('')
      ||'<p>Sin ejercicios asignados.</p>'));
 }
-function studentPage(session, cases, assignments, results) {
+function studentPage(session, cases, assignments, choicesFor, priorities) {
   return page('Puesto del alumno',logout(session)+'<h2>Mis ejercicios</h2>'
     +(assignments.map(item=>{
       const scenario=cases[item.scenario],count=item.attempts?.length||0;
+      const isFile=scenario.route==='Expediente';
+      const isIncoming=scenario.route==='Entrante';
       const hidden=input('csrf',session.csrf)+input('id',item.id)+input('attemptCount',count);
       return '<article><h3>'+esc(scenario.title)+'</h3><p>'+esc(scenario.objective)+'</p>'
-       +'<p>Destinatario: '+esc(scenario.recipient)+'</p>'
+       +(scenario.recipient?'<p>Destinatario: '+esc(scenario.recipient)+'</p>':'')
        +attemptsList(item.attempts,false)
        +(item.submission?'<p><strong>Entregado</strong> · '+esc(item.submission.submittedAt)+'</p>':
-        (count<scenario.responses.length?'<form method="post" action="/attempt">'+hidden
-          +'<button>'+(count?'Reintentar llamada':'Iniciar llamada simulada')+'</button></form>':'')
-        +(count?'<form method="post" action="/submit">'+hidden
-          +'<label>Resultado del último intento <select name="result" required><option value="">Selecciona un resultado</option>'
-          +options(results.map(result=>[result,result]))+'</select></label>'
-          +'<label>Actuación y seguimiento <textarea name="note" required maxlength="2000"></textarea></label>'
+        (count<(scenario.responses?.length||0)?'<form method="post" action="/attempt">'+hidden
+          +'<button>'+(isIncoming?'Atender alarma':count?'Reintentar llamada':'Iniciar llamada simulada')+'</button></form>':'')
+        +(count||isFile?'<form method="post" action="/submit">'+hidden
+          +'<label>'+resultLabel(scenario)+' <select name="result" required><option value="">Selecciona una opción</option>'
+          +options(choicesFor(scenario).map(result=>[result,result]))+'</select></label>'
+          +(isIncoming?'<label>Prioridad valorada <select name="priority" required><option value="">Selecciona una prioridad</option>'
+           +options(priorities.map(priority=>[priority,priority]))+'</select></label>':'')
+          +(isFile?'<label>Procedencia <input name="source" required maxlength="200"></label>':'')
+          +'<label>'+(isFile?'Propuesta y justificación':'Actuación y seguimiento')+' <textarea name="note" required maxlength="2000"></textarea></label>'
           +'<button>Entregar ejercicio</button></form>':''))
        +'</article>';
     }).join('')||'<p>No tienes ejercicios asignados.</p>'));

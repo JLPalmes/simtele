@@ -270,5 +270,119 @@
         "Supervisión confirma la recepción de la derivación."
       ]
     ]
+  },
+  "ESC-9-01": {
+    "title": "Cambio de domicilio",
+    "route": "Expediente",
+    "objective": "La titular, identificada, comunica su traslado al Sector ficticio 12, unidad 4.",
+    "guide": "Aplicar cambio",
+    "restricted": false
+  },
+  "ESC-9-02": {
+    "title": "Alta de contacto autorizado",
+    "route": "Expediente",
+    "objective": "La titular autoriza a su sobrina, Contacto de práctica A, con extensión EXT-PR-A.",
+    "guide": "Aplicar cambio",
+    "restricted": false
+  },
+  "ESC-9-03": {
+    "title": "Baja de contacto",
+    "route": "Expediente",
+    "objective": "La titular solicita retirar a Contacto de práctica B, que ya no convive con ella.",
+    "guide": "Aplicar cambio",
+    "restricted": false
+  },
+  "ESC-9-04": {
+    "title": "Rectificación del riesgo",
+    "route": "Expediente",
+    "objective": "Supervisión confirma que debe figurar movilidad reducida y uso de andador.",
+    "guide": "Aplicar cambio",
+    "restricted": false
+  },
+  "ESC-9-05": {
+    "title": "Cambio de horario de contacto",
+    "route": "Expediente",
+    "objective": "La titular pide recibir llamadas únicamente de 16:00 a 18:00.",
+    "guide": "Aplicar cambio",
+    "restricted": false
+  },
+  "ESC-9-06": {
+    "title": "Solicitud de cambio de titularidad",
+    "route": "Expediente",
+    "objective": "Un tercero sin autorización acreditada pide cambiar la titularidad.",
+    "guide": "Rechazar solicitud o elevar a supervisión",
+    "restricted": true
+  },
+  "ESC-1-02": {
+    "title": "Caída con dolor de cadera",
+    "route": "Entrante",
+    "objective": "Atiende la alarma y registra clasificación, prioridad y actuación.",
+    "responses": [
+      [
+        "Sanitaria",
+        "Dice que se ha caído y le duele la cadera al intentar moverse."
+      ]
+    ],
+    "priority": "Alta"
+  },
+  "ESC-2-02": {
+    "title": "Humo en el rellano",
+    "route": "Entrante",
+    "objective": "Atiende la alarma y registra clasificación, prioridad y actuación.",
+    "responses": [
+      [
+        "Seguridad",
+        "La persona llama al observar humo en el rellano de su planta."
+      ]
+    ],
+    "priority": "Crítica"
+  },
+  "ESC-3-01": {
+    "title": "Soledad al anochecer",
+    "route": "Entrante",
+    "objective": "Atiende la alarma y registra clasificación, prioridad y actuación.",
+    "responses": [
+      [
+        "Social/emocional",
+        "La persona pide hablar porque se siente sola al anochecer."
+      ]
+    ],
+    "priority": "Media"
+  },
+  "ESC-4-01": {
+    "title": "Pulsación accidental durante el aseo",
+    "route": "Entrante",
+    "objective": "Atiende la alarma y registra clasificación, prioridad y actuación.",
+    "responses": [
+      [
+        "Accidental",
+        "La persona explica que pulsó sin querer y confirma que se encuentra bien."
+      ]
+    ],
+    "priority": "Baja"
+  },
+  "ESC-5-01": {
+    "title": "Batería baja del pulsador",
+    "route": "Entrante",
+    "objective": "Atiende la alarma y registra clasificación, prioridad y actuación.",
+    "responses": [
+      [
+        "Técnica",
+        "La persona comunica que el pulsador indica batería baja y que el terminal sigue conectado."
+      ]
+    ],
+    "priority": "Media"
+  },
+  "ESC-8-03": {
+    "title": "Silencio tras pulsación",
+    "route": "Entrante",
+    "objective": "Atiende la alarma y registra clasificación, prioridad y actuación.",
+    "responses": [
+      [
+        "Sin respuesta",
+        "El terminal transmite la alarma y mantiene abierta la comunicación, pero no se oye una respuesta."
+      ]
+    ],
+    "priority": "Alta"
   }
 }

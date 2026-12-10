@@ -6,7 +6,16 @@ const { readFileSync, writeFileSync, renameSync } = require('node:fs');
 const { loginPage, teacherPage, studentPage } = require('./views.cjs');
 
 const cases = require('./cases.json');
-const results = ['Comunicación realizada', 'Sin respuesta', 'Atiende un tercero', 'Comunica', 'Rechazo de comunicación', 'Fallo técnico'];
+const callResults = ['Comunicación realizada', 'Sin respuesta', 'Atiende un tercero', 'Comunica', 'Rechazo de comunicación', 'Fallo técnico'];
+const incomingCategories = ['Sanitaria', 'Social/emocional', 'Seguridad', 'Técnica', 'Accidental', 'Sin respuesta', 'Otra'];
+const priorities = ['Crítica', 'Alta', 'Media', 'Baja'];
+function choicesFor(scenario) {
+  if (scenario.route === 'Entrante') return incomingCategories;
+  if (scenario.route === 'Expediente') return [
+    ...(!scenario.restricted ? ['Aplicar cambio'] : []), 'Rechazar solicitud', 'Elevar a supervisión'
+  ];
+  return callResults;
+}
 const sessionLifetime = 8 * 60 * 60 * 1000;
 
 function start({ config, statePath, secureCookie = false }) {
@@ -73,7 +82,7 @@ function start({ config, statePath, secureCookie = false }) {
           const students = [...accounts].filter(([, account]) => account.role === 'alumno').map(([alias]) => alias);
           return page(response, 200, teacherPage(session, students, cases, assignments.filter(item => item.teacher === session.alias)));
         }
-        return page(response, 200, studentPage(session, cases, assignments.filter(item => item.student === session.alias), results));
+        return page(response, 200, studentPage(session, cases, assignments.filter(item => item.student === session.alias), choicesFor, priorities));
       }
       if (request.method !== 'POST') return page(response, 404, '<h1>Página no disponible</h1>');
       if (!request.headers['content-type']?.startsWith('application/x-www-form-urlencoded')) {
@@ -125,17 +134,26 @@ function start({ config, statePath, secureCookie = false }) {
         }
         let updated;
         if (path === '/attempt') {
-          if (attempts.length >= scenario.responses.length) {
+          if (attempts.length >= (scenario.responses?.length || 0)) {
             return page(response, 409, '<h1>El guion no tiene más intentos</h1><a href="/">Volver</a>');
           }
           const [outcome, message] = scenario.responses[attempts.length];
           updated = { ...assignment, attempts: [...attempts, { outcome, message, at: new Date().toISOString() }] };
         } else {
           const result = form.get('result'), note = form.get('note')?.trim() || '';
-          if (!attempts.length || !results.includes(result) || !note || note.length > 2000) {
-            return page(response, 400, '<h1>Realiza un intento e indica un resultado y una actuación de hasta 2000 caracteres</h1><a href="/">Volver</a>');
+          const priority = form.get('priority'), source = form.get('source')?.trim() || '';
+          const isFile = scenario.route === 'Expediente';
+          const isIncoming = scenario.route === 'Entrante';
+          if ((!isFile && !attempts.length) || !choicesFor(scenario).includes(result) || !note || note.length > 2000 ||
+              (isIncoming && !priorities.includes(priority)) || (isFile && (!source || source.length > 200))) {
+            return page(response, 400, '<h1>Completa los campos del ejercicio</h1><a href="/">Volver</a>');
           }
-          const submission = { result, note, submittedAt: new Date().toISOString(), expected: attempts.at(-1).outcome };
+          const submission = {
+            result, note, submittedAt: new Date().toISOString(),
+            expected: isFile ? scenario.guide : attempts.at(-1).outcome,
+            ...(isIncoming ? { priority, expectedPriority: scenario.priority } : {}),
+            ...(isFile ? { source } : {})
+          };
           updated = { ...assignment, submission };
         }
         store(assignments.map(item => item.id === assignment.id ? updated : item));

@@ -70,7 +70,24 @@ test('puestos separados, permisos, entrega única y persistencia', async t => {
   assert.equal(saved.submission.note,answer.note);
   assert.deepEqual(saved.attempts.map(item=>item.outcome),['Sin respuesta','Comunicación realizada']);
   assert.match(report,/Intentos de llamada/);
-  assert.equal(Object.keys(require('./cases.json')).length,20);
+  assert.equal(Object.keys(require('./cases.json')).length,32);
+  for(const scenario of ['ESC-9-06','ESC-8-03']){
+    assert.equal((await post('/assign',{csrf:teacher.csrf,student:'alumno-b',scenario},teacher.cookie)).status,303);
+  }
+  const assigned=await (await get(other.cookie)).text();
+  const ids=[...new Set([...assigned.matchAll(/name="id" value="([^"]+)"/g)].map(match=>match[1]))];
+  const [fileId,alarmId]=ids;
+  const file={id:fileId,attemptCount:'0',csrf:other.csrf,note:'Solicito la validación correspondiente.'};
+  assert.equal((await post('/submit',{...file,result:'Aplicar cambio',source:'Tercero ficticio'},other.cookie)).status,400);
+  assert.equal((await post('/submit',{...file,result:'Elevar a supervisión'},other.cookie)).status,400);
+  assert.equal((await post('/submit',{...file,result:'Elevar a supervisión',source:'Tercero ficticio'},other.cookie)).status,303);
+  assert.equal((await post('/attempt',{id:alarmId,attemptCount:'0',csrf:other.csrf},other.cookie)).status,303);
+  const alarm={id:alarmId,attemptCount:'1',csrf:other.csrf,result:'Sin respuesta',note:'Verifico avisos del terminal y registro el seguimiento.'};
+  assert.equal((await post('/submit',alarm,other.cookie)).status,400);
+  assert.equal((await post('/submit',{...alarm,priority:'Alta'},other.cookie)).status,303);
+  const review=await (await get(teacher.cookie)).text();
+  assert.match(review,/Procedencia: Tercero ficticio/);
+  assert.match(review,/Prioridad registrada: Alta · Prioridad del guion: Alta/);
   assert.equal((await post('/logout',{csrf:student.csrf},student.cookie)).status,303);
   assert.match(await (await get(student.cookie)).text(),/Acceso a SIMTELE Aula/);
 });
