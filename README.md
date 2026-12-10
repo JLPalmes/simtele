@@ -1,7 +1,7 @@
 # SIMTELE — Simulador docente de teleasistencia
 
 **Responsable funcional:** Juan Luis Palmés Martín  
-**Fase:** prototipo navegable de interfaz (0.1) basado en especificación 0.5. **No existe aún aplicación de aula ni backend.**  
+**Fase:** prototipo navegable de interfaz 0.2 (en validación), basado en especificación 0.5. **No existe aún aplicación de aula ni backend.**  
 **Referencia funcional y visual:** Tunstall PNC 8.3 (sin código ni recursos propietarios).
 
 SIMTELE es un simulador de un centro de atención de teleasistencia para Formación Profesional. Permitirá practicar recepción y emisión de llamadas, expedientes, agendas, incidencias, protocolos, movilización ficticia de recursos y evaluación configurable.
@@ -17,10 +17,13 @@ SIMTELE es un simulador de un centro de atención de teleasistencia para Formaci
 
 ## Prototipo de interfaz
 
-- [Abrir archivo fuente del prototipo](prototipo/index.html). Es un HTML autónomo para descargar y abrir en el navegador; GitHub muestra su código, no lo ejecuta.
-- Funciones de demostración: ventanas movibles, redimensionables y acoplables; expedientes sintéticos; cola de alarmas; agendas con filtro, llamadas simuladas, registro de motivo/acciones/resultado, aplazamiento y cancelación.
+- [Prototipo 0.2 ampliado](prototipo/v0.2/index.html): descargar archivo HTML y abrirlo en el navegador. GitHub muestra su código, no lo ejecuta.
+- [Prototipo 0.1 de referencia](prototipo/index.html): conservado sin cambios para comparar y detectar regresiones.
+- Funciones 0.1 conservadas: ventanas movibles, redimensionables y acoplables; expedientes sintéticos; alarmas; agendas, llamadas simuladas, cierre de llamadas.
+- Novedades 0.2: edición de datos autorizados del expediente, notas, nuevos contactos, creación y modificación de agendas, campo de periodicidad, solicitudes de recursos simuladas y agendas de seguimiento.
+- **La recurrencia 0.2 solo registra la periodicidad**: todavía no genera automáticamente nuevas ocurrencias. Los recursos y seguimientos se registran solo en memoria de la sesión.
 - **Limitaciones:** sin audio, servidor, persistencia, evaluación, control de concurrencia ni biblioteca final de 100 expedientes/escenarios. Recargar reinicia el estado.
-- Se ha comprobado lectura desde GitHub y sintaxis JavaScript; **pendiente probar interfaz e interacciones en navegador**.
+- Se ha comprobado la sintaxis JavaScript de ambas versiones. **Pendiente prueba manual completa en navegador de la v0.2**.
 
 ## Documentación
 - [Especificación funcional](docs/especificacion-funcional.md)
