@@ -36,7 +36,7 @@ const templates=[
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const clean=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let agendas,calls,active,person,selected,tab,events,z=10,dialogOpen=false,previousFocus=null;
-const resetState=()=>{agendas=templates.map((t,i)=>({id:i+1,person:t[0],type:t[1],date:t[2],delay:t[3],priority:t[4],typology:t[5],description:t[6],state:t[7],attempts:0}));calls=[{id:1,person:'SIM-1001',type:'Alarma personal · posible caída',priority:'Alta',direction:'Entrante',status:'Pendiente'}];active=null;person='SIM-1001';selected=1;tab='Resumen';events=[];};
+let resetState=()=>{agendas=templates.map((t,i)=>({id:i+1,person:t[0],type:t[1],date:t[2],delay:t[3],priority:t[4],typology:t[5],description:t[6],state:t[7],attempts:0}));calls=[{id:1,person:'SIM-1001',type:'Alarma personal · posible caída',priority:'Alta',direction:'Entrante',status:'Pendiente'}];active=null;person='SIM-1001';selected=1;tab='Resumen';events=[];};
 const currentPerson=()=>people.find(p=>p.id===person);
 const log=s=>{events.unshift({time:new Date().toLocaleTimeString('es-ES'),text:s});renderRecord()};
 function raise(id){const w=$('#'+id);w.classList.remove('hidden');w.style.zIndex=++z;$$('[data-open]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.open===id)));return w;}
