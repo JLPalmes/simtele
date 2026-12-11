@@ -28,13 +28,15 @@ async function createWindow(alias, path) {
     webPreferences: { partition: 'simtele-' + alias, sandbox: true }
   });
   const contents = window.webContents;
-  contents.setWindowOpenHandler(() => ({ action: 'deny' }));
-  contents.on('will-navigate', (event, url) => {
+  contents.setWindowOpenHandler(({ url }) => {
     const target = new URL(url);
-    if (target.origin !== origin || target.pathname === '/demostracion') event.preventDefault();
     if (target.origin === origin && target.pathname === '/demostracion' && alias === 'docente') {
       openStudent(target.searchParams.get('id')).catch(showError);
     }
+    return { action: 'deny' };
+  });
+  contents.on('will-navigate', event => {
+    if (new URL(event.url).origin !== origin) event.preventDefault();
   });
   try {
     const login = await fetch(origin + '/login', {

@@ -67,7 +67,7 @@ function teacherPage(session, students, cases, assignments, desktop = false) {
        +(item.submission.trace ? '<h4>Acciones registradas en la consola</h4><ol>'+item.submission.trace.map(action =>
          '<li><strong>'+esc(action.event)+'</strong> · '+esc(action.details)+'</li>').join('')+'</ol>' : '')
        +attemptsList(item.attempts,true)+'<h4>Actuación documentada</h4><pre>'+esc(item.submission.note)+'</pre>'+reviewForm(session,item):'<p>Pendiente de entrega</p>'+(desktop&&item.console&&item.student==='alumno-a'?
-        '<p><a href="/demostracion?id='+esc(item.id)+'">Abrir consola del alumno</a></p>':''))+'</article>').join('')
+        '<p><a target="_blank" rel="noopener" href="/demostracion?id='+esc(item.id)+'">Abrir consola del alumno</a></p>':''))+'</article>').join('')
      ||'<p>Sin ejercicios asignados.</p>'));
 }
 function studentPage(session, cases, assignments, choicesFor, priorities) {
