@@ -8,7 +8,7 @@
   "scripts": {
     "start": "electron .",
     "test": "node --test aula/*.test.cjs",
-    "build:windows": "electron-builder --win nsis --x64"
+    "build:windows": "electron-builder --win nsis --x64 --publish never"
   },
   "build": {
     "appId": "es.jlpalmes.simtele.docente",
@@ -26,6 +26,7 @@
     "nsis": {
       "oneClick": true,
       "perMachine": false,
+      "runAfterFinish": false,
       "createDesktopShortcut": true,
       "artifactName": "SIMTELE-Docente-${version}-Windows-x64.exe"
     }
