@@ -10,7 +10,7 @@ test('la valoración guía la llamada sin bloquear la gestión de recursos', () 
   const console = new VirtualConsole();
   const errors = [];
   console.on('jsdomError', error => errors.push(error));
-  const html = readFileSync(process.env.SIMTELE_TEST_HTML || join(__dirname, '../prototipo/v0.14.3/index.html'), 'utf8');
+  const html = readFileSync(process.env.SIMTELE_TEST_HTML || join(__dirname, '../prototipo/v0.14.5/index.html'), 'utf8');
   const { window } = new JSDOM(html, { url: 'http://localhost', runScripts: 'dangerously', virtualConsole: console });
   const doc = window.document;
   try {
@@ -20,6 +20,11 @@ test('la valoración guía la llamada sin bloquear la gestión de recursos', () 
     const actions = doc.querySelector('#incomingActions');
     assert.equal(actions.firstElementChild.id, 'assessIncoming');
     assert.equal(actions.children[1].id, 'resourceButton');
+    assert.equal(actions.children[2].id, 'followButton');
+    assert.equal(doc.querySelectorAll('#followButton').length, 1);
+    doc.querySelector('#followButton').click();
+    assert.match(doc.querySelector('.dialog h2').textContent, /Crear seguimiento/);
+    doc.querySelector('#dialogCancel').click();
     assert.equal(actions.lastElementChild.id, 'recordFinish');
     doc.querySelector('#resourceButton').click();
     assert.match(doc.querySelector('.dialog h2').textContent, /recursos/i);
