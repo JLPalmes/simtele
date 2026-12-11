@@ -146,3 +146,104 @@ test('instalación, alarma en la consola, entrega, revisión y persistencia', { 
     rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   }
 });
+
+test('un docente y dos alumnos en la dirección de red del aula', { timeout: 120000 }, async () => {
+  const profile = mkdtempSync(join(tmpdir(), 'simtele-red-aula-'));
+  let app;
+  try {
+    app = await _electron.launch({ executablePath: process.env.SIMTELE_TEST_EXE, args: ['--user-data-dir=' + profile] });
+    const teacher = await app.firstWindow();
+    await teacher.getByRole('button', { name: 'Abrir aula en la red local' }).click();
+    const addressLine = teacher.getByText(/^http:\/\/(?:10\.|172\.|192\.168\.)/).first();
+    await addressLine.waitFor();
+    const address = await addressLine.textContent();
+    await teacher.getByLabel('Caso para el aula').selectOption('ESC-8-03');
+    await teacher.getByLabel('Alumnos (un alias por línea)').fill('Alumno Uno\nAlumno Dos');
+    await teacher.getByRole('button', { name: 'Generar códigos' }).click();
+    const codes = await Promise.all(['Alumno Uno','Alumno Dos'].map(name=>
+      teacher.getByRole('row').filter({ hasText: name }).locator('code').textContent()));
+    assert.notEqual(codes[0],codes[1]);
+
+    async function connect(partition,code) {
+      const [student] = await Promise.all([
+        app.waitForEvent('window'),
+        app.evaluate(async ({BrowserWindow},{partition,address})=>{
+          const client=new BrowserWindow({width:1280,height:900,webPreferences:{partition,sandbox:true}});
+          await client.loadURL(address);
+        },{partition,address})
+      ]);
+      await student.getByLabel('Código individual').fill(code);
+      await student.getByRole('button',{name:'Entrar',exact:true}).click();
+      await student.getByRole('heading',{name:'Puesto del alumno'}).waitFor();
+      return student;
+    }
+    const first = await connect('prueba-alumno-uno',codes[0]);
+    let second = await connect('prueba-alumno-dos',codes[1]);
+    const links=await Promise.all([first,second].map(student=>
+      student.getByRole('link',{name:'Abrir en la consola'}).getAttribute('href')));
+    assert.notEqual(links[0],links[1]);
+    assert.equal((await first.request.get(address+links[1])).status(),404);
+    assert.equal((await second.request.get(address+links[0])).status(),404);
+    assert.equal((await second.request.post(address+'/open-classroom')).status(),404);
+    await teacher.getByRole('link',{name:'Actualizar estado'}).click();
+    assert.equal(await teacher.getByText('Ha entrado',{exact:true}).count(),2);
+
+    async function assess(student,note) {
+      await student.getByRole('link',{name:'Abrir en la consola'}).click();
+      await student.getByRole('button',{name:'Atender alarma',exact:true}).click();
+      await student.getByRole('button',{name:'Valorar y clasificar alarma'}).click();
+      await student.getByLabel('Prioridad valorada').selectOption('Alta');
+      await student.getByLabel('Clasificación').selectOption('Sin respuesta');
+      await student.getByLabel('Observaciones de valoración').fill(note);
+      await student.getByRole('button',{name:'Registrar valoración'}).click();
+      await student.getByText('Guardado en el aula',{exact:true}).waitFor();
+    }
+    await Promise.all([assess(first,'Observación privada uno'),assess(second,'Observación privada dos')]);
+    await second.close();
+    second=await connect('prueba-alumno-dos-reconectado',codes[1]);
+    await second.getByRole('link',{name:'Abrir en la consola'}).click();
+    await second.getByText('Borrador recuperado del aula',{exact:true}).waitFor();
+    await second.getByRole('button',{name:'Reevaluar alarma'}).click();
+    assert.equal(await second.getByLabel('Observaciones de valoración').inputValue(),'Observación privada dos');
+    await second.getByRole('button',{name:'Volver',exact:true}).click();
+
+    async function submit(student) {
+      await student.locator('#finishCall').click();
+      await student.getByRole('button',{name:'Cerrar registro',exact:true}).click();
+      await student.locator('#closeOutcome').selectOption('Sin respuesta');
+      await student.getByLabel('Actuaciones y seguimiento').fill('Actuación registrada.');
+      await student.locator('#confirmIncoming').click();
+      // Replay the exact submission in parallel and verify only one is stored.
+      await student.evaluate(()=>{
+        const original=window.fetch;
+        window.fetch=(url,options)=>{
+          if(url!=='/submit-console')return original(url,options);
+          return Promise.all([original(url,options),original(url,options)]).then(results=>{
+            if(results.filter(result=>result.status===409).length!==1)throw Error('La entrega duplicada no se rechazó');
+            return results.find(result=>result.ok);
+          });
+        };
+      });
+      await student.getByRole('button',{name:'Entregar ejercicio',exact:true}).click();
+      await student.getByText('Entregado',{exact:true}).waitFor();
+    }
+    await Promise.all([submit(first),submit(second)]);
+    await teacher.getByRole('link',{name:'Actualizar estado'}).click();
+    assert.equal(await teacher.getByText('Entregada',{exact:true}).count(),2);
+    for(const [name,comment] of [['Alumno Uno','Comentario privado uno'],['Alumno Dos','Comentario privado dos']]){
+      await teacher.locator('summary').filter({hasText:name}).click();
+      await teacher.getByLabel('Comentario docente').fill(comment);
+      await teacher.getByRole('button',{name:'Guardar revisión'}).click();
+    }
+    await Promise.all([first.reload(),second.reload()]);
+    await first.getByText('Comentario privado uno',{exact:true}).waitFor();
+    await second.getByText('Comentario privado dos',{exact:true}).waitFor();
+    assert.equal(await first.getByText('Comentario privado dos',{exact:true}).count(),0);
+    assert.equal(await second.getByText('Comentario privado uno',{exact:true}).count(),0);
+    await teacher.getByRole('button',{name:'Cerrar aula',exact:true}).click();
+    await teacher.getByRole('button',{name:'Abrir aula en la red local'}).waitFor();
+  } finally {
+    await app?.close();
+    rmSync(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200});
+  }
+});

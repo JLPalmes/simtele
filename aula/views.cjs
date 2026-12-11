@@ -12,6 +12,7 @@ function page(title, body) {
     +'main{max-width:48rem;margin:2rem auto;padding:0 1rem}form,article{background:white;border:1px solid #becbd6;border-radius:.5rem;padding:1rem;margin:1rem 0}'
     +'label{display:block;margin:.75rem 0}input,select,textarea,button{box-sizing:border-box;font:inherit;padding:.45rem;max-width:100%}textarea{width:100%;min-height:6rem}'
     +'summary{cursor:pointer;padding:.55rem;overflow-wrap:anywhere}details{border-bottom:1px solid #becbd6}details[open] summary{font-weight:600}'
+    +'table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:.45rem;border-bottom:1px solid #becbd6}form.inline{background:transparent;border:0;margin:0;padding:0}'
     +'nav{display:flex;flex-wrap:wrap;gap:.75rem;margin:.75rem 0}nav [aria-current]{font-weight:700;color:#142536}'
     +'button{cursor:pointer;background:#15476e;color:white;border:1px solid #15476e;border-radius:.25rem}pre{white-space:pre-wrap;font:inherit}</style>'
     +'<main><h1>'+esc(title)+'</h1>'+body+'<p>SIMTELE · Juan Luis Palmés Martín</p></main></html>';
@@ -24,12 +25,37 @@ function options(values) {
 }
 function logout(session) {
   return '<form method="post" action="/logout">'+input('csrf',session.csrf)
-    +'<p>Sesión: '+esc(session.alias)+'</p><button>Cerrar sesión</button></form>';
+    +'<p>Sesión: '+esc(session.studentLabel||session.alias)+'</p><button>Cerrar sesión</button></form>';
 }
 function loginPage(error='') {
   return page('Acceso a SIMTELE Aula',(error?'<p role="alert">'+esc(error)+'</p>':'')
     +'<form method="post" action="/login"><label>Alias <input name="alias" autocomplete="username" required></label>'
     +'<label>Clave <input name="password" type="password" autocomplete="current-password" required></label><button>Entrar</button></form>');
+}
+function classroomLogin(error='') {
+  return page('Acceso del alumno', (error?'<p role="alert">'+esc(error)+'</p>':'')
+    +'<form method="post" action="/entrar-aula"><label>Código individual '
+    +'<input name="code" required maxlength="32" autocomplete="off"></label><button>Entrar</button></form>');
+}
+function classroomPanel(session, cases, assignments, classroom) {
+  const title='<h2>Modo aula</h2>';
+  if (!classroom.addresses.length) return title+'<form method="post" action="/open-classroom">'
+    +input('csrf',session.csrf)+'<button>Abrir aula en la red local</button></form>';
+  const entries=assignments.filter(item=>item.codeHash).slice().reverse();
+  return title+'<p>Abre esta dirección en los equipos del alumnado y entrega a cada alumno su código.</p><ul>'
+    +classroom.addresses.map(address=>'<li><strong>'+esc(address)+'</strong></li>').join('')+'</ul>'
+    +'<form method="post" action="/prepare-classroom">'+input('csrf',session.csrf)
+    +'<label>Caso para el aula <select name="scenario">'+options(cases.map(([id,item])=>[id,item.title]))+'</select></label>'
+    +'<label>Alumnos (un alias por línea) <textarea name="students" required maxlength="2440"></textarea></label>'
+    +'<button>Generar códigos</button></form>'
+    +(entries.length?'<h3>Accesos del alumnado</h3><p><a href="/">Actualizar estado</a></p><table>'
+      +'<thead><tr><th>Alumno</th><th>Caso</th><th>Estado</th><th>Código individual</th></tr></thead><tbody>'
+      +entries.map(item=>'<tr><td>'+esc(item.studentLabel)+'</td><td>'+esc(cases.find(([key])=>key===item.scenario)?.[1].title)+'</td><td>'
+        +(item.review?'Revisada':item.submission?'Entregada':item.enteredAt?'Ha entrado':'Por entrar')+'</td><td>'
+        +(classroom.codes.has(item.id)?'<code>'+esc(classroom.codes.get(item.id))+'</code>':
+          '<form class="inline" method="post" action="/replace-code">'+input('csrf',session.csrf)+input('id',item.id)
+          +'<button>Renovar código</button></form>')+'</td></tr>').join('')+'</tbody></table>':'')
+    +'<form method="post" action="/close-classroom">'+input('csrf',session.csrf)+'<button>Cerrar aula</button></form>';
 }
 function attemptsList(attempts, discloseOutcome) {
   if (!attempts?.length) return '';
@@ -66,7 +92,7 @@ function simultaneousDetail(submission) {
    +submission.alarms.map(alarm=>'<section><h4>'+esc(alarm.title)+'</h4>'
     +submissionDetail(alarm,{route:'Entrante'},[])+'</section>').join('');
 }
-function teacherPage(session, students, cases, assignments, desktop = false, query = new URLSearchParams()) {
+function teacherPage(session, students, cases, assignments, desktop = false, query = new URLSearchParams(), classroom = null) {
   const waiting = assignments.filter(item=>!item.submission).length;
   const reviewed = assignments.filter(item=>item.review).length;
   const pending = assignments.length - waiting - reviewed;
@@ -93,13 +119,13 @@ function teacherPage(session, students, cases, assignments, desktop = false, que
   const pagination = last===1 ? '' : '<nav aria-label="Páginas de entregas">'
     +(index>1?pageLink(index-1,'Anterior'):'')+'<span>Página '+index+' de '+last+'</span>'
     +(index<last?pageLink(index+1,'Siguiente'):'')+'</nav>';
-  return page(desktop?'SIMTELE Docente':'Puesto docente',accountControls+'<p><strong>'+pending+' por revisar</strong> · '+waiting+' sin entregar · '+reviewed+' revisadas</p><h2>Asignar ejercicio</h2>'
+  return page(desktop?'SIMTELE Docente':'Puesto docente',accountControls+(classroom?classroomPanel(session,availableCases,assignments,classroom):'')+'<p><strong>'+pending+' por revisar</strong> · '+waiting+' sin entregar · '+reviewed+' revisadas</p><h2>Asignar ejercicio</h2>'
     +'<form method="post" action="/assign">'+input('csrf',session.csrf)
     +studentField
     +'<label>Caso <select name="scenario">'+options(availableCases.map(([id,item])=>[id,item.title]))+'</select></label>'
     +'<button>'+(desktop?'Preparar alarma':'Asignar')+'</button></form><h2>Entregas</h2>'+filters
     +(listing.map(item=>{
-      const heading = esc(item.student+' · '+cases[item.scenario].title);
+      const heading = esc((item.studentLabel||item.student)+' · '+cases[item.scenario].title);
       if(!item.submission) return '<article><strong>'+heading+'</strong><p>Pendiente de entrega</p>'
         +(desktop&&item.console&&item.student==='alumno-a'?
           '<p><a target="_blank" rel="noopener" href="/demostracion?id='+esc(item.id)+'">Abrir consola del alumno</a></p>':'')+'</article>';
@@ -137,4 +163,4 @@ function studentPage(session, cases, assignments, choicesFor, priorities) {
        +'</article>';
     }).join('')||'<p>No tienes ejercicios asignados.</p>'));
 }
-module.exports = { loginPage, teacherPage, studentPage };
+module.exports = { classroomLogin, loginPage, teacherPage, studentPage };

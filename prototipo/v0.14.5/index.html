@@ -1639,9 +1639,46 @@ function statusSave(message,ok=true){
  const e=$('#saveStatus');if(!e)return;
  e.textContent=message;e.className='badge '+(ok?'success':'warn');
 }
+let draftRevision=aulaExercise?.draft?.revision||0;
+let pendingDraft=null;
+let savingDraft=false;
+let draftConflict=false;
+async function syncDraft(){
+ if(savingDraft||!pendingDraft||draftConflict)return;
+ savingDraft=true;
+ const draft=pendingDraft;
+ try{
+  const body=new URLSearchParams({id:aulaExercise.id,csrf:aulaExercise.csrf,draft:JSON.stringify(draft)});
+  const response=await fetch('/save-draft',{method:'POST',body,keepalive:body.toString().length<60000});
+  if(response.status===409){
+   draftConflict=true;
+   statusSave('Hay otro borrador en el aula. Abre otra vez el ejercicio para recuperarlo.',false);
+   return;
+  }
+  if(!response.ok)throw new Error('No se guardó el borrador');
+  if(pendingDraft===draft)pendingDraft=null;
+  statusSave('Guardado en el aula');
+ }catch{
+  statusSave('Sin conexión con el aula. El borrador sigue en este navegador.',false);
+  return;
+ }finally{savingDraft=false}
+ if(pendingDraft)syncDraft();
+}
 function saveSnapshot(){
- try{window.localStorage.setItem(sessionKey(),JSON.stringify(snapshot()));lastSaveProblem=null;statusSave('Guardado en navegador');return true}
- catch(e){lastSaveProblem=e;statusSave('Guardado local no disponible',false);return false}
+ try{
+  const state=snapshot();
+  if(aulaExercise?.classroom){
+   const draft={format:'simtele-prototipo',revision:++draftRevision,state};
+   window.localStorage.setItem(sessionKey(),JSON.stringify(draft));
+   pendingDraft=draft;
+   statusSave('Guardando en el aula…');
+   syncDraft();
+  }else{
+   window.localStorage.setItem(sessionKey(),JSON.stringify(state));
+   statusSave('Guardado en navegador');
+  }
+  lastSaveProblem=null;return true;
+ }catch(e){lastSaveProblem=e;statusSave('Guardado local no disponible',false);return false}
 }
 function applyState(d){
  if(!validState(d))throw new Error('El archivo no contiene una copia compatible de SIMTELE 0.3, 0.4, 0.5 0.6, 0.7, 0.8, 0.9, 0.10, 0.11 o 0.12.');
@@ -1668,9 +1705,23 @@ function applyState(d){
 function loadSaved(){
  try{const legacy=()=>window.localStorage.getItem(LEGACY_KEY_0121)||window.localStorage.getItem(LEGACY_KEY_012)||window.localStorage.getItem(LEGACY_KEY_011)||window.localStorage.getItem(LEGACY_KEY_010)||window.localStorage.getItem(LEGACY_KEY_09)||window.localStorage.getItem(LEGACY_KEY_08)||window.localStorage.getItem(LEGACY_KEY_07)||window.localStorage.getItem(LEGACY_KEY_06)||window.localStorage.getItem(LEGACY_KEY_05)||window.localStorage.getItem(LEGACY_KEY)||window.localStorage.getItem(LEGACY_KEY_03);
  const raw=window.localStorage.getItem(sessionKey())||(!aulaExercise&&currentSession===DEFAULT_SESSION?legacy():null);
- if(!raw){statusSave('Sin cambios guardados');return false}
- const parsed=JSON.parse(raw);if(!validState(parsed))throw new Error('Formato incompatible');
- applyState(parsed);saveSnapshot();statusSave('Sesión recuperada');return true
+ const local=raw?JSON.parse(raw):null;
+ if(aulaExercise?.classroom){
+  const remote=aulaExercise.draft;
+  const draft=(local?.revision||0)>(remote?.revision||0)?local:remote;
+  if(!draft){statusSave('Sin cambios guardados');return false}
+  if(!validState(draft.state))throw new Error('Formato incompatible');
+  draftRevision=draft.revision;
+  applyState(draft.state);
+  if(draft===local){
+   pendingDraft=draft;
+   syncDraft();
+  }else statusSave('Borrador recuperado del aula');
+  return true;
+ }
+ if(!local){statusSave('Sin cambios guardados');return false}
+ if(!validState(local))throw new Error('Formato incompatible');
+ applyState(local);saveSnapshot();statusSave('Sesión recuperada');return true
  }catch(e){statusSave('No se pudo recuperar el guardado',false);return false}
 }
 function exportState(){
@@ -1708,7 +1759,8 @@ $('#saveNow').onclick=saveSnapshot;
 $('#exportBackup').onclick=exportState;
 $('#importBackup').onclick=()=>$('#importFile').click();
 $('#importFile').onchange=e=>{const file=e.target.files?.[0];e.target.value='';importState(file)};
-window.addEventListener('pagehide',saveSnapshot);
+window.addEventListener('pagehide',()=>{if(!aulaExercise?.classroom)saveSnapshot();else syncDraft()});
+window.addEventListener('online',()=>{if(aulaExercise?.classroom)syncDraft()});
 const factoryReset=resetState;
 resetState=function(){
  people.splice(0,people.length,...clone(INITIAL_PEOPLE));

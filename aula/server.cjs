@@ -1,10 +1,11 @@
 'use strict';
 
 const http = require('node:http');
-const { randomBytes, scryptSync, timingSafeEqual } = require('node:crypto');
+const { createHash, randomBytes, scryptSync, timingSafeEqual } = require('node:crypto');
 const { join } = require('node:path');
+const { networkInterfaces } = require('node:os');
 const { readFileSync, writeFileSync, renameSync } = require('node:fs');
-const { loginPage, teacherPage, studentPage } = require('./views.cjs');
+const { classroomLogin, loginPage, teacherPage, studentPage } = require('./views.cjs');
 
 const cases = require('./cases.json');
 const callResults = ['Comunicación realizada', 'Sin respuesta', 'Atiende un tercero', 'Comunica', 'Rechazo de comunicación', 'Fallo técnico'];
@@ -37,6 +38,9 @@ function consoleResult(data, scenario) {
     trace: trace.map(({event, details}) => ({event, details})) };
 }
 
+const classroomPaths = new Set(['/', '/entrar-aula', '/logout', '/console', '/save-draft', '/submit-console']);
+const privateAddress = address => /^(?:10\.|172\.(?:1[6-9]|2[0-9]|3[01])\.|192\.168\.)/.test(address || '');
+const hashCode = code => createHash('sha256').update(code).digest('hex');
 const sessionLifetime = 8 * 60 * 60 * 1000;
 
 function start({ config, statePath, secureCookie = false, desktop = false }) {
@@ -53,6 +57,40 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
   }
   const sessions = new Map();
   let assignments;
+  let classroomServer;
+  let openingClassroom;
+  const displayedCodes = new Map();
+
+  function classroomAddresses() {
+    return Object.values(networkInterfaces()).flat().filter(item =>
+      item.family === 'IPv4' && !item.internal && privateAddress(item.address)).map(({address})=>address);
+  }
+
+  async function openClassroom() {
+    if (classroomServer?.listening) return;
+    if (!classroomAddresses().length) throw new Error('No hay una dirección de red local disponible.');
+    if (!openingClassroom) {
+      const listener = http.createServer((request, response)=>handle(request,response,true));
+      openingClassroom = new Promise((resolve,reject)=>{
+        listener.once('error',reject);
+        listener.listen(0,'0.0.0.0',()=>{
+          listener.removeListener('error',reject);
+          listener.on('error',err=>console.error(err.message));
+          classroomServer=listener;
+          resolve();
+        });
+      }).finally(()=>{openingClassroom=null;});
+    }
+    await openingClassroom;
+  }
+
+  function classroomView() {
+    return {
+      addresses: classroomServer?.listening ? classroomAddresses().map(address=>
+        'http://'+address+':'+classroomServer.address().port) : [],
+      codes: displayedCodes
+    };
+  }
   try {
     assignments = JSON.parse(readFileSync(statePath, 'utf8'));
     if (!Array.isArray(assignments)) throw new Error('El registro de entregas debe ser una lista.');
@@ -90,7 +128,7 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
     return 'simtele=' + id + '; HttpOnly; SameSite=Strict; Path=/; Max-Age=' + seconds + (secureCookie ? '; Secure' : '');
   }
 
-  return http.createServer(async (request, response) => {
+  async function handle(request, response, network = false) {
     try {
       const token = request.headers.cookie?.match(/(?:^|;\s*)simtele=([a-f0-9]{64})(?:;|$)/)?.[1];
       const now = Date.now();
@@ -98,11 +136,19 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
       const session = sessions.get(token);
       const url = new URL(request.url, 'http://localhost');
       const path = url.pathname;
+      if (network && (!privateAddress(request.socket.remoteAddress) ||
+          request.headers.host !== request.socket.localAddress+':'+request.socket.localPort ||
+          !classroomPaths.has(path) || (session && !session.classroom))) {
+        return page(response, 404, '<h1>Página no disponible</h1>');
+      }
+      if (!network && desktop && request.headers.host !== '127.0.0.1:'+request.socket.localPort) {
+        return page(response, 404, '<h1>Página no disponible</h1>');
+      }
       if (request.method === 'GET' && path === '/') {
-        if (!session) return page(response, 200, loginPage());
+        if (!session) return page(response, 200, network?classroomLogin():loginPage());
         if (session.role === 'docente') {
           const students = [...accounts].filter(([, account]) => account.role === 'alumno').map(([alias]) => alias);
-          return page(response, 200, teacherPage(session, students, cases, assignments.filter(item => item.teacher === session.alias), desktop, url.searchParams));
+          return page(response, 200, teacherPage(session, students, cases, assignments.filter(item => item.teacher === session.alias), desktop, url.searchParams, desktop?classroomView():null));
         }
         return page(response, 200, studentPage(session, cases, assignments.filter(item => item.student === session.alias), choicesFor, priorities));
       }
@@ -118,6 +164,7 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
         });
         const alarms = exerciseAlarms(scenario);
         const data = JSON.stringify({ id, csrf: session.csrf, title: scenario.title,
+          ...(assignment.codeHash ? { classroom: true, draft: assignment.draft } : {}),
           ...(alarms.length ? { alarms: alarms.map(alarm) } : alarm(scenario)) })
           .replace(/</g, '\\u003c');
         const markup = readFileSync(join(__dirname, '../prototipo/v0.14.5/index.html'), 'utf8');
@@ -132,10 +179,24 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
       const chunks = [];
       for await (const chunk of request) {
         size += chunk.length;
-        if (size > (path === '/submit-console' ? 200000 : 16000)) return page(response, 413, '<h1>Formulario demasiado largo</h1>');
+        if (size > (path === '/save-draft' ? 600000 : path === '/submit-console' ? 200000 : 16000)) return page(response, 413, '<h1>Formulario demasiado largo</h1>');
         chunks.push(chunk);
       }
       const form = new URLSearchParams(Buffer.concat(chunks).toString('utf8'));
+      if (network && path === '/entrar-aula') {
+        const code = (form.get('code') || '').toUpperCase().replace(/[-\s]/g,'');
+        const digest = /^[0-9A-F]{20}$/.test(code) ? hashCode(code) : '';
+        const assignment = digest && assignments.find(item=>item.codeHash===digest);
+        if (!assignment) return page(response, 401, classroomLogin('Código de alumno no válido.'));
+        if (!assignment.enteredAt) {
+          store(assignments.map(item=>item===assignment ? {...item,enteredAt:new Date().toISOString()} : item));
+        }
+        if (token) sessions.delete(token);
+        const id=randomBytes(32).toString('hex');
+        sessions.set(id,{alias:assignment.student,role:'alumno',studentLabel:assignment.studentLabel,expires:now+sessionLifetime,
+          csrf:randomBytes(32).toString('hex'),classroom:true});
+        return redirect(response,sessionCookie(id,sessionLifetime/1000));
+      }
       if (path === '/login') {
         const alias = form.get('alias');
         const password = form.get('password') || '';
@@ -154,6 +215,59 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
       if (path === '/logout') {
         sessions.delete(token);
         return redirect(response, sessionCookie('', 0));
+      }
+      if (desktop && session.role==='docente' && path==='/open-classroom') {
+        try { await openClassroom(); }
+        catch { return page(response, 503, '<h1>No se pudo abrir el aula en la red local</h1><a href="/">Volver</a>'); }
+        return redirect(response);
+      }
+      if (desktop && session.role==='docente' && path==='/close-classroom') {
+        classroomServer?.close();
+        classroomServer?.closeAllConnections();
+        classroomServer=null;
+        for (const [id,entry] of sessions) if(entry.classroom)sessions.delete(id);
+        return redirect(response);
+      }
+      if (desktop && session.role==='docente' && path==='/prepare-classroom') {
+        const scenario=form.get('scenario');
+        const names=(form.get('students')||'').split(/\r?\n/).map(name=>name.trim()).filter(Boolean);
+        if (!classroomServer?.listening || !Object.hasOwn(cases,scenario) || cases[scenario].route!=='Entrante' ||
+            !names.length || names.length>40 || names.some(name=>name.length>60) ||
+            new Set(names.map(name=>name.toLocaleLowerCase('es'))).size!==names.length) {
+          return page(response, 400, '<h1>Indica entre 1 y 40 nombres distintos, uno por línea</h1><a href="/">Volver</a>');
+        }
+        const entries=names.map(studentLabel=>{
+          const id=randomBytes(16).toString('hex');
+          const code=randomBytes(10).toString('hex').toUpperCase();
+          return {code,assignment:{id, student:'aula-'+id, studentLabel, scenario, console:true,
+            codeHash:hashCode(code), teacher:session.alias, assignedAt:new Date().toISOString()}};
+        });
+        store([...assignments,...entries.map(({assignment})=>assignment)]);
+        for (const {code,assignment} of entries) displayedCodes.set(assignment.id,code.match(/.{4}/g).join('-'));
+        return redirect(response);
+      }
+      if (desktop && session.role==='docente' && path==='/replace-code') {
+        const assignment=assignments.find(item=>item.id===form.get('id')&&item.teacher===session.alias&&item.codeHash);
+        if (!assignment) return page(response,404,'<h1>Ejercicio no disponible</h1>');
+        const code=randomBytes(10).toString('hex').toUpperCase();
+        store(assignments.map(item=>item===assignment?{...item,codeHash:hashCode(code)}:item));
+        for (const [id,entry] of sessions) if(entry.alias===assignment.student)sessions.delete(id);
+        displayedCodes.set(assignment.id,code.match(/.{4}/g).join('-'));
+        return redirect(response);
+      }
+      if (network && session.classroom && path==='/save-draft') {
+        const assignment=assignments.find(item=>item.id===form.get('id')&&item.student===session.alias);
+        if (!assignment?.console || assignment.submission) return page(response,409,'<h1>Ejercicio no disponible</h1>');
+        let draft;
+        try { draft=JSON.parse(form.get('draft')); } catch { /* Invalid drafts are rejected below. */ }
+        if (draft?.format!=='simtele-prototipo' || !Number.isSafeInteger(draft.revision) || draft.revision<1 ||
+            !Array.isArray(draft.state?.calls) || !Array.isArray(draft.state?.incomingAudit)) {
+          return page(response,400,'<h1>Borrador inválido</h1>');
+        }
+        if (draft.revision <= (assignment.draft?.revision||0)) return page(response,409,'<h1>Hay un borrador más reciente</h1>');
+        store(assignments.map(item=>item===assignment?{...item,draft}:item));
+        response.writeHead(204,{'Cache-Control':'no-store'});
+        return response.end();
       }
       if (path === '/assign' && session.role === 'docente') {
         const student = form.get('student'), scenario = form.get('scenario');
@@ -199,7 +313,9 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
         } catch { /* Invalid exercise data is handled below. */ }
         if (!submission) return page(response, 400, '<h1>Completa la valoración y el cierre de cada alarma</h1>');
         submission.submittedAt = new Date().toISOString();
-        store(assignments.map(item => item.id === assignment.id ? { ...assignment, submission } : item));
+        const completed={...assignment,submission};
+        delete completed.draft;
+        store(assignments.map(item => item.id === assignment.id ? completed : item));
         return redirect(response);
       }
       if ((path === '/attempt' || path === '/submit') && session.role === 'alumno') {
@@ -245,7 +361,11 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
       if (!response.headersSent) page(response, 500, '<h1>No se pudo completar la operación</h1>');
       else response.end();
     }
-  });
+  }
+
+  const server=http.createServer((request,response)=>handle(request,response));
+  server.on('close',()=>{classroomServer?.close();classroomServer?.closeAllConnections();});
+  return server;
 }
 
 if (require.main === module) {
