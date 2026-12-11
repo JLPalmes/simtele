@@ -120,7 +120,7 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
         if (!timingSafeEqual(candidate, expected) || !account) return page(response, 401, loginPage('Credenciales incorrectas.'));
         if (token) sessions.delete(token);
         const id = randomBytes(32).toString('hex');
-        sessions.set(id, { alias, role: account.role, expires: now + sessionLifetime, csrf: randomBytes(32).toString('hex') });
+        sessions.set(id, { alias, role: account.role, expires: desktop ? Infinity : now + sessionLifetime, csrf: randomBytes(32).toString('hex') });
         return redirect(response, sessionCookie(id, sessionLifetime / 1000));
       }
       if (!session) return page(response, 401, loginPage('Inicia sesión.'));

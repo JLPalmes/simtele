@@ -33,3 +33,29 @@ jobs:
           name: SIMTELE-Docente-Windows-x64
           path: dist/SIMTELE-Docente-*-Windows-x64.exe
           if-no-files-found: error
+  windows-11:
+    needs: validar
+    runs-on: windows-11-arm
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@v4
+        with:
+          name: SIMTELE-Docente-Windows-x64
+          path: dist
+      - name: Instalar y verificar en Windows 11
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem dist/SIMTELE-Docente-*-Windows-x64.exe
+          $process = Start-Process -FilePath $installer.FullName -ArgumentList '/S' -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Instalación fallida: $($process.ExitCode)" }
+          $shortcut = Join-Path ([Environment]::GetFolderPath('Desktop')) 'SIMTELE Docente.lnk'
+          if (!(Test-Path $shortcut)) { throw 'Falta el acceso directo de SIMTELE Docente' }
+          $target = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut).TargetPath
+          if (!(Test-Path $target)) { throw 'El acceso directo no apunta a la aplicación instalada' }
+          "SIMTELE_TEST_EXE=$target" >> $env:GITHUB_ENV
+      - run: node --test escritorio/instalacion.test.cjs

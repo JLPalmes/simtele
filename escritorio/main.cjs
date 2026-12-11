@@ -57,13 +57,15 @@ async function createWindow(alias, path) {
 let openingStudent = false;
 async function openStudent(id) {
   if (!/^[a-f0-9]{32}$/.test(id) || openingStudent) return;
-  if (studentWindow && !studentWindow.isDestroyed()) {
-    studentWindow.focus();
-    return;
-  }
+  const path = '/console?id=' + id;
   openingStudent = true;
   try {
-    studentWindow = await createWindow('alumno-a', '/console?id=' + id);
+    if (studentWindow && !studentWindow.isDestroyed()) {
+      if (studentWindow.webContents.getURL() !== origin + path) await studentWindow.loadURL(origin + path);
+      studentWindow.focus();
+      return;
+    }
+    studentWindow = await createWindow('alumno-a', path);
     studentWindow.webContents.on('did-navigate', (_event, url) => {
       if (url === origin + '/' && teacherWindow && !teacherWindow.isDestroyed()) teacherWindow.reload();
     });
