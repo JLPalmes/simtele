@@ -22,7 +22,7 @@ test('instalación, alarma en la consola, entrega, revisión y persistencia', { 
     assert.equal(await teacher.locator('select[name="scenario"]').count(),1);
     assert.equal(await teacher.getByRole('button',{name:'Abrir aula en la red local'}).count(),0);
     await teacher.getByLabel('Caso').selectOption('ESC-8-03');
-    await teacher.getByRole('button', { name: 'Preparar alarma' }).click();
+    await teacher.getByRole('button', { name: 'Preparar ejercicio' }).click();
     const alarmLink = teacher.getByRole('link', { name: 'Abrir consola del alumno' });
     await alarmLink.waitFor();
     const [student] = await Promise.all([app.waitForEvent('window', { timeout: 15000 }), alarmLink.click({ noWaitAfter: true })]);
@@ -63,7 +63,7 @@ test('instalación, alarma en la consola, entrega, revisión y persistencia', { 
     await teacher.locator('summary').click();
     await teacher.getByText('Revisión de práctica guardada.', { exact: true }).waitFor();
     await teacher.getByLabel('Caso').selectOption('ESC-8-03');
-    await teacher.getByRole('button', { name: 'Preparar alarma' }).click();
+    await teacher.getByRole('button', { name: 'Preparar ejercicio' }).click();
     await alarmLink.click({ noWaitAfter: true });
     await student.getByRole('button', { name: 'Atender alarma', exact: true }).click();
     await student.locator('#finishCall').click();
@@ -105,7 +105,7 @@ test('instalación, alarma en la consola, entrega, revisión y persistencia', { 
       ['ESC-SIM-02', ['Humo en el rellano', 'Pulsación accidental durante el aseo'], ['Crítica', 'Baja'], ['Seguridad', 'Accidental']]
     ]) {
       await reopened.getByLabel('Caso').selectOption(scenario);
-      await reopened.getByRole('button', { name: 'Preparar alarma' }).click();
+      await reopened.getByRole('button', { name: 'Preparar ejercicio' }).click();
       const link = reopened.getByRole('link', { name: 'Abrir consola del alumno' });
       const [pair] = await Promise.all([
         app.waitForEvent('window', { timeout: 15000 }),
@@ -300,7 +300,7 @@ test('banco completo y recorridos de agenda, saliente y expediente en los dos mo
     assert.equal(await individual.locator('option').count(),102);
     for(const exercise of exercises){
       await individual.selectOption(exercise.id);
-      await teacher.getByRole('button',{name:'Preparar alarma'}).click();
+      await teacher.getByRole('button',{name:'Preparar ejercicio'}).click();
       const [student]=await Promise.all([
         app.waitForEvent('window'),
         teacher.getByRole('link',{name:'Abrir ejercicio del alumno',exact:true}).click({noWaitAfter:true})

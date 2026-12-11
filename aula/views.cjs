@@ -113,7 +113,7 @@ function teacherPage(session, students, cases, assignments, desktop = false, que
   const assignExercise = (individual?'<h2>Prueba individual</h2>':'')+'<h3>Asignar ejercicio</h3>'
     +'<form method="post" action="/assign">'+input('csrf',session.csrf)+studentField
     +'<label>Caso <select name="scenario">'+exerciseOptions(availableCases)+'</select></label>'
-    +'<button>'+(desktop?'Preparar alarma':'Asignar')+'</button></form>';
+    +'<button>'+(desktop?'Preparar ejercicio':'Asignar')+'</button></form>';
   const practice = desktop&&!individual&&classroom ? classroomPanel(session,availableCases,assignments,classroom) : assignExercise;
   const states = [
     ['todas', 'Todas', assignments.length], ['pendientes', 'Por revisar', pending],
