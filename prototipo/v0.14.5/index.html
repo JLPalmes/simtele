@@ -72,6 +72,7 @@ const templates=[
 ['SIM-1003','Seguimiento semanal','17/12/2026 10:00','0 m','Media','TAD','Repetición semanal','Pendiente'],
 ['SIM-1001','Llamada de cortesía','18/12/2026 17:00','0 m','Baja','Social','Conversación programada','Pendiente']];
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const aulaExercise=$('#aulaExercise') ? JSON.parse($('#aulaExercise').textContent) : null;
 const clean=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let agendas,calls,active,person,selected,tab,events,z=10,dialogOpen=false,previousFocus=null;
 let resetState=()=>{agendas=templates.map((t,i)=>({id:i+1,person:t[0],type:t[1],date:t[2],delay:t[3],priority:t[4],typology:t[5],description:t[6],state:t[7],attempts:0}));calls=[{id:1,person:'SIM-1001',type:'Alarma personal · posible caída',priority:'Alta',direction:'Entrante',status:'Pendiente'}];active=null;person='SIM-1001';selected=1;tab='Resumen';events=[];};
@@ -428,7 +429,7 @@ function followDialog(){
  const id=active?active.person:person;
  if(!id)return;
  modal('<h2>Crear seguimiento</h2><div class="grid2">'+fieldInput('followDate','Fecha y hora (dd/mm/aaaa hh:mm)','11/12/2026 12:00')+fieldInput('followReason','Motivo','Seguimiento de intervención')+'</div><label>Descripción<textarea id="followDesc"></textarea></label><div id="validation" role="alert" style="color:#982626"></div><div class="actions"><button id="saveFollow" class="primary">Crear agenda de seguimiento</button><button id="dialogCancel">Cancelar</button></div>',()=>{
- $('#dialogCancel').onclick=closeModal;$('#saveFollow').onclick=()=>{const desc=$('#followDesc').value.trim(),date=$('#followDate').value.trim(),why=$('#followReason').value.trim();if(!desc||!why||!/^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/.test(date)){$('#validation').textContent='Complete motivo, descripción y fecha en el formato indicado.';return}const a={id:++agendaNext,person:id,type:why,date,delay:'0 m',priority:'Media',typology:'TAD',description:desc,state:'Pendiente',attempts:0,repeat:'Puntual'};agendas.push(a);followUps.push({callId:active?.id||null,agendaId:a.id,person:id});selected=a.id;log('Seguimiento programado: agenda '+a.id+' · '+id);closeModal();renderAgenda();renderRecord();raise('agenda')}
+ $('#dialogCancel').onclick=closeModal;$('#saveFollow').onclick=()=>{const desc=$('#followDesc').value.trim(),date=$('#followDate').value.trim(),why=$('#followReason').value.trim();if(!desc||!why||!/^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/.test(date)){$('#validation').textContent='Complete motivo, descripción y fecha en el formato indicado.';return}const a={id:++agendaNext,person:id,type:why,date,delay:'0 m',priority:'Media',typology:'TAD',description:desc,state:'Pendiente',attempts:0,repeat:'Puntual'};agendas.push(a);followUps.push({callId:active?.id||null,agendaId:a.id,person:id});selected=a.id;if(active?.direction==='Entrante')auditIncoming(active,'Seguimiento programado',why+' · '+date+' · '+desc);log('Seguimiento programado: agenda '+a.id+' · '+id);closeModal();renderAgenda();renderRecord();raise('agenda')}
  });
 }
 /* END EXTENSION 0.2 */
@@ -598,6 +599,33 @@ const PROTOCOL_STEPS={
  P19:['Comprobar resolución real de incidencia','Registrar seguimiento independiente','Documentar cierre'],
  P20:['Comprobar legitimidad del interlocutor','Limitar datos compartidos','Registrar trazabilidad']
 };
+async function submitAulaExercise(){
+ const call=calls.find(item=>item.id===1);
+ const status=$('#aulaStatus');
+ if(!call?.assessment||!call.closing||call.closing.incomplete){
+  status.textContent='Registra la valoración y completa el cierre documental antes de entregar.';
+  return;
+ }
+ const button=$('#submitToAula');
+ button.disabled=true;
+ status.textContent='Enviando entrega…';
+ const trace=incomingAudit.filter(item=>item.callId===call.id).map(({event,details})=>({event,details}));
+ const body=new URLSearchParams({id:aulaExercise.id,csrf:aulaExercise.csrf,result:call.assessment.category,
+  priority:call.assessment.priority,note:call.assessment.notes,trace:JSON.stringify(trace)});
+ try{
+  const response=await fetch('/submit-console',{method:'POST',body});
+  if(response.ok&&response.redirected){
+   window.location.assign('/');
+   return;
+  }
+  status.textContent=response.status===409?'El ejercicio ya está entregado. Vuelve a Aula.':
+   response.status===401||response.status===403?'Vuelve a Aula e inicia sesión para entregar.':
+   'No se pudo entregar. Comprueba los campos y la extensión del registro.';
+ }catch{
+  status.textContent='No hay conexión con Aula. Puedes volver a intentar la entrega.';
+ }
+ button.disabled=false;
+}
 function auditIncoming(c,event,details){
  incomingAudit.push({id:incomingAudit.length+1,callId:c.id,person:c.person,event,details,realTime:new Date().toISOString(),simTime:simClock,operator:currentSession.alias});
  saveSnapshot();
@@ -1458,7 +1486,7 @@ function loadSessionDirectory(){
  }catch(e){statusSave('No se pudo recuperar el selector de sesiones',false);}
 }
 function sessionKey(session=currentSession){
- return STORAGE_KEY+'-'+session.id;
+ return aulaExercise ? STORAGE_KEY+'-aula-'+aulaExercise.id : STORAGE_KEY+'-'+session.id;
 }
 function saveSessionDirectory(profiles,active){
  window.localStorage.setItem(SESSION_DIRECTORY,JSON.stringify({profiles:profiles.slice(1),active:active.id}));
@@ -1572,7 +1600,7 @@ function applyState(d){
 }
 function loadSaved(){
  try{const legacy=()=>window.localStorage.getItem(LEGACY_KEY_0121)||window.localStorage.getItem(LEGACY_KEY_012)||window.localStorage.getItem(LEGACY_KEY_011)||window.localStorage.getItem(LEGACY_KEY_010)||window.localStorage.getItem(LEGACY_KEY_09)||window.localStorage.getItem(LEGACY_KEY_08)||window.localStorage.getItem(LEGACY_KEY_07)||window.localStorage.getItem(LEGACY_KEY_06)||window.localStorage.getItem(LEGACY_KEY_05)||window.localStorage.getItem(LEGACY_KEY)||window.localStorage.getItem(LEGACY_KEY_03);
- const raw=window.localStorage.getItem(sessionKey())||(currentSession===DEFAULT_SESSION?legacy():null);
+ const raw=window.localStorage.getItem(sessionKey())||(!aulaExercise&&currentSession===DEFAULT_SESSION?legacy():null);
  if(!raw){statusSave('Sin cambios guardados');return false}
  const parsed=JSON.parse(raw);if(!validState(parsed))throw new Error('Formato incompatible');
  applyState(parsed);saveSnapshot();statusSave('Sesión recuperada');return true
@@ -1622,12 +1650,31 @@ resetState=function(){
  rubric=clone(initialRubric);
  reviews=[];
 };
-loadSessionDirectory();
+if(!aulaExercise)loadSessionDirectory();
 $('#localSessions').onclick=sessionPicker;
 updateSessionLabel();
-resetState();loadSaved();renderAll();layout();
+resetState();
+if(aulaExercise){
+ if(!loadSaved()){
+  agendas=[];
+  calls=[{id:1,person:'SIM-1001',type:aulaExercise.title,priority:'Media',direction:'Entrante',
+   status:'Pendiente',receivedAt:new Date().toISOString(),simulation:{message:aulaExercise.message}}];
+  incomingAudit=[];
+  auditIncoming(calls[0],'Recepción',aulaExercise.title);
+ }
+ for(const id of ['localSessions','exportBackup','importBackup','reset','simulate','scenarioBank','filePracticeBank']){
+  $('#'+id).remove();
+ }
+ const controls=document.createElement('div');
+ controls.className='callcard actions';
+ controls.innerHTML='<a href="/">Volver a Aula</a> <button id="submitToAula" class="primary">Entregar ejercicio</button> <span id="aulaStatus" role="status"></span>';
+ $('#workspace').before(controls);
+ $('#submitToAula').onclick=submitAulaExercise;
+}
+else loadSaved();
+renderAll();layout();
 /* RESTABLECER: guardar estado limpio después de confirmar el diálogo */
-$('#reset').onclick=()=>modal('<h2>Restaurar datos de demostración</h2><p>Se perderán los cambios de esta copia local (expedientes, contactos, agendas y registros).</p><p class="muted">Exporta una copia antes si deseas conservarlos.</p><div class="actions"><button id="confirmReset" class="danger">Restaurar datos iniciales</button><button id="dialogCancel">Cancelar</button></div>',()=>{
+if(!aulaExercise)$('#reset').onclick=()=>modal('<h2>Restaurar datos de demostración</h2><p>Se perderán los cambios de esta copia local (expedientes, contactos, agendas y registros).</p><p class="muted">Exporta una copia antes si deseas conservarlos.</p><div class="actions"><button id="confirmReset" class="danger">Restaurar datos iniciales</button><button id="dialogCancel">Cancelar</button></div>',()=>{
  $('#confirmReset').onclick=()=>{closeModal();resetState();$('#agendaSearch').value='';$('#agendaFilter').value='all';renderAll();layout();saveSnapshot()};
  $('#dialogCancel').onclick=closeModal;
 });

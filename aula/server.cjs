@@ -2,6 +2,7 @@
 
 const http = require('node:http');
 const { randomBytes, scryptSync, timingSafeEqual } = require('node:crypto');
+const { join } = require('node:path');
 const { readFileSync, writeFileSync, renameSync } = require('node:fs');
 const { loginPage, teacherPage, studentPage } = require('./views.cjs');
 
@@ -46,12 +47,12 @@ function start({ config, statePath, secureCookie = false }) {
     assignments = next;
   }
 
-  function page(response, status, markup) {
+  function page(response, status, markup, consoleMode = false) {
     response.writeHead(status, {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff',
-      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
+      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; " + (consoleMode ? "script-src 'unsafe-inline'; connect-src 'self'; " : "") + "form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
     });
     response.end(markup);
   }
@@ -84,6 +85,19 @@ function start({ config, statePath, secureCookie = false }) {
         }
         return page(response, 200, studentPage(session, cases, assignments.filter(item => item.student === session.alias), choicesFor, priorities));
       }
+      if (request.method === 'GET' && path === '/console') {
+        const id = new URL(request.url, 'http://localhost').searchParams.get('id');
+        const assignment = session?.role === 'alumno' && assignments.find(item => item.id === id && item.student === session.alias);
+        if (!assignment?.console || assignment.submission) {
+          return page(response, 404, '<h1>Ejercicio no disponible</h1><a href="/">Volver</a>');
+        }
+        const { title, responses } = cases[assignment.scenario];
+        const data = JSON.stringify({ id, csrf: session.csrf, title, message: responses[0][1] })
+          .replace(/</g, '\\u003c');
+        const markup = readFileSync(join(__dirname, '../prototipo/v0.14.5/index.html'), 'utf8');
+        return page(response, 200, markup.replace('<body>', () =>
+          '<body><script type="application/json" id="aulaExercise">' + data + '</script>'), true);
+      }
       if (request.method !== 'POST') return page(response, 404, '<h1>Página no disponible</h1>');
       if (!request.headers['content-type']?.startsWith('application/x-www-form-urlencoded')) {
         return page(response, 415, '<h1>Formato no admitido</h1>');
@@ -92,7 +106,7 @@ function start({ config, statePath, secureCookie = false }) {
       const chunks = [];
       for await (const chunk of request) {
         size += chunk.length;
-        if (size > 16000) return page(response, 413, '<h1>Formulario demasiado largo</h1>');
+        if (size > (path === '/submit-console' ? 200000 : 16000)) return page(response, 413, '<h1>Formulario demasiado largo</h1>');
         chunks.push(chunk);
       }
       const form = new URLSearchParams(Buffer.concat(chunks).toString('utf8'));
@@ -120,7 +134,7 @@ function start({ config, statePath, secureCookie = false }) {
         if (accounts.get(student)?.role !== 'alumno' || !Object.hasOwn(cases, scenario)) {
           return page(response, 400, '<h1>Alumno o caso desconocido</h1><a href="/">Volver</a>');
         }
-        store([...assignments, { id: randomBytes(16).toString('hex'), student, scenario, teacher: session.alias, assignedAt: new Date().toISOString() }]);
+        store([...assignments, { id: randomBytes(16).toString('hex'), student, scenario, console: cases[scenario].route === 'Entrante', teacher: session.alias, assignedAt: new Date().toISOString() }]);
         return redirect(response);
       }
       if (path === '/review' && session.role === 'docente') {
@@ -135,10 +149,35 @@ function start({ config, statePath, secureCookie = false }) {
         store(assignments.map(item => item.id === assignment.id ? { ...assignment, review } : item));
         return redirect(response);
       }
+      if (path === '/submit-console' && session.role === 'alumno') {
+        const assignment = assignments.find(item => item.id === form.get('id') && item.student === session.alias);
+        if (!assignment?.console) return page(response, 404, '<h1>Ejercicio no disponible</h1>');
+        if (assignment.submission) return page(response, 409, '<h1>Ejercicio ya entregado</h1>');
+        const result = form.get('result'), priority = form.get('priority');
+        const note = form.get('note')?.trim() || '';
+        let trace;
+        try { trace = JSON.parse(form.get('trace')); } catch { trace = null; }
+        if (!incomingCategories.includes(result) || !priorities.includes(priority) || !note || note.length > 2000 ||
+            !Array.isArray(trace) || trace.length > 100 ||
+            !trace.every(item => item && typeof item.event === 'string' && item.event.trim() && item.event.length <= 100 &&
+              typeof item.details === 'string' && item.details.length <= 4000) ||
+            !['Atención', 'Valoración', 'Cierre documental'].every(event => trace.some(item => item.event === event))) {
+          return page(response, 400, '<h1>Completa la valoración y el cierre documental de la alarma</h1>');
+        }
+        const scenario = cases[assignment.scenario];
+        const submission = {
+          result, priority, note, submittedAt: new Date().toISOString(),
+          expected: scenario.responses[0][0], expectedPriority: scenario.priority,
+          trace: trace.map(({event, details}) => ({event, details}))
+        };
+        store(assignments.map(item => item.id === assignment.id ? { ...assignment, submission } : item));
+        return redirect(response);
+      }
       if ((path === '/attempt' || path === '/submit') && session.role === 'alumno') {
         const assignment = assignments.find(item => item.id === form.get('id') && item.student === session.alias);
         if (!assignment) return page(response, 404, '<h1>Ejercicio no disponible</h1>');
         if (assignment.submission) return page(response, 409, '<h1>Ejercicio ya entregado</h1><a href="/">Volver</a>');
+        if (assignment.console) return page(response, 409, '<h1>Abre el ejercicio en la consola</h1><a href="/">Volver</a>');
         const scenario = cases[assignment.scenario];
         const attempts = assignment.attempts || [];
         if (form.get('attemptCount') !== String(attempts.length)) {

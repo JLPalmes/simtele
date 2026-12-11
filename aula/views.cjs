@@ -60,6 +60,8 @@ function teacherPage(session, students, cases, assignments) {
        +'<p>'+ (cases[item.scenario].route==='Expediente'?'Pauta docente':'Resultado del guion')+': '+esc(item.submission.expected)+'</p>'
        +(item.submission.priority?'<p>Prioridad registrada: '+esc(item.submission.priority)+' · Prioridad del guion: '+esc(item.submission.expectedPriority)+'</p>':'')
        +(item.submission.source?'<p>Procedencia: '+esc(item.submission.source)+'</p>':'')
+       +(item.submission.trace ? '<h4>Acciones registradas en la consola</h4><ol>'+item.submission.trace.map(action =>
+         '<li><strong>'+esc(action.event)+'</strong> · '+esc(action.details)+'</li>').join('')+'</ol>' : '')
        +attemptsList(item.attempts,true)+'<h4>Actuación documentada</h4><pre>'+esc(item.submission.note)+'</pre>'+reviewForm(session,item):'<p>Pendiente de entrega</p>')+'</article>').join('')
      ||'<p>Sin ejercicios asignados.</p>'));
 }
@@ -75,6 +77,7 @@ function studentPage(session, cases, assignments, choicesFor, priorities) {
        +attemptsList(item.attempts,false)
        +(item.submission?'<p><strong>Entregado</strong> · '+esc(item.submission.submittedAt)+'</p>'
          +(item.review?'<h4>Comentario docente</h4><pre>'+esc(item.review.feedback)+'</pre>':''):
+        item.console ? '<p><a href="/console?id='+esc(item.id)+'">Abrir en la consola</a></p>' :
         (count<(scenario.responses?.length||0)?'<form method="post" action="/attempt">'+hidden
           +'<button>'+(isIncoming?'Atender alarma':count?'Reintentar llamada':'Iniciar llamada simulada')+'</button></form>':'')
         +(count||isFile?'<form method="post" action="/submit">'+hidden

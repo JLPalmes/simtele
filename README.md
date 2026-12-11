@@ -69,7 +69,7 @@ SIMTELE es un simulador de un centro de atención de teleasistencia para Formaci
 
 ## SIMTELE Aula en desarrollo
 
-El [piloto de examen con puestos separados](docs/piloto-aula.md) asigna casos a un alumno y recibe entregas en el puesto docente. Se ejecuta como servicio de desarrollo desde el directorio `aula/` y aún requiere preparación y prueba de red para su uso en el centro.
+El [piloto de examen con puestos separados](docs/piloto-aula.md) asigna casos a un alumno y recibe entregas en el puesto docente. Las nuevas alarmas entrantes asignadas se abren en la consola 0.14.5. El alumno entrega tras valorar la alarma y cerrar su registro. El docente recibe la valoración y la secuencia de acciones de la consola. Se ejecuta como servicio de desarrollo desde el directorio `aula/` y aún requiere preparación y prueba de red para su uso en el centro.
 
 ## Documentación
 - [Especificación funcional](docs/especificacion-funcional.md)

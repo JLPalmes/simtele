@@ -75,24 +75,53 @@ test('puestos separados, permisos, entrega única y persistencia', async t => {
     assert.equal((await post('/assign',{csrf:teacher.csrf,student:'alumno-b',scenario},teacher.cookie)).status,303);
   }
   const assigned=await (await get(other.cookie)).text();
-  const ids=[...new Set([...assigned.matchAll(/name="id" value="([^"]+)"/g)].map(match=>match[1]))];
-  const [fileId,alarmId]=ids;
+  const fileId=assigned.match(/name="id" value="([^"]+)"/)[1];
+  const alarmId=assigned.match(/href="\/console\?id=([a-f0-9]+)"/)[1];
   const file={id:fileId,attemptCount:'0',csrf:other.csrf,note:'Solicito la validación correspondiente.'};
   assert.equal((await post('/submit',{...file,result:'Aplicar cambio',source:'Tercero ficticio'},other.cookie)).status,400);
   assert.equal((await post('/submit',{...file,result:'Elevar a supervisión'},other.cookie)).status,400);
   assert.equal((await post('/submit',{...file,result:'Elevar a supervisión',source:'Tercero ficticio'},other.cookie)).status,303);
-  assert.equal((await post('/attempt',{id:alarmId,attemptCount:'0',csrf:other.csrf},other.cookie)).status,303);
-  const alarm={id:alarmId,attemptCount:'1',csrf:other.csrf,result:'Sin respuesta',note:'Verifico avisos del terminal y registro el seguimiento.'};
-  assert.equal((await post('/submit',alarm,other.cookie)).status,400);
-  assert.equal((await post('/submit',{...alarm,priority:'Alta'},other.cookie)).status,303);
+  const openConsole=cookie=>fetch(url+'/console?id='+alarmId,{headers:{Cookie:cookie}});
+  assert.equal((await openConsole(student.cookie)).status,404);
+  assert.equal((await openConsole(teacher.cookie)).status,404);
+  const consoleResponse=await openConsole(other.cookie);
+  assert.equal(consoleResponse.status,200);
+  const consoleMarkup=await consoleResponse.text();
+  const exerciseData=JSON.parse(consoleMarkup.match(/id="aulaExercise">([^<]+)<\/script>/)[1]);
+  assert.equal(exerciseData.id,alarmId);
+  assert.equal(exerciseData.csrf,other.csrf);
+  assert.match(exerciseData.message,/no se oye una respuesta/);
+  assert.equal(Object.hasOwn(exerciseData,'priority'),false);
+  assert.equal((await post('/attempt',{id:alarmId,attemptCount:'0',csrf:other.csrf},other.cookie)).status,409);
+  const trace=[
+    {event:'Atención',details:'Llamada aceptada'},
+    {event:'Valoración',details:'Sin respuesta · Alta'},
+    {event:'Seguimiento programado',details:'Revisar el aviso <ficticio>'},
+    {event:'Cierre documental',details:'Sin respuesta'}
+  ];
+  const alarm={id:alarmId,csrf:other.csrf,result:'Sin respuesta',priority:'Alta',
+    note:'Verifico avisos del terminal y registro el seguimiento.',trace:JSON.stringify(trace)};
+  assert.equal((await post('/submit-console',{...alarm,csrf:student.csrf},student.cookie)).status,404);
+  assert.equal((await post('/submit-console',{...alarm,trace:'[]'},other.cookie)).status,400);
+  assert.equal((await post('/submit-console',{...alarm,priority:''},other.cookie)).status,400);
+  assert.equal((await post('/submit-console',alarm,other.cookie)).status,303);
+  assert.equal((await post('/submit-console',alarm,other.cookie)).status,409);
+  assert.equal((await openConsole(other.cookie)).status,404);
+  const savedAlarm=JSON.parse(readFileSync(statePath,'utf8')).find(item=>item.id===alarmId);
+  assert.deepEqual(savedAlarm.submission.trace,trace);
   const review=await (await get(teacher.cookie)).text();
   assert.match(review,/Procedencia: Tercero ficticio/);
   assert.match(review,/Prioridad registrada: Alta · Prioridad del guion: Alta/);
+  assert.match(review,/Acciones registradas en la consola/);
+  assert.match(review,/Revisar el aviso &lt;ficticio&gt;/);
+  const alarmFeedback='Seguimiento revisado.';
+  assert.equal((await post('/review',{id:alarmId,feedback:alarmFeedback,csrf:teacher.csrf},teacher.cookie)).status,303);
+  assert.match(await (await get(other.cookie)).text(),/Seguimiento revisado/);
   const feedback='Justifica cuándo corresponde reintentar.';
   assert.equal((await post('/review',{id,feedback,csrf:student.csrf},student.cookie)).status,403);
   assert.equal((await post('/review',{id,feedback,csrf:teacher.csrf},teacher.cookie)).status,303);
   assert.equal((await post('/review',{id,feedback,csrf:teacher.csrf},teacher.cookie)).status,409);
-  assert.match(await (await get(teacher.cookie)).text(),/2 por revisar.*1 revisadas/);
+  assert.match(await (await get(teacher.cookie)).text(),/1 por revisar.*2 revisadas/);
   assert.match(await (await get(student.cookie)).text(),/Justifica cuándo corresponde reintentar/);
   assert.doesNotMatch(await (await get(other.cookie)).text(),/Justifica cuándo corresponde reintentar/);
   assert.equal(JSON.parse(readFileSync(statePath,'utf8'))[0].review.feedback,feedback);
