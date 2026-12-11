@@ -1,0 +1,11 @@
+name: Validar entorno Windows
+on: push
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: windows-2022
+    steps:
+      - name: Comprobar Windows
+        shell: pwsh
+        run: Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version
