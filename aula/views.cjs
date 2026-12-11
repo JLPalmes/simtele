@@ -23,6 +23,11 @@ function input(name, value) {
 function options(values) {
   return values.map(([value, name])=>'<option value="'+esc(value)+'">'+esc(name)+'</option>').join('');
 }
+function exerciseOptions(cases) {
+  return [['Entrante','Alarmas entrantes'],['Agenda','Agenda'],['Saliente','Llamadas salientes'],['Expediente','Expediente']]
+    .map(([route,label])=>'<optgroup label="'+label+'">'
+      +options(cases.filter(([,item])=>item.route===route).map(([id,item])=>[id,item.title]))+'</optgroup>').join('');
+}
 function logout(session) {
   return '<form method="post" action="/logout">'+input('csrf',session.csrf)
     +'<p>Sesión: '+esc(session.studentLabel||session.alias)+'</p><button>Cerrar sesión</button></form>';
@@ -45,7 +50,7 @@ function classroomPanel(session, cases, assignments, classroom) {
   return title+'<p>Abre esta dirección en los equipos del alumnado y entrega a cada alumno su código.</p><ul>'
     +classroom.addresses.map(address=>'<li><strong>'+esc(address)+'</strong></li>').join('')+'</ul>'
     +'<form method="post" action="/prepare-classroom">'+input('csrf',session.csrf)
-    +'<label>Caso para el aula <select name="scenario">'+options(cases.map(([id,item])=>[id,item.title]))+'</select></label>'
+    +'<label>Caso para el aula <select name="scenario">'+exerciseOptions(cases)+'</select></label>'
     +'<label>Alumnos (un alias por línea) <textarea name="students" required maxlength="2440"></textarea></label>'
     +'<button>Generar códigos</button></form>'
     +(entries.length?'<h3>Accesos del alumnado</h3><p><a href="/">Actualizar estado</a></p><table>'
@@ -97,7 +102,7 @@ function teacherPage(session, students, cases, assignments, desktop = false, que
   const waiting = assignments.filter(item=>!item.submission).length;
   const reviewed = assignments.filter(item=>item.review).length;
   const pending = assignments.length - waiting - reviewed;
-  const availableCases = Object.entries(cases).filter(([, item])=>!desktop||item.route==='Entrante');
+  const availableCases = Object.entries(cases);
   const studentField = desktop ? input('student', 'alumno-a') :
     '<label>Alumno <select name="student">'+options(students.map(student=>[student,student]))+'</select></label>';
   const individual = desktop && query.get('modo')==='individual';
@@ -107,7 +112,7 @@ function teacherPage(session, students, cases, assignments, desktop = false, que
     +'<a href="/?modo=individual"'+(individual?' aria-current="page"':'')+'>Prueba individual</a></nav>' : logout(session);
   const assignExercise = (individual?'<h2>Prueba individual</h2>':'')+'<h3>Asignar ejercicio</h3>'
     +'<form method="post" action="/assign">'+input('csrf',session.csrf)+studentField
-    +'<label>Caso <select name="scenario">'+options(availableCases.map(([id,item])=>[id,item.title]))+'</select></label>'
+    +'<label>Caso <select name="scenario">'+exerciseOptions(availableCases)+'</select></label>'
     +'<button>'+(desktop?'Preparar alarma':'Asignar')+'</button></form>';
   const practice = desktop&&!individual&&classroom ? classroomPanel(session,availableCases,assignments,classroom) : assignExercise;
   const states = [
@@ -134,8 +139,9 @@ function teacherPage(session, students, cases, assignments, desktop = false, que
     +(listing.map(item=>{
       const heading = esc((item.studentLabel||item.student)+' · '+cases[item.scenario].title);
       if(!item.submission) return '<article><strong>'+heading+'</strong><p>Pendiente de entrega</p>'
-        +(desktop&&item.console&&item.student==='alumno-a'?
-          '<p><a target="_blank" rel="noopener" href="/demostracion?id='+esc(item.id)+'">Abrir consola del alumno</a></p>':'')+'</article>';
+        +(desktop&&item.student==='alumno-a'?
+          '<p><a target="_blank" rel="noopener" href="/demostracion?id='+esc(item.id)+'">'
+          +(item.console?'Abrir consola del alumno':'Abrir ejercicio del alumno')+'</a></p>':'')+'</article>';
       const label = item.review ? 'Revisada' : 'Por revisar';
       const date = item.submission.submittedAt?.slice(0,10).split('-').reverse().join('/') || '';
       return '<details><summary>'+heading+' · '+label+' · '+esc(date)+'</summary><article>'

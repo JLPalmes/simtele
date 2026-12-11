@@ -38,7 +38,7 @@ function consoleResult(data, scenario) {
     trace: trace.map(({event, details}) => ({event, details})) };
 }
 
-const classroomPaths = new Set(['/', '/entrar-aula', '/logout', '/console', '/save-draft', '/submit-console']);
+const classroomPaths = new Set(['/', '/entrar-aula', '/logout', '/console', '/save-draft', '/submit-console', '/attempt', '/submit']);
 const privateAddress = address => /^(?:10\.|172\.(?:1[6-9]|2[0-9]|3[01])\.|192\.168\.)/.test(address || '');
 const hashCode = code => createHash('sha256').update(code).digest('hex');
 const sessionLifetime = 8 * 60 * 60 * 1000;
@@ -150,14 +150,21 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
           const students = [...accounts].filter(([, account]) => account.role === 'alumno').map(([alias]) => alias);
           return page(response, 200, teacherPage(session, students, cases, assignments.filter(item => item.teacher === session.alias), desktop, url.searchParams, desktop?classroomView():null));
         }
-        return page(response, 200, studentPage(session, cases, assignments.filter(item => item.student === session.alias), choicesFor, priorities));
+        return page(response, 200, studentPage(session, cases, assignments.filter(item =>
+          item.student === session.alias && (!session.exerciseId || item.id === session.exerciseId)), choicesFor, priorities));
       }
       if (request.method === 'GET' && path === '/console') {
         const id = url.searchParams.get('id');
         const assignment = session?.role === 'alumno' && assignments.find(item => item.id === id && item.student === session.alias);
-        if (!assignment?.console || assignment.submission) {
+        if (!assignment || assignment.submission) {
           return page(response, 404, '<h1>Ejercicio no disponible</h1><a href="/">Volver</a>');
         }
+        if (!assignment.console) {
+          if (!desktop || network) return page(response,404,'<h1>Ejercicio no disponible</h1>');
+          session.exerciseId=assignment.id;
+          return redirect(response);
+        }
+        delete session.exerciseId;
         const scenario = cases[assignment.scenario];
         const alarm = item => ({
           title: item.title, origin: item.origin, message: item.responses[0][1], reportedPriority: item.reportedPriority
@@ -231,7 +238,7 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
       if (desktop && session.role==='docente' && path==='/prepare-classroom') {
         const scenario=form.get('scenario');
         const names=(form.get('students')||'').split(/\r?\n/).map(name=>name.trim()).filter(Boolean);
-        if (!classroomServer?.listening || !Object.hasOwn(cases,scenario) || cases[scenario].route!=='Entrante' ||
+        if (!classroomServer?.listening || !Object.hasOwn(cases,scenario) ||
             !names.length || names.length>40 || names.some(name=>name.length>60) ||
             new Set(names.map(name=>name.toLocaleLowerCase('es'))).size!==names.length) {
           return page(response, 400, '<h1>Indica entre 1 y 40 nombres distintos, uno por línea</h1><a href="/">Volver</a>');
@@ -239,7 +246,7 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
         const entries=names.map(studentLabel=>{
           const id=randomBytes(16).toString('hex');
           const code=randomBytes(10).toString('hex').toUpperCase();
-          return {code,assignment:{id, student:'aula-'+id, studentLabel, scenario, console:true,
+          return {code,assignment:{id, student:'aula-'+id, studentLabel, scenario, console:cases[scenario].route==='Entrante',
             codeHash:hashCode(code), teacher:session.alias, assignedAt:new Date().toISOString()}};
         });
         store([...assignments,...entries.map(({assignment})=>assignment)]);
@@ -271,7 +278,7 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
       }
       if (path === '/assign' && session.role === 'docente') {
         const student = form.get('student'), scenario = form.get('scenario');
-        if ((desktop && cases[scenario]?.route !== 'Entrante') || accounts.get(student)?.role !== 'alumno' || !Object.hasOwn(cases, scenario)) {
+        if (accounts.get(student)?.role !== 'alumno' || !Object.hasOwn(cases, scenario)) {
           return page(response, 400, '<h1>Alumno o caso desconocido</h1><a href="/">Volver</a>');
         }
         store([...assignments, { id: randomBytes(16).toString('hex'), student, scenario, console: cases[scenario].route === 'Entrante', teacher: session.alias, assignedAt: new Date().toISOString() }]);

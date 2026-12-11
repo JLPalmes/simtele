@@ -395,15 +395,918 @@
     "title": "Simultáneas · silencio y soledad",
     "route": "Entrante",
     "objective": "Atiende las dos alarmas y registra la valoración y el cierre de cada una.",
-    "alarms": ["ESC-3-01", "ESC-8-03"],
-    "expectedOrder": [2, 1]
+    "alarms": [
+      "ESC-3-01",
+      "ESC-8-03"
+    ],
+    "expectedOrder": [
+      2,
+      1
+    ]
   },
   "ESC-SIM-02": {
     "title": "Simultáneas · humo confirmado y pulsación",
     "route": "Entrante",
     "objective": "Atiende ambas alarmas teniendo en cuenta la urgencia ya comunicada.",
-    "alarms": ["ESC-4-01", "ESC-2-02"],
-    "expectedOrder": [2, 1],
-    "reportedUrgencies": { "ESC-2-02": "Crítica" }
+    "alarms": [
+      "ESC-4-01",
+      "ESC-2-02"
+    ],
+    "expectedOrder": [
+      2,
+      1
+    ],
+    "reportedUrgencies": {
+      "ESC-2-02": "Crítica"
+    }
+  },
+  "ESC-1-01": {
+    "route": "Entrante",
+    "title": "Caída al salir de la ducha",
+    "objective": "Valorar gravedad y localización. Registrar si se movilizan recursos simulados.",
+    "priority": "Alta",
+    "origin": "pulsador",
+    "responses": [
+      [
+        "Sanitaria",
+        "Me resbalé al salir de la ducha. Estoy en el suelo del baño y me duele una pierna."
+      ]
+    ]
+  },
+  "ESC-1-03": {
+    "route": "Entrante",
+    "title": "Caída con golpe en la cabeza",
+    "objective": "Valorar gravedad y localización. Registrar si se movilizan recursos simulados.",
+    "priority": "Alta",
+    "origin": "pulsador",
+    "responses": [
+      [
+        "Sanitaria",
+        "Me caí en el pasillo y me golpeé la cabeza. No recuerdo bien cómo ocurrió."
+      ]
+    ]
+  },
+  "ESC-1-04": {
+    "route": "Entrante",
+    "title": "Caída nocturna sin poder incorporarse",
+    "objective": "Valorar gravedad y localización. Registrar si se movilizan recursos simulados.",
+    "priority": "Alta",
+    "origin": "pulsador",
+    "responses": [
+      [
+        "Sanitaria",
+        "Me caí al ir al baño de noche. Estoy sola y no puedo ponerme en pie."
+      ]
+    ]
+  },
+  "ESC-1-05": {
+    "route": "Entrante",
+    "title": "Dolor torácico repentino",
+    "objective": "Valorar gravedad y localización. Registrar si se movilizan recursos simulados.",
+    "priority": "Crítica",
+    "origin": "pulsador",
+    "responses": [
+      [
+        "Sanitaria",
+        "Hace unos minutos me empezó un dolor fuerte en el pecho. Cada vez me encuentro peor."
+      ]
+    ]
+  },
+  "ESC-1-06": {
+    "route": "Entrante",
+    "title": "Dificultad respiratoria al hablar",
+    "objective": "Valorar gravedad y localización. Registrar si se movilizan recursos simulados.",
+    "priority": "Crítica",
+    "origin": "pulsador",
+    "responses": [
+      [
+        "Sanitaria",
+        "Me falta el aire incluso sentada. Solo puedo decir unas palabras seguidas."
+      ]
+    ]
+  },
+  "ESC-1-07": {
+    "route": "Entrante",
+    "title": "Pérdida breve de conciencia",
+    "objective": "Valorar gravedad y localización. Registrar si se movilizan recursos simulados.",
+    "priority": "Crítica",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Sanitaria",
+        "Soy su conviviente. Se desvaneció un momento y ya ha abierto los ojos, pero está muy pálido."
+      ]
+    ]
+  },
+  "ESC-1-08": {
+    "route": "Entrante",
+    "title": "Desorientación de aparición brusca",
+    "objective": "Valorar gravedad y localización. Registrar si se movilizan recursos simulados.",
+    "priority": "Alta",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Sanitaria",
+        "Soy su hija. Hace un rato hablábamos con normalidad y ahora no reconoce la casa."
+      ]
+    ]
+  },
+  "ESC-1-09": {
+    "route": "Entrante",
+    "title": "Debilidad súbita en un brazo",
+    "objective": "Valorar gravedad y localización. Registrar si se movilizan recursos simulados.",
+    "priority": "Crítica",
+    "origin": "pulsador",
+    "responses": [
+      [
+        "Sanitaria",
+        "De repente se me cayó la taza. No consigo levantar bien el brazo derecho."
+      ]
+    ]
+  },
+  "ESC-1-10": {
+    "route": "Entrante",
+    "title": "Alteración súbita del habla",
+    "objective": "Valorar gravedad y localización. Registrar si se movilizan recursos simulados.",
+    "priority": "Crítica",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Sanitaria",
+        "Soy su pareja. De repente empezó a hablar de forma que no le entiendo."
+      ]
+    ]
+  },
+  "ESC-1-11": {
+    "route": "Entrante",
+    "title": "Sangrado tras un corte doméstico",
+    "objective": "Valorar gravedad y localización. Registrar si se movilizan recursos simulados.",
+    "priority": "Alta",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Sanitaria",
+        "Me corté la mano en la cocina. Sigue saliendo sangre y estoy sola."
+      ]
+    ]
+  },
+  "ESC-1-12": {
+    "route": "Entrante",
+    "title": "Mareo persistente en persona sola",
+    "objective": "Valorar gravedad y localización. Registrar si se movilizan recursos simulados.",
+    "priority": "Alta",
+    "origin": "pulsador",
+    "responses": [
+      [
+        "Sanitaria",
+        "Llevo un rato con mareo. Estoy sentada en casa y no hay nadie conmigo."
+      ]
+    ]
+  },
+  "ESC-1-13": {
+    "route": "Entrante",
+    "title": "Empeoramiento tras un alta reciente",
+    "objective": "Valorar gravedad y localización. Registrar si se movilizan recursos simulados.",
+    "priority": "Alta",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Sanitaria",
+        "Volví del hospital ayer. Hoy estoy peor y me cuesta explicar qué ha cambiado."
+      ]
+    ]
+  },
+  "ESC-1-14": {
+    "route": "Entrante",
+    "title": "Aviso de atragantamiento por conviviente",
+    "objective": "Valorar gravedad y localización. Registrar si se movilizan recursos simulados.",
+    "priority": "Crítica",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Sanitaria",
+        "Soy su conviviente. Se atragantó al comer y ahora no puede hablar."
+      ]
+    ]
+  },
+  "ESC-1-15": {
+    "route": "Entrante",
+    "title": "Alarma desde el suelo sin poder alcanzar el teléfono",
+    "objective": "Valorar gravedad y localización. Registrar si se movilizan recursos simulados.",
+    "priority": "Alta",
+    "origin": "pulsador",
+    "responses": [
+      [
+        "Sanitaria",
+        "Estoy en el suelo del dormitorio. Tengo el pulsador puesto, pero el teléfono está lejos."
+      ]
+    ]
+  },
+  "ESC-1-16": {
+    "route": "Entrante",
+    "title": "Dolor intenso tras una caída en la terraza",
+    "objective": "Valorar gravedad y localización. Registrar si se movilizan recursos simulados.",
+    "priority": "Alta",
+    "origin": "pulsador",
+    "responses": [
+      [
+        "Sanitaria",
+        "Caí en la terraza. Me duele mucho la pierna al intentar moverme."
+      ]
+    ]
+  },
+  "ESC-1-17": {
+    "route": "Entrante",
+    "title": "Aviso de quemadura doméstica",
+    "objective": "Valorar gravedad y localización. Registrar si se movilizan recursos simulados.",
+    "priority": "Alta",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Sanitaria",
+        "Se me derramó agua caliente sobre el brazo. Me duele y estoy sola."
+      ]
+    ]
+  },
+  "ESC-1-18": {
+    "route": "Entrante",
+    "title": "Aviso de convulsión por un tercero",
+    "objective": "Valorar gravedad y localización. Registrar si se movilizan recursos simulados.",
+    "priority": "Crítica",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Sanitaria",
+        "Soy su hijo. Está en el suelo y tiene sacudidas. Todavía no responde."
+      ]
+    ]
+  },
+  "ESC-2-01": {
+    "route": "Entrante",
+    "title": "Olor a quemado en la cocina",
+    "objective": "Comprobar el entorno y la seguridad. Distinguir los apoyos autorizados.",
+    "priority": "Alta",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Seguridad",
+        "Hay olor a quemado cerca de la cocina. No veo de dónde sale."
+      ]
+    ]
+  },
+  "ESC-2-03": {
+    "route": "Entrante",
+    "title": "Aviso de fuga de gas",
+    "objective": "Comprobar el entorno y la seguridad. Distinguir los apoyos autorizados.",
+    "priority": "Crítica",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Seguridad",
+        "Huele mucho a gas en la vivienda. No sé de dónde viene."
+      ]
+    ]
+  },
+  "ESC-2-04": {
+    "route": "Entrante",
+    "title": "Puerta bloqueada por dentro",
+    "objective": "Comprobar el entorno y la seguridad. Distinguir los apoyos autorizados.",
+    "priority": "Alta",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Seguridad",
+        "La puerta de entrada se quedó atascada. Estoy dentro y mi cuidadora no puede entrar."
+      ]
+    ]
+  },
+  "ESC-2-05": {
+    "route": "Entrante",
+    "title": "Corte de suministro con dependencia de equipo",
+    "objective": "Comprobar el entorno y la seguridad. Distinguir los apoyos autorizados.",
+    "priority": "Crítica",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Seguridad",
+        "Se fue la luz y el equipo que uso en casa se ha parado. No sé cuánto durará la batería."
+      ]
+    ]
+  },
+  "ESC-2-06": {
+    "route": "Entrante",
+    "title": "Inundación en vivienda",
+    "objective": "Comprobar el entorno y la seguridad. Distinguir los apoyos autorizados.",
+    "priority": "Alta",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Seguridad",
+        "Está entrando agua en el pasillo. Estoy dentro de la vivienda y la entrada ya está mojada."
+      ]
+    ]
+  },
+  "ESC-2-07": {
+    "route": "Entrante",
+    "title": "Llave perdida al regresar a casa",
+    "objective": "Comprobar el entorno y la seguridad. Distinguir los apoyos autorizados.",
+    "priority": "Alta",
+    "origin": "pulsador",
+    "responses": [
+      [
+        "Seguridad",
+        "Estoy en el portal. Perdí las llaves y la persona que suele tener una copia no contesta."
+      ]
+    ]
+  },
+  "ESC-2-08": {
+    "route": "Entrante",
+    "title": "Persona desorientada fuera del domicilio",
+    "objective": "Comprobar el entorno y la seguridad. Distinguir los apoyos autorizados.",
+    "priority": "Alta",
+    "origin": "pulsador",
+    "responses": [
+      [
+        "Seguridad",
+        "Soy un vecino. La encontré desorientada frente al edificio y no sabe volver a su vivienda."
+      ]
+    ]
+  },
+  "ESC-2-09": {
+    "route": "Entrante",
+    "title": "Aviso de posible maltrato en el hogar",
+    "objective": "Comprobar el entorno y la seguridad. Distinguir los apoyos autorizados.",
+    "priority": "Alta",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Seguridad",
+        "Ahora puedo hablar unos minutos. Tengo miedo de la persona que vive conmigo."
+      ]
+    ]
+  },
+  "ESC-2-10": {
+    "route": "Entrante",
+    "title": "Alerta por manipulación de la puerta",
+    "objective": "Comprobar el entorno y la seguridad. Distinguir los apoyos autorizados.",
+    "priority": "Crítica",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Seguridad",
+        "Oigo a alguien forzando la cerradura. Estoy dentro y no espero a nadie."
+      ]
+    ]
+  },
+  "ESC-2-11": {
+    "route": "Entrante",
+    "title": "Ausencia imprevista de la persona cuidadora",
+    "objective": "Comprobar el entorno y la seguridad. Distinguir los apoyos autorizados.",
+    "priority": "Alta",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Social/emocional",
+        "La persona que venía a ayudarme no ha llegado. No tengo a nadie avisado para cubrirla."
+      ]
+    ]
+  },
+  "ESC-2-12": {
+    "route": "Entrante",
+    "title": "Fin de jornada sin apoyo domiciliario",
+    "objective": "Comprobar el entorno y la seguridad. Distinguir los apoyos autorizados.",
+    "priority": "Alta",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Social/emocional",
+        "La persona de apoyo se ha ido. Necesitaré ayuda esta noche y no sé quién viene después."
+      ]
+    ]
+  },
+  "ESC-3-02": {
+    "route": "Entrante",
+    "title": "Angustia tras una llamada familiar",
+    "objective": "Escuchar, recoger hechos observables y valorar el seguimiento.",
+    "priority": "Media",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Social/emocional",
+        "Discutí con mi hijo por teléfono. Estoy angustiada y necesito que alguien me escuche."
+      ]
+    ]
+  },
+  "ESC-3-03": {
+    "route": "Entrante",
+    "title": "Duelo reciente",
+    "objective": "Escuchar, recoger hechos observables y valorar el seguimiento.",
+    "priority": "Media",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Social/emocional",
+        "Mi pareja murió hace poco. Hoy me está costando mucho estar sola en casa."
+      ]
+    ]
+  },
+  "ESC-3-04": {
+    "route": "Entrante",
+    "title": "Miedo a quedarse solo tras una caída",
+    "objective": "Escuchar, recoger hechos observables y valorar el seguimiento.",
+    "priority": "Media",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Social/emocional",
+        "Desde la caída tengo miedo de quedarme solo. Hoy la persona de apoyo termina antes."
+      ]
+    ]
+  },
+  "ESC-3-05": {
+    "route": "Entrante",
+    "title": "Ansiedad ante una visita sanitaria",
+    "objective": "Escuchar, recoger hechos observables y valorar el seguimiento.",
+    "priority": "Media",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Social/emocional",
+        "Mañana tengo una visita sanitaria. Estoy nerviosa y no consigo descansar."
+      ]
+    ]
+  },
+  "ESC-3-06": {
+    "route": "Entrante",
+    "title": "Conflicto familiar referido por la persona",
+    "objective": "Escuchar, recoger hechos observables y valorar el seguimiento.",
+    "priority": "Media",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Social/emocional",
+        "Hubo una discusión en casa. Quiero contar lo ocurrido antes de decidir si aviso a alguien."
+      ]
+    ]
+  },
+  "ESC-3-07": {
+    "route": "Entrante",
+    "title": "Desorientación y miedo en el domicilio",
+    "objective": "Escuchar, recoger hechos observables y valorar el seguimiento.",
+    "priority": "Media",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Social/emocional",
+        "Me he despertado asustada y no sé qué hora es. Estoy en casa, pero me cuesta orientarme."
+      ]
+    ]
+  },
+  "ESC-3-08": {
+    "route": "Entrante",
+    "title": "Llanto durante una alarma",
+    "objective": "Escuchar, recoger hechos observables y valorar el seguimiento.",
+    "priority": "Media",
+    "origin": "pulsador",
+    "responses": [
+      [
+        "Social/emocional",
+        "La persona llora y dice que puede hablar, aunque necesita tiempo para explicar qué ocurre."
+      ]
+    ]
+  },
+  "ESC-3-09": {
+    "route": "Entrante",
+    "title": "Interlocutor que pide hablar sin explicar el motivo",
+    "objective": "Escuchar, recoger hechos observables y valorar el seguimiento.",
+    "priority": "Media",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Social/emocional",
+        "¿Puede quedarse hablando conmigo un momento? Todavía me cuesta contarle por qué he llamado."
+      ]
+    ]
+  },
+  "ESC-3-10": {
+    "route": "Entrante",
+    "title": "Preocupación por un conviviente hospitalizado",
+    "objective": "Escuchar, recoger hechos observables y valorar el seguimiento.",
+    "priority": "Media",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Social/emocional",
+        "Han ingresado a mi pareja. No tengo noticias y estoy muy preocupada."
+      ]
+    ]
+  },
+  "ESC-3-11": {
+    "route": "Entrante",
+    "title": "Pérdida percibida de autonomía",
+    "objective": "Escuchar, recoger hechos observables y valorar el seguimiento.",
+    "priority": "Media",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Social/emocional",
+        "Últimamente me cuesta hacer cosas que antes hacía sola. Quisiera hablar del apoyo que tengo."
+      ]
+    ]
+  },
+  "ESC-3-12": {
+    "route": "Entrante",
+    "title": "Manifestación de riesgo autolesivo",
+    "objective": "Escuchar, recoger hechos observables y valorar el seguimiento.",
+    "priority": "Crítica",
+    "origin": "pulsador",
+    "responses": [
+      [
+        "Social/emocional",
+        "Estoy pensando en hacerme daño. Estoy sola y necesito ayuda ahora."
+      ]
+    ]
+  },
+  "ESC-4-02": {
+    "route": "Entrante",
+    "title": "Prueba de pulsador avisada",
+    "objective": "Comprobar bienestar y documentar el motivo.",
+    "priority": "Baja",
+    "origin": "pulsador",
+    "responses": [
+      [
+        "Accidental",
+        "Me dijeron que probara el pulsador a esta hora. Estoy bien y es solo una comprobación."
+      ]
+    ]
+  },
+  "ESC-4-03": {
+    "route": "Entrante",
+    "title": "Consulta general del servicio",
+    "objective": "Comprobar bienestar y documentar el motivo.",
+    "priority": "Baja",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Otra",
+        "Quería saber en qué ocasiones puedo contactar con el servicio. Estoy bien."
+      ]
+    ]
+  },
+  "ESC-4-04": {
+    "route": "Entrante",
+    "title": "Consulta sobre horario de seguimiento",
+    "objective": "Comprobar bienestar y documentar el motivo.",
+    "priority": "Baja",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Otra",
+        "¿Me puede confirmar a qué hora está prevista mi próxima llamada de seguimiento?"
+      ]
+    ]
+  },
+  "ESC-4-05": {
+    "route": "Entrante",
+    "title": "Aviso de salida temporal del domicilio",
+    "objective": "Comprobar bienestar y documentar el motivo.",
+    "priority": "Baja",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Otra",
+        "Mañana saldré de casa unos días y quiero dejar avisado cuándo volveré."
+      ]
+    ]
+  },
+  "ESC-4-06": {
+    "route": "Entrante",
+    "title": "Aviso de regreso al domicilio",
+    "objective": "Comprobar bienestar y documentar el motivo.",
+    "priority": "Baja",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Otra",
+        "Acabo de volver a casa tras unos días fuera. Quiero avisar de que ya estoy disponible."
+      ]
+    ]
+  },
+  "ESC-4-07": {
+    "route": "Entrante",
+    "title": "Petición de información sobre un cambio de terminal",
+    "objective": "Comprobar bienestar y documentar el motivo.",
+    "priority": "Baja",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Otra",
+        "Me avisaron de que cambiarán el terminal. Quiero saber cuándo vendrá el técnico."
+      ]
+    ]
+  },
+  "ESC-4-08": {
+    "route": "Entrante",
+    "title": "Confirmación de visita domiciliaria",
+    "objective": "Comprobar bienestar y documentar el motivo.",
+    "priority": "Baja",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Otra",
+        "Quisiera confirmar si la visita domiciliaria sigue prevista para esta tarde."
+      ]
+    ]
+  },
+  "ESC-5-02": {
+    "route": "Entrante",
+    "title": "Prueba automática sin confirmación",
+    "objective": "Recoger síntomas de avería y valorar la continuidad del servicio.",
+    "priority": "Media",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Técnica",
+        "El terminal comunica una prueba automática sin acuse. No hay conversación con la persona usuaria."
+      ]
+    ]
+  },
+  "ESC-5-03": {
+    "route": "Entrante",
+    "title": "Audio entrecortado",
+    "objective": "Recoger síntomas de avería y valorar la continuidad del servicio.",
+    "priority": "Media",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Técnica",
+        "Le oigo a ratos. Cuando me acerco al terminal también se corta la voz."
+      ]
+    ]
+  },
+  "ESC-5-04": {
+    "route": "Entrante",
+    "title": "Micrófono del terminal inaudible",
+    "objective": "Recoger síntomas de avería y valorar la continuidad del servicio.",
+    "priority": "Media",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Técnica",
+        "Se abre la comunicación, pero desde la central no se recibe voz del domicilio."
+      ]
+    ]
+  },
+  "ESC-5-05": {
+    "route": "Entrante",
+    "title": "Pulsador con alcance irregular",
+    "objective": "Recoger síntomas de avería y valorar la continuidad del servicio.",
+    "priority": "Media",
+    "origin": "pulsador",
+    "responses": [
+      [
+        "Técnica",
+        "El pulsador funciona junto al terminal, pero en el dormitorio unas veces conecta y otras no."
+      ]
+    ]
+  },
+  "ESC-5-06": {
+    "route": "Entrante",
+    "title": "Terminal desconectado tras un corte",
+    "objective": "Recoger síntomas de avería y valorar la continuidad del servicio.",
+    "priority": "Media",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Técnica",
+        "Soy su hija. Tras un corte de luz, el terminal se quedó apagado aunque el suministro volvió."
+      ]
+    ]
+  },
+  "ESC-5-07": {
+    "route": "Entrante",
+    "title": "Pulsador mojado",
+    "objective": "Recoger síntomas de avería y valorar la continuidad del servicio.",
+    "priority": "Media",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Técnica",
+        "Se mojó el pulsador y ahora no responde al probarlo. Puedo hablar desde el comunicador."
+      ]
+    ]
+  },
+  "ESC-5-08": {
+    "route": "Entrante",
+    "title": "Aviso de equipo sustituido",
+    "objective": "Recoger síntomas de avería y valorar la continuidad del servicio.",
+    "priority": "Media",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Técnica",
+        "Acaban de instalar otro equipo. Antes de que se vaya el técnico, quiero confirmar que la central lo recibe."
+      ]
+    ]
+  },
+  "ESC-5-09": {
+    "route": "Entrante",
+    "title": "Reinicio del terminal repetido",
+    "objective": "Recoger síntomas de avería y valorar la continuidad del servicio.",
+    "priority": "Media",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Técnica",
+        "El terminal se apaga y se enciende solo varias veces desde esta mañana."
+      ]
+    ]
+  },
+  "ESC-5-10": {
+    "route": "Entrante",
+    "title": "Equipo con aviso de línea",
+    "objective": "Recoger síntomas de avería y valorar la continuidad del servicio.",
+    "priority": "Media",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Técnica",
+        "El equipo muestra un aviso de línea. Ahora estamos hablando, pero el aviso sigue en la pantalla."
+      ]
+    ]
+  },
+  "ESC-8-01": {
+    "route": "Entrante",
+    "title": "Interlocutor con dificultades auditivas",
+    "objective": "Adaptar la comunicación y documentar qué se ha podido confirmar.",
+    "priority": "Media",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Otra",
+        "Veo que el aviso se activó, pero le oigo muy bajo. Necesito que hable despacio."
+      ]
+    ]
+  },
+  "ESC-8-02": {
+    "route": "Entrante",
+    "title": "Habla entrecortada por ruido de fondo",
+    "objective": "Adaptar la comunicación y documentar qué se ha podido confirmar.",
+    "priority": "Media",
+    "origin": "pulsador",
+    "responses": [
+      [
+        "Otra",
+        "La conversación llega a fragmentos. Se oye mucho ruido y solo se distingue que pide ayuda."
+      ]
+    ]
+  },
+  "ESC-8-04": {
+    "route": "Entrante",
+    "title": "Comunicación en idioma no compartido",
+    "objective": "Adaptar la comunicación y documentar qué se ha podido confirmar.",
+    "priority": "Media",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Otra",
+        "La persona habla en un idioma que el operador no comparte. La comunicación permanece abierta."
+      ]
+    ]
+  },
+  "ESC-8-05": {
+    "route": "Entrante",
+    "title": "Aviso mediado por una persona vecina",
+    "objective": "Adaptar la comunicación y documentar qué se ha podido confirmar.",
+    "priority": "Media",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Otra",
+        "Soy una vecina. Me pidió que llamara. Está delante de mí, consciente y en condiciones de responder."
+      ]
+    ]
+  },
+  "ESC-8-06": {
+    "route": "Entrante",
+    "title": "Interlocutor que no puede hablar con privacidad",
+    "objective": "Adaptar la comunicación y documentar qué se ha podido confirmar.",
+    "priority": "Media",
+    "origin": "pulsador",
+    "responses": [
+      [
+        "Otra",
+        "La persona contesta en voz baja y dice que hay alguien al lado, por lo que no puede explicar el motivo."
+      ]
+    ]
+  },
+  "ESC-8-07": {
+    "route": "Entrante",
+    "title": "Llamada cortada al comprobar identidad",
+    "objective": "Adaptar la comunicación y documentar qué se ha podido confirmar.",
+    "priority": "Media",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Sin respuesta",
+        "La persona alcanza a decir su nombre de pila. Se pierde el audio antes de confirmar la identidad."
+      ]
+    ]
+  },
+  "ESC-8-08": {
+    "route": "Entrante",
+    "title": "Comunicación a través de un conviviente",
+    "objective": "Adaptar la comunicación y documentar qué se ha podido confirmar.",
+    "priority": "Media",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Otra",
+        "Soy su conviviente. La persona titular está aquí y puede responder, aunque necesita que le repita las preguntas."
+      ]
+    ]
+  },
+  "ESC-10-01": {
+    "route": "Entrante",
+    "title": "Caída y aviso técnico simultáneos",
+    "objective": "Mantener la trazabilidad de cada aviso y priorizar por el riesgo observado.",
+    "priority": "Alta",
+    "alarms": [
+      "ESC-5-03",
+      "ESC-1-02"
+    ],
+    "expectedOrder": [
+      2,
+      1
+    ]
+  },
+  "ESC-10-02": {
+    "route": "Entrante",
+    "title": "Dos avisos sobre una caída",
+    "objective": "Mantener la trazabilidad de cada aviso y priorizar por el riesgo observado.",
+    "priority": "Alta",
+    "origin": "sobremesa",
+    "responses": [
+      [
+        "Sanitaria",
+        "Soy un vecino. Aviso de la misma caída en el rellano que acaba de comunicar la persona afectada."
+      ]
+    ]
+  },
+  "ESC-10-03": {
+    "route": "Entrante",
+    "title": "Incidencia técnica durante seguimiento urgente",
+    "objective": "Mantener la trazabilidad de cada aviso y priorizar por el riesgo observado.",
+    "priority": "Alta",
+    "alarms": [
+      "ESC-5-06",
+      "ESC-1-06"
+    ],
+    "expectedOrder": [
+      2,
+      1
+    ],
+    "reportedUrgencies": {
+      "ESC-1-06": "Crítica"
+    }
+  },
+  "ESC-10-04": {
+    "route": "Entrante",
+    "title": "Alarma sin identificar junto a agenda vencida",
+    "objective": "Mantener la trazabilidad de cada aviso y priorizar por el riesgo observado.",
+    "priority": "Alta",
+    "origin": "pulsador",
+    "responses": [
+      [
+        "Otra",
+        "Se recibe una alarma sin identificación confirmada. Hay una agenda vencida pendiente de atención en el turno."
+      ]
+    ]
+  },
+  "ESC-10-05": {
+    "route": "Entrante",
+    "title": "Corte de comunicación durante movilización",
+    "objective": "Mantener la trazabilidad de cada aviso y priorizar por el riesgo observado.",
+    "priority": "Alta",
+    "origin": "pulsador",
+    "responses": [
+      [
+        "Otra",
+        "Tras solicitar un recurso, el audio se corta antes de confirmar si la persona sigue disponible."
+      ]
+    ]
+  },
+  "ESC-10-06": {
+    "route": "Entrante",
+    "title": "Transferencia pendiente y nueva alarma urgente",
+    "objective": "Mantener la trazabilidad de cada aviso y priorizar por el riesgo observado.",
+    "priority": "Crítica",
+    "origin": "pulsador",
+    "responses": [
+      [
+        "Sanitaria",
+        "Hay una transferencia pendiente de acuse cuando se activa una nueva alarma por dificultad respiratoria."
+      ]
+    ]
   }
 }

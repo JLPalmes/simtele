@@ -260,3 +260,94 @@ test('un docente y dos alumnos en la dirección de red del aula', { timeout: 120
     rmSync(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200});
   }
 });
+
+test('banco completo y recorridos de agenda, saliente y expediente en los dos modos', { timeout: 120000 }, async () => {
+  const profile = mkdtempSync(join(tmpdir(), 'simtele-banco-'));
+  let app;
+  const exercises = [
+    { id:'ESC-6-01', title:'Seguimiento al día siguiente de una caída', alias:'Agenda', first:'nadie contesta', reply:'Sigo con molestias', result:'Comunicación realizada' },
+    { id:'ESC-7-02', title:'Contactar con vecino autorizado', alias:'Saliente', reply:'persona vecina autorizada', result:'Comunicación realizada' },
+    { id:'ESC-9-06', title:'Solicitud de cambio de titularidad', alias:'Expediente', result:'Elevar a supervisión' }
+  ];
+
+  async function complete(student, exercise, mode) {
+    await student.getByRole('heading', { name:exercise.title, exact:true }).waitFor();
+    assert.equal(await student.locator('article').count(),1);
+    if (exercise.alias==='Expediente') {
+      assert.equal(await student.getByLabel('Decisión').locator('option[value="Aplicar cambio"]').count(),0);
+      await student.getByLabel('Decisión').selectOption(exercise.result);
+      await student.getByLabel('Procedencia').fill('Tercero sin autorización acreditada');
+      await student.getByLabel('Propuesta y justificación').fill('Elevo a supervisión. Prueba '+mode);
+    } else {
+      await student.getByRole('button',{name:'Iniciar llamada simulada'}).click();
+      if (exercise.first) {
+        await student.getByText(exercise.first,{exact:false}).waitFor();
+        await student.getByRole('button',{name:'Reintentar llamada'}).click();
+      }
+      await student.getByText(exercise.reply,{exact:false}).waitFor();
+      await student.getByLabel('Resultado',{exact:true}).selectOption(exercise.result);
+      await student.getByLabel('Actuación y seguimiento').fill('Prueba '+mode+' · '+exercise.alias);
+    }
+    await student.getByRole('button',{name:'Entregar ejercicio'}).click();
+    await student.getByText('Entregado',{exact:true}).waitFor();
+  }
+
+  try {
+    app=await _electron.launch({executablePath:process.env.SIMTELE_TEST_EXE,args:['--user-data-dir='+profile]});
+    const teacher=await app.firstWindow();
+    await teacher.getByRole('link',{name:'Prueba individual',exact:true}).click();
+    const individual=teacher.getByLabel('Caso',{exact:true});
+    assert.equal(await individual.locator('option').count(),102);
+    for(const exercise of exercises){
+      await individual.selectOption(exercise.id);
+      await teacher.getByRole('button',{name:'Preparar alarma'}).click();
+      const [student]=await Promise.all([
+        app.waitForEvent('window'),
+        teacher.getByRole('link',{name:'Abrir ejercicio del alumno',exact:true}).click({noWaitAfter:true})
+      ]);
+      await complete(student,exercise,'individual');
+      const delivery=teacher.locator('details').filter({has:teacher.locator('summary').filter({hasText:exercise.title})});
+      await delivery.locator('summary').click();
+      await delivery.getByText('Prueba individual',{exact:false}).waitFor();
+      await student.close();
+    }
+
+    await teacher.getByRole('link',{name:'Modo aula',exact:true}).click();
+    await teacher.getByRole('button',{name:'Abrir aula en la red local'}).click();
+    const addressLine=teacher.getByText(/^http:\/\/(?:10\.|172\.|192\.168\.)/).first();
+    await addressLine.waitFor();
+    const address=await addressLine.textContent();
+    const classroom=teacher.getByLabel('Caso para el aula');
+    assert.equal(await classroom.locator('option').count(),102);
+    const students=[];
+    for(const exercise of exercises){
+      await classroom.selectOption(exercise.id);
+      await teacher.getByLabel('Alumnos (un alias por línea)').fill(exercise.alias);
+      await teacher.getByRole('button',{name:'Generar códigos'}).click();
+      const code=await teacher.getByRole('row').filter({hasText:exercise.alias}).locator('code').textContent();
+      const [student]=await Promise.all([
+        app.waitForEvent('window'),
+        app.evaluate(async ({BrowserWindow},{partition,address})=>{
+          const client=new BrowserWindow({width:1280,height:900,webPreferences:{partition,sandbox:true}});
+          await client.loadURL(address);
+        },{partition:'banco-'+exercise.alias,address})
+      ]);
+      await student.getByLabel('Código individual').fill(code);
+      await student.getByRole('button',{name:'Entrar',exact:true}).click();
+      students.push(student);
+    }
+    await Promise.all(students.map((student,index)=>complete(student,exercises[index],'aula')));
+    await teacher.getByRole('link',{name:'Actualizar estado'}).click();
+    assert.equal(await teacher.getByText('Entregada',{exact:true}).count(),3);
+    for(const exercise of exercises){
+      const delivery=teacher.locator('details').filter({has:teacher.locator('summary').filter({
+        hasText:exercise.alias+' · '+exercise.title
+      })});
+      await delivery.locator('summary').click();
+      await delivery.getByText('Prueba aula',{exact:false}).waitFor();
+    }
+  } finally {
+    await app?.close();
+    rmSync(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200});
+  }
+});

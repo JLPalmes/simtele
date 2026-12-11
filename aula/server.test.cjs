@@ -70,7 +70,7 @@ test('puestos separados, permisos, entrega única y persistencia', async t => {
   assert.equal(saved.submission.note,answer.note);
   assert.deepEqual(saved.attempts.map(item=>item.outcome),['Sin respuesta','Comunicación realizada']);
   assert.match(report,/Intentos de llamada/);
-  assert.equal(Object.keys(require('./cases.json')).length,34);
+  assert.equal(Object.keys(require('./cases.json')).length,102);
   for(const scenario of ['ESC-9-06','ESC-8-03']){
     assert.equal((await post('/assign',{csrf:teacher.csrf,student:'alumno-b',scenario},teacher.cookie)).status,303);
   }
