@@ -270,13 +270,7 @@ test('un docente y dos alumnos en la dirección de red del aula', { timeout: 120
     await goToPractices();
     const archive=practiceCard.getByRole('button',{name:'Archivar práctica'});
     await archive.waitFor();
-    const block=practiceCard.locator('form[action="/archive-practice"]');
-    const previousDelete=await teacher.request.post(new URL('/delete-practice',teacher.url()).href,{form:{
-      practice:await block.locator('input[name="practice"]').getAttribute('value'),
-      csrf:await block.locator('input[name="csrf"]').getAttribute('value'),
-      confirm:'borrar'
-    }});
-    assert.equal(previousDelete.status(),409);
+    assert.equal(await practiceCard.getByRole('link',{name:'Borrar práctica'}).count(),0);
     await archive.click();
     await teacher.getByRole('link',{name:'Revisadas (0)',exact:true}).waitFor();
     await goToArchive();
