@@ -17,6 +17,10 @@ test('instalación, alarma en la consola, entrega, revisión y persistencia', { 
     app = await launch();
     const teacher = await app.firstWindow();
     await teacher.getByRole('heading', { name: 'SIMTELE Docente', exact: true }).waitFor();
+    await teacher.getByRole('link', {name:'Prueba individual',exact:true}).click();
+    await teacher.getByRole('heading', {name:'Asignar ejercicio',exact:true}).waitFor();
+    assert.equal(await teacher.locator('select[name="scenario"]').count(),1);
+    assert.equal(await teacher.getByRole('button',{name:'Abrir aula en la red local'}).count(),0);
     await teacher.getByLabel('Caso').selectOption('ESC-8-03');
     await teacher.getByRole('button', { name: 'Preparar alarma' }).click();
     const alarmLink = teacher.getByRole('link', { name: 'Abrir consola del alumno' });
@@ -95,6 +99,7 @@ test('instalación, alarma en la consola, entrega, revisión y persistencia', { 
     await reopened.getByRole('link', { name: 'Revisadas (1)', exact: true }).click();
     await reopened.locator('summary').click();
     await reopened.getByText('Revisión de práctica guardada.', { exact: true }).waitFor();
+    await reopened.getByRole('link', {name:'Prueba individual',exact:true}).click();
     for (const [scenario, titles, priorities, categories] of [
       ['ESC-SIM-01', ['Silencio tras pulsación', 'Soledad al anochecer'], ['Alta', 'Media'], ['Sin respuesta', 'Social/emocional']],
       ['ESC-SIM-02', ['Humo en el rellano', 'Pulsación accidental durante el aseo'], ['Crítica', 'Baja'], ['Seguridad', 'Accidental']]
@@ -157,6 +162,13 @@ test('un docente y dos alumnos en la dirección de red del aula', { timeout: 120
     const addressLine = teacher.getByText(/^http:\/\/(?:10\.|172\.|192\.168\.)/).first();
     await addressLine.waitFor();
     const address = await addressLine.textContent();
+    assert.equal(await teacher.locator('select[name="scenario"]').count(),1);
+    assert.equal(await teacher.getByRole('heading',{name:'Asignar ejercicio',exact:true}).count(),0);
+    await teacher.getByRole('link',{name:'Prueba individual',exact:true}).click();
+    await teacher.getByRole('heading',{name:'Asignar ejercicio',exact:true}).waitFor();
+    assert.equal(await teacher.locator('select[name="scenario"]').count(),1);
+    assert.equal(await teacher.getByLabel('Caso para el aula').count(),0);
+    await teacher.getByRole('link',{name:'Modo aula',exact:true}).click();
     await teacher.getByLabel('Caso para el aula').selectOption('ESC-8-03');
     await teacher.getByLabel('Alumnos (un alias por línea)').fill('Alumno Uno\nAlumno Dos');
     await teacher.getByRole('button', { name: 'Generar códigos' }).click();

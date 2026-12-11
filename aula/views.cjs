@@ -65,11 +65,12 @@ function attemptsList(attempts, discloseOutcome) {
 function resultLabel(scenario) {
   return ({ Entrante:'Clasificación', Expediente:'Decisión' })[scenario.route] || 'Resultado';
 }
-function reviewForm(session, assignment) {
+function reviewForm(session, assignment, individual) {
   if (assignment.review) {
     return '<p><strong>Revisada</strong></p><h4>Comentario docente</h4><pre>'+esc(assignment.review.feedback)+'</pre>';
   }
   return '<form method="post" action="/review">'+input('csrf',session.csrf)+input('id',assignment.id)
+    +(individual?input('modo','individual'):'')
     +'<label>Comentario docente <textarea name="feedback" required maxlength="2000"></textarea></label>'
     +'<button>Guardar revisión</button></form>';
 }
@@ -99,7 +100,16 @@ function teacherPage(session, students, cases, assignments, desktop = false, que
   const availableCases = Object.entries(cases).filter(([, item])=>!desktop||item.route==='Entrante');
   const studentField = desktop ? input('student', 'alumno-a') :
     '<label>Alumno <select name="student">'+options(students.map(student=>[student,student]))+'</select></label>';
-  const accountControls = desktop ? '<p>Práctica con un alumno ficticio.</p>' : logout(session);
+  const individual = desktop && query.get('modo')==='individual';
+  const base = individual ? '/?modo=individual&amp;' : '/?';
+  const navigation = desktop ? '<nav aria-label="Modo de práctica">'
+    +'<a href="/"'+(!individual?' aria-current="page"':'')+'>Modo aula</a>'
+    +'<a href="/?modo=individual"'+(individual?' aria-current="page"':'')+'>Prueba individual</a></nav>' : logout(session);
+  const assignExercise = (individual?'<h2>Prueba individual</h2>':'')+'<h3>Asignar ejercicio</h3>'
+    +'<form method="post" action="/assign">'+input('csrf',session.csrf)+studentField
+    +'<label>Caso <select name="scenario">'+options(availableCases.map(([id,item])=>[id,item.title]))+'</select></label>'
+    +'<button>'+(desktop?'Preparar alarma':'Asignar')+'</button></form>';
+  const practice = desktop&&!individual&&classroom ? classroomPanel(session,availableCases,assignments,classroom) : assignExercise;
   const states = [
     ['todas', 'Todas', assignments.length], ['pendientes', 'Por revisar', pending],
     ['revisadas', 'Revisadas', reviewed], ['sin-entregar', 'Sin entregar', waiting]
@@ -114,16 +124,13 @@ function teacherPage(session, students, cases, assignments, desktop = false, que
   const index = Math.max(1, Math.min(last, Number.parseInt(query.get('pagina'), 10)||1));
   const listing = matching.slice((index-1)*pageSize, index*pageSize);
   const filters = '<nav aria-label="Filtrar entregas">'+states.map(([key,label,count])=>
-    '<a href="/?estado='+key+'"'+(key===filter?' aria-current="true"':'')+'>'+label+' ('+count+')</a>').join('')+'</nav>';
-  const pageLink = (number,label) => '<a href="/?estado='+filter+'&amp;pagina='+number+'">'+label+'</a>';
+    '<a href="'+base+'estado='+key+'"'+(key===filter?' aria-current="true"':'')+'>'+label+' ('+count+')</a>').join('')+'</nav>';
+  const pageLink = (number,label) => '<a href="'+base+'estado='+filter+'&amp;pagina='+number+'">'+label+'</a>';
   const pagination = last===1 ? '' : '<nav aria-label="Páginas de entregas">'
     +(index>1?pageLink(index-1,'Anterior'):'')+'<span>Página '+index+' de '+last+'</span>'
     +(index<last?pageLink(index+1,'Siguiente'):'')+'</nav>';
-  return page(desktop?'SIMTELE Docente':'Puesto docente',accountControls+(classroom?classroomPanel(session,availableCases,assignments,classroom):'')+'<p><strong>'+pending+' por revisar</strong> · '+waiting+' sin entregar · '+reviewed+' revisadas</p><h2>Asignar ejercicio</h2>'
-    +'<form method="post" action="/assign">'+input('csrf',session.csrf)
-    +studentField
-    +'<label>Caso <select name="scenario">'+options(availableCases.map(([id,item])=>[id,item.title]))+'</select></label>'
-    +'<button>'+(desktop?'Preparar alarma':'Asignar')+'</button></form><h2>Entregas</h2>'+filters
+  return page(desktop?'SIMTELE Docente':'Puesto docente',navigation+practice
+    +'<h2>Entregas</h2><p><strong>'+pending+' por revisar</strong> · '+waiting+' sin entregar · '+reviewed+' revisadas</p>'+filters
     +(listing.map(item=>{
       const heading = esc((item.studentLabel||item.student)+' · '+cases[item.scenario].title);
       if(!item.submission) return '<article><strong>'+heading+'</strong><p>Pendiente de entrega</p>'
@@ -134,7 +141,7 @@ function teacherPage(session, students, cases, assignments, desktop = false, que
       return '<details><summary>'+heading+' · '+label+' · '+esc(date)+'</summary><article>'
        +'<p><strong>Entregado</strong> · '+esc(item.submission.submittedAt)+'</p>'
        +(item.submission.alarms?simultaneousDetail(item.submission):submissionDetail(item.submission,cases[item.scenario],item.attempts))
-       +reviewForm(session,item)+'</article></details>';
+       +reviewForm(session,item,individual)+'</article></details>';
      }).join('')||'<p>No hay ejercicios en esta vista.</p>')+pagination);
 }
 function studentPage(session, cases, assignments, choicesFor, priorities) {

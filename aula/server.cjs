@@ -115,9 +115,9 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
     response.end(markup);
   }
 
-  function redirect(response, cookie) {
+  function redirect(response, cookie, location = '/') {
     response.writeHead(303, {
-      Location: '/',
+      Location: location,
       'Cache-Control': 'no-store',
       ...(cookie ? { 'Set-Cookie': cookie } : {})
     });
@@ -275,7 +275,7 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
           return page(response, 400, '<h1>Alumno o caso desconocido</h1><a href="/">Volver</a>');
         }
         store([...assignments, { id: randomBytes(16).toString('hex'), student, scenario, console: cases[scenario].route === 'Entrante', teacher: session.alias, assignedAt: new Date().toISOString() }]);
-        return redirect(response);
+        return redirect(response, null, desktop ? '/?modo=individual' : '/');
       }
       if (path === '/review' && session.role === 'docente') {
         const assignment = assignments.find(item => item.id === form.get('id') && item.teacher === session.alias);
@@ -287,7 +287,7 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
         }
         const review = { feedback, reviewedAt: new Date().toISOString(), teacher: session.alias };
         store(assignments.map(item => item.id === assignment.id ? { ...assignment, review } : item));
-        return redirect(response);
+        return redirect(response, null, desktop && form.get('modo')==='individual' ? '/?modo=individual' : '/');
       }
       if (path === '/submit-console' && session.role === 'alumno') {
         const assignment = assignments.find(item => item.id === form.get('id') && item.student === session.alias);
