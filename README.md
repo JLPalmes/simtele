@@ -17,6 +17,8 @@ SIMTELE es un simulador de un centro de atención de teleasistencia para Formaci
 
 ## Prototipo de interfaz
 
+- [Prototipo 0.14.3](prototipo/v0.14.3/index.html): restaura las casillas guardadas al revisar la valoración y permite volver a la llamada con el botón.
+
 - [Prototipo 0.14.2](prototipo/v0.14.2/index.html): alinea en horizontal las casillas del protocolo de valoración.
 
 - [Prototipo 0.14.1](prototipo/v0.14.1/index.html): orden de valoración en alarmas, un único botón de recursos y casillas de protocolo alineadas.

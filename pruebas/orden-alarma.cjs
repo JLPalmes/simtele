@@ -10,7 +10,7 @@ test('la valoración guía la llamada sin bloquear la gestión de recursos', () 
   const console = new VirtualConsole();
   const errors = [];
   console.on('jsdomError', error => errors.push(error));
-  const html = readFileSync(join(__dirname, '../prototipo/v0.14.2/index.html'), 'utf8');
+  const html = readFileSync(process.env.SIMTELE_TEST_HTML || join(__dirname, '../prototipo/v0.14.3/index.html'), 'utf8');
   const { window } = new JSDOM(html, { url: 'http://localhost', runScripts: 'dangerously', virtualConsole: console });
   const doc = window.document;
   try {
@@ -36,6 +36,18 @@ test('la valoración guía la llamada sin bloquear la gestión de recursos', () 
     doc.querySelector('#inNotes').value = 'Observación ficticia para la prueba.';
     doc.querySelector('#saveAssessment').click();
     assert.equal(doc.querySelector('#assessIncoming').textContent, 'Revisar valoración');
+    doc.querySelector('#assessIncoming').click();
+    const [checked, untouched] = doc.querySelectorAll('#protocolSteps input');
+    assert.equal(checked.checked, true);
+    assert.equal(untouched.checked, false);
+    checked.click();
+    untouched.click();
+    doc.querySelector('#dialogCancel').click();
+    assert.equal(doc.querySelector('.dialog'), null);
+    assert.ok(doc.querySelector('#recordFinish'));
+    doc.querySelector('#assessIncoming').click();
+    assert.deepEqual([...doc.querySelectorAll('#protocolSteps input')].map(input => input.checked), [true, false, false, false]);
+    doc.querySelector('#dialogCancel').click();
     doc.querySelector('#recordFinish').click();
     assert.ok(doc.querySelector('[data-close-record="1"]'));
     assert.deepEqual(errors, []);
