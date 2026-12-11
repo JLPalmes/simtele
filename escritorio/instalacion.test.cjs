@@ -21,7 +21,7 @@ test('instalación, alarma en la consola, entrega, revisión y persistencia', { 
     await teacher.getByRole('button', { name: 'Preparar alarma' }).click();
     const alarmLink = teacher.getByRole('link', { name: 'Abrir consola del alumno' });
     await alarmLink.waitFor();
-    const [student] = await Promise.all([app.waitForEvent('window'), alarmLink.click()]);
+    const [student] = await Promise.all([app.waitForEvent('window', { timeout: 15000 }), alarmLink.click({ noWaitAfter: true })]);
     const errors = [];
     student.on('pageerror', error => errors.push(error.message));
     await student.getByRole('button', { name: 'Atender alarma', exact: true }).click();
