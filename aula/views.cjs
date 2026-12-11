@@ -45,15 +45,19 @@ function reviewForm(session, assignment) {
     +'<label>Comentario docente <textarea name="feedback" required maxlength="2000"></textarea></label>'
     +'<button>Guardar revisión</button></form>';
 }
-function teacherPage(session, students, cases, assignments) {
+function teacherPage(session, students, cases, assignments, desktop = false) {
   const waiting = assignments.filter(item=>!item.submission).length;
   const reviewed = assignments.filter(item=>item.review).length;
   const pending = assignments.length - waiting - reviewed;
-  return page('Puesto docente',logout(session)+'<p><strong>'+pending+' por revisar</strong> · '+waiting+' sin entregar · '+reviewed+' revisadas</p><h2>Asignar ejercicio</h2>'
+  const availableCases = Object.entries(cases).filter(([, item])=>!desktop||item.route==='Entrante');
+  const studentField = desktop ? input('student', 'alumno-a') :
+    '<label>Alumno <select name="student">'+options(students.map(student=>[student,student]))+'</select></label>';
+  const accountControls = desktop ? '<p>Práctica con un alumno ficticio.</p>' : logout(session);
+  return page(desktop?'SIMTELE Docente':'Puesto docente',accountControls+'<p><strong>'+pending+' por revisar</strong> · '+waiting+' sin entregar · '+reviewed+' revisadas</p><h2>Asignar ejercicio</h2>'
     +'<form method="post" action="/assign">'+input('csrf',session.csrf)
-    +'<label>Alumno <select name="student">'+options(students.map(student=>[student,student]))+'</select></label>'
-    +'<label>Caso <select name="scenario">'+options(Object.entries(cases).map(([id,item])=>[id,item.title]))+'</select></label>'
-    +'<button>Asignar</button></form><h2>Entregas</h2>'
+    +studentField
+    +'<label>Caso <select name="scenario">'+options(availableCases.map(([id,item])=>[id,item.title]))+'</select></label>'
+    +'<button>'+(desktop?'Preparar alarma':'Asignar')+'</button></form><h2>Entregas</h2>'
     +(assignments.map(item=>'<article><h3>'+esc(item.student+' · '+cases[item.scenario].title)+'</h3>'
       +(item.submission?'<p><strong>Entregado</strong> · '+esc(item.submission.submittedAt)+'</p>'
        +'<p>'+resultLabel(cases[item.scenario])+': '+esc(item.submission.result)+'</p>'
@@ -62,7 +66,8 @@ function teacherPage(session, students, cases, assignments) {
        +(item.submission.source?'<p>Procedencia: '+esc(item.submission.source)+'</p>':'')
        +(item.submission.trace ? '<h4>Acciones registradas en la consola</h4><ol>'+item.submission.trace.map(action =>
          '<li><strong>'+esc(action.event)+'</strong> · '+esc(action.details)+'</li>').join('')+'</ol>' : '')
-       +attemptsList(item.attempts,true)+'<h4>Actuación documentada</h4><pre>'+esc(item.submission.note)+'</pre>'+reviewForm(session,item):'<p>Pendiente de entrega</p>')+'</article>').join('')
+       +attemptsList(item.attempts,true)+'<h4>Actuación documentada</h4><pre>'+esc(item.submission.note)+'</pre>'+reviewForm(session,item):'<p>Pendiente de entrega</p>'+(desktop&&item.console&&item.student==='alumno-a'?
+        '<p><a href="/demostracion?id='+esc(item.id)+'">Abrir consola del alumno</a></p>':''))+'</article>').join('')
      ||'<p>Sin ejercicios asignados.</p>'));
 }
 function studentPage(session, cases, assignments, choicesFor, priorities) {

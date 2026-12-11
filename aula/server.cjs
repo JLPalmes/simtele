@@ -19,7 +19,7 @@ function choicesFor(scenario) {
 }
 const sessionLifetime = 8 * 60 * 60 * 1000;
 
-function start({ config, statePath, secureCookie = false }) {
+function start({ config, statePath, secureCookie = false, desktop = false }) {
   const accounts = new Map(Object.entries(config));
   if (![...accounts.values()].some(account => account.role === 'docente') ||
       ![...accounts.values()].some(account => account.role === 'alumno')) {
@@ -81,7 +81,7 @@ function start({ config, statePath, secureCookie = false }) {
         if (!session) return page(response, 200, loginPage());
         if (session.role === 'docente') {
           const students = [...accounts].filter(([, account]) => account.role === 'alumno').map(([alias]) => alias);
-          return page(response, 200, teacherPage(session, students, cases, assignments.filter(item => item.teacher === session.alias)));
+          return page(response, 200, teacherPage(session, students, cases, assignments.filter(item => item.teacher === session.alias), desktop));
         }
         return page(response, 200, studentPage(session, cases, assignments.filter(item => item.student === session.alias), choicesFor, priorities));
       }
@@ -131,7 +131,7 @@ function start({ config, statePath, secureCookie = false }) {
       }
       if (path === '/assign' && session.role === 'docente') {
         const student = form.get('student'), scenario = form.get('scenario');
-        if (accounts.get(student)?.role !== 'alumno' || !Object.hasOwn(cases, scenario)) {
+        if ((desktop && cases[scenario]?.route !== 'Entrante') || accounts.get(student)?.role !== 'alumno' || !Object.hasOwn(cases, scenario)) {
           return page(response, 400, '<h1>Alumno o caso desconocido</h1><a href="/">Volver</a>');
         }
         store([...assignments, { id: randomBytes(16).toString('hex'), student, scenario, console: cases[scenario].route === 'Entrante', teacher: session.alias, assignedAt: new Date().toISOString() }]);

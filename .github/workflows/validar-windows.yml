@@ -1,11 +1,35 @@
-name: Validar entorno Windows
-on: push
+name: Compilar y probar SIMTELE Docente en Windows
+on:
+  push:
+    branches: [simtele-docente-validacion]
 permissions:
   contents: read
 jobs:
   validar:
     runs-on: windows-2022
+    timeout-minutes: 20
     steps:
-      - name: Comprobar Windows
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:windows
+      - name: Instalar y verificar el acceso directo
         shell: pwsh
-        run: Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version
+        run: |
+          $installer = Get-ChildItem dist/SIMTELE-Docente-*-Windows-x64.exe
+          $process = Start-Process -FilePath $installer.FullName -ArgumentList '/S' -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Instalación fallida: $($process.ExitCode)" }
+          $shortcut = Join-Path ([Environment]::GetFolderPath('Desktop')) 'SIMTELE Docente.lnk'
+          if (!(Test-Path $shortcut)) { throw 'Falta el acceso directo de SIMTELE Docente' }
+          $target = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut).TargetPath
+          if (!(Test-Path $target)) { throw 'El acceso directo no apunta a la aplicación instalada' }
+          "SIMTELE_TEST_EXE=$target" >> $env:GITHUB_ENV
+      - run: node --test escritorio/instalacion.test.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SIMTELE-Docente-Windows-x64
+          path: dist/SIMTELE-Docente-*-Windows-x64.exe
+          if-no-files-found: error
