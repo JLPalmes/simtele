@@ -10,7 +10,7 @@ test('la valoración guía la llamada sin bloquear la gestión de recursos', () 
   const console = new VirtualConsole();
   const errors = [];
   console.on('jsdomError', error => errors.push(error));
-  const html = readFileSync(join(__dirname, '../prototipo/v0.14.1/index.html'), 'utf8');
+  const html = readFileSync(join(__dirname, '../prototipo/v0.14.2/index.html'), 'utf8');
   const { window } = new JSDOM(html, { url: 'http://localhost', runScripts: 'dangerously', virtualConsole: console });
   const doc = window.document;
   try {
@@ -30,6 +30,7 @@ test('la valoración guía la llamada sin bloquear la gestión de recursos', () 
     assert.equal(checkbox.type, 'checkbox');
     assert.ok(label.querySelector('span').textContent.trim());
     assert.equal(window.getComputedStyle(label).display, 'flex');
+    assert.equal(window.getComputedStyle(label).flexDirection, 'row');
     label.click();
     assert.equal(checkbox.checked, true);
     doc.querySelector('#inNotes').value = 'Observación ficticia para la prueba.';
