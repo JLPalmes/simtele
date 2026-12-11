@@ -231,9 +231,10 @@ test('un docente y dos alumnos en la dirección de red del aula', { timeout: 120
     await teacher.getByRole('link',{name:'Actualizar estado'}).click();
     assert.equal(await teacher.getByText('Entregada',{exact:true}).count(),2);
     for(const [name,comment] of [['Alumno Uno','Comentario privado uno'],['Alumno Dos','Comentario privado dos']]){
-      await teacher.locator('summary').filter({hasText:name}).click();
-      await teacher.getByLabel('Comentario docente').fill(comment);
-      await teacher.getByRole('button',{name:'Guardar revisión'}).click();
+      const delivery=teacher.locator('details').filter({has:teacher.locator('summary').filter({hasText:name})});
+      await delivery.locator('summary').click();
+      await delivery.getByLabel('Comentario docente').fill(comment);
+      await delivery.getByRole('button',{name:'Guardar revisión'}).click();
     }
     await Promise.all([first.reload(),second.reload()]);
     await first.getByText('Comentario privado uno',{exact:true}).waitFor();
