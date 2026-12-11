@@ -7,7 +7,7 @@ const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 const { _electron } = require('playwright');
 
-test('instalación, alarma en la consola, entrega, revisión y persistencia', { timeout: 90000 }, async () => {
+test('instalación, alarma en la consola, entrega, revisión y persistencia', { timeout: 120000 }, async () => {
   const executablePath = process.env.SIMTELE_TEST_EXE;
   assert.ok(executablePath);
   const profile = mkdtempSync(join(tmpdir(), 'simtele-docente-'));
@@ -95,6 +95,52 @@ test('instalación, alarma en la consola, entrega, revisión y persistencia', { 
     await reopened.getByRole('link', { name: 'Revisadas (1)', exact: true }).click();
     await reopened.locator('summary').click();
     await reopened.getByText('Revisión de práctica guardada.', { exact: true }).waitFor();
+    for (const [scenario, titles, priorities, categories] of [
+      ['ESC-SIM-01', ['Silencio tras pulsación', 'Soledad al anochecer'], ['Alta', 'Media'], ['Sin respuesta', 'Social/emocional']],
+      ['ESC-SIM-02', ['Humo en el rellano', 'Pulsación accidental durante el aseo'], ['Crítica', 'Baja'], ['Seguridad', 'Accidental']]
+    ]) {
+      await reopened.getByLabel('Caso').selectOption(scenario);
+      await reopened.getByRole('button', { name: 'Preparar alarma' }).click();
+      const link = reopened.getByRole('link', { name: 'Abrir consola del alumno' });
+      const [pair] = await Promise.all([
+        app.waitForEvent('window', { timeout: 15000 }),
+        link.click({ noWaitAfter: true })
+      ]);
+      await pair.getByText('Pulsador de colgante o muñeca', { exact: false }).first().waitFor();
+      await pair.getByText('Comunicador de sobremesa', { exact: false }).first().waitFor();
+      const queue = pair.locator('#callQueue .callcard').filter({ has: pair.locator('[data-answer]') });
+      assert.deepEqual(await queue.locator('strong').allTextContents(), titles);
+      if (scenario === 'ESC-SIM-02') await queue.first().getByText('Urgencia comunicada: Crítica').waitFor();
+      for (let index = 0; index < titles.length; index++) {
+        await queue.first().getByRole('button', { name: 'Atender alarma', exact: true }).click();
+        await pair.getByRole('heading', { name: 'Entrante · '+titles[index], exact: true }).waitFor();
+        await pair.getByRole('button', { name: 'Valorar y clasificar alarma' }).click();
+        assert.equal(await pair.getByLabel('Prioridad valorada').inputValue(), '');
+        await pair.getByLabel('Prioridad valorada').selectOption(priorities[index]);
+        await pair.getByLabel('Clasificación').selectOption(categories[index]);
+        await pair.getByLabel('Observaciones de valoración').fill('Valoración del caso simultáneo.');
+        await pair.getByRole('button', { name: 'Registrar valoración' }).click();
+        await pair.locator('#finishCall').click();
+        await pair.getByRole('button', { name: 'Cerrar registro', exact: true }).click();
+        await pair.locator('#closeOutcome').selectOption('Comunicación realizada');
+        await pair.getByLabel('Actuaciones y seguimiento').fill('Actuación documentada.');
+        await pair.locator('#confirmIncoming').click();
+        if (index===0) {
+          await pair.getByRole('button', { name: 'Entregar ejercicio', exact: true }).click();
+          await pair.getByText('Atiende, valora y completa el cierre de cada alarma antes de entregar.', { exact: true }).waitFor();
+        }
+      }
+      await pair.getByRole('button', { name: 'Entregar ejercicio', exact: true }).click();
+      await pair.getByText('Entregado', { exact: true }).first().waitFor();
+      await reopened.getByRole('link', { name: 'Por revisar ('+(scenario==='ESC-SIM-01'?2:3)+')', exact: true }).click();
+      const delivery = reopened.locator('details').filter({ hasText: scenario==='ESC-SIM-01'?'Simultáneas · silencio y soledad':'Simultáneas · humo confirmado y pulsación' });
+      await delivery.locator('summary').click();
+      await delivery.getByText('Orden de atención: '+titles.join(' → '), { exact: true }).waitFor();
+      await delivery.getByText('Orden del ejercicio: '+titles.join(' → '), { exact: true }).waitFor();
+      assert.equal(await delivery.getByText('Origen de activación:', { exact: false }).count(), 2);
+      await pair.close();
+    }
+
   } finally {
     await app?.close();
     rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });

@@ -17,6 +17,26 @@ function choicesFor(scenario) {
   ];
   return callResults;
 }
+function exerciseAlarms(scenario) {
+  return (scenario.alarms || []).map(key => ({
+    ...cases[key], reportedPriority: scenario.reportedUrgencies?.[key]
+  }));
+}
+
+function consoleResult(data, scenario) {
+  const { result, priority, trace } = data;
+  const note = typeof data.note === 'string' ? data.note.trim() : '';
+  const closingNote = typeof data.closingNote === 'string' ? data.closingNote.trim() : '';
+  if (!incomingCategories.includes(result) || !priorities.includes(priority) || !note || note.length > 2000 ||
+      closingNote.length > 4000 || !Array.isArray(trace) || trace.length > 100 ||
+      !trace.every(item => item && typeof item.event === 'string' && item.event.trim() && item.event.length <= 100 &&
+        typeof item.details === 'string' && item.details.length <= 4000) ||
+      !['Atención', 'Valoración', 'Cierre documental'].every(event => trace.some(item => item.event === event))) return null;
+  return { title: scenario.title, origin: scenario.origin, result, priority, note, closingNote,
+    expected: scenario.responses[0][0], expectedPriority: scenario.priority,
+    trace: trace.map(({event, details}) => ({event, details})) };
+}
+
 const sessionLifetime = 8 * 60 * 60 * 1000;
 
 function start({ config, statePath, secureCookie = false, desktop = false }) {
@@ -92,8 +112,13 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
         if (!assignment?.console || assignment.submission) {
           return page(response, 404, '<h1>Ejercicio no disponible</h1><a href="/">Volver</a>');
         }
-        const { title, responses } = cases[assignment.scenario];
-        const data = JSON.stringify({ id, csrf: session.csrf, title, message: responses[0][1] })
+        const scenario = cases[assignment.scenario];
+        const alarm = item => ({
+          title: item.title, origin: item.origin, message: item.responses[0][1], reportedPriority: item.reportedPriority
+        });
+        const alarms = exerciseAlarms(scenario);
+        const data = JSON.stringify({ id, csrf: session.csrf, title: scenario.title,
+          ...(alarms.length ? { alarms: alarms.map(alarm) } : alarm(scenario)) })
           .replace(/</g, '\\u003c');
         const markup = readFileSync(join(__dirname, '../prototipo/v0.14.5/index.html'), 'utf8');
         return page(response, 200, markup.replace('<body>', () =>
@@ -154,24 +179,26 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
         const assignment = assignments.find(item => item.id === form.get('id') && item.student === session.alias);
         if (!assignment?.console) return page(response, 404, '<h1>Ejercicio no disponible</h1>');
         if (assignment.submission) return page(response, 409, '<h1>Ejercicio ya entregado</h1>');
-        const result = form.get('result'), priority = form.get('priority');
-        const note = form.get('note')?.trim() || '';
-        const closingNote = form.get('closingNote')?.trim() || '';
-        let trace;
-        try { trace = JSON.parse(form.get('trace')); } catch { trace = null; }
-        if (!incomingCategories.includes(result) || !priorities.includes(priority) || !note || note.length > 2000 || closingNote.length > 4000 ||
-            !Array.isArray(trace) || trace.length > 100 ||
-            !trace.every(item => item && typeof item.event === 'string' && item.event.trim() && item.event.length <= 100 &&
-              typeof item.details === 'string' && item.details.length <= 4000) ||
-            !['Atención', 'Valoración', 'Cierre documental'].every(event => trace.some(item => item.event === event))) {
-          return page(response, 400, '<h1>Completa la valoración y el cierre documental de la alarma</h1>');
-        }
         const scenario = cases[assignment.scenario];
-        const submission = {
-          result, priority, note, closingNote, submittedAt: new Date().toISOString(),
-          expected: scenario.responses[0][0], expectedPriority: scenario.priority,
-          trace: trace.map(({event, details}) => ({event, details}))
-        };
+        const alarms = exerciseAlarms(scenario);
+        let submission;
+        try {
+          if (alarms.length) {
+            const results = JSON.parse(form.get('alarms'));
+            const order = JSON.parse(form.get('order'));
+            if (Array.isArray(results) && results.length === alarms.length && Array.isArray(order) &&
+                order.length === alarms.length && alarms.every((_, index) => order.includes(index + 1))) {
+              const entries = alarms.map((alarm, index) => consoleResult(results[index] || {}, alarm));
+              if (entries.every(Boolean)) submission = { alarms: entries, order, expectedOrder: scenario.expectedOrder };
+            }
+          } else {
+            submission = consoleResult({
+              ...Object.fromEntries(form), trace: JSON.parse(form.get('trace'))
+            }, scenario);
+          }
+        } catch { /* Invalid exercise data is handled below. */ }
+        if (!submission) return page(response, 400, '<h1>Completa la valoración y el cierre de cada alarma</h1>');
+        submission.submittedAt = new Date().toISOString();
         store(assignments.map(item => item.id === assignment.id ? { ...assignment, submission } : item));
         return redirect(response);
       }

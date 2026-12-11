@@ -316,6 +316,7 @@
   "ESC-1-02": {
     "title": "Caída con dolor de cadera",
     "route": "Entrante",
+    "origin": "pulsador",
     "objective": "Atiende la alarma y registra clasificación, prioridad y actuación.",
     "responses": [
       [
@@ -328,6 +329,7 @@
   "ESC-2-02": {
     "title": "Humo en el rellano",
     "route": "Entrante",
+    "origin": "sobremesa",
     "objective": "Atiende la alarma y registra clasificación, prioridad y actuación.",
     "responses": [
       [
@@ -340,6 +342,7 @@
   "ESC-3-01": {
     "title": "Soledad al anochecer",
     "route": "Entrante",
+    "origin": "sobremesa",
     "objective": "Atiende la alarma y registra clasificación, prioridad y actuación.",
     "responses": [
       [
@@ -352,6 +355,7 @@
   "ESC-4-01": {
     "title": "Pulsación accidental durante el aseo",
     "route": "Entrante",
+    "origin": "pulsador",
     "objective": "Atiende la alarma y registra clasificación, prioridad y actuación.",
     "responses": [
       [
@@ -364,6 +368,7 @@
   "ESC-5-01": {
     "title": "Batería baja del pulsador",
     "route": "Entrante",
+    "origin": "sobremesa",
     "objective": "Atiende la alarma y registra clasificación, prioridad y actuación.",
     "responses": [
       [
@@ -376,6 +381,7 @@
   "ESC-8-03": {
     "title": "Silencio tras pulsación",
     "route": "Entrante",
+    "origin": "pulsador",
     "objective": "Atiende la alarma y registra clasificación, prioridad y actuación.",
     "responses": [
       [
@@ -384,5 +390,20 @@
       ]
     ],
     "priority": "Alta"
+  },
+  "ESC-SIM-01": {
+    "title": "Simultáneas · silencio y soledad",
+    "route": "Entrante",
+    "objective": "Atiende las dos alarmas y registra la valoración y el cierre de cada una.",
+    "alarms": ["ESC-3-01", "ESC-8-03"],
+    "expectedOrder": [2, 1]
+  },
+  "ESC-SIM-02": {
+    "title": "Simultáneas · humo confirmado y pulsación",
+    "route": "Entrante",
+    "objective": "Atiende ambas alarmas teniendo en cuenta la urgencia ya comunicada.",
+    "alarms": ["ESC-4-01", "ESC-2-02"],
+    "expectedOrder": [2, 1],
+    "reportedUrgencies": { "ESC-2-02": "Crítica" }
   }
 }

@@ -47,6 +47,25 @@ function reviewForm(session, assignment) {
     +'<label>Comentario docente <textarea name="feedback" required maxlength="2000"></textarea></label>'
     +'<button>Guardar revisión</button></form>';
 }
+const activationOrigin = {pulsador:'Pulsador de colgante o muñeca',sobremesa:'Comunicador de sobremesa'};
+function submissionDetail(submission, scenario, attempts) {
+  return (submission.origin ? '<p>Origen de activación: '+esc(activationOrigin[submission.origin])+'</p>' : '')
+   +'<p>'+resultLabel(scenario)+': '+esc(submission.result)+'</p>'
+   +'<p>'+ (scenario.route==='Expediente'?'Pauta docente':'Resultado del guion')+': '+esc(submission.expected)+'</p>'
+   +(submission.priority?'<p>Prioridad registrada: '+esc(submission.priority)+' · Prioridad del guion: '+esc(submission.expectedPriority)+'</p>':'')
+   +(submission.source?'<p>Procedencia: '+esc(submission.source)+'</p>':'')
+   +(submission.trace ? '<h4>Acciones registradas en la consola</h4><ol>'+submission.trace.map(action =>
+     '<li><strong>'+esc(action.event)+'</strong> · '+esc(action.details)+'</li>').join('')+'</ol>' : '')
+   +attemptsList(attempts,true)+'<h4>'+(submission.trace?'Observaciones de valoración':'Actuación documentada')+'</h4><pre>'+esc(submission.note)+'</pre>'
+   +(submission.closingNote?'<h4>Actuaciones y seguimiento</h4><pre>'+esc(submission.closingNote)+'</pre>':'');
+}
+function simultaneousDetail(submission) {
+  const order = indexes => indexes.map(id=>esc(submission.alarms[id-1].title)).join(' → ');
+  return '<p>Orden de atención: '+order(submission.order)+'</p>'
+   +(submission.expectedOrder?'<p>Orden del ejercicio: '+order(submission.expectedOrder)+'</p>':'')
+   +submission.alarms.map(alarm=>'<section><h4>'+esc(alarm.title)+'</h4>'
+    +submissionDetail(alarm,{route:'Entrante'},[])+'</section>').join('');
+}
 function teacherPage(session, students, cases, assignments, desktop = false, query = new URLSearchParams()) {
   const waiting = assignments.filter(item=>!item.submission).length;
   const reviewed = assignments.filter(item=>item.review).length;
@@ -88,14 +107,8 @@ function teacherPage(session, students, cases, assignments, desktop = false, que
       const date = item.submission.submittedAt?.slice(0,10).split('-').reverse().join('/') || '';
       return '<details><summary>'+heading+' · '+label+' · '+esc(date)+'</summary><article>'
        +'<p><strong>Entregado</strong> · '+esc(item.submission.submittedAt)+'</p>'
-       +'<p>'+resultLabel(cases[item.scenario])+': '+esc(item.submission.result)+'</p>'
-       +'<p>'+ (cases[item.scenario].route==='Expediente'?'Pauta docente':'Resultado del guion')+': '+esc(item.submission.expected)+'</p>'
-       +(item.submission.priority?'<p>Prioridad registrada: '+esc(item.submission.priority)+' · Prioridad del guion: '+esc(item.submission.expectedPriority)+'</p>':'')
-       +(item.submission.source?'<p>Procedencia: '+esc(item.submission.source)+'</p>':'')
-       +(item.submission.trace ? '<h4>Acciones registradas en la consola</h4><ol>'+item.submission.trace.map(action =>
-         '<li><strong>'+esc(action.event)+'</strong> · '+esc(action.details)+'</li>').join('')+'</ol>' : '')
-       +attemptsList(item.attempts,true)+'<h4>'+(item.submission.trace?'Observaciones de valoración':'Actuación documentada')+'</h4><pre>'+esc(item.submission.note)+'</pre>'
-       +(item.submission.closingNote?'<h4>Actuaciones y seguimiento</h4><pre>'+esc(item.submission.closingNote)+'</pre>':'')+reviewForm(session,item)+'</article></details>';
+       +(item.submission.alarms?simultaneousDetail(item.submission):submissionDetail(item.submission,cases[item.scenario],item.attempts))
+       +reviewForm(session,item)+'</article></details>';
      }).join('')||'<p>No hay ejercicios en esta vista.</p>')+pagination);
 }
 function studentPage(session, cases, assignments, choicesFor, priorities) {
