@@ -94,7 +94,8 @@ function teacherPage(session, students, cases, assignments, desktop = false, que
        +(item.submission.source?'<p>Procedencia: '+esc(item.submission.source)+'</p>':'')
        +(item.submission.trace ? '<h4>Acciones registradas en la consola</h4><ol>'+item.submission.trace.map(action =>
          '<li><strong>'+esc(action.event)+'</strong> · '+esc(action.details)+'</li>').join('')+'</ol>' : '')
-       +attemptsList(item.attempts,true)+'<h4>Actuación documentada</h4><pre>'+esc(item.submission.note)+'</pre>'+reviewForm(session,item)+'</article></details>';
+       +attemptsList(item.attempts,true)+'<h4>'+(item.submission.trace?'Observaciones de valoración':'Actuación documentada')+'</h4><pre>'+esc(item.submission.note)+'</pre>'
+       +(item.submission.closingNote?'<h4>Actuaciones y seguimiento</h4><pre>'+esc(item.submission.closingNote)+'</pre>':'')+reviewForm(session,item)+'</article></details>';
      }).join('')||'<p>No hay ejercicios en esta vista.</p>')+pagination);
 }
 function studentPage(session, cases, assignments, choicesFor, priorities) {

@@ -359,9 +359,14 @@ const previousRecord=renderRecord;
 renderRecord=function(){
  previousRecord();
  const container=$('#recordContent');if(!container)return;
- const panel=document.createElement('div');panel.innerHTML='<div class="section">Movilización y seguimiento</div><div class="actions"><button id="resourceButton" '+(!active?'disabled':'')+'>Gestionar recurso simulado</button><button id="followButton" '+(!(active?active.person:person)?'disabled':'')+'>Crear seguimiento</button></div><div class="muted">Solicitudes: '+resourceRequests.length+' · Seguimientos: '+followUps.length+'</div>';
+ const pendingResources=resourceRequests.filter(item=>resourceTransitions[item.result]);
+ const panel=document.createElement('div');panel.innerHTML='<div class="section">Movilización y seguimiento</div><div class="actions"><button id="resourceButton" '+(!active?'disabled':'')+'>Gestionar recurso simulado</button>'
+ +(pendingResources.length?'<button id="updateResourceButton">Actualizar recurso</button>':'')
+ +'<button id="followButton" '+(!(active?active.person:person)?'disabled':'')+'>Crear seguimiento</button></div><div class="muted">Solicitudes: '+resourceRequests.length+' · Seguimientos: '+followUps.length+'</div>';
  container.append(panel);
  $('#resourceButton').onclick=resourceDialog;
+ const update=$('#updateResourceButton');
+ if(update)update.onclick=()=>chooseResource(pendingResources);
  $('#followButton').onclick=followDialog;
  renderResourceHistory(panel);
 };
@@ -373,13 +378,12 @@ const resourceTransitions={
 function renderResourceHistory(panel){
  const list=document.createElement('div');
  const pending=[], completed=[];
- resourceRequests.forEach((item,index)=>{
+ resourceRequests.forEach(item=>{
   const call=calls.find(entry=>entry.id===item.callId);
   const closed=call?.status==='Finalizada';
   const canUpdate=!!resourceTransitions[item.result];
   const row='<div class="event">'+clean('Llamada '+item.callId+(closed?' (cerrada)':'')+' · '+item.resource+' · '+item.result)
    +'<div>'+clean(item.note)+'</div>'
-   +(canUpdate?'<button data-resource="'+index+'">Actualizar recurso</button>':'')
    +(item.history||[]).map(entry=>'<div class="muted">'+clean(entry.simTime+' · '+entry.result+' · '+entry.note)+'</div>').join('')
    +'</div>';
   (canUpdate?pending:completed).push(row);
@@ -388,7 +392,19 @@ function renderResourceHistory(panel){
   +(pending.join('')||'<p class="muted">No hay recursos pendientes.</p>')
   +(completed.length?'<details><summary>Historial de recursos cerrados ('+completed.length+')</summary>'+completed.join('')+'</details>':'');
  panel.append(list);
- list.querySelectorAll('[data-resource]').forEach(button=>button.onclick=()=>updateResource(resourceRequests[Number(button.dataset.resource)]));
+}
+function chooseResource(items){
+ if(items.length===1){updateResource(items[0]);return}
+ modal('<h2>Actualizar recurso</h2><label>Solicitud<select id="resourceToUpdate">'
+  +items.map((item,index)=>'<option value="'+index+'">'+clean('Llamada '+item.callId+' · '+item.resource+' · '+item.result)+'</option>').join('')
+  +'</select></label><div class="actions"><button id="chooseResource">Continuar</button><button id="dialogCancel">Volver</button></div>',()=>{
+   $('#dialogCancel').onclick=closeModal;
+   $('#chooseResource').onclick=()=>{
+    const item=items[Number($('#resourceToUpdate').value)];
+    closeModal();
+    updateResource(item);
+   };
+ });
 }
 function resourceClosureNotice(call){
  const count=resourceRequests.filter(item=>item.callId===call.id&&resourceTransitions[item.result]).length;
@@ -542,23 +558,26 @@ function endIncoming(c,result='Comunicación simulada finalizada'){
  raise('record');
 }
 function closeIncoming(c){
+ if(!c.assessment){classifyIncoming(c,()=>closeIncoming(c));return}
+ const previous=c.closing||{};
  const outcomes=['Comunicación realizada','Sin respuesta','Comunicación interrumpida','Incidencia pendiente','Rechazo de comunicación','Fallo técnico'];
- modal('<h2>Cerrar registro de alarma '+c.id+'</h2><p>'+clean(c.type)+'</p>'
-  +fieldInput('closeMotive','Motivo',c.assessment?.category||'')
-  +'<label>Resultado<select id="closeOutcome"><option value="">Seleccione un resultado</option>'+outcomes.map(v=>'<option '+(c.interruptedAt&&v==='Comunicación interrumpida'?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'
-  +fieldInput('closeNote','Observaciones o justificación del cierre incompleto','','textarea')+resourceClosureNotice(c)
+ modal('<h2>Cierre de la intervención</h2><p>'+clean(c.direction+' · '+c.type)+'</p>'
+  +fieldInput('closeMotive','Motivo',previous.motive||c.assessment.category)
+  +'<label>Resultado<select id="closeOutcome"><option value="">Seleccione un resultado</option>'+outcomes.map(v=>'<option '+(v===(previous.result||(c.interruptedAt?'Comunicación interrumpida':''))?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'
+  +'<p class="muted">Describe qué hiciste, con qué resultado y qué queda pendiente.</p>'
+  +fieldInput('closeNote','Actuaciones y seguimiento',previous.note||'','textarea')+resourceClosureNotice(c)
   +'<div id="validation" role="alert"></div><div class="actions"><button id="confirmIncoming" class="primary">Cerrar registro</button><button id="dialogCancel">Volver</button></div>',()=>{
    $('#dialogCancel').onclick=closeModal;
    $('#confirmIncoming').onclick=()=>{
-    if(c.status!=='Pendiente de registro')return;
+    if(c.status!=='Pendiente de registro'&&!c.closing?.incomplete)return;
     const motive=$('#closeMotive').value.trim(),result=$('#closeOutcome').value,note=$('#closeNote').value.trim();
     const incomplete=!motive||!result;
-    if(incomplete&&!note){
-     $('#validation').textContent='Indique motivo y resultado o justifique el cierre incompleto.';
+    if(aulaExercise ? incomplete||!note : incomplete&&!note){
+     $('#validation').textContent=aulaExercise?'Indica motivo y resultado y documenta las actuaciones.':'Indique motivo y resultado o justifique el cierre incompleto.';
      return;
     }
     c.closing={motive,result,note,incomplete};
-    c.closedAt=new Date().toISOString();
+    c.closedAt??=new Date().toISOString();
     c.status='Finalizada';
     if(result==='Incidencia pendiente')createIncident(c,'Pendiente tras comunicación');
     auditIncoming(c,incomplete?'Cierre incompleto justificado':'Cierre documental',[motive,result,note].filter(Boolean).join(' · '));
@@ -603,7 +622,13 @@ async function submitAulaExercise(){
  const call=calls.find(item=>item.id===1);
  const status=$('#aulaStatus');
  if(!call?.assessment||!call.closing||call.closing.incomplete){
-  status.textContent='Registra la valoración y completa el cierre documental antes de entregar.';
+  if(call?.status==='Finalizada'&&!call.assessment){
+   classifyIncoming(call);
+   raise('record');
+  }else if(call?.closing?.incomplete||call?.status==='Pendiente de registro'){
+   closeIncoming(call);
+   raise('record');
+  }else status.textContent='Atiende la alarma, registra la valoración y completa el cierre antes de entregar.';
   return;
  }
  const button=$('#submitToAula');
@@ -611,7 +636,7 @@ async function submitAulaExercise(){
  status.textContent='Enviando entrega…';
  const trace=incomingAudit.filter(item=>item.callId===call.id).map(({event,details})=>({event,details}));
  const body=new URLSearchParams({id:aulaExercise.id,csrf:aulaExercise.csrf,result:call.assessment.category,
-  priority:call.assessment.priority,note:call.assessment.notes,trace:JSON.stringify(trace)});
+  priority:call.assessment.priority,note:call.assessment.notes,closingNote:call.closing.note||'',trace:JSON.stringify(trace)});
  try{
   const response=await fetch('/submit-console',{method:'POST',body});
   if(response.ok&&response.redirected){
@@ -718,20 +743,21 @@ function acknowledgeHandoff(c,handoff){
    };
  });
 }
-function classifyIncoming(){
- const c=active;if(!c||c.direction!=='Entrante')return;
+function classifyIncoming(c=active, afterSave=null){
+ if(!c||c.direction!=='Entrante')return;
  const prev=c.assessment||{};
+ const heading=c.status==='Finalizada'?'Completar valoración pendiente':c.assessment?'Reevaluación de la alarma':'Valoración inicial de la alarma';
  const options=INCOMING_PROTOCOLS.map(([id,name])=>'<option value="'+id+'" '+(prev.protocol===id?'selected':'')+'>'+id+' · '+clean(name)+'</option>').join('');
  const identities=c.person?['Identificación confirmada','Identificación parcial','No identificada','Sin respuesta']:['No identificada','Sin respuesta'];
- modal('<h2>Valoración de alarma entrante</h2><p class="muted">Llamada '+c.id+' · '+clean(c.person)+' · '+clean(c.type)+'</p>'
+ modal('<h2>'+heading+'</h2><p class="muted">Llamada '+c.id+' · '+clean(c.person)+' · '+clean(c.type)+'</p>'
  +'<div class="grid2"><label>Identificación<select id="inIdentity">'+identities.map(v=>'<option '+(prev.identity===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'
- +'<label>Prioridad valorada<select id="inPriority">'+['Crítica','Alta','Media','Baja'].map(v=>'<option '+((prev.priority||c.priority)===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'
+ +'<label>Prioridad valorada<select id="inPriority" required><option value="">Selecciona una prioridad</option>'+['Crítica','Alta','Media','Baja'].map(v=>'<option '+(prev.priority===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'
  +'<label>Clasificación<select id="inCategory">'+['Sanitaria','Social/emocional','Seguridad','Técnica','Accidental','Sin respuesta','Otra'].map(v=>'<option '+(prev.category===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'
  +'<label>Protocolo docente<select id="inProtocol">'+options+'</select></label></div>'
  +'<div id="protocolCue" class="callcard muted"></div><div class="section">Pasos del protocolo (marque solo los realizados)</div><div id="protocolSteps" class="callcard"></div>'
- +'<label>Observaciones de valoración<textarea id="inNotes" placeholder="Datos observados, localización, riesgos, indicaciones">'+clean(prev.notes||'')+'</textarea></label>'
+ +'<label>Observaciones de valoración<textarea id="inNotes" placeholder="Qué sucede, qué riesgos observas y en qué basas la prioridad">'+clean(prev.notes||'')+'</textarea></label>'
  +'<p class="muted">No hay servicios de emergencia reales conectados. Una urgencia simulada no necesita esperar a completar este formulario para movilizar recursos simulados.</p>'
- +'<div id="validation" role="alert"></div><div class="actions"><button id="saveAssessment" class="primary">Registrar valoración</button><button id="dialogCancel">Volver a la llamada</button></div>',()=>{
+ +'<div id="validation" role="alert"></div><div class="actions"><button id="saveAssessment" class="primary">Registrar valoración</button><button id="dialogCancel">Volver</button></div>',()=>{
   const protocolInput=$('#inProtocol');
   const stepsPanel=$('#protocolSteps');
   function showProtocol(){
@@ -746,14 +772,17 @@ function classifyIncoming(){
   protocolInput.onchange=showProtocol;
   showProtocol();
   $('#saveAssessment').onclick=()=>{
+   const priority=$('#inPriority').value;
+   if(!priority){$('#validation').textContent='Selecciona una prioridad.';$('#inPriority').focus();return}
    const notes=$('#inNotes').value.trim();
    if(!notes){$('#validation').textContent='Registre los datos observados o indique expresamente que no se obtuvo información.';return}
    const steps=(PROTOCOL_STEPS[$('#inProtocol').value]||[]).map((label,index)=>({label,completed:!!$$('[data-step]').find(el=>+el.dataset.step===index)?.checked}));
-   c.assessment={identity:$('#inIdentity').value,priority:$('#inPriority').value,category:$('#inCategory').value,protocol:$('#inProtocol').value,notes,steps,registeredAt:new Date().toISOString()};
+   c.assessment={identity:$('#inIdentity').value,priority,category:$('#inCategory').value,protocol:$('#inProtocol').value,notes,steps,registeredAt:new Date().toISOString()};
    c.priority=c.assessment.priority;
    auditIncoming(c,'Valoración',c.assessment.identity+' · '+c.assessment.category+' · '+c.assessment.priority+' · '+c.assessment.protocol+' · '+notes+' · Pasos documentados: '+steps.filter(v=>v.completed).map(v=>v.label).join('; '));
-   createIncident(c,'Alarma entrante: '+c.assessment.category);
+   if(c.status!=='Finalizada')createIncident(c,'Alarma entrante: '+c.assessment.category);
    closeModal();log('Valorada alarma '+c.id+' · '+c.assessment.protocol+' · '+c.assessment.priority);renderAll();
+   afterSave?.();
   };
  });
 }
@@ -1238,10 +1267,10 @@ renderRecord=function(){
  const block=document.createElement('div');
  const openIncidents=incidents.filter(i=>i.status==='Abierta');
  block.innerHTML=(c&&c.direction==='Entrante'?
- '<div class="section">Recepción y valoración de alarma</div>'
+ '<h3>'+clean(c.direction+' · '+c.type)+'</h3><div class="section">Recepción y valoración de alarma</div>'
  +'<p class="muted">Tras atender, reúne la información disponible y valora la alarma. Si es urgente, puedes gestionar un recurso de inmediato. Al finalizar la comunicación, queda pendiente el cierre documental.</p>'
- +'<div class="fields"><div class="field"><b>Identificación</b>'+clean(c.assessment?.identity||'Pendiente')+'</div><div class="field"><b>Prioridad</b>'+clean(c.assessment?.priority||c.priority)+'</div><div class="field"><b>Clasificación</b>'+clean(c.assessment?.category||'Pendiente')+'</div><div class="field"><b>Protocolo docente</b>'+clean(c.assessment?.protocol||'Por seleccionar')+'</div></div>'
- +'<div class="muted">Pasos documentados: '+(c.assessment?.steps?.filter(v=>v.completed).length||0)+' / '+(c.assessment?.steps?.length||0)+'</div><div class="actions" id="incomingActions"><button id="assessIncoming" class="primary">'+(c.assessment?'Revisar valoración':'Valorar y clasificar alarma')+'</button><button id="interruptIncoming">Registrar corte</button>'
+ +'<div class="fields"><div class="field"><b>Identificación</b>'+clean(c.assessment?.identity||'Pendiente')+'</div><div class="field"><b>Prioridad</b>'+clean(c.assessment?.priority||'Pendiente')+'</div><div class="field"><b>Clasificación</b>'+clean(c.assessment?.category||'Pendiente')+'</div><div class="field"><b>Protocolo docente</b>'+clean(c.assessment?.protocol||'Por seleccionar')+'</div></div>'
+ +'<div class="muted">Pasos documentados: '+(c.assessment?.steps?.filter(v=>v.completed).length||0)+' / '+(c.assessment?.steps?.length||0)+'</div><div class="actions" id="incomingActions"><button id="assessIncoming" class="primary">'+(c.assessment?'Reevaluar alarma':'Valorar y clasificar alarma')+'</button><button id="interruptIncoming">Registrar corte</button>'
  +(c.duplicateOf?'<span>Duplicada de la alarma '+c.duplicateOf+'</span>':
    !incidents.some(i=>i.callId===c.id)&&duplicateCandidates(c).length?'<button id="duplicateIncoming">Vincular duplicada</button>':'')
  +(!c.handoffs?.some(h=>h.status==='Pendiente')?'<button id="startHandoff">Transferir o escalar</button>':'')+'</div>':'')
@@ -1252,16 +1281,24 @@ renderRecord=function(){
  if(c?.direction==='Entrante'){
   panel.prepend(block);
   const actions=$('#incomingActions');
-  $('#assessIncoming').after($('#resourceButton'), $('#followButton'));
+  const update=$('#updateResourceButton');
+  $('#assessIncoming').after($('#resourceButton'), ...(update?[update]:[]), $('#followButton'));
   actions.append($('#recordFinish'));
  }else panel.append(block);
- const pendingRecords=calls.filter(v=>v.status==='Pendiente de registro');
+ const pendingRecords=calls.filter(v=>v.status==='Pendiente de registro'||
+  (v.direction==='Entrante'&&v.status==='Finalizada'&&(!v.assessment||v.closing?.incomplete)));
  if(pendingRecords.length){
   const records=document.createElement('div');
-  records.innerHTML='<div class="section">Alarmas pendientes de registro</div>'+pendingRecords.map(v=>
-   '<div class="event">'+clean('Llamada '+v.id+' · '+v.type)+' <button data-close-record="'+v.id+'">Cerrar registro</button></div>').join('');
+  records.innerHTML='<div class="section">Alarmas con registro pendiente</div>'+pendingRecords.map(v=>
+   '<div class="event">'+clean('Llamada '+v.id+' · '+v.type)+' <button data-close-record="'+v.id+'">'
+   +(!v.assessment?(v.status==='Finalizada'?'Completar valoración pendiente':'Completar valoración'):
+    v.status==='Finalizada'?'Completar cierre':'Cerrar registro')+'</button></div>').join('');
   panel.prepend(records);
-  $$('[data-close-record]').forEach(button=>button.onclick=()=>closeIncoming(pendingRecords.find(v=>v.id===Number(button.dataset.closeRecord))));
+  records.querySelectorAll('[data-close-record]').forEach(button=>button.onclick=()=>{
+   const call=pendingRecords.find(v=>v.id===Number(button.dataset.closeRecord));
+   if(call.status==='Finalizada'&&!call.assessment)classifyIncoming(call);
+   else closeIncoming(call);
+  });
  }
  const handoffs=calls.flatMap(call=>(call.handoffs||[]).map(handoff=>({call,handoff})));
  if(handoffs.length){
@@ -1278,7 +1315,7 @@ renderRecord=function(){
  if($('#interruptIncoming'))$('#interruptIncoming').onclick=()=>interruptIncoming(c);
  if($('#duplicateIncoming'))$('#duplicateIncoming').onclick=()=>markDuplicate(c);
  if($('#startHandoff'))$('#startHandoff').onclick=()=>startHandoff(c);
- const assess=$('#assessIncoming');if(assess)assess.onclick=classifyIncoming;
+ const assess=$('#assessIncoming');if(assess)assess.onclick=()=>classifyIncoming(c);
  $$('[data-resolve]').forEach(button=>button.onclick=()=>{const i=incidents.find(v=>v.id===button.dataset.resolve);if(i)resolveIncident(i)});
 };
 $('#simulate').onclick=()=>incomingScenario();

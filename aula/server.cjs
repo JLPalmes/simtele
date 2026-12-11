@@ -156,9 +156,10 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
         if (assignment.submission) return page(response, 409, '<h1>Ejercicio ya entregado</h1>');
         const result = form.get('result'), priority = form.get('priority');
         const note = form.get('note')?.trim() || '';
+        const closingNote = form.get('closingNote')?.trim() || '';
         let trace;
         try { trace = JSON.parse(form.get('trace')); } catch { trace = null; }
-        if (!incomingCategories.includes(result) || !priorities.includes(priority) || !note || note.length > 2000 ||
+        if (!incomingCategories.includes(result) || !priorities.includes(priority) || !note || note.length > 2000 || closingNote.length > 2000 ||
             !Array.isArray(trace) || trace.length > 100 ||
             !trace.every(item => item && typeof item.event === 'string' && item.event.trim() && item.event.length <= 100 &&
               typeof item.details === 'string' && item.details.length <= 4000) ||
@@ -167,7 +168,7 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
         }
         const scenario = cases[assignment.scenario];
         const submission = {
-          result, priority, note, submittedAt: new Date().toISOString(),
+          result, priority, note, closingNote, submittedAt: new Date().toISOString(),
           expected: scenario.responses[0][0], expectedPriority: scenario.priority,
           trace: trace.map(({event, details}) => ({event, details}))
         };
