@@ -285,7 +285,7 @@ test('banco completo y recorridos de agenda, saliente y expediente en los dos mo
         await student.getByRole('button',{name:'Reintentar llamada'}).click();
       }
       await student.getByText(exercise.reply,{exact:false}).waitFor();
-      await student.getByLabel('Resultado',{exact:true}).selectOption(exercise.result);
+      await student.locator('select[name="result"]').selectOption(exercise.result);
       await student.getByLabel('Actuación y seguimiento').fill('Prueba '+mode+' · '+exercise.alias);
     }
     await student.getByRole('button',{name:'Entregar ejercicio'}).click();
@@ -296,7 +296,8 @@ test('banco completo y recorridos de agenda, saliente y expediente en los dos mo
     app=await _electron.launch({executablePath:process.env.SIMTELE_TEST_EXE,args:['--user-data-dir='+profile]});
     const teacher=await app.firstWindow();
     await teacher.getByRole('link',{name:'Prueba individual',exact:true}).click();
-    const individual=teacher.getByLabel('Caso',{exact:true});
+    const individual=teacher.locator('form[action="/assign"] select[name="scenario"]');
+    await individual.waitFor();
     assert.equal(await individual.locator('option').count(),102);
     for(const exercise of exercises){
       await individual.selectOption(exercise.id);
@@ -317,7 +318,8 @@ test('banco completo y recorridos de agenda, saliente y expediente en los dos mo
     const addressLine=teacher.getByText(/^http:\/\/(?:10\.|172\.|192\.168\.)/).first();
     await addressLine.waitFor();
     const address=await addressLine.textContent();
-    const classroom=teacher.getByLabel('Caso para el aula');
+    const classroom=teacher.locator('form[action="/prepare-classroom"] select[name="scenario"]');
+    await classroom.waitFor();
     assert.equal(await classroom.locator('option').count(),102);
     const students=[];
     for(const exercise of exercises){
