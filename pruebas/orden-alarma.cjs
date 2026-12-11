@@ -1,0 +1,44 @@
+'use strict';
+
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const { join } = require('node:path');
+const { JSDOM, VirtualConsole } = require('jsdom');
+
+test('la valoración guía la llamada sin bloquear la gestión de recursos', () => {
+  const console = new VirtualConsole();
+  const errors = [];
+  console.on('jsdomError', error => errors.push(error));
+  const html = readFileSync(join(__dirname, '../prototipo/v0.14.1/index.html'), 'utf8');
+  const { window } = new JSDOM(html, { url: 'http://localhost', runScripts: 'dangerously', virtualConsole: console });
+  const doc = window.document;
+  try {
+    doc.querySelector('[data-answer="1"]').click();
+    assert.equal(doc.querySelectorAll('#resourceButton').length, 1);
+    assert.equal(doc.querySelector('#recordContact'), null);
+    const actions = doc.querySelector('#incomingActions');
+    assert.equal(actions.firstElementChild.id, 'assessIncoming');
+    assert.equal(actions.children[1].id, 'resourceButton');
+    assert.equal(actions.lastElementChild.id, 'recordFinish');
+    doc.querySelector('#resourceButton').click();
+    assert.match(doc.querySelector('.dialog h2').textContent, /recursos/i);
+    doc.querySelector('#dialogCancel').click();
+    doc.querySelector('#assessIncoming').click();
+    const label = doc.querySelector('#protocolSteps label');
+    const checkbox = label.querySelector('input');
+    assert.equal(checkbox.type, 'checkbox');
+    assert.ok(label.querySelector('span').textContent.trim());
+    assert.equal(window.getComputedStyle(label).display, 'flex');
+    label.click();
+    assert.equal(checkbox.checked, true);
+    doc.querySelector('#inNotes').value = 'Observación ficticia para la prueba.';
+    doc.querySelector('#saveAssessment').click();
+    assert.equal(doc.querySelector('#assessIncoming').textContent, 'Revisar valoración');
+    doc.querySelector('#recordFinish').click();
+    assert.ok(doc.querySelector('[data-close-record="1"]'));
+    assert.deepEqual(errors, []);
+  } finally {
+    window.close();
+  }
+});

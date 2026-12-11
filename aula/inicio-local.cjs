@@ -3,6 +3,7 @@
 const { mkdirSync, readFileSync, writeFileSync, unlinkSync } = require('node:fs');
 const { randomBytes, scryptSync } = require('node:crypto');
 const { join } = require('node:path');
+const { homedir } = require('node:os');
 const { start } = require('./server.cjs');
 
 const aliases = { docente: 'docente', 'alumno-a': 'alumno', 'alumno-b': 'alumno' };
@@ -49,8 +50,8 @@ function launch(folder, port = 8787) {
 }
 
 if (require.main === module) {
-  const root = process.env.LOCALAPPDATA;
-  if (!root) throw new Error('No se encontró la carpeta de datos del usuario de Windows.');
+  const root = process.platform === 'win32' ? process.env.LOCALAPPDATA : join(homedir(), 'Library', 'Application Support');
+  if (!root) throw new Error('No se encontró la carpeta de datos del usuario.');
   launch(join(root, 'SIMTELE-Aula'));
 }
 module.exports = { openLocalData };
