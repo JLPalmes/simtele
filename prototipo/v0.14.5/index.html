@@ -1718,6 +1718,14 @@ function loadSaved(){
  }
  if(!local){statusSave('Sin cambios guardados');return false}
  if(!validState(local))throw new Error('Formato incompatible');
+ if(!aulaExercise){
+  const sample=local.calls.find(call=>call.id===1&&call.person==='SIM-1001'&&
+   call.type==='Alarma personal · posible caída'&&call.status==='Pendiente'&&!call.answeredAt);
+  if(sample&&!(local.incomingAudit||[]).some(event=>event.callId===sample.id&&event.event!=='Recepción')){
+   local.calls=local.calls.filter(call=>call!==sample);
+   local.incomingAudit=(local.incomingAudit||[]).filter(event=>event.callId!==sample.id);
+  }
+ }
  applyState(local);saveSnapshot();statusSave('Sesión recuperada');return true
  }catch(e){statusSave('No se pudo recuperar el guardado',false);return false}
 }

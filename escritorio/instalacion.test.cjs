@@ -418,6 +418,18 @@ test('la práctica libre arranca sin alarma y deja elegir el escenario', {timeou
     await standalone.locator('#callQueue').getByText('Riesgo ambiental',{exact:true}).waitFor();
     await standalone.reload();
     await standalone.locator('#callQueue').getByText('Riesgo ambiental',{exact:true}).waitFor();
+    await standalone.evaluate(()=>{
+      const key=Object.keys(localStorage).find(name=>name.endsWith('-original'));
+      const saved=JSON.parse(localStorage.getItem(key));
+      saved.calls[0].id=2;
+      for(const event of saved.incomingAudit)event.callId=2;
+      saved.calls.unshift({id:1,person:'SIM-1001',type:'Alarma personal · posible caída',
+        priority:'Alta',direction:'Entrante',status:'Pendiente'});
+      window.addEventListener('pagehide',()=>localStorage.setItem(key,JSON.stringify(saved)),{once:true});
+    });
+    await standalone.reload();
+    await standalone.locator('#callQueue').getByText('Riesgo ambiental',{exact:true}).waitFor();
+    assert.equal(await standalone.locator('#callQueue').getByText('Alarma personal · posible caída',{exact:true}).count(),0);
   } finally {
     await app?.close();
     rmSync(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200});
