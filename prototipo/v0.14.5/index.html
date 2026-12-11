@@ -568,10 +568,15 @@ function closeIncoming(c){
   +fieldInput('closeNote','Actuaciones y seguimiento',previous.note||'','textarea')+resourceClosureNotice(c)
   +'<div id="validation" role="alert"></div><div class="actions"><button id="confirmIncoming" class="primary">Cerrar registro</button><button id="dialogCancel">Volver</button></div>',()=>{
    $('#dialogCancel').onclick=closeModal;
+   if(aulaExercise)$('#closeNote').maxLength=2000;
    $('#confirmIncoming').onclick=()=>{
     if(c.status!=='Pendiente de registro'&&!c.closing?.incomplete)return;
     const motive=$('#closeMotive').value.trim(),result=$('#closeOutcome').value,note=$('#closeNote').value.trim();
     const incomplete=!motive||!result;
+    if(aulaExercise&&note.length>2000){
+     $('#validation').textContent='Reduce el texto de actuaciones a 2000 caracteres.';
+     return;
+    }
     if(aulaExercise ? incomplete||!note : incomplete&&!note){
      $('#validation').textContent=aulaExercise?'Indica motivo y resultado y documenta las actuaciones.':'Indique motivo y resultado o justifique el cierre incompleto.';
      return;
@@ -759,6 +764,7 @@ function classifyIncoming(c=active, afterSave=null){
  +'<p class="muted">No hay servicios de emergencia reales conectados. Una urgencia simulada no necesita esperar a completar este formulario para movilizar recursos simulados.</p>'
  +'<div id="validation" role="alert"></div><div class="actions"><button id="saveAssessment" class="primary">Registrar valoración</button><button id="dialogCancel">Volver</button></div>',()=>{
   const protocolInput=$('#inProtocol');
+  if(aulaExercise)$('#inNotes').maxLength=2000;
   const stepsPanel=$('#protocolSteps');
   function showProtocol(){
    const protocol=protocolInput.value;
@@ -775,6 +781,7 @@ function classifyIncoming(c=active, afterSave=null){
    const priority=$('#inPriority').value;
    if(!priority){$('#validation').textContent='Selecciona una prioridad.';$('#inPriority').focus();return}
    const notes=$('#inNotes').value.trim();
+   if(aulaExercise&&notes.length>2000){$('#validation').textContent='Reduce las observaciones a 2000 caracteres.';return}
    if(!notes){$('#validation').textContent='Registre los datos observados o indique expresamente que no se obtuvo información.';return}
    const steps=(PROTOCOL_STEPS[$('#inProtocol').value]||[]).map((label,index)=>({label,completed:!!$$('[data-step]').find(el=>+el.dataset.step===index)?.checked}));
    c.assessment={identity:$('#inIdentity').value,priority,category:$('#inCategory').value,protocol:$('#inProtocol').value,notes,steps,registeredAt:new Date().toISOString()};

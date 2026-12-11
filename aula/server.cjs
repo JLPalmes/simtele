@@ -159,7 +159,7 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
         const closingNote = form.get('closingNote')?.trim() || '';
         let trace;
         try { trace = JSON.parse(form.get('trace')); } catch { trace = null; }
-        if (!incomingCategories.includes(result) || !priorities.includes(priority) || !note || note.length > 2000 || closingNote.length > 2000 ||
+        if (!incomingCategories.includes(result) || !priorities.includes(priority) || !note || note.length > 2000 || closingNote.length > 4000 ||
             !Array.isArray(trace) || trace.length > 100 ||
             !trace.every(item => item && typeof item.event === 'string' && item.event.trim() && item.event.length <= 100 &&
               typeof item.details === 'string' && item.details.length <= 4000) ||
