@@ -1,11 +1,11 @@
 'use strict';
 
 const http = require('node:http');
-const { createHash, randomBytes, scryptSync, timingSafeEqual } = require('node:crypto');
+const { createHash, randomBytes, randomInt, scryptSync, timingSafeEqual } = require('node:crypto');
 const { join } = require('node:path');
 const { networkInterfaces } = require('node:os');
 const { readFileSync, writeFileSync, renameSync } = require('node:fs');
-const { classroomLogin, loginPage, teacherPage, studentPage } = require('./views.cjs');
+const { classroomLogin, loginPage, teacherPage, studentPage, practiceId } = require('./views.cjs');
 
 const cases = require('./cases.json');
 const callResults = ['Comunicación realizada', 'Sin respuesta', 'Atiende un tercero', 'Comunica', 'Rechazo de comunicación', 'Fallo técnico'];
@@ -41,6 +41,18 @@ function consoleResult(data, scenario) {
 const classroomPaths = new Set(['/', '/entrar-aula', '/logout', '/console', '/save-draft', '/submit-console', '/attempt', '/submit']);
 const privateAddress = address => /^(?:10\.|172\.(?:1[6-9]|2[0-9]|3[01])\.|192\.168\.)/.test(address || '');
 const hashCode = code => createHash('sha256').update(code).digest('hex');
+const codeAlphabet = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+function newClassroomCode(used) {
+  while (true) {
+    const code = Array.from({length:8},()=>codeAlphabet[randomInt(codeAlphabet.length)]).join('');
+    const digest = hashCode(code);
+    if (!used.has(digest)) {
+      used.add(digest);
+      return {code,digest};
+    }
+  }
+}
+
 const sessionLifetime = 8 * 60 * 60 * 1000;
 
 function start({ config, statePath, secureCookie = false, desktop = false }) {
@@ -156,7 +168,7 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
       if (request.method === 'GET' && path === '/console') {
         const id = url.searchParams.get('id');
         const assignment = session?.role === 'alumno' && assignments.find(item => item.id === id && item.student === session.alias);
-        if (!assignment || assignment.submission) {
+        if (!assignment || assignment.submission || assignment.archivedAt) {
           return page(response, 404, '<h1>Ejercicio no disponible</h1><a href="/">Volver</a>');
         }
         if (!assignment.console) {
@@ -192,7 +204,7 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
       const form = new URLSearchParams(Buffer.concat(chunks).toString('utf8'));
       if (network && path === '/entrar-aula') {
         const code = (form.get('code') || '').toUpperCase().replace(/[-\s]/g,'');
-        const digest = /^[0-9A-F]{20}$/.test(code) ? hashCode(code) : '';
+        const digest = /^(?:[0-9A-F]{20}|[2-9A-HJKMNP-Z]{8})$/.test(code) ? hashCode(code) : '';
         const assignment = digest && assignments.find(item=>item.codeHash===digest);
         if (!assignment) return page(response, 401, classroomLogin('Código de alumno no válido.'));
         if (!assignment.enteredAt) {
@@ -243,28 +255,55 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
             new Set(names.map(name=>name.toLocaleLowerCase('es'))).size!==names.length) {
           return page(response, 400, '<h1>Indica entre 1 y 40 nombres distintos, uno por línea</h1><a href="/">Volver</a>');
         }
+        const group=randomBytes(16).toString('hex');
+        const assignedAt=new Date().toISOString();
+        const used=new Set(assignments.map(item=>item.codeHash));
         const entries=names.map(studentLabel=>{
           const id=randomBytes(16).toString('hex');
-          const code=randomBytes(10).toString('hex').toUpperCase();
-          return {code,assignment:{id, student:'aula-'+id, studentLabel, scenario, console:cases[scenario].route==='Entrante',
-            codeHash:hashCode(code), teacher:session.alias, assignedAt:new Date().toISOString()}};
+          const {code,digest}=newClassroomCode(used);
+          return {code,assignment:{id, practiceId:group, student:'aula-'+id, studentLabel, scenario,
+            console:cases[scenario].route==='Entrante',codeHash:digest,teacher:session.alias,assignedAt}};
         });
         store([...assignments,...entries.map(({assignment})=>assignment)]);
-        for (const {code,assignment} of entries) displayedCodes.set(assignment.id,code.match(/.{4}/g).join('-'));
+        for (const {code,assignment} of entries) displayedCodes.set(assignment.id,code);
         return redirect(response);
       }
       if (desktop && session.role==='docente' && path==='/replace-code') {
-        const assignment=assignments.find(item=>item.id===form.get('id')&&item.teacher===session.alias&&item.codeHash);
+        const assignment=assignments.find(item=>item.id===form.get('id')&&item.teacher===session.alias&&item.codeHash&&!item.archivedAt);
         if (!assignment) return page(response,404,'<h1>Ejercicio no disponible</h1>');
-        const code=randomBytes(10).toString('hex').toUpperCase();
-        store(assignments.map(item=>item===assignment?{...item,codeHash:hashCode(code)}:item));
+        const {code,digest}=newClassroomCode(new Set(assignments.map(item=>item.codeHash)));
+        store(assignments.map(item=>item===assignment?{...item,codeHash:digest}:item));
         for (const [id,entry] of sessions) if(entry.alias===assignment.student)sessions.delete(id);
-        displayedCodes.set(assignment.id,code.match(/.{4}/g).join('-'));
+        displayedCodes.set(assignment.id,code);
         return redirect(response);
+      }
+      if (desktop && session.role==='docente' &&
+          ['/archive-practice','/restore-practice','/delete-practice'].includes(path)) {
+        const id=form.get('practice');
+        const group=assignments.filter(item=>item.teacher===session.alias&&practiceId(item)===id);
+        if (!group.length) return page(response,404,'<h1>Práctica no disponible</h1>');
+        const selected=new Set(group);
+        if (path==='/delete-practice') {
+          if (form.get('confirm')!=='borrar' || group.some(item=>!item.archivedAt)) {
+            return page(response,409,'<h1>Archiva y confirma el borrado de la práctica</h1>');
+          }
+          store(assignments.filter(item=>!selected.has(item)));
+          const removed=new Set(group.map(item=>item.student));
+          for (const [key,entry] of sessions) if(entry.classroom&&removed.has(entry.alias))sessions.delete(key);
+          for (const item of group) displayedCodes.delete(item.id);
+        } else {
+          const archivedAt=path==='/archive-practice'?new Date().toISOString():null;
+          store(assignments.map(item=>selected.has(item)?{...item,archivedAt}:item));
+        }
+        const individual=form.get('modo')==='individual';
+        const params=new URLSearchParams();
+        if(individual)params.set('modo','individual');
+        if(path!=='/archive-practice')params.set('estado','archivadas');
+        return redirect(response,null,params.size?'/?'+params:'/');
       }
       if (network && session.classroom && path==='/save-draft') {
         const assignment=assignments.find(item=>item.id===form.get('id')&&item.student===session.alias);
-        if (!assignment?.console || assignment.submission) return page(response,409,'<h1>Ejercicio no disponible</h1>');
+        if (!assignment?.console || assignment.submission || assignment.archivedAt) return page(response,409,'<h1>Ejercicio no disponible</h1>');
         let draft;
         try { draft=JSON.parse(form.get('draft')); } catch { /* Invalid drafts are rejected below. */ }
         if (draft?.format!=='simtele-prototipo' || !Number.isSafeInteger(draft.revision) || draft.revision<1 ||
@@ -287,6 +326,7 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
       if (path === '/review' && session.role === 'docente') {
         const assignment = assignments.find(item => item.id === form.get('id') && item.teacher === session.alias);
         if (!assignment?.submission) return page(response, 404, '<h1>Entrega no disponible</h1>');
+        if (assignment.archivedAt) return page(response,409,'<h1>Restaura la práctica antes de revisarla</h1>');
         if (assignment.review) return page(response, 409, '<h1>La entrega ya está revisada</h1><a href="/">Volver</a>');
         const feedback = form.get('feedback')?.trim() || '';
         if (!feedback || feedback.length > 2000) {
@@ -299,6 +339,7 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
       if (path === '/submit-console' && session.role === 'alumno') {
         const assignment = assignments.find(item => item.id === form.get('id') && item.student === session.alias);
         if (!assignment?.console) return page(response, 404, '<h1>Ejercicio no disponible</h1>');
+        if (assignment.archivedAt) return page(response,409,'<h1>Práctica archivada</h1>');
         if (assignment.submission) return page(response, 409, '<h1>Ejercicio ya entregado</h1>');
         const scenario = cases[assignment.scenario];
         const alarms = exerciseAlarms(scenario);
@@ -328,6 +369,7 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
       if ((path === '/attempt' || path === '/submit') && session.role === 'alumno') {
         const assignment = assignments.find(item => item.id === form.get('id') && item.student === session.alias);
         if (!assignment) return page(response, 404, '<h1>Ejercicio no disponible</h1>');
+        if (assignment.archivedAt) return page(response,409,'<h1>Práctica archivada</h1>');
         if (assignment.submission) return page(response, 409, '<h1>Ejercicio ya entregado</h1><a href="/">Volver</a>');
         if (assignment.console) return page(response, 409, '<h1>Abre el ejercicio en la consola</h1><a href="/">Volver</a>');
         const scenario = cases[assignment.scenario];

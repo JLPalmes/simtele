@@ -2,7 +2,8 @@
 
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { mkdtempSync, rmSync } = require('node:fs');
+const { mkdtempSync, readFileSync, rmSync, writeFileSync } = require('node:fs');
+const { createHash } = require('node:crypto');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 const { _electron } = require('playwright');
@@ -154,6 +155,14 @@ test('instalación, alarma en la consola, entrega, revisión y persistencia', { 
 
 test('un docente y dos alumnos en la dirección de red del aula', { timeout: 120000 }, async () => {
   const profile = mkdtempSync(join(tmpdir(), 'simtele-red-aula-'));
+  const statePath=join(profile,'entregas.json');
+  const legacyCode='A0B1-C2D3-E4F5-0617-2839';
+  const legacyId='a'.repeat(32);
+  writeFileSync(statePath,JSON.stringify([{
+    id:legacyId,student:'aula-'+legacyId,studentLabel:'Alumno anterior',scenario:'ESC-8-03',
+    console:true,codeHash:createHash('sha256').update(legacyCode.replaceAll('-','')).digest('hex'),
+    teacher:'docente',assignedAt:'2026-01-01T10:00:00.000Z'
+  }]));
   let app;
   try {
     app = await _electron.launch({ executablePath: process.env.SIMTELE_TEST_EXE, args: ['--user-data-dir=' + profile] });
@@ -175,6 +184,7 @@ test('un docente y dos alumnos en la dirección de red del aula', { timeout: 120
     const codes = await Promise.all(['Alumno Uno','Alumno Dos'].map(name=>
       teacher.getByRole('row').filter({ hasText: name }).locator('code').textContent()));
     assert.notEqual(codes[0],codes[1]);
+    for (const code of codes) assert.match(code,/^[2-9A-HJKMNP-Z]{8}$/);
 
     async function connect(partition,code) {
       const [student] = await Promise.all([
@@ -189,7 +199,7 @@ test('un docente y dos alumnos en la dirección de red del aula', { timeout: 120
       await student.getByRole('heading',{name:'Puesto del alumno'}).waitFor();
       return student;
     }
-    const first = await connect('prueba-alumno-uno',codes[0]);
+    const first = await connect('prueba-alumno-uno',codes[0].toLowerCase());
     let second = await connect('prueba-alumno-dos',codes[1]);
     const links=await Promise.all([first,second].map(student=>
       student.getByRole('link',{name:'Abrir en la consola'}).getAttribute('href')));
@@ -253,6 +263,58 @@ test('un docente y dos alumnos en la dirección de red del aula', { timeout: 120
     await second.getByText('Comentario privado dos',{exact:true}).waitFor();
     assert.equal(await first.getByText('Comentario privado dos',{exact:true}).count(),0);
     assert.equal(await second.getByText('Comentario privado uno',{exact:true}).count(),0);
+
+    const practiceCard=teacher.locator('article').filter({hasText:'Alumno Uno y 1 más'});
+    const goToPractices=()=>teacher.getByRole('link',{name:/^Prácticas \(/}).click();
+    const goToArchive=()=>teacher.getByRole('link',{name:/^Archivadas \(/}).click();
+    await goToPractices();
+    const archive=practiceCard.getByRole('button',{name:'Archivar práctica'});
+    await archive.waitFor();
+    const block=practiceCard.locator('form[action="/archive-practice"]');
+    const previousDelete=await teacher.request.post(new URL('/delete-practice',teacher.url()).href,{form:{
+      practice:await block.locator('input[name="practice"]').getAttribute('value'),
+      csrf:await block.locator('input[name="csrf"]').getAttribute('value'),
+      confirm:'borrar'
+    }});
+    assert.equal(previousDelete.status(),409);
+    await archive.click();
+    await teacher.getByRole('link',{name:'Revisadas (0)',exact:true}).waitFor();
+    await goToArchive();
+    await practiceCard.getByText('2 de 2 entregadas',{exact:false}).waitFor();
+    await practiceCard.locator('summary').click();
+    await practiceCard.getByText('Comentario privado uno',{exact:true}).waitFor();
+    await practiceCard.getByText('Comentario privado dos',{exact:true}).waitFor();
+    await practiceCard.getByRole('link',{name:'Borrar práctica'}).click();
+    await practiceCard.getByRole('button',{name:'Confirmar borrado'}).waitFor();
+    assert.equal(JSON.parse(readFileSync(statePath,'utf8')).length,3);
+    await practiceCard.getByRole('link',{name:'Cancelar',exact:true}).click();
+    await practiceCard.getByRole('button',{name:'Restaurar práctica'}).click();
+    await teacher.getByRole('link',{name:'Revisadas (2)',exact:true}).waitFor();
+    await goToPractices();
+    await archive.click();
+    await goToArchive();
+    await practiceCard.getByRole('link',{name:'Borrar práctica'}).click();
+    await practiceCard.getByRole('button',{name:'Confirmar borrado'}).click();
+    await teacher.getByText('No hay prácticas en esta vista.',{exact:true}).waitFor();
+    assert.deepEqual(JSON.parse(readFileSync(statePath,'utf8')).map(item=>item.id),[legacyId]);
+    await first.reload();
+    await first.getByRole('heading',{name:'Acceso del alumno'}).waitFor();
+    await first.getByLabel('Código individual').fill(codes[0]);
+    await first.getByRole('button',{name:'Entrar',exact:true}).click();
+    await first.getByText('Código de alumno no válido.',{exact:true}).waitFor();
+
+    const legacy=await connect('codigo-anterior',legacyCode);
+    await legacy.getByRole('link',{name:'Abrir en la consola'}).waitFor();
+    await goToPractices();
+    const legacyCard=teacher.locator('article').filter({hasText:'Alumno anterior'});
+    await legacyCard.getByRole('button',{name:'Archivar práctica'}).click();
+    await legacy.reload();
+    await legacy.getByText('Práctica archivada',{exact:true}).waitFor();
+    await goToArchive();
+    await legacyCard.getByRole('button',{name:'Restaurar práctica'}).click();
+    await legacy.reload();
+    await legacy.getByRole('link',{name:'Abrir en la consola'}).waitFor();
+
     await teacher.getByRole('button',{name:'Cerrar aula',exact:true}).click();
     await teacher.getByRole('button',{name:'Abrir aula en la red local'}).waitFor();
   } finally {

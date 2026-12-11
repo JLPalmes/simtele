@@ -14,6 +14,7 @@ function page(title, body) {
     +'summary{cursor:pointer;padding:.55rem;overflow-wrap:anywhere}details{border-bottom:1px solid #becbd6}details[open] summary{font-weight:600}'
     +'table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:.45rem;border-bottom:1px solid #becbd6}form.inline{background:transparent;border:0;margin:0;padding:0}'
     +'nav{display:flex;flex-wrap:wrap;gap:.75rem;margin:.75rem 0}nav [aria-current]{font-weight:700;color:#142536}'
+    +'.mode-secondary{font-size:.875rem}.practice-action{display:inline-block;margin:.4rem .5rem .4rem 0}'
     +'button{cursor:pointer;background:#15476e;color:white;border:1px solid #15476e;border-radius:.25rem}pre{white-space:pre-wrap;font:inherit}</style>'
     +'<main><h1>'+esc(title)+'</h1>'+body+'<p>SIMTELE · Juan Luis Palmés Martín</p></main></html>';
 }
@@ -46,7 +47,7 @@ function classroomPanel(session, cases, assignments, classroom) {
   const title='<h2>Modo aula</h2>';
   if (!classroom.addresses.length) return title+'<form method="post" action="/open-classroom">'
     +input('csrf',session.csrf)+'<button>Abrir aula en la red local</button></form>';
-  const entries=assignments.filter(item=>item.codeHash).slice().reverse();
+  const entries=assignments.filter(item=>item.codeHash&&!item.archivedAt).slice().reverse();
   return title+'<p>Abre esta dirección en los equipos del alumnado y entrega a cada alumno su código.</p><ul>'
     +classroom.addresses.map(address=>'<li><strong>'+esc(address)+'</strong></li>').join('')+'</ul>'
     +'<form method="post" action="/prepare-classroom">'+input('csrf',session.csrf)
@@ -98,10 +99,61 @@ function simultaneousDetail(submission) {
    +submission.alarms.map(alarm=>'<section><h4>'+esc(alarm.title)+'</h4>'
     +submissionDetail(alarm,{route:'Entrante'},[])+'</section>').join('');
 }
+const practiceId = item => item.practiceId || item.id;
+
+function practiceGroups(assignments) {
+  const groups = new Map();
+  for (const item of assignments) {
+    const id = practiceId(item);
+    if (!groups.has(id)) groups.set(id, {id, items:[]});
+    groups.get(id).items.push(item);
+  }
+  return [...groups.values()].sort((a,b)=>
+    (b.items[0].assignedAt||'').localeCompare(a.items[0].assignedAt||''));
+}
+
+function practiceAction(session, id, action, label, individual, confirm = false) {
+  return '<form class="inline practice-action" method="post" action="/'+action+'-practice">'
+    +input('csrf',session.csrf)+input('practice',id)+(individual?input('modo','individual'):'')
+    +(confirm?input('confirm','borrar'):'')+'<button>'+label+'</button></form>';
+}
+
+function practiceList(session, groups, cases, archived, individual, base, confirmation) {
+  const heading = archived?'Prácticas archivadas':'Prácticas activas';
+  const notice = archived ?
+    'Las prácticas archivadas se pueden consultar o restaurar. Los ejercicios pendientes quedan en pausa.' :
+    'Archiva una práctica para retirarla de la bandeja de entregas.';
+  return '<h3>'+heading+'</h3><p>'+notice+'</p>'
+    +(groups.map(({id,items})=>{
+      const first=items[0], scenario=cases[first.scenario];
+      const count=items.filter(item=>item.submission).length;
+      const title=esc(scenario.title);
+      const label=esc(first.studentLabel||first.student);
+      return '<article><h4>'+title+'</h4><p>'+label+(items.length>1?' y '+(items.length-1)+' más':'')
+        +' · '+esc(first.assignedAt?.slice(0,10)||'')+' · '+count+' de '+items.length+' entregadas</p>'
+        +(archived?
+          (confirmation===id?
+            '<p><strong>Se borrarán definitivamente las asignaciones, entregas, borradores y comentarios de esta práctica.</strong></p>'
+             +practiceAction(session,id,'delete','Confirmar borrado',individual,true)
+             +'<a href="'+base+'estado=archivadas">Cancelar</a>':
+           practiceAction(session,id,'restore','Restaurar práctica',individual)
+             +'<a href="'+base+'estado=archivadas&amp;borrar='+esc(id)+'">Borrar práctica</a>')
+          +'<details><summary>Consultar práctica</summary>'+items.map(item=>
+            '<section><h5>'+esc(item.studentLabel||item.student)+'</h5>'
+            +(item.submission?(item.submission.alarms?simultaneousDetail(item.submission):submissionDetail(item.submission,scenario,item.attempts))
+               +(item.review?reviewForm(session,item,individual):''):'<p>Pendiente de entrega</p>')+'</section>').join('')+'</details>'
+          : practiceAction(session,id,'archive','Archivar práctica',individual))
+        +'</article>';
+    }).join('')||'<p>No hay prácticas en esta vista.</p>');
+}
+
 function teacherPage(session, students, cases, assignments, desktop = false, query = new URLSearchParams(), classroom = null) {
-  const waiting = assignments.filter(item=>!item.submission).length;
-  const reviewed = assignments.filter(item=>item.review).length;
-  const pending = assignments.length - waiting - reviewed;
+  const current = assignments.filter(item=>!item.archivedAt);
+  const archives = desktop ? practiceGroups(assignments.filter(item=>item.archivedAt)) : [];
+  const activePractices = desktop ? practiceGroups(current) : [];
+  const waiting = current.filter(item=>!item.submission).length;
+  const reviewed = current.filter(item=>item.review).length;
+  const pending = current.length - waiting - reviewed;
   const availableCases = Object.entries(cases);
   const studentField = desktop ? input('student', 'alumno-a') :
     '<label>Alumno <select name="student">'+options(students.map(student=>[student,student]))+'</select></label>';
@@ -109,24 +161,30 @@ function teacherPage(session, students, cases, assignments, desktop = false, que
   const base = individual ? '/?modo=individual&amp;' : '/?';
   const navigation = desktop ? '<nav aria-label="Modo de práctica">'
     +'<a href="/"'+(!individual?' aria-current="page"':'')+'>Modo aula</a>'
-    +'<a href="/?modo=individual"'+(individual?' aria-current="page"':'')+'>Prueba individual</a></nav>' : logout(session);
+    +'<a class="mode-secondary" href="/?modo=individual"'+(individual?' aria-current="page"':'')+'>Prueba individual</a></nav>' : logout(session);
   const assignExercise = (individual?'<h2>Prueba individual</h2>':'')+'<h3>Asignar ejercicio</h3>'
     +'<form method="post" action="/assign">'+input('csrf',session.csrf)+studentField
     +'<label>Caso <select name="scenario">'+exerciseOptions(availableCases)+'</select></label>'
     +'<button>'+(desktop?'Preparar ejercicio':'Asignar')+'</button></form>';
   const practice = desktop&&!individual&&classroom ? classroomPanel(session,availableCases,assignments,classroom) : assignExercise;
   const states = [
-    ['todas', 'Todas', assignments.length], ['pendientes', 'Por revisar', pending],
-    ['revisadas', 'Revisadas', reviewed], ['sin-entregar', 'Sin entregar', waiting]
+    ['todas', 'Todas', current.length], ['pendientes', 'Por revisar', pending],
+    ['revisadas', 'Revisadas', reviewed], ['sin-entregar', 'Sin entregar', waiting],
+    ...(desktop?[['practicas','Prácticas',activePractices.length],['archivadas','Archivadas',archives.length]]:[])
   ];
   const filter = states.find(([key])=>key===query.get('estado'))?.[0] || 'todas';
   const stateOf = item => item.review ? 'revisadas' : item.submission ? 'pendientes' : 'sin-entregar';
   const activityDate = item => item.submission?.submittedAt || item.assignedAt || '';
-  const matching = assignments.filter(item=>filter==='todas'||stateOf(item)===filter)
-    .sort((a,b)=>activityDate(b).localeCompare(activityDate(a)));
+  const groupView = filter==='practicas'||filter==='archivadas';
+  const matching = groupView ? (filter==='archivadas'?archives:activePractices) :
+    current.filter(item=>filter==='todas'||stateOf(item)===filter)
+      .sort((a,b)=>activityDate(b).localeCompare(activityDate(a)));
   const pageSize = 25;
   const last = Math.max(1, Math.ceil(matching.length/pageSize));
-  const index = Math.max(1, Math.min(last, Number.parseInt(query.get('pagina'), 10)||1));
+  const confirmation = filter==='archivadas'?query.get('borrar'):null;
+  const confirmationIndex = confirmation ? matching.findIndex(group=>group.id===confirmation) : -1;
+  const index = confirmationIndex>=0 ? Math.floor(confirmationIndex/pageSize)+1 :
+    Math.max(1, Math.min(last, Number.parseInt(query.get('pagina'), 10)||1));
   const listing = matching.slice((index-1)*pageSize, index*pageSize);
   const filters = '<nav aria-label="Filtrar entregas">'+states.map(([key,label,count])=>
     '<a href="'+base+'estado='+key+'"'+(key===filter?' aria-current="true"':'')+'>'+label+' ('+count+')</a>').join('')+'</nav>';
@@ -136,7 +194,7 @@ function teacherPage(session, students, cases, assignments, desktop = false, que
     +(index<last?pageLink(index+1,'Siguiente'):'')+'</nav>';
   return page(desktop?'SIMTELE Docente':'Puesto docente',navigation+practice
     +'<h2>Entregas</h2><p><strong>'+pending+' por revisar</strong> · '+waiting+' sin entregar · '+reviewed+' revisadas</p>'+filters
-    +(listing.map(item=>{
+    +(groupView?practiceList(session,listing,cases,filter==='archivadas',individual,base,confirmation):listing.map(item=>{
       const heading = esc((item.studentLabel||item.student)+' · '+cases[item.scenario].title);
       if(!item.submission) return '<article><strong>'+heading+'</strong><p>Pendiente de entrega</p>'
         +(desktop&&item.student==='alumno-a'?
@@ -162,6 +220,7 @@ function studentPage(session, cases, assignments, choicesFor, priorities) {
        +attemptsList(item.attempts,false)
        +(item.submission?'<p><strong>Entregado</strong> · '+esc(item.submission.submittedAt)+'</p>'
          +(item.review?'<h4>Comentario docente</h4><pre>'+esc(item.review.feedback)+'</pre>':''):
+        item.archivedAt ? '<p>Práctica archivada</p>' :
         item.console ? '<p><a href="/console?id='+esc(item.id)+'">Abrir en la consola</a></p>' :
         (count<(scenario.responses?.length||0)?'<form method="post" action="/attempt">'+hidden
           +'<button>'+(isIncoming?'Atender alarma':count?'Reintentar llamada':'Iniciar llamada simulada')+'</button></form>':'')
@@ -176,4 +235,4 @@ function studentPage(session, cases, assignments, choicesFor, priorities) {
        +'</article>';
     }).join('')||'<p>No tienes ejercicios asignados.</p>'));
 }
-module.exports = { classroomLogin, loginPage, teacherPage, studentPage };
+module.exports = { classroomLogin, loginPage, teacherPage, studentPage, practiceId };
