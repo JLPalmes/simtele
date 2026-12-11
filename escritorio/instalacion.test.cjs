@@ -18,15 +18,30 @@ test('instalación, alarma en la consola, entrega, revisión y persistencia', { 
     app = await launch();
     const teacher = await app.firstWindow();
     await teacher.getByRole('heading', { name: 'SIMTELE Docente', exact: true }).waitFor();
-    await teacher.getByRole('link', {name:'Prueba individual',exact:true}).click();
-    await teacher.getByRole('heading', {name:'Asignar ejercicio',exact:true}).waitFor();
-    assert.equal(await teacher.locator('select[name="scenario"]').count(),1);
-    assert.equal(await teacher.getByRole('button',{name:'Abrir aula en la red local'}).count(),0);
-    await teacher.getByLabel('Caso').selectOption('ESC-8-03');
-    await teacher.getByRole('button', { name: 'Preparar ejercicio' }).click();
-    const alarmLink = teacher.getByRole('link', { name: 'Abrir consola del alumno' });
-    await alarmLink.waitFor();
-    const [student] = await Promise.all([app.waitForEvent('window', { timeout: 15000 }), alarmLink.click({ noWaitAfter: true })]);
+    assert.equal(await teacher.getByText('Prueba individual',{exact:true}).count(),0);
+    async function openPractice(teacher, scenario, alias) {
+      const open=teacher.getByRole('button',{name:'Abrir aula en la red local'});
+      if(await open.count())await open.click();
+      const addressLine=teacher.getByText(/^http:\/\/(?:10\.|172\.|192\.168\.)/).first();
+      await addressLine.waitFor();
+      const address=await addressLine.textContent();
+      await teacher.getByLabel('Caso para el aula').selectOption(scenario);
+      await teacher.getByLabel('Alumnos (un alias por línea)').fill(alias);
+      await teacher.getByRole('button',{name:'Generar códigos'}).click();
+      const code=await teacher.getByRole('row').filter({hasText:alias}).locator('code').textContent();
+      const [student]=await Promise.all([
+        app.waitForEvent('window'),
+        app.evaluate(async ({BrowserWindow},{address,alias})=>{
+          const client=new BrowserWindow({width:1280,height:900,webPreferences:{partition:alias,sandbox:true}});
+          await client.loadURL(address);
+        },{address,alias})
+      ]);
+      await student.getByLabel('Código individual').fill(code);
+      await student.getByRole('button',{name:'Entrar',exact:true}).click();
+      await student.getByRole('link',{name:'Abrir en la consola'}).click();
+      return student;
+    }
+    const student=await openPractice(teacher,'ESC-8-03','Primera práctica');
     const errors = [];
     student.on('pageerror', error => errors.push(error.message));
     await student.getByRole('button', { name: 'Atender alarma', exact: true }).click();
@@ -55,6 +70,7 @@ test('instalación, alarma en la consola, entrega, revisión y persistencia', { 
     await student.locator('#confirmIncoming').click();
     await student.getByRole('button', { name: 'Entregar ejercicio', exact: true }).click();
     await student.getByText('Entregado', { exact: true }).waitFor();
+    await teacher.reload();
     await teacher.getByRole('link', { name: 'Por revisar (1)', exact: true }).click();
     await teacher.locator('summary').click();
     await teacher.getByRole('heading', { name: 'Acciones registradas en la consola' }).waitFor();
@@ -63,32 +79,31 @@ test('instalación, alarma en la consola, entrega, revisión y persistencia', { 
     await teacher.getByRole('link', { name: 'Revisadas (1)', exact: true }).click();
     await teacher.locator('summary').click();
     await teacher.getByText('Revisión de práctica guardada.', { exact: true }).waitFor();
-    await teacher.getByLabel('Caso').selectOption('ESC-8-03');
-    await teacher.getByRole('button', { name: 'Preparar ejercicio' }).click();
-    await alarmLink.click({ noWaitAfter: true });
-    await student.getByRole('button', { name: 'Atender alarma', exact: true }).click();
-    await student.locator('#finishCall').click();
+    const recovered=await openPractice(teacher,'ESC-8-03','Práctica recuperada');
+    await recovered.getByRole('button', { name: 'Atender alarma', exact: true }).click();
+    await recovered.locator('#finishCall').click();
     // Load the state of a draft closed without valuation by the previous version.
-    await student.evaluate(() => {
+    await recovered.evaluate(() => {
       const exercise = JSON.parse(document.querySelector('#aulaExercise').textContent);
       const key = Object.keys(localStorage).find(name => name.endsWith('-aula-' + exercise.id));
       const draft = JSON.parse(localStorage.getItem(key));
-      const call = draft.calls.find(item => item.id === 1);
+      draft.revision+=1;
+      const call = draft.state.calls.find(item => item.id === 1);
       call.status = 'Finalizada';
       call.closedAt = '2026-12-11T12:00:00.000Z';
       call.closing = { motive: 'Sin respuesta', result: 'Sin respuesta', note: 'Seguimiento anterior conservado.', incomplete: false };
-      draft.incomingAudit.push({ callId: 1, event: 'Cierre documental', details: call.closing.note });
-      // Navigate only after pagehide has saved the original state.
-      window.addEventListener('pagehide', () => localStorage.setItem(key, JSON.stringify(draft)), { once: true });
+      draft.state.incomingAudit.push({ callId: 1, event: 'Cierre documental', details: call.closing.note });
+      localStorage.setItem(key, JSON.stringify(draft));
     });
-    await student.reload();
-    await student.getByRole('button', { name: 'Completar valoración pendiente', exact: true }).click();
-    await student.getByLabel('Prioridad valorada').selectOption('Alta');
-    await student.getByLabel('Clasificación').selectOption('Sin respuesta');
-    await student.getByLabel('Observaciones de valoración').fill('Se recuperó la valoración pendiente.');
-    await student.getByRole('button', { name: 'Registrar valoración' }).click();
-    await student.getByRole('button', { name: 'Entregar ejercicio', exact: true }).click();
-    await student.getByText('Entregado', { exact: true }).first().waitFor();
+    await recovered.reload();
+    await recovered.getByRole('button', { name: 'Completar valoración pendiente', exact: true }).click();
+    await recovered.getByLabel('Prioridad valorada').selectOption('Alta');
+    await recovered.getByLabel('Clasificación').selectOption('Sin respuesta');
+    await recovered.getByLabel('Observaciones de valoración').fill('Se recuperó la valoración pendiente.');
+    await recovered.getByRole('button', { name: 'Registrar valoración' }).click();
+    await recovered.getByRole('button', { name: 'Entregar ejercicio', exact: true }).click();
+    await recovered.getByText('Entregado', { exact: true }).first().waitFor();
+    await teacher.reload();
     await teacher.getByRole('link', { name: 'Por revisar (1)', exact: true }).click();
     await teacher.locator('summary').click();
     await teacher.getByRole('heading', { name: 'Actuaciones y seguimiento', exact: true }).waitFor();
@@ -100,18 +115,11 @@ test('instalación, alarma en la consola, entrega, revisión y persistencia', { 
     await reopened.getByRole('link', { name: 'Revisadas (1)', exact: true }).click();
     await reopened.locator('summary').click();
     await reopened.getByText('Revisión de práctica guardada.', { exact: true }).waitFor();
-    await reopened.getByRole('link', {name:'Prueba individual',exact:true}).click();
     for (const [scenario, titles, priorities, categories] of [
       ['ESC-SIM-01', ['Silencio tras pulsación', 'Soledad al anochecer'], ['Alta', 'Media'], ['Sin respuesta', 'Social/emocional']],
       ['ESC-SIM-02', ['Humo en el rellano', 'Pulsación accidental durante el aseo'], ['Crítica', 'Baja'], ['Seguridad', 'Accidental']]
     ]) {
-      await reopened.getByLabel('Caso').selectOption(scenario);
-      await reopened.getByRole('button', { name: 'Preparar ejercicio' }).click();
-      const link = reopened.getByRole('link', { name: 'Abrir consola del alumno' });
-      const [pair] = await Promise.all([
-        app.waitForEvent('window', { timeout: 15000 }),
-        link.click({ noWaitAfter: true })
-      ]);
+      const pair=await openPractice(reopened,scenario,scenario);
       await pair.getByText('Pulsador de colgante o muñeca', { exact: false }).first().waitFor();
       await pair.getByText('Comunicador de sobremesa', { exact: false }).first().waitFor();
       const queue = pair.locator('#callQueue .callcard').filter({ has: pair.locator('[data-answer]') });
@@ -138,6 +146,7 @@ test('instalación, alarma en la consola, entrega, revisión y persistencia', { 
       }
       await pair.getByRole('button', { name: 'Entregar ejercicio', exact: true }).click();
       await pair.getByText('Entregado', { exact: true }).first().waitFor();
+      await reopened.reload();
       await reopened.getByRole('link', { name: 'Por revisar ('+(scenario==='ESC-SIM-01'?2:3)+')', exact: true }).click();
       const delivery = reopened.locator('details').filter({ hasText: scenario==='ESC-SIM-01'?'Simultáneas · silencio y soledad':'Simultáneas · humo confirmado y pulsación' });
       await delivery.locator('summary').click();
@@ -173,11 +182,7 @@ test('un docente y dos alumnos en la dirección de red del aula', { timeout: 120
     const address = await addressLine.textContent();
     assert.equal(await teacher.locator('select[name="scenario"]').count(),1);
     assert.equal(await teacher.getByRole('heading',{name:'Asignar ejercicio',exact:true}).count(),0);
-    await teacher.getByRole('link',{name:'Prueba individual',exact:true}).click();
-    await teacher.getByRole('heading',{name:'Asignar ejercicio',exact:true}).waitFor();
-    assert.equal(await teacher.locator('select[name="scenario"]').count(),1);
-    assert.equal(await teacher.getByLabel('Caso para el aula').count(),0);
-    await teacher.getByRole('link',{name:'Modo aula',exact:true}).click();
+    assert.equal(await teacher.getByText('Prueba individual',{exact:true}).count(),0);
     await teacher.getByLabel('Caso para el aula').selectOption('ESC-8-03');
     await teacher.getByLabel('Alumnos (un alias por línea)').fill('Alumno Uno\nAlumno Dos');
     await teacher.getByRole('button', { name: 'Generar códigos' }).click();
@@ -265,8 +270,8 @@ test('un docente y dos alumnos en la dirección de red del aula', { timeout: 120
     assert.equal(await second.getByText('Comentario privado uno',{exact:true}).count(),0);
 
     const practiceCard=teacher.locator('article').filter({hasText:'Alumno Uno y 1 más'});
-    const goToPractices=()=>teacher.getByRole('link',{name:/^Prácticas \(/}).click();
-    const goToArchive=()=>teacher.getByRole('link',{name:/^Archivadas \(/}).click();
+    const goToPractices=()=>teacher.getByRole('link',{name:'Gestionar prácticas',exact:true}).click();
+    const goToArchive=()=>teacher.getByRole('link',{name:'Archivo de prácticas',exact:true}).click();
     await goToPractices();
     const archive=practiceCard.getByRole('button',{name:'Archivar práctica'});
     await archive.waitFor();
@@ -309,6 +314,7 @@ test('un docente y dos alumnos en la dirección de red del aula', { timeout: 120
     await legacy.reload();
     await legacy.getByRole('link',{name:'Abrir en la consola'}).waitFor();
 
+    await teacher.getByRole('link',{name:'Modo aula',exact:true}).click();
     await teacher.getByRole('button',{name:'Cerrar aula',exact:true}).click();
     await teacher.getByRole('button',{name:'Abrir aula en la red local'}).waitFor();
   } finally {
@@ -317,7 +323,7 @@ test('un docente y dos alumnos en la dirección de red del aula', { timeout: 120
   }
 });
 
-test('banco completo y recorridos de agenda, saliente y expediente en los dos modos', { timeout: 120000 }, async () => {
+test('banco completo y recorridos de agenda, saliente y expediente en el aula', { timeout: 120000 }, async () => {
   const profile = mkdtempSync(join(tmpdir(), 'simtele-banco-'));
   let app;
   const exercises = [
@@ -351,25 +357,6 @@ test('banco completo y recorridos de agenda, saliente y expediente en los dos mo
   try {
     app=await _electron.launch({executablePath:process.env.SIMTELE_TEST_EXE,args:['--user-data-dir='+profile]});
     const teacher=await app.firstWindow();
-    await teacher.getByRole('link',{name:'Prueba individual',exact:true}).click();
-    const individual=teacher.locator('form[action="/assign"] select[name="scenario"]');
-    await individual.waitFor();
-    assert.equal(await individual.locator('option').count(),102);
-    for(const exercise of exercises){
-      await individual.selectOption(exercise.id);
-      await teacher.getByRole('button',{name:'Preparar ejercicio'}).click();
-      const [student]=await Promise.all([
-        app.waitForEvent('window'),
-        teacher.getByRole('link',{name:'Abrir ejercicio del alumno',exact:true}).click({noWaitAfter:true})
-      ]);
-      await complete(student,exercise,'individual');
-      const delivery=teacher.locator('details').filter({has:teacher.locator('summary').filter({hasText:exercise.title})});
-      await delivery.locator('summary').click();
-      await delivery.getByText('Prueba individual',{exact:false}).waitFor();
-      await student.close();
-    }
-
-    await teacher.getByRole('link',{name:'Modo aula',exact:true}).click();
     await teacher.getByRole('button',{name:'Abrir aula en la red local'}).click();
     const addressLine=teacher.getByText(/^http:\/\/(?:10\.|172\.|192\.168\.)/).first();
     await addressLine.waitFor();
@@ -404,6 +391,33 @@ test('banco completo y recorridos de agenda, saliente y expediente en los dos mo
       await delivery.locator('summary').click();
       await delivery.getByText('Prueba aula',{exact:false}).waitFor();
     }
+  } finally {
+    await app?.close();
+    rmSync(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200});
+  }
+});
+
+test('la práctica libre arranca sin alarma y deja elegir el escenario', {timeout:60000}, async()=>{
+  const profile=mkdtempSync(join(tmpdir(),'simtele-libre-'));
+  let app;
+  try {
+    app=await _electron.launch({executablePath:process.env.SIMTELE_TEST_EXE,args:['--user-data-dir='+profile]});
+    await app.firstWindow();
+    const [standalone]=await Promise.all([
+      app.waitForEvent('window'),
+      app.evaluate(async ({app,BrowserWindow})=>{
+        const client=new BrowserWindow({width:1280,height:900,webPreferences:{partition:'libre',sandbox:true}});
+        await client.loadFile(app.getAppPath()+'/prototipo/v0.14.5/index.html');
+      })
+    ]);
+    await standalone.getByRole('button',{name:'Sesión: Práctica libre'}).waitFor();
+    await standalone.getByText('No hay alarmas pendientes.',{exact:true}).waitFor();
+    await standalone.locator('#simulate').click();
+    await standalone.locator('#alarmScenario').selectOption('5');
+    await standalone.locator('#confirmAlarm').click();
+    await standalone.locator('#callQueue').getByText('Riesgo ambiental',{exact:true}).waitFor();
+    await standalone.reload();
+    await standalone.locator('#callQueue').getByText('Riesgo ambiental',{exact:true}).waitFor();
   } finally {
     await app?.close();
     rmSync(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200});

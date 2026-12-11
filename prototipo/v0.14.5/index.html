@@ -20,7 +20,7 @@
 }
 </style></head>
 <body>
-<header class="appheader"><div class="brand">SIMTELE <small>Simulador docente · Consola 0.14.5 · Datos ficticios</small></div><div class="row"><button id="localSessions" type="button">Sesión: Alumno 07</button><span class="badge success" id="operatorStatus">Disponible</span><span id="saveStatus" class="badge" role="status">Comprobando guardado…</span><button id="saveNow">Guardar ahora</button><button id="exportBackup">Exportar copia</button><button id="importBackup">Importar copia</button><input id="importFile" type="file" accept=".json,application/json" class="visually-hidden" aria-label="Archivo de copia de seguridad JSON"><button id="reset">Restaurar datos de ejemplo</button></div></header>
+<header class="appheader"><div class="brand">SIMTELE <small>Simulador docente · Consola 0.14.5 · Datos ficticios</small></div><div class="row"><button id="localSessions" type="button">Sesión: Práctica libre</button><span class="badge success" id="operatorStatus">Disponible</span><span id="saveStatus" class="badge" role="status">Comprobando guardado…</span><button id="saveNow">Guardar ahora</button><button id="exportBackup">Exportar copia</button><button id="importBackup">Importar copia</button><input id="importFile" type="file" accept=".json,application/json" class="visually-hidden" aria-label="Archivo de copia de seguridad JSON"><button id="reset">Restaurar datos de ejemplo</button></div></header>
 <div id="activeBanner" class="banner"><span id="bannerTitle">SIN LLAMADA ACTIVA</span><span id="bannerTime">Modo prototipo · Sin telefonía real</span></div>
 <nav class="toolbar" aria-label="Ventanas de trabajo"><button data-open="calls" aria-pressed="true">Llamadas</button><button data-open="file" aria-pressed="true">Residente / Vivienda</button><button data-open="agenda" aria-pressed="true">Agendas</button><button data-open="record" aria-pressed="true">Intervención</button><button id="dock">Acoplar ventanas</button><button id="undock">Distribución libre</button><span class="muted">Arrastra las barras azules para mover; utiliza la esquina para redimensionar.</span></nav>
 <main id="workspace" class="workspace" aria-label="Área de trabajo">
@@ -75,7 +75,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const aulaExercise=$('#aulaExercise') ? JSON.parse($('#aulaExercise').textContent) : null;
 const clean=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let agendas,calls,active,person,selected,tab,events,z=10,dialogOpen=false,previousFocus=null;
-let resetState=()=>{agendas=templates.map((t,i)=>({id:i+1,person:t[0],type:t[1],date:t[2],delay:t[3],priority:t[4],typology:t[5],description:t[6],state:t[7],attempts:0}));calls=[{id:1,person:'SIM-1001',type:'Alarma personal · posible caída',priority:'Alta',direction:'Entrante',status:'Pendiente'}];active=null;person='SIM-1001';selected=1;tab='Resumen';events=[];};
+let resetState=()=>{agendas=templates.map((t,i)=>({id:i+1,person:t[0],type:t[1],date:t[2],delay:t[3],priority:t[4],typology:t[5],description:t[6],state:t[7],attempts:0}));calls=[];active=null;person='SIM-1001';selected=1;tab='Resumen';events=[];};
 const currentPerson=()=>people.find(p=>p.id===person);
 const log=s=>{events.unshift({time:new Date().toLocaleTimeString('es-ES'),text:s});saveSnapshot();renderRecord()};
 function raise(id){const w=$('#'+id);w.classList.remove('hidden');w.style.zIndex=++z;$$('[data-open]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.open===id)));return w;}
@@ -1370,10 +1370,7 @@ assessmentButton.textContent='Evaluación formativa';
 assessmentButton.onclick=assessmentPanel;
 reviewButton.insertAdjacentElement('afterend',assessmentButton);
 const resetBeforeIncoming=resetState;
-resetState=function(){resetBeforeIncoming();incomingAudit=[];incidents=[];
- const first=calls[0];
- first.receivedAt=new Date().toISOString();
- incomingAudit.push({id:1,callId:first.id,person:first.person,event:'Recepción',details:first.type+' · '+first.priority,realTime:first.receivedAt,simTime:simClock,operator:currentSession.alias});};
+resetState=function(){resetBeforeIncoming();incomingAudit=[];incidents=[];};
 
 
 const rubricCriteria={
@@ -1537,7 +1534,7 @@ function showReview(review){
 const STORAGE_KEY='simtele-demo-v013-state';
 const LEGACY_KEY_0121='simtele-demo-v0121-state';
 const SESSION_DIRECTORY='simtele-demo-v013-sessions';
-const DEFAULT_SESSION={id:'original',alias:'Alumno 07'};
+const DEFAULT_SESSION={id:'original',alias:'Práctica libre'};
 let localSessions=[DEFAULT_SESSION],currentSession=DEFAULT_SESSION;
 function loadSessionDirectory(){
  try{

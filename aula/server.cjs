@@ -58,7 +58,7 @@ const sessionLifetime = 8 * 60 * 60 * 1000;
 function start({ config, statePath, secureCookie = false, desktop = false }) {
   const accounts = new Map(Object.entries(config));
   if (![...accounts.values()].some(account => account.role === 'docente') ||
-      ![...accounts.values()].some(account => account.role === 'alumno')) {
+      (!desktop && ![...accounts.values()].some(account => account.role === 'alumno'))) {
     throw new Error('Configura al menos un docente y un alumno.');
   }
   for (const [alias, account] of accounts) {
@@ -163,20 +163,14 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
           return page(response, 200, teacherPage(session, students, cases, assignments.filter(item => item.teacher === session.alias), desktop, url.searchParams, desktop?classroomView():null));
         }
         return page(response, 200, studentPage(session, cases, assignments.filter(item =>
-          item.student === session.alias && (!session.exerciseId || item.id === session.exerciseId)), choicesFor, priorities));
+          item.student === session.alias), choicesFor, priorities));
       }
       if (request.method === 'GET' && path === '/console') {
         const id = url.searchParams.get('id');
         const assignment = session?.role === 'alumno' && assignments.find(item => item.id === id && item.student === session.alias);
-        if (!assignment || assignment.submission || assignment.archivedAt) {
+        if (!assignment?.console || assignment.submission || assignment.archivedAt) {
           return page(response, 404, '<h1>Ejercicio no disponible</h1><a href="/">Volver</a>');
         }
-        if (!assignment.console) {
-          if (!desktop || network) return page(response,404,'<h1>Ejercicio no disponible</h1>');
-          session.exerciseId=assignment.id;
-          return redirect(response);
-        }
-        delete session.exerciseId;
         const scenario = cases[assignment.scenario];
         const alarm = item => ({
           title: item.title, origin: item.origin, message: item.responses[0][1], reportedPriority: item.reportedPriority
@@ -295,11 +289,7 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
           const archivedAt=path==='/archive-practice'?new Date().toISOString():null;
           store(assignments.map(item=>selected.has(item)?{...item,archivedAt}:item));
         }
-        const individual=form.get('modo')==='individual';
-        const params=new URLSearchParams();
-        if(individual)params.set('modo','individual');
-        if(path!=='/archive-practice')params.set('estado','archivadas');
-        return redirect(response,null,params.size?'/?'+params:'/');
+        return redirect(response, null, path==='/archive-practice' ? '/?estado=practicas' : '/?estado=archivadas');
       }
       if (network && session.classroom && path==='/save-draft') {
         const assignment=assignments.find(item=>item.id===form.get('id')&&item.student===session.alias);
@@ -315,13 +305,13 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
         response.writeHead(204,{'Cache-Control':'no-store'});
         return response.end();
       }
-      if (path === '/assign' && session.role === 'docente') {
+      if (!desktop && path === '/assign' && session.role === 'docente') {
         const student = form.get('student'), scenario = form.get('scenario');
         if (accounts.get(student)?.role !== 'alumno' || !Object.hasOwn(cases, scenario)) {
           return page(response, 400, '<h1>Alumno o caso desconocido</h1><a href="/">Volver</a>');
         }
         store([...assignments, { id: randomBytes(16).toString('hex'), student, scenario, console: cases[scenario].route === 'Entrante', teacher: session.alias, assignedAt: new Date().toISOString() }]);
-        return redirect(response, null, desktop ? '/?modo=individual' : '/');
+        return redirect(response);
       }
       if (path === '/review' && session.role === 'docente') {
         const assignment = assignments.find(item => item.id === form.get('id') && item.teacher === session.alias);
@@ -334,7 +324,7 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
         }
         const review = { feedback, reviewedAt: new Date().toISOString(), teacher: session.alias };
         store(assignments.map(item => item.id === assignment.id ? { ...assignment, review } : item));
-        return redirect(response, null, desktop && form.get('modo')==='individual' ? '/?modo=individual' : '/');
+        return redirect(response);
       }
       if (path === '/submit-console' && session.role === 'alumno') {
         const assignment = assignments.find(item => item.id === form.get('id') && item.student === session.alias);
