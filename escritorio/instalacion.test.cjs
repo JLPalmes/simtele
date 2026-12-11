@@ -37,14 +37,19 @@ test('instalación, alarma en la consola, entrega, revisión y persistencia', { 
     await student.locator('#confirmIncoming').click();
     await student.getByRole('button', { name: 'Entregar ejercicio', exact: true }).click();
     await student.getByText('Entregado', { exact: true }).waitFor();
+    await teacher.getByRole('link', { name: 'Por revisar (1)', exact: true }).click();
+    await teacher.locator('summary').click();
     await teacher.getByRole('heading', { name: 'Acciones registradas en la consola' }).waitFor();
     await teacher.getByLabel('Comentario docente').fill('Revisión de práctica guardada.');
     await teacher.getByRole('button', { name: 'Guardar revisión' }).click();
+    await teacher.getByRole('link', { name: 'Revisadas (1)', exact: true }).click();
+    await teacher.locator('summary').click();
     await teacher.getByText('Revisión de práctica guardada.', { exact: true }).waitFor();
     assert.deepEqual(errors, []);
     await app.close();
     app = await launch();
     const reopened = await app.firstWindow();
+    await reopened.locator('summary').click();
     await reopened.getByText('Revisión de práctica guardada.', { exact: true }).waitFor();
   } finally {
     await app?.close();

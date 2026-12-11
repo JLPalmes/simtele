@@ -11,6 +11,8 @@ function page(title, body) {
     +'<title>'+esc(title)+' · SIMTELE</title><style>body{font:1rem/1.5 system-ui;margin:0;background:#f1f5f8;color:#142536}'
     +'main{max-width:48rem;margin:2rem auto;padding:0 1rem}form,article{background:white;border:1px solid #becbd6;border-radius:.5rem;padding:1rem;margin:1rem 0}'
     +'label{display:block;margin:.75rem 0}input,select,textarea,button{box-sizing:border-box;font:inherit;padding:.45rem;max-width:100%}textarea{width:100%;min-height:6rem}'
+    +'summary{cursor:pointer;padding:.55rem;overflow-wrap:anywhere}details{border-bottom:1px solid #becbd6}details[open] summary{font-weight:600}'
+    +'nav{display:flex;flex-wrap:wrap;gap:.75rem;margin:.75rem 0}nav [aria-current]{font-weight:700;color:#142536}'
     +'button{cursor:pointer;background:#15476e;color:white;border:1px solid #15476e;border-radius:.25rem}pre{white-space:pre-wrap;font:inherit}</style>'
     +'<main><h1>'+esc(title)+'</h1>'+body+'<p>SIMTELE · Juan Luis Palmés Martín</p></main></html>';
 }
@@ -45,7 +47,7 @@ function reviewForm(session, assignment) {
     +'<label>Comentario docente <textarea name="feedback" required maxlength="2000"></textarea></label>'
     +'<button>Guardar revisión</button></form>';
 }
-function teacherPage(session, students, cases, assignments, desktop = false) {
+function teacherPage(session, students, cases, assignments, desktop = false, query = new URLSearchParams()) {
   const waiting = assignments.filter(item=>!item.submission).length;
   const reviewed = assignments.filter(item=>item.review).length;
   const pending = assignments.length - waiting - reviewed;
@@ -53,22 +55,47 @@ function teacherPage(session, students, cases, assignments, desktop = false) {
   const studentField = desktop ? input('student', 'alumno-a') :
     '<label>Alumno <select name="student">'+options(students.map(student=>[student,student]))+'</select></label>';
   const accountControls = desktop ? '<p>Práctica con un alumno ficticio.</p>' : logout(session);
+  const states = [
+    ['todas', 'Todas', assignments.length], ['pendientes', 'Por revisar', pending],
+    ['revisadas', 'Revisadas', reviewed], ['sin-entregar', 'Sin entregar', waiting]
+  ];
+  const filter = states.find(([key])=>key===query.get('estado'))?.[0] || 'todas';
+  const stateOf = item => item.review ? 'revisadas' : item.submission ? 'pendientes' : 'sin-entregar';
+  const activityDate = item => item.submission?.submittedAt || item.assignedAt || '';
+  const matching = assignments.filter(item=>filter==='todas'||stateOf(item)===filter)
+    .sort((a,b)=>activityDate(b).localeCompare(activityDate(a)));
+  const pageSize = 25;
+  const last = Math.max(1, Math.ceil(matching.length/pageSize));
+  const index = Math.max(1, Math.min(last, Number.parseInt(query.get('pagina'), 10)||1));
+  const listing = matching.slice((index-1)*pageSize, index*pageSize);
+  const filters = '<nav aria-label="Filtrar entregas">'+states.map(([key,label,count])=>
+    '<a href="/?estado='+key+'"'+(key===filter?' aria-current="true"':'')+'>'+label+' ('+count+')</a>').join('')+'</nav>';
+  const pageLink = (number,label) => '<a href="/?estado='+filter+'&amp;pagina='+number+'">'+label+'</a>';
+  const pagination = last===1 ? '' : '<nav aria-label="Páginas de entregas">'
+    +(index>1?pageLink(index-1,'Anterior'):'')+'<span>Página '+index+' de '+last+'</span>'
+    +(index<last?pageLink(index+1,'Siguiente'):'')+'</nav>';
   return page(desktop?'SIMTELE Docente':'Puesto docente',accountControls+'<p><strong>'+pending+' por revisar</strong> · '+waiting+' sin entregar · '+reviewed+' revisadas</p><h2>Asignar ejercicio</h2>'
     +'<form method="post" action="/assign">'+input('csrf',session.csrf)
     +studentField
     +'<label>Caso <select name="scenario">'+options(availableCases.map(([id,item])=>[id,item.title]))+'</select></label>'
-    +'<button>'+(desktop?'Preparar alarma':'Asignar')+'</button></form><h2>Entregas</h2>'
-    +(assignments.map(item=>'<article><h3>'+esc(item.student+' · '+cases[item.scenario].title)+'</h3>'
-      +(item.submission?'<p><strong>Entregado</strong> · '+esc(item.submission.submittedAt)+'</p>'
+    +'<button>'+(desktop?'Preparar alarma':'Asignar')+'</button></form><h2>Entregas</h2>'+filters
+    +(listing.map(item=>{
+      const heading = esc(item.student+' · '+cases[item.scenario].title);
+      if(!item.submission) return '<article><strong>'+heading+'</strong><p>Pendiente de entrega</p>'
+        +(desktop&&item.console&&item.student==='alumno-a'?
+          '<p><a target="_blank" rel="noopener" href="/demostracion?id='+esc(item.id)+'">Abrir consola del alumno</a></p>':'')+'</article>';
+      const label = item.review ? 'Revisada' : 'Por revisar';
+      const date = item.submission.submittedAt?.slice(0,10).split('-').reverse().join('/') || '';
+      return '<details><summary>'+heading+' · '+label+' · '+esc(date)+'</summary><article>'
+       +'<p><strong>Entregado</strong> · '+esc(item.submission.submittedAt)+'</p>'
        +'<p>'+resultLabel(cases[item.scenario])+': '+esc(item.submission.result)+'</p>'
        +'<p>'+ (cases[item.scenario].route==='Expediente'?'Pauta docente':'Resultado del guion')+': '+esc(item.submission.expected)+'</p>'
        +(item.submission.priority?'<p>Prioridad registrada: '+esc(item.submission.priority)+' · Prioridad del guion: '+esc(item.submission.expectedPriority)+'</p>':'')
        +(item.submission.source?'<p>Procedencia: '+esc(item.submission.source)+'</p>':'')
        +(item.submission.trace ? '<h4>Acciones registradas en la consola</h4><ol>'+item.submission.trace.map(action =>
          '<li><strong>'+esc(action.event)+'</strong> · '+esc(action.details)+'</li>').join('')+'</ol>' : '')
-       +attemptsList(item.attempts,true)+'<h4>Actuación documentada</h4><pre>'+esc(item.submission.note)+'</pre>'+reviewForm(session,item):'<p>Pendiente de entrega</p>'+(desktop&&item.console&&item.student==='alumno-a'?
-        '<p><a target="_blank" rel="noopener" href="/demostracion?id='+esc(item.id)+'">Abrir consola del alumno</a></p>':''))+'</article>').join('')
-     ||'<p>Sin ejercicios asignados.</p>'));
+       +attemptsList(item.attempts,true)+'<h4>Actuación documentada</h4><pre>'+esc(item.submission.note)+'</pre>'+reviewForm(session,item)+'</article></details>';
+     }).join('')||'<p>No hay ejercicios en esta vista.</p>')+pagination);
 }
 function studentPage(session, cases, assignments, choicesFor, priorities) {
   return page('Puesto del alumno',logout(session)+'<h2>Mis ejercicios</h2>'

@@ -76,17 +76,18 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
       const now = Date.now();
       for (const [id, session] of sessions) if (session.expires <= now) sessions.delete(id);
       const session = sessions.get(token);
-      const path = new URL(request.url, 'http://localhost').pathname;
+      const url = new URL(request.url, 'http://localhost');
+      const path = url.pathname;
       if (request.method === 'GET' && path === '/') {
         if (!session) return page(response, 200, loginPage());
         if (session.role === 'docente') {
           const students = [...accounts].filter(([, account]) => account.role === 'alumno').map(([alias]) => alias);
-          return page(response, 200, teacherPage(session, students, cases, assignments.filter(item => item.teacher === session.alias), desktop));
+          return page(response, 200, teacherPage(session, students, cases, assignments.filter(item => item.teacher === session.alias), desktop, url.searchParams));
         }
         return page(response, 200, studentPage(session, cases, assignments.filter(item => item.student === session.alias), choicesFor, priorities));
       }
       if (request.method === 'GET' && path === '/console') {
-        const id = new URL(request.url, 'http://localhost').searchParams.get('id');
+        const id = url.searchParams.get('id');
         const assignment = session?.role === 'alumno' && assignments.find(item => item.id === id && item.student === session.alias);
         if (!assignment?.console || assignment.submission) {
           return page(response, 404, '<h1>Ejercicio no disponible</h1><a href="/">Volver</a>');
