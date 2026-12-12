@@ -62,7 +62,6 @@ se guarda una copia del estado anterior en la carpeta de datos.
 ## Decisiones pendientes
 - D7: confirmar el alcance de la distribución fuera del aula (propuesta: modo autónomo).
 - Validar conectividad y permisos del centro, navegadores, micrófonos y auriculares.
-- Aportar, si es posible, capturas legítimas de PNC 8.3 para contrastar la apariencia.
 - Revisar y validar visualmente el prototipo en un navegador antes de iniciar la implementación del sistema completo.
 
 Los materiales y expedientes utilizarán identidades ficticias. Cualquier documento de terceros se revisará antes de incorporarlo al repositorio.
