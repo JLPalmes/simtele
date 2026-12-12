@@ -1023,7 +1023,7 @@
     "title": "Prueba automática sin confirmación",
     "objective": "Recoger síntomas de avería y valorar la continuidad del servicio.",
     "priority": "Media",
-    "origin": "sobremesa",
+    "origin": "tecnico",
     "responses": [
       [
         "Técnica",
@@ -1232,7 +1232,7 @@
     "objective": "Mantener la trazabilidad de cada aviso y priorizar por el riesgo observado.",
     "priority": "Alta",
     "alarms": [
-      "ESC-5-03",
+      "ESC-5-02",
       "ESC-1-02"
     ],
     "expectedOrder": [

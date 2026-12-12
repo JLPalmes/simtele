@@ -45,6 +45,8 @@ test('instalación, alarma en la consola, entrega, revisión y persistencia', { 
     const errors = [];
     student.on('pageerror', error => errors.push(error.message));
     await student.getByRole('button', { name: 'Atender alarma', exact: true }).click();
+    await student.getByText('María Rodríguez Vega · SIM-1001',{exact:true}).filter({visible:true}).first().waitFor();
+    assert.equal(await student.locator('#learningHelp').count(),0);
     await student.getByText('El terminal transmite la alarma', { exact: false }).waitFor();
     await student.getByRole('heading', { name: 'Entrante · Silencio tras pulsación' }).waitFor();
     assert.equal(await student.locator('#updateResourceButton').count(), 0);
@@ -66,8 +68,9 @@ test('instalación, alarma en la consola, entrega, revisión y persistencia', { 
     await student.getByRole('button', { name: 'Registrar valoración' }).click();
     await student.getByRole('heading', { name: 'Cierre de la intervención' }).waitFor();
     await student.locator('#closeOutcome').selectOption('Sin respuesta');
-    await student.getByLabel('Actuaciones y seguimiento').fill('Consulté a la unidad y dejé seguimiento.');
+    await student.getByLabel('Síntesis y resultado').fill('Consulté a la unidad y dejé seguimiento.');
     await student.locator('#confirmIncoming').click();
+    await student.getByText('Incidencias abiertas (0)',{exact:true}).waitFor();
     await student.getByRole('button', { name: 'Entregar ejercicio', exact: true }).click();
     await student.getByText('Entregado', { exact: true }).waitFor();
     await teacher.reload();
@@ -106,7 +109,7 @@ test('instalación, alarma en la consola, entrega, revisión y persistencia', { 
     await teacher.reload();
     await teacher.getByRole('link', { name: 'Por revisar (1)', exact: true }).click();
     await teacher.locator('summary').click();
-    await teacher.getByRole('heading', { name: 'Actuaciones y seguimiento', exact: true }).waitFor();
+    await teacher.getByRole('heading', { name: 'Síntesis y resultado', exact: true }).waitFor();
     await teacher.locator('pre').filter({ hasText: 'Seguimiento anterior conservado.' }).waitFor();
     assert.deepEqual(errors, []);
     await app.close();
@@ -137,7 +140,7 @@ test('instalación, alarma en la consola, entrega, revisión y persistencia', { 
         await pair.locator('#finishCall').click();
         await pair.getByRole('button', { name: 'Cerrar registro', exact: true }).click();
         await pair.locator('#closeOutcome').selectOption('Comunicación realizada');
-        await pair.getByLabel('Actuaciones y seguimiento').fill('Actuación documentada.');
+        await pair.getByLabel('Síntesis y resultado').fill('Actuación documentada.');
         await pair.locator('#confirmIncoming').click();
         if (index===0) {
           await pair.getByRole('button', { name: 'Entregar ejercicio', exact: true }).click();
@@ -238,7 +241,7 @@ test('un docente y dos alumnos en la dirección de red del aula', { timeout: 120
       await student.locator('#finishCall').click();
       await student.getByRole('button',{name:'Cerrar registro',exact:true}).click();
       await student.locator('#closeOutcome').selectOption('Sin respuesta');
-      await student.getByLabel('Actuaciones y seguimiento').fill('Actuación registrada.');
+      await student.getByLabel('Síntesis y resultado').fill('Actuación registrada.');
       await student.locator('#confirmIncoming').click();
       // Replay the exact submission in parallel and verify only one is stored.
       await student.evaluate(()=>{
@@ -333,7 +336,7 @@ test('banco completo y recorridos de agenda, saliente y expediente en el aula', 
   ];
 
   async function complete(student, exercise, mode) {
-    await student.getByRole('heading', { name:exercise.title, exact:true }).waitFor();
+    await student.getByRole('heading', { name:({Agenda:'Agenda · ',Saliente:'Llamada saliente · '}[exercise.alias]||'')+exercise.title, exact:true }).waitFor();
     assert.equal(await student.locator('article').count(),1);
     if (exercise.alias==='Expediente') {
       assert.equal(await student.getByLabel('Decisión').locator('option[value="Aplicar cambio"]').count(),0);
@@ -348,7 +351,8 @@ test('banco completo y recorridos de agenda, saliente y expediente en el aula', 
       }
       await student.getByText(exercise.reply,{exact:false}).waitFor();
       await student.locator('select[name="result"]').selectOption(exercise.result);
-      await student.getByLabel('Actuación y seguimiento').fill('Prueba '+mode+' · '+exercise.alias);
+      if(exercise.alias==='Agenda')await student.getByLabel('Dejar la agenda').selectOption('Atendida');
+      await student.getByLabel('Síntesis y resultado').fill('Prueba '+mode+' · '+exercise.alias);
     }
     await student.getByRole('button',{name:'Entregar ejercicio'}).click();
     await student.getByText('Entregado',{exact:true}).waitFor();
@@ -411,7 +415,23 @@ test('la práctica libre arranca sin alarma y deja elegir el escenario', {timeou
       })
     ]);
     await standalone.getByRole('button',{name:'Sesión: Práctica libre'}).waitFor();
+    const help=standalone.locator('#learningHelp');
+    assert.equal(await help.getAttribute('open'),null);
+    await help.getByText('Ayuda de aprendizaje',{exact:true}).click();
+    await help.getByLabel('Consultar un protocolo').selectOption('P11');
+    await help.getByText('Recoger síntomas de avería',{exact:true}).waitFor();
+    await help.getByText('Ayuda de aprendizaje',{exact:true}).click();
     await standalone.getByText('No hay alarmas pendientes.',{exact:true}).waitFor();
+    for(const [person, origin] of [['SIM-1001','tecnico'],['SIM-1002','sobremesa'],['SIM-1003','pulsador']]){
+      await standalone.locator('#simulate').click();
+      await standalone.locator('#alarmPerson').selectOption(person);
+      await standalone.locator('#alarmOrigin').selectOption(origin);
+      await standalone.locator('#confirmAlarm').click();
+    }
+    const queue=standalone.locator('#callQueue [data-answer]');
+    assert.deepEqual(await queue.evaluateAll(buttons=>buttons.map(button=>button.dataset.answer)),['3','2','1']);
+    await standalone.locator('#reset').click();
+    await standalone.locator('#confirmReset').click();
     await standalone.locator('#simulate').click();
     await standalone.locator('#alarmScenario').selectOption('5');
     await standalone.locator('#confirmAlarm').click();

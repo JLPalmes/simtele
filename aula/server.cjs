@@ -26,6 +26,7 @@ function exerciseAlarms(scenario) {
 
 function consoleResult(data, scenario) {
   const { result, priority, trace } = data;
+  const callOutcome = typeof data.callOutcome==='string' ? data.callOutcome.slice(0,100) : '';
   const note = typeof data.note === 'string' ? data.note.trim() : '';
   const closingNote = typeof data.closingNote === 'string' ? data.closingNote.trim() : '';
   if (!incomingCategories.includes(result) || !priorities.includes(priority) || !note || note.length > 2000 ||
@@ -33,9 +34,10 @@ function consoleResult(data, scenario) {
       !trace.every(item => item && typeof item.event === 'string' && item.event.trim() && item.event.length <= 100 &&
         typeof item.details === 'string' && item.details.length <= 4000) ||
       !['Atención', 'Valoración', 'Cierre documental'].every(event => trace.some(item => item.event === event))) return null;
-  return { title: scenario.title, origin: scenario.origin, result, priority, note, closingNote,
+  return { title: scenario.title, origin: scenario.origin, result, priority, note, closingNote, callOutcome,
     expected: scenario.responses[0][0], expectedPriority: scenario.priority,
-    trace: trace.map(({event, details}) => ({event, details})) };
+    trace: trace.map(({event, details, realTime}) => ({event, details,
+      ...(typeof realTime==='string' && !Number.isNaN(Date.parse(realTime)) ? {realTime} : {})})) };
 }
 
 const classroomPaths = new Set(['/', '/entrar-aula', '/logout', '/console', '/save-draft', '/submit-console', '/attempt', '/submit']);
@@ -177,7 +179,7 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
         });
         const alarms = exerciseAlarms(scenario);
         const data = JSON.stringify({ id, csrf: session.csrf, title: scenario.title,
-          ...(assignment.codeHash ? { classroom: true, draft: assignment.draft } : {}),
+          ...(assignment.codeHash ? { classroom: true, guided: assignment.guided===true, draft: assignment.draft } : {}),
           ...(alarms.length ? { alarms: alarms.map(alarm) } : alarm(scenario)) })
           .replace(/</g, '\\u003c');
         const markup = readFileSync(join(__dirname, '../prototipo/v0.14.5/index.html'), 'utf8');
@@ -256,7 +258,7 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
           const id=randomBytes(16).toString('hex');
           const {code,digest}=newClassroomCode(used);
           return {code,assignment:{id, practiceId:group, student:'aula-'+id, studentLabel, scenario,
-            console:cases[scenario].route==='Entrante',codeHash:digest,teacher:session.alias,assignedAt}};
+            console:cases[scenario].route==='Entrante',guided:form.get('guided')==='yes',codeHash:digest,teacher:session.alias,assignedAt}};
         });
         store([...assignments,...entries.map(({assignment})=>assignment)]);
         for (const {code,assignment} of entries) displayedCodes.set(assignment.id,code);
@@ -364,12 +366,14 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
         if (assignment.console) return page(response, 409, '<h1>Abre el ejercicio en la consola</h1><a href="/">Volver</a>');
         const scenario = cases[assignment.scenario];
         const attempts = assignment.attempts || [];
+        const structuredAgenda = assignment.codeHash && scenario.route==='Agenda';
+        const reached = attempts.at(-1)?.outcome==='Comunicación realizada';
         if (form.get('attemptCount') !== String(attempts.length)) {
           return page(response, 409, '<h1>El estado del ejercicio ha cambiado</h1><a href="/">Volver</a>');
         }
         let updated;
         if (path === '/attempt') {
-          if (attempts.length >= (scenario.responses?.length || 0)) {
+          if ((structuredAgenda && reached) || attempts.length >= (scenario.responses?.length || 0)) {
             return page(response, 409, '<h1>El guion no tiene más intentos</h1><a href="/">Volver</a>');
           }
           const [outcome, message] = scenario.responses[attempts.length];
@@ -379,13 +383,28 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
           const priority = form.get('priority'), source = form.get('source')?.trim() || '';
           const isFile = scenario.route === 'Expediente';
           const isIncoming = scenario.route === 'Entrante';
-          if ((!isFile && !attempts.length) || !choicesFor(scenario).includes(result) || !note || note.length > 2000 ||
+          const agendaState=form.get('agendaState');
+          const reason=form.get('reason')?.trim()||'';
+          const nextAt=form.get('nextAt')||'';
+          const replacement=form.get('replacement')?.trim()||'';
+          const validDate=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(nextAt) && !Number.isNaN(Date.parse(nextAt));
+          if (structuredAgenda && (
+              !['Atendida','Pendiente de reintento','Aplazada','Cancelada'].includes(agendaState) ||
+              (agendaState==='Atendida' && (!reached || result!=='Comunicación realizada')) ||
+              (agendaState==='Pendiente de reintento' && (!attempts.length || reached)) ||
+              (agendaState==='Aplazada' && (!reason || !validDate)) ||
+              (agendaState==='Cancelada' && !reason) || reason.length>300 || replacement.length>300)) {
+            return page(response,400,'<h1>Revisa el estado, el motivo y la próxima fecha de la agenda</h1><a href="/">Volver</a>');
+          }
+          if ((!isFile && !attempts.length && !(structuredAgenda && ['Aplazada','Cancelada'].includes(agendaState))) || (!choicesFor(scenario).includes(result) && !(structuredAgenda && !attempts.length && !result)) || !note || note.length > 2000 ||
               (isIncoming && !priorities.includes(priority)) || (isFile && (!source || source.length > 200))) {
             return page(response, 400, '<h1>Completa los campos del ejercicio</h1><a href="/">Volver</a>');
           }
           const submission = {
             result, note, submittedAt: new Date().toISOString(),
-            expected: isFile ? scenario.guide : attempts.at(-1).outcome,
+            expected: isFile ? scenario.guide : attempts.at(-1)?.outcome,
+            ...(structuredAgenda ? {agenda:{state:agendaState,reason,
+              nextAt:agendaState==='Aplazada'?nextAt:'',replacement:agendaState==='Cancelada'?replacement:''}} : {}),
             ...(isIncoming ? { priority, expectedPriority: scenario.priority } : {}),
             ...(isFile ? { source } : {})
           };

@@ -1,6 +1,6 @@
 {
   "name": "simtele-docente",
-  "version": "0.19.0",
+  "version": "0.20.0",
   "private": true,
   "description": "Simulador docente de teleasistencia",
   "author": "Juan Luis Palmés Martín",
@@ -14,6 +14,7 @@
     "appId": "es.jlpalmes.simtele.docente",
     "productName": "SIMTELE Docente",
     "files": [
+      "LICENSE",
       "escritorio/main.cjs",
       "aula/server.cjs",
       "aula/views.cjs",
@@ -31,6 +32,7 @@
       "artifactName": "SIMTELE-Docente-${version}-Windows-x64.exe"
     }
   },
+  "license": "AGPL-3.0-only",
   "devDependencies": {
     "electron": "40.10.6",
     "electron-builder": "26.18.1",

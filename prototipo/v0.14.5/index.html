@@ -80,26 +80,29 @@ const currentPerson=()=>people.find(p=>p.id===person);
 const log=s=>{events.unshift({time:new Date().toLocaleTimeString('es-ES'),text:s});saveSnapshot();renderRecord()};
 function raise(id){const w=$('#'+id);w.classList.remove('hidden');w.style.zIndex=++z;$$('[data-open]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.open===id)));return w;}
 function status(){const p=active?people.find(x=>x.id===active.person):null;$('#activeBanner').classList.toggle('active',!!active);$('#bannerTitle').textContent=active?'LLAMADA ACTIVA · '+active.direction+' · '+(p?.name||'Sin identificar')+' · '+active.type:'SIN LLAMADA ACTIVA';$('#operatorStatus').textContent=active?'Ocupado':'Disponible';$('#operatorStatus').className='badge '+(active?'warn':'success');$('#bannerTime').textContent=active?'Unidad '+(active.person||'sin identificar')+' · Prototipo sin audio':'Modo prototipo · Sin telefonía real'}
-const alarmOrigins={pulsador:'Pulsador de colgante o muñeca',sobremesa:'Comunicador de sobremesa'};
+const alarmOrigins={pulsador:'Pulsador de colgante o muñeca',sobremesa:'Comunicador de sobremesa',tecnico:'Aviso técnico automático'};
 function describeAlarmOrigin(call){
  return alarmOrigins[call.origin]||'Origen sin registrar';
 }
 function knownAlarmUrgency(call){
  return call.assessment?.priority||call.reportedPriority||'';
 }
-function renderQueue(){const el=$('#callQueue');const pending=calls.filter(c=>c.status==='Pendiente').sort(compareAlarms);el.innerHTML=(active?'<div class="callcard"><strong>En curso: '+clean(active.type)+'</strong>'+(active.simulation?'<div class="call-response">'+clean(active.simulation.message)+'</div>':'')+'<span class="muted">'+clean(active.person)+' · '+clean(active.direction)+(active.direction==='Entrante'?' · '+clean(describeAlarmOrigin(active)):'')+'</span><div class="actions"><button id="finishCall" class="danger">Finalizar comunicación</button></div></div>':'')+(pending.length?pending.map(c=>'<div class="callcard"><strong>'+clean(c.type)+'</strong><span class="badge '+(['Crítica','Alta'].includes(knownAlarmUrgency(c))?'critical':'')+'">'+clean(c.assessment?.priority||(c.reportedPriority?'Urgencia comunicada: '+c.reportedPriority:'Sin valorar'))+'</span> <span class="muted">'+clean(describeAlarmOrigin(c))+' · '+clean(c.person||'Sin identificar')+'</span><div class="actions"><button class="primary" data-answer="'+c.id+'" '+(active?'disabled':'')+'>Atender alarma</button></div></div>').join(''):'<p class="muted">No hay alarmas pendientes.</p>');$$('[data-answer]').forEach(b=>b.onclick=()=>answer(+b.dataset.answer));const f=$('#finishCall');if(f)f.onclick=finishCall}
+function renderQueue(){const el=$('#callQueue');const pending=calls.filter(c=>c.status==='Pendiente').sort(compareAlarms);el.innerHTML=(active?'<div class="callcard"><strong>En curso: '+clean(active.type)+'</strong>'+(active.simulation?'<div class="call-response">'+clean(active.simulation.message)+'</div>':'')+'<span class="muted">'+clean(active.person)+' · '+clean(active.direction)+(active.direction==='Entrante'?' · '+clean(describeAlarmOrigin(active)):'')+'</span><div class="actions"><button id="finishCall" class="danger">Finalizar comunicación</button></div></div>':'')+(pending.length?pending.map(c=>'<div class="callcard"><strong>'+clean(c.type)+'</strong><span class="badge '+(['Crítica','Alta'].includes(knownAlarmUrgency(c))?'critical':'')+'">'+clean(c.assessment?.priority||(c.reportedPriority?'Urgencia comunicada: '+c.reportedPriority:'Sin valorar'))+'</span> <span class="muted">'+clean(describeAlarmOrigin(c))+' · '+clean(people.find(p=>p.id===c.person)?.name||c.person||'Sin identificar')+'</span><div class="actions"><button class="primary" data-answer="'+c.id+'" '+(active?'disabled':'')+'>Atender alarma</button></div></div>').join(''):'<p class="muted">No hay alarmas pendientes.</p>');$$('[data-answer]').forEach(b=>b.onclick=()=>answer(+b.dataset.answer));const f=$('#finishCall');if(f)f.onclick=finishCall}
 function answer(id){if(active)return;const c=calls.find(x=>x.id===id);if(!c||c.status!=='Pendiente')return;c.status='En curso';active=c;person=c.person;tab='Resumen';if(c.direction==='Entrante'){c.receivedAt=c.receivedAt||new Date().toISOString();c.answeredAt=new Date().toISOString();auditIncoming(c,'Atención','Llamada aceptada por operador');}log('Atendida llamada entrante: '+c.type);renderAll();raise('file');raise('record');}
-function renderFile(){const p=currentPerson();$('#fileHeader').textContent='Residente / Vivienda · '+p.id;$('#personSelect').innerHTML=people.map(v=>'<option value="'+v.id+'" '+(v.id===person?'selected':'')+'>'+clean(v.name)+' · '+v.id+'</option>').join('');$('#fileTabs').innerHTML=['Resumen','Residente','Vivienda','Grupo de contacto','Notas','Equipo','Histórico llamadas','Auditoría'].map(t=>'<button class="'+(tab===t?'active':'')+'" data-tab="'+t+'">'+t+'</button>').join('');$$('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderFile()});const fields=(arr)=>'<div class="fields">'+arr.map(([k,v])=>'<div class="field"><b>'+clean(k)+'</b>'+clean(v)+'</div>').join('')+'</div>';let h='';
+function renderFile(){const p=currentPerson();$('#fileHeader').textContent=p.name+' · '+p.id;$('#personSelect').innerHTML=people.map(v=>'<option value="'+v.id+'" '+(v.id===person?'selected':'')+'>'+clean(v.name)+' · '+v.id+'</option>').join('');$('#fileTabs').innerHTML=['Resumen','Residente','Vivienda','Grupo de contacto','Notas','Equipo','Histórico llamadas','Auditoría'].map(t=>'<button class="'+(tab===t?'active':'')+'" data-tab="'+t+'">'+t+'</button>').join('');$$('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderFile()});const fields=(arr)=>'<div class="fields">'+arr.map(([k,v])=>'<div class="field"><b>'+clean(k)+'</b>'+clean(v)+'</div>').join('')+'</div>';let h='';
 if(tab==='Resumen'||tab==='Residente')h=fields([['Expediente',p.id],['Nombre',p.name],['Edad',p.age+' años'],['Riesgo',p.risk],['Estado usuario',p.status],['Salud',p.health]])+'<div class="section">Avisos y observaciones</div><p>'+clean(p.notes)+'</p>';
 else if(tab==='Vivienda')h=fields([['Domicilio',p.address],['Equipo de vivienda',p.equipment],['Estado','Servicio simulado activo']]);
 else if(tab==='Grupo de contacto')h='<div class="section">Contactos y recursos priorizados</div><div class="tablewrap"><table><thead><tr><th>Parentesco / Tipo</th><th>Nombre</th><th>Teléfono ficticio</th></tr></thead><tbody>'+p.contacts.map(c=>'<tr><td>'+clean(c[0])+'</td><td>'+clean(c[1])+'</td><td>'+clean(c[2])+'</td></tr>').join('')+'</tbody></table></div>';
 else if(tab==='Notas')h='<p class="muted">Histórico de notas de demostración</p><div class="callcard">'+clean(p.notes)+'</div>';
 else if(tab==='Equipo')h=fields([['Terminal / Equipo',p.equipment],['Conexión','Simulación local']]);
-else if(tab==='Histórico llamadas')h='<div class="section">Comunicaciones de esta sesión</div>'+(calls.filter(c=>c.person===p.id).map(c=>'<div class="event">'+clean(c.direction+' · '+c.type+' · '+c.status)+'</div>').join('')||'<p class="muted">Sin comunicaciones registradas en esta sesión.</p>');
+else if(tab==='Histórico llamadas')h='<div class="section">Comunicaciones de esta sesión</div>'+(calls.filter(c=>c.person===p.id).slice().reverse().map(c=>c.closing
+ ?'<details class="event"><summary>'+clean(c.direction+' · '+c.type+' · '+c.status)+'</summary>'+callTimeline(c)
+  +'<p>'+clean(c.closing.result)+'</p><p>'+clean(c.closing.note)+'</p></details>'
+ :'<div class="event">'+clean(c.direction+' · '+c.type+' · '+c.status)+'</div>').join('')||'<p class="muted">Sin comunicaciones registradas en esta sesión.</p>');
 else h='<p class="muted">Auditoría local de demostración; se reinicia al recargar la página.</p>'+events.slice(0,6).map(e=>'<div class="event">'+clean(e.time+' · '+e.text)+'</div>').join('');
 if(tab!=='Grupo de contacto'){h+='<div class="section">Contactos y recursos de referencia</div>'+p.contacts.map(c=>'<div class="muted">'+clean(c[0]+' · '+c[1]+' · '+c[2])+'</div>').join('')}
 $('#fileBody').innerHTML=h;$('#personSelect').onchange=e=>{person=e.target.value;renderFile()};const topButton=$('#editFileTop');if(topButton)topButton.onclick=()=>editPerson(currentPerson())}
-function renderAgenda(){const filter=$('#agendaFilter').value,q=$('#agendaSearch').value.toLowerCase();const rows=agendas.filter(a=>(filter==='all'||a.state===filter)&&(a.description.toLowerCase().includes(q)||people.find(p=>p.id===a.person).name.toLowerCase().includes(q)));$('#agendaRows').innerHTML=rows.map(a=>'<tr class="selectable '+(selected===a.id?'selected ':'')+(a.state==='Atrasada'?'overdue':'')+'" tabindex="0" role="button" aria-label="Seleccionar agenda '+a.id+'" data-agenda="'+a.id+'"><td>'+clean(a.type)+'</td><td>'+clean(a.date)+'</td><td>'+clean(a.delay)+'</td><td>'+clean(a.person)+'</td><td>'+clean(a.priority)+'</td><td>'+clean(a.typology)+'</td><td>'+clean(a.description)+'</td><td>'+clean(a.state)+'</td><td>'+a.attempts+'</td></tr>').join('');$$('[data-agenda]').forEach(el=>{el.onclick=()=>{selected=+el.dataset.agenda;renderAgenda();};el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}}});const a=agendas.find(x=>x.id===selected);if(!a){$('#agendaDetail').textContent='Selecciona una agenda para ver los detalles.';return}const p=people.find(x=>x.id===a.person);$('#agendaDetail').innerHTML='<div class="row"><strong class="grow">'+clean(a.type)+' · '+clean(p.name)+'</strong><span class="badge '+(a.state==='Atrasada'?'warn':'')+'">'+clean(a.state)+'</span></div><p>'+clean(a.description)+' · '+clean(a.date)+'</p><div class="muted">Unidad '+clean(a.person)+' · Prioridad '+clean(a.priority)+' · '+a.attempts+' intentos registrados</div><div class="actions"><button class="primary" id="makeCall" '+(active||['Realizada','Cancelada'].includes(a.state)?'disabled':'')+'>Realizar llamada</button><button id="delayAgenda" '+(['Realizada','Cancelada'].includes(a.state)?'disabled':'')+'>Retrasar agenda</button><button id="cancelAgenda" class="danger" '+(['Realizada','Cancelada'].includes(a.state)?'disabled':'')+'>Cancelar agenda</button><button id="openPerson">Abrir expediente</button></div>';$('#makeCall').onclick=()=>outgoing(a);$('#delayAgenda').onclick=()=>agendaModal(a,'Aplazada');$('#cancelAgenda').onclick=()=>agendaModal(a,'Cancelada');$('#openPerson').onclick=()=>{person=a.person;tab='Resumen';renderFile();raise('file')}}
+function renderAgenda(){const filter=$('#agendaFilter').value,q=$('#agendaSearch').value.toLowerCase();const rows=agendas.filter(a=>(filter==='all'||a.state===filter)&&(a.description.toLowerCase().includes(q)||people.find(p=>p.id===a.person).name.toLowerCase().includes(q)));$('#agendaRows').innerHTML=rows.map(a=>'<tr class="selectable '+(selected===a.id?'selected ':'')+(a.state==='Atrasada'?'overdue':'')+'" tabindex="0" role="button" aria-label="Seleccionar agenda '+a.id+'" data-agenda="'+a.id+'"><td>'+clean(a.type)+'</td><td>'+clean(a.date)+'</td><td>'+clean(a.delay)+'</td><td>'+clean(a.person)+'</td><td>'+clean(a.priority)+'</td><td>'+clean(a.typology)+'</td><td>'+clean(a.description)+'</td><td>'+clean(a.state)+'</td><td>'+a.attempts+'</td></tr>').join('');$$('[data-agenda]').forEach(el=>{el.onclick=()=>{selected=+el.dataset.agenda;renderAgenda();};el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}}});const a=agendas.find(x=>x.id===selected);if(!a){$('#agendaDetail').textContent='Selecciona una agenda para ver los detalles.';return}const p=people.find(x=>x.id===a.person);$('#agendaDetail').innerHTML='<div class="row"><strong class="grow">'+clean(a.type)+' · '+clean(p.name)+'</strong><span class="badge '+(a.state==='Atrasada'?'warn':'')+'">'+clean(a.state)+'</span></div><p>'+clean(a.description)+' · '+clean(a.date)+'</p><div class="muted">Unidad '+clean(a.person)+' · Prioridad '+clean(a.priority)+' · '+a.attempts+' intentos registrados</div><div class="actions"><button class="primary" id="makeCall" '+(active||['Realizada','Cancelada'].includes(a.state)||(a.state==='Aplazada'&&parseSim(a.date)>parseSim(simClock))?'disabled':'')+'>Realizar llamada</button><button id="delayAgenda" '+(['Realizada','Cancelada'].includes(a.state)?'disabled':'')+'>Retrasar agenda</button><button id="cancelAgenda" class="danger" '+(['Realizada','Cancelada'].includes(a.state)?'disabled':'')+'>Cancelar agenda</button><button id="openPerson">Abrir expediente</button></div>';$('#makeCall').onclick=()=>outgoing(a);$('#delayAgenda').onclick=()=>agendaModal(a,'Aplazada');$('#cancelAgenda').onclick=()=>agendaModal(a,'Cancelada');$('#openPerson').onclick=()=>{person=a.person;tab='Resumen';renderFile();raise('file')}}
 function renderRecord(){let h=active?'<p><strong>'+clean(active.direction+' · '+active.type)+'</strong> <span class="badge warn">Comunicación en curso</span></p><p class="muted">Unidad '+clean(active.person)+'</p><div class="actions"><button id="recordFinish">Finalizar comunicación</button></div>':'<p class="muted">Sin comunicación activa. Seleccione una alarma o una agenda.</p>';h+='<div class="section">Actuaciones de esta sesión</div>'+events.slice(0,8).map(e=>'<div class="event">'+clean(e.time)+' · '+clean(e.text)+'</div>').join('');$('#recordContent').innerHTML=h;const f=$('#recordFinish');if(f)f.onclick=finishCall;}
 function renderAll(){status();renderQueue();renderFile();renderAgenda();renderRecord()}
 function outgoing(a,scenario=null,personId=a?.person){
@@ -110,6 +113,7 @@ function outgoing(a,scenario=null,personId=a?.person){
  const script=outgoingScripts[scenario?.id];
  const recipient=script?.recipient||'Persona usuaria';
  const type=scenario?.title||a.type;
+ const followUp=followUps.find(item=>item.agendaId===a?.id && item.callId);
  modal('<h2>Llamada saliente simulada</h2><p>'+clean(type)+'</p>'
   +'<div class="fields"><div class="field"><b>Unidad</b>'+clean(p.id+' · '+p.name)+'</div>'
   +'<div class="field"><b>Destinatario</b>'+clean(recipient)+'</div></div>'
@@ -120,7 +124,7 @@ function outgoing(a,scenario=null,personId=a?.person){
    $('#dialNow').onclick=()=>{
     if(active)return;
     const c={id:nextCallId(),person:p.id,type,priority:scenario?.priority||a.priority,direction:'Saliente',
-     status:'En curso',recipient,authority:$('#callAuthority').value,line:$('#callLine').value,startedAt:new Date().toISOString()};
+     status:'En curso',...(followUp?{followUpCallId:followUp.callId}:{}),recipient,authority:$('#callAuthority').value,line:$('#callLine').value,startedAt:new Date().toISOString()};
     if(script){
      const step=Math.min(a?.attempts||0,script.responses.length-1);
      const [outcome,message]=script.responses[step];
@@ -141,25 +145,47 @@ function outgoing(a,scenario=null,personId=a?.person){
     closeModal();
     log('Marcada llamada saliente '+c.id+' · '+recipient+' · '+type);
     renderAll();
-    raise(script?'calls':'file');
+    raise('file');
+    if(script)raise('calls');
    };
  });
 }
 function finishCall(){if(!active)return;const c=active;
  if(c.direction==='Entrante'){endIncoming(c);return;}
- modal('<h2>Finalizar comunicación y clasificar</h2><p class="muted">'+clean(c.direction+' · '+c.person+' · '+c.type)+'</p><div class="grid2"><label>Motivo de llamada<select id="motive"><option value="">Seleccione un motivo</option><option>Alarma personal</option><option>Seguimiento programado</option><option>Consulta social</option><option>Avería técnica</option><option>Otras comunicaciones</option></select></label><label>Resultado<select id="result"><option value="">Seleccione un resultado</option><option>Comunicación realizada</option><option>Sin respuesta</option><option>Incidencia pendiente</option><option>Rechazo de comunicación</option><option>Comunica</option><option>Atiende un tercero</option><option>Fallo técnico</option></select></label></div><div class="section">Acciones de llamada</div><div class="row"><label class="grow">Acción<select id="action"><option>Valoración inicial</option><option>Información facilitada</option><option>Contacto familiar</option><option>Movilización simulada de recurso</option><option>Seguimiento programado</option></select></label><button id="addAction">Añadir</button></div><div id="actionsList" class="callcard muted">Sin acciones añadidas.</div><label>Observaciones<textarea id="observations" placeholder="Describa de forma objetiva la intervención"></textarea></label><p class="muted">Cerrar la comunicación no resuelve automáticamente las incidencias ni las agendas.</p>'+resourceClosureNotice(c)+'<div id="validation" role="alert" style="color:#982626"></div><div class="actions"><button id="saveClose" class="primary">Registrar y finalizar</button><button id="dialogCancel">Volver a la llamada</button></div>',()=>{const actions=[];$('#addAction').onclick=()=>{actions.push($('#action').value);$('#actionsList').textContent=actions.join(' · ')};$('#dialogCancel').onclick=closeModal;$('#saveClose').onclick=()=>{const m=$('#motive').value,r=$('#result').value;if(!m||!r){$('#validation').textContent='Debe seleccionar motivo y resultado.';return;}const note=$('#observations').value.trim();c.status='Finalizada';c.closedAt=new Date().toISOString();
- c.closing={motive:m,result:r,actions:[...actions],note};
- active=null;
- if(c.agenda){
-  const a=agendas.find(x=>x.id===c.agenda);
-  const completed=r==='Comunicación realizada'&&(!c.simulation||c.simulation.outcome==='Comunicación realizada');
-  a.state=completed?'Realizada':'Pendiente';
-  finishAgendaAttempt(a,c,r,m,actions,note);
- }
- if(r==='Incidencia pendiente')createIncident(c,'Pendiente tras llamada saliente');
- log('Llamada '+c.id+' finalizada · '+m+' · '+r+(actions.length?' · Acciones: '+actions.join(', '):'')+(note?' · '+note:''));
- closeModal();renderAll();raise(c.agenda?'agenda':'record')}})}
-function agendaModal(a,newState){const isDelay=newState==='Aplazada';modal('<h2>'+(isDelay?'Retrasar agenda':'Cancelar agenda')+'</h2><p>'+clean(a.description+' · '+a.person)+'</p>'+(isDelay?'<label>Nueva fecha y hora (simulada)<input id="newDate" value="11/12/2026 12:00"></label>':'')+'<label>Motivo obligatorio<textarea id="reason"></textarea></label><div class="actions"><button class="primary" id="confirmAgenda">Confirmar</button><button id="dialogCancel">Volver</button></div><div id="validation" role="alert" style="color:#982626"></div>',()=>{$('#dialogCancel').onclick=closeModal;$('#confirmAgenda').onclick=()=>{const reason=$('#reason').value.trim();if(!reason||(isDelay&&!$('#newDate').value.trim())){$('#validation').textContent='Debe indicar motivo'+(isDelay?' y nueva fecha':'')+'.';return;}a.state=newState;if(isDelay){a.date=$('#newDate').value.trim();a.delay='0 m'}log('Agenda '+a.id+': '+newState+' · '+reason);closeModal();renderAgenda()}})}
+ const followUp=c.followUpCallId;
+ const a=agendas.find(item=>item.id===c.agenda);
+ const results=['Comunicación realizada','Sin respuesta','Rechazo de comunicación','Comunica','Atiende un tercero','Fallo técnico'];
+ const resourceActions=resourceRequests.filter(item=>item.callId===c.id)
+  .map(item=>item.resource+' · '+item.result+' · '+item.note);
+ modal('<h2>Informe de llamada</h2><p>'+clean((followUp?'Seguimiento · Alarma '+followUp:a?'Agenda':'Saliente')+' · '+c.type)+'</p>'
+  +'<p>Inicio: '+clean(new Date(c.startedAt).toLocaleTimeString('es-ES'))+'</p>'
+  +'<label>Resultado<select id="result"><option value="">Seleccione un resultado</option>'
+  +results.map(result=>'<option>'+result+'</option>').join('')+'</select></label>'
+  +(resourceActions.length?'<ul>'+resourceActions.map(action=>'<li>'+clean(action)+'</li>').join('')+'</ul>':'')
+  +fieldInput('observations','Síntesis y resultado','','textarea')+resourceClosureNotice(c)+incidentFields()
+  +'<div id="validation" role="alert"></div><div class="actions"><button id="saveClose" class="primary">Registrar y finalizar</button><button id="dialogCancel">Volver a la llamada</button></div>',()=>{
+   $('#dialogCancel').onclick=closeModal;
+   $('#saveClose').onclick=()=>{
+    const result=$('#result').value,note=$('#observations').value.trim();
+    if(!result||!note){$('#validation').textContent='Indica el resultado y escribe una síntesis.';return;}
+    const pending=readIncident();
+    if(pending===false)return;
+    c.status='Finalizada';c.closedAt=new Date().toISOString();
+    c.closing={motive:c.type,result,actions:resourceActions,note};
+    active=null;
+    if(a){
+     a.state=result==='Comunicación realizada'&&(!c.simulation||c.simulation.outcome===result)?'Realizada':'Pendiente';
+     finishAgendaAttempt(a,c,result,c.type,resourceActions,note);
+    }
+    if(pending)createIncident(c,pending.task,pending.owner);
+    const original=calls.find(item=>item.id===followUp);
+    if(original)auditIncoming(original,'Resultado del seguimiento','Llamada '+c.id+' · '+result);
+    log('Llamada '+c.id+' finalizada · '+result);
+    closeModal();renderAll();raise(a?'agenda':'record');
+   };
+ });
+}
+function agendaModal(a,newState){const isDelay=newState==='Aplazada';modal('<h2>'+(isDelay?'Retrasar agenda':'Cancelar agenda')+'</h2><p>'+clean(a.description+' · '+a.person)+'</p>'+(isDelay?'<label>Nueva fecha y hora (simulada)<input id="newDate" value="'+clean(a.date)+'"></label>':'')+'<label>Motivo obligatorio<textarea id="reason"></textarea></label><div class="actions"><button class="primary" id="confirmAgenda">Confirmar</button><button id="dialogCancel">Volver</button></div><div id="validation" role="alert" style="color:#982626"></div>',()=>{$('#dialogCancel').onclick=closeModal;$('#confirmAgenda').onclick=()=>{const reason=$('#reason').value.trim();if(!reason||(isDelay&&!parseSim($('#newDate').value.trim()))){$('#validation').textContent='Debe indicar motivo'+(isDelay?' y nueva fecha':'')+'.';return;}a.dispositions??=[];a.dispositions.push({state:newState,reason,previousDate:a.date,date:isDelay?$('#newDate').value.trim():null,at:new Date().toISOString()});a.state=newState;if(isDelay){a.date=$('#newDate').value.trim();a.delay='0 m'}log('Agenda '+a.id+': '+newState+' · '+reason);closeModal();renderAgenda();saveSnapshot()}})}
 function modal(html,init){if(!dialogOpen)previousFocus=document.activeElement;dialogOpen=true;$('#dialogMount').innerHTML='<div class="dialogshade"><div class="dialog" role="dialog" aria-modal="true" aria-label="Operación de llamada">'+html+'</div></div>';init();$('.dialog button,.dialog input,.dialog select')?.focus();}
 function closeModal(){dialogOpen=false;$('#dialogMount').innerHTML='';previousFocus?.focus?.()}
 document.addEventListener('keydown',e=>{if(dialogOpen&&e.key==='Escape'){e.preventDefault();closeModal()}if(dialogOpen&&e.key==='Tab'){const es=$$('.dialog button:not(:disabled),.dialog input:not(:disabled),.dialog select:not(:disabled),.dialog textarea:not(:disabled)');if(!es.length)return;const first=es[0],last=es.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
@@ -481,8 +507,8 @@ function registerSeries(a,editing=false){
 function syncRecurrence(){
  let added=0;const until=parseSim(simClock);if(!until)return 0;
  // Marcar vencimientos también en la ejecución inicial y en agendas puntuales.
- // No alterar llamadas en curso, agendas aplazadas, canceladas o realizadas.
- for(const a of agendas){const due=parseSim(a.date);if(due&&due<until&&a.state==='Pendiente')a.state='Atrasada'}
+ // Reactivar agendas aplazadas al llegar su fecha.
+ for(const a of agendas){const due=parseSim(a.date);if(due&&due<=until&&a.state==='Aplazada')a.state='Pendiente';if(due&&due<until&&a.state==='Pendiente')a.state='Atrasada'}
  for(const series of Object.values(agendaSeries)){
   if(!['Diaria','Semanal','Mensual'].includes(series.repeat))continue;
   if(!parseSim(series.date))continue;
@@ -511,6 +537,10 @@ renderAgenda=function(){
  priorAgendaRender();
  const bar=$('#agendaDetail');if(!bar)return;const a=agendas.find(v=>v.id===selected);if(!a)return;
  const extra=document.createElement('div');extra.innerHTML='<div class="section">Historial de ejecuciones</div><div class="muted">Ocurrencia: '+clean(a.occurrenceKey||'Puntual')+' · Frecuencia: '+clean(agendaSeries[a.seriesId]?.repeat||a.repeat||'Puntual')+'</div><div class="actions"><button id="realHistory">Intentos de esta ejecución</button><button id="seriesHistory">Historial de la serie</button></div>';
+ if(a.dispositions?.length){
+  extra.insertAdjacentHTML('beforeend','<ul>'+a.dispositions.map(item=>
+   '<li>'+clean([item.state,item.reason,item.date].filter(Boolean).join(' · '))+'</li>').join('')+'</ul>');
+ }
  bar.append(extra);$('#realHistory').onclick=()=>openHistory(a,false);$('#seriesHistory').onclick=()=>openHistory(a,true);
 };
 function openHistory(a,wholeSeries){
@@ -544,7 +574,7 @@ const alarmPriority=['Crítica','Alta','Media','Baja'];
 function compareAlarms(a,b){
  const first=knownAlarmUrgency(a),second=knownAlarmUrgency(b);
  const rank=urgency=>alarmPriority.indexOf(urgency||'Media');
- const origin=call=>call.origin==='pulsador'?0:1;
+ const origin=call=>({pulsador:0,sobremesa:1,tecnico:2})[call.origin]??3;
  return rank(first)-rank(second)||Number(!!second)-Number(!!first)||
   ((!first&&!second)?origin(a)-origin(b):0)||a.id-b.id;
 }
@@ -570,12 +600,13 @@ function endIncoming(c,result='Comunicación simulada finalizada'){
 function closeIncoming(c){
  if(!c.assessment){classifyIncoming(c,()=>closeIncoming(c));return}
  const previous=c.closing||{};
- const outcomes=['Comunicación realizada','Sin respuesta','Comunicación interrumpida','Incidencia pendiente','Rechazo de comunicación','Fallo técnico'];
+ const outcomes=['Comunicación realizada','Sin respuesta','Comunicación interrumpida','Aviso técnico registrado','Rechazo de comunicación','Fallo técnico'];
  modal('<h2>Cierre de la intervención</h2><p>'+clean(c.direction+' · '+c.type)+'</p>'
   +fieldInput('closeMotive','Motivo',previous.motive||c.assessment.category)
   +'<label>Resultado<select id="closeOutcome"><option value="">Seleccione un resultado</option>'+outcomes.map(v=>'<option '+(v===(previous.result||(c.interruptedAt?'Comunicación interrumpida':''))?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'
-  +'<p class="muted">Describe qué hiciste, con qué resultado y qué queda pendiente.</p>'
-  +fieldInput('closeNote','Actuaciones y seguimiento',previous.note||'','textarea')+resourceClosureNotice(c)
+  +callTimeline(c)
+  +fieldInput('closeNote','Síntesis y resultado',previous.note||'','textarea')+resourceClosureNotice(c)
+  +incidentFields()
   +'<div id="validation" role="alert"></div><div class="actions"><button id="confirmIncoming" class="primary">Cerrar registro</button><button id="dialogCancel">Volver</button></div>',()=>{
    $('#dialogCancel').onclick=closeModal;
    if(aulaExercise)$('#closeNote').maxLength=2000;
@@ -587,15 +618,17 @@ function closeIncoming(c){
      $('#validation').textContent='Reduce el texto de actuaciones a 2000 caracteres.';
      return;
     }
+    const pending=readIncident();
+    if(pending===false)return;
     if(aulaExercise ? incomplete||!note : incomplete&&!note){
-     $('#validation').textContent=aulaExercise?'Indica motivo y resultado y documenta las actuaciones.':'Indique motivo y resultado o justifique el cierre incompleto.';
+     $('#validation').textContent=aulaExercise?'Indica motivo y resultado y escribe una síntesis.':'Indique motivo y resultado o justifique el cierre incompleto.';
      return;
     }
     c.closing={motive,result,note,incomplete};
     c.closedAt??=new Date().toISOString();
     c.status='Finalizada';
-    if(result==='Incidencia pendiente')createIncident(c,'Pendiente tras comunicación');
-    auditIncoming(c,incomplete?'Cierre incompleto justificado':'Cierre documental',[motive,result,note].filter(Boolean).join(' · '));
+    auditIncoming(c,incomplete?'Cierre incompleto justificado':'Cierre documental',[motive,result].filter(Boolean).join(' · '));
+    if(pending)createIncident(c,pending.task,pending.owner);
     closeModal();
     renderAll();
    };
@@ -654,8 +687,8 @@ async function submitAulaExercise(){
  status.textContent='Enviando entrega…';
  const entries=assignedCalls.map(item=>({
   result:item.assessment.category,priority:item.assessment.priority,note:item.assessment.notes,
-  closingNote:item.closing.note||'',
-  trace:incomingAudit.filter(entry=>entry.callId===item.id).map(({event,details})=>({event,details}))
+  closingNote:item.closing.note||'',callOutcome:item.closing.result,
+  trace:incomingAudit.filter(entry=>entry.callId===item.id).map(({event,details,realTime})=>({event,details,realTime}))
  }));
  const order=[...new Set(incomingAudit.filter(entry=>entry.event==='Atención'&&entry.callId<=expected)
   .map(entry=>entry.callId))];
@@ -680,12 +713,34 @@ function auditIncoming(c,event,details){
  incomingAudit.push({id:incomingAudit.length+1,callId:c.id,person:c.person,event,details,realTime:new Date().toISOString(),simTime:simClock,operator:currentSession.alias});
  saveSnapshot();
 }
-function createIncident(c,reason){
+function callTimeline(call){
+ const entries=incomingAudit.filter(entry=>entry.callId===call.id);
+ if(call.direction==='Saliente'){
+  entries.unshift({realTime:call.startedAt,event:'Inicio de llamada',details:call.recipient||''});
+  for(const action of call.closing?.actions||[])entries.push({event:'Gestión de recurso',details:action});
+  if(call.closedAt)entries.push({realTime:call.closedAt,event:'Cierre documental',details:call.closing?.result||''});
+ }
+ return '<h3>Registro de la llamada</h3><ol>'+entries.map(entry=>'<li>'+clean(
+  [entry.realTime&&new Date(entry.realTime).toLocaleTimeString('es-ES'),entry.event,entry.details].filter(Boolean).join(' · '))+'</li>').join('')+'</ol>';
+}
+function incidentFields(){
+ return '<details><summary>Abrir incidencia vinculada</summary>'
+  +fieldInput('incidentTask','Gestión pendiente','')
+  +fieldInput('incidentOwner','Responsable','')+'</details>';
+}
+function readIncident(){
+ const task=$('#incidentTask').value.trim(),owner=$('#incidentOwner').value.trim();
+ if(!task&&!owner)return null;
+ if(task&&owner)return {task,owner};
+ $('#validation').textContent='Para abrir la incidencia, indica la gestión pendiente y el responsable.';
+ return false;
+}
+function createIncident(c,reason,owner){
  const origin=calls.find(call=>call.id===c.duplicateOf)||c;
  let incident=incidents.find(i=>i.callId===origin.id&&i.status==='Abierta')||incidents.find(i=>i.callId===c.id);
  if(incident)return incident;
- incident={id:'INC-'+c.id,callId:c.id,person:c.person,status:'Abierta',reason,openedAt:new Date().toISOString(),closedAt:null,resolution:null,protocol:c.assessment?.protocol||'Sin asignar'};
- incidents.push(incident);auditIncoming(c,'Incidencia abierta',reason);
+ incident={id:'INC-'+c.id,callId:c.id,person:c.person,status:'Abierta',reason,owner,openedAt:new Date().toISOString(),closedAt:null,resolution:null,protocol:c.assessment?.protocol||'Sin asignar'};
+ incidents.push(incident);auditIncoming(c,'Incidencia abierta',reason+' · '+owner);
  return incident;
 }
 function duplicateCandidates(c){
@@ -722,7 +777,6 @@ function interruptIncoming(c){
     if(!note){$('#validation').textContent='Describa el corte.';return;}
     if(c!==active)return;
     c.interruptedAt=new Date().toISOString();
-    createIncident(c,'Seguimiento por corte de comunicación');
     auditIncoming(c,'Corte de comunicación',note);
     closeModal();
     endIncoming(c,'Comunicación interrumpida');
@@ -742,7 +796,6 @@ function startHandoff(c){
     if(c!==active||c.handoffs?.some(h=>h.status==='Pendiente'))return;
     const handoff={kind:$('#handoffKind').value,target:$('#handoffTarget').value,context,status:'Pendiente',requestedAt:new Date().toISOString(),simTime:simClock};
     (c.handoffs??=[]).push(handoff);
-    createIncident(c,handoff.kind+' en seguimiento');
     auditIncoming(c,handoff.kind+' solicitada',handoff.target+' · '+context);
     closeModal();
     renderAll();
@@ -773,41 +826,27 @@ function classifyIncoming(c=active, afterSave=null){
  const prev=c.assessment||{};
  const heading=c.status==='Finalizada'?'Completar valoración pendiente':c.assessment?'Reevaluación de la alarma':'Valoración inicial de la alarma';
  const options=INCOMING_PROTOCOLS.map(([id,name])=>'<option value="'+id+'" '+(prev.protocol===id?'selected':'')+'>'+id+' · '+clean(name)+'</option>').join('');
- const identities=c.person?['Identificación confirmada','Identificación parcial','No identificada','Sin respuesta']:['No identificada','Sin respuesta'];
+ const identities=c.person?['Por confirmar','Identificación confirmada','Identificación parcial','Familiar o cuidador','Otra persona','No identificada','Sin respuesta','Aviso automático sin interlocutor']:['No identificada','Sin respuesta'];
  modal('<h2>'+heading+'</h2><p class="muted">Llamada '+c.id+' · '+clean(c.person)+' · '+clean(c.type)+'</p>'
- +'<div class="grid2"><label>Identificación<select id="inIdentity">'+identities.map(v=>'<option '+(prev.identity===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'
+ +'<div class="grid2"><label>Interlocutor<select id="inIdentity">'+identities.map(v=>'<option '+(prev.identity===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'
  +'<label>Prioridad valorada<select id="inPriority" required><option value="">Selecciona una prioridad</option>'+['Crítica','Alta','Media','Baja'].map(v=>'<option '+(prev.priority===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'
  +'<label>Clasificación<select id="inCategory">'+['Sanitaria','Social/emocional','Seguridad','Técnica','Accidental','Sin respuesta','Otra'].map(v=>'<option '+(prev.category===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'
- +'<label>Protocolo docente<select id="inProtocol">'+options+'</select></label></div>'
- +'<div id="protocolCue" class="callcard muted"></div><div class="section">Pasos del protocolo (marque solo los realizados)</div><div id="protocolSteps" class="callcard"></div>'
+ +'<label>Protocolo aplicado<select id="inProtocol"><option value="">Seleccionar si procede</option>'+options+'</select></label></div>'
  +'<label>Observaciones de valoración<textarea id="inNotes" placeholder="Qué sucede, qué riesgos observas y en qué basas la prioridad">'+clean(prev.notes||'')+'</textarea></label>'
- +'<p class="muted">No hay servicios de emergencia reales conectados. Una urgencia simulada no necesita esperar a completar este formulario para movilizar recursos simulados.</p>'
+
  +'<div id="validation" role="alert"></div><div class="actions"><button id="saveAssessment" class="primary">Registrar valoración</button><button id="dialogCancel">Volver</button></div>',()=>{
-  const protocolInput=$('#inProtocol');
   if(aulaExercise)$('#inNotes').maxLength=2000;
-  const stepsPanel=$('#protocolSteps');
-  function showProtocol(){
-   const protocol=protocolInput.value;
-   $('#protocolCue').textContent=INCOMING_PROTOCOLS.find(v=>v[0]===protocol)?.[2]||'';
-   stepsPanel.innerHTML=(PROTOCOL_STEPS[protocol]||[]).map((text,index)=>{
-    const checked=protocol===prev.protocol&&prev.steps?.some(step=>step.label===text&&step.completed);
-    return '<label><input type="checkbox" data-step="'+index+'"'+(checked?' checked':'')+'><span>'+clean(text)+'</span></label>';
-   }).join('');
-  }
   $('#dialogCancel').onclick=closeModal;
-  protocolInput.onchange=showProtocol;
-  showProtocol();
   $('#saveAssessment').onclick=()=>{
    const priority=$('#inPriority').value;
    if(!priority){$('#validation').textContent='Selecciona una prioridad.';$('#inPriority').focus();return}
    const notes=$('#inNotes').value.trim();
    if(aulaExercise&&notes.length>2000){$('#validation').textContent='Reduce las observaciones a 2000 caracteres.';return}
    if(!notes){$('#validation').textContent='Registre los datos observados o indique expresamente que no se obtuvo información.';return}
-   const steps=(PROTOCOL_STEPS[$('#inProtocol').value]||[]).map((label,index)=>({label,completed:!!$$('[data-step]').find(el=>+el.dataset.step===index)?.checked}));
-   c.assessment={identity:$('#inIdentity').value,priority,category:$('#inCategory').value,protocol:$('#inProtocol').value,notes,steps,registeredAt:new Date().toISOString()};
-   c.priority=c.assessment.priority;
-   auditIncoming(c,'Valoración',c.assessment.identity+' · '+c.assessment.category+' · '+c.assessment.priority+' · '+c.assessment.protocol+' · '+notes+' · Pasos documentados: '+steps.filter(v=>v.completed).map(v=>v.label).join('; '));
-   if(c.status!=='Finalizada')createIncident(c,'Alarma entrante: '+c.assessment.category);
+   c.assessment={...prev,identity:$('#inIdentity').value,priority,category:$('#inCategory').value,
+    protocol:$('#inProtocol').value,notes,registeredAt:new Date().toISOString()};
+   c.priority=priority;
+   auditIncoming(c,'Valoración',[c.assessment.identity,c.assessment.category,priority,c.assessment.protocol].filter(Boolean).join(' · '));
    closeModal();log('Valorada alarma '+c.id+' · '+c.assessment.protocol+' · '+c.assessment.priority);renderAll();
    afterSave?.();
   };
@@ -1263,7 +1302,7 @@ function scenarioBank(categoryFilter=null){
 
 function incomingScenario(scenarioId){
  if(dialogOpen)return;
- const personOptions='<option value="">Sin identificar</option>'+people.map(p=>'<option value="'+clean(p.id)+'">'+clean(p.id+' · '+p.name)+'</option>').join('');
+ const personOptions=people.map(p=>'<option value="'+clean(p.id)+'">'+clean(p.id+' · '+p.name)+'</option>').join('');
  const kinds=[
  ['Caída con posible lesión','Alta'],['Pulsación accidental','Baja'],['Ausencia de respuesta','Alta'],
  ['Incidencia técnica','Media'],['Crisis emocional','Media'],['Riesgo ambiental','Crítica']
@@ -1276,11 +1315,12 @@ function incomingScenario(scenarioId){
  +'<p class="muted">La llamada quedará pendiente aunque el operador tenga otra comunicación activa. Simulación sin llamadas reales.</p>'
  +'<div class="actions"><button id="confirmAlarm" class="primary">Generar alarma</button><button id="dialogCancel">Cancelar</button></div>',()=>{
   $('#dialogCancel').onclick=closeModal;
+  if(scenarioId==='ESC-5-02')$('#alarmOrigin').value='tecnico';
   $('#confirmAlarm').onclick=()=>{
    const scenario=scenarioLibrary.find(item=>item.id===scenarioId&&item.route==='Entrante');
    const [type,priority]=scenario?[scenario.title,scenario.priority]:kinds[Number($('#alarmScenario').value)||0];
    const who=$('#alarmPerson').value;
-   if(who&&!people.some(p=>p.id===who))return;
+   if(!people.some(p=>p.id===who))return;
    const c={id:nextCallId(),person:who,type,priority,origin:$('#alarmOrigin').value,direction:'Entrante',status:'Pendiente',receivedAt:new Date().toISOString()};
    if(scenario)c.scenarioId=scenario.id;
    calls.push(c);auditIncoming(c,'Recepción',type+' · '+describeAlarmOrigin(c)+(scenario?' · '+scenario.id:''));
@@ -1298,14 +1338,13 @@ renderRecord=function(){
  block.innerHTML=(c&&c.direction==='Entrante'?
  '<h3>'+clean(c.direction+' · '+c.type)+'</h3><p class="muted">'+clean(describeAlarmOrigin(c))
   +(c.reportedPriority?' · Urgencia comunicada: '+clean(c.reportedPriority):'')+'</p><div class="section">Recepción y valoración de alarma</div>'
- +'<p class="muted">Tras atender, reúne la información disponible y valora la alarma. Si es urgente, puedes gestionar un recurso de inmediato. Al finalizar la comunicación, queda pendiente el cierre documental.</p>'
- +'<div class="fields"><div class="field"><b>Identificación</b>'+clean(c.assessment?.identity||'Pendiente')+'</div><div class="field"><b>Prioridad</b>'+clean(c.assessment?.priority||'Pendiente')+'</div><div class="field"><b>Clasificación</b>'+clean(c.assessment?.category||'Pendiente')+'</div><div class="field"><b>Protocolo docente</b>'+clean(c.assessment?.protocol||'Por seleccionar')+'</div></div>'
- +'<div class="muted">Pasos documentados: '+(c.assessment?.steps?.filter(v=>v.completed).length||0)+' / '+(c.assessment?.steps?.length||0)+'</div><div class="actions" id="incomingActions"><button id="assessIncoming" class="primary">'+(c.assessment?'Reevaluar alarma':'Valorar y clasificar alarma')+'</button><button id="interruptIncoming">Registrar corte</button>'
+ +'<div class="fields"><div class="field"><b>Interlocutor</b>'+clean(c.assessment?.identity||'Por confirmar')+'</div><div class="field"><b>Prioridad</b>'+clean(c.assessment?.priority||'Pendiente')+'</div><div class="field"><b>Clasificación</b>'+clean(c.assessment?.category||'Pendiente')+'</div></div>'
+ +'<div class="actions" id="incomingActions"><button id="assessIncoming" class="primary">'+(c.assessment?'Reevaluar alarma':'Valorar y clasificar alarma')+'</button><button id="interruptIncoming">Registrar corte</button>'
  +(c.duplicateOf?'<span>Duplicada de la alarma '+c.duplicateOf+'</span>':
    !incidents.some(i=>i.callId===c.id)&&duplicateCandidates(c).length?'<button id="duplicateIncoming">Vincular duplicada</button>':'')
  +(!c.handoffs?.some(h=>h.status==='Pendiente')?'<button id="startHandoff">Transferir o escalar</button>':'')+'</div>':'')
  +'<div class="section">Incidencias abiertas ('+openIncidents.length+')</div>'
- +(openIncidents.map(i=>'<div class="event">'+clean(i.id+' · '+i.person+' · '+i.reason)+'<div class="actions"><button data-resolve="'+clean(i.id)+'">Resolver y cerrar incidencia</button></div></div>').join('')||'<p class="muted">Sin incidencias abiertas.</p>')
+ +(openIncidents.map(i=>'<div class="event">'+clean([i.id,i.person,i.reason,i.owner].filter(Boolean).join(' · '))+'<div class="actions"><button data-resolve="'+clean(i.id)+'">Resolver y cerrar incidencia</button></div></div>').join('')||'<p class="muted">Sin incidencias abiertas.</p>')
  +'<div class="section">Auditoría de llamadas entrantes</div>'
  +(incomingAudit.slice(-8).reverse().map(v=>'<div class="event">'+clean(v.realTime+' · Llamada '+v.callId+' · '+v.event+' · '+v.details)+'</div>').join('')||'<p class="muted">No hay eventos de recepción registrados.</p>');
  if(c?.direction==='Entrante'){
@@ -1795,7 +1834,7 @@ if(aulaExercise){
    if(call)call.origin??=alarm.origin;
   });
  }
- for(const id of ['localSessions','exportBackup','importBackup','reset','simulate','scenarioBank','filePracticeBank']){
+ for(const id of ['localSessions','exportBackup','importBackup','reset','simulate','scenarioBank','filePracticeBank','reviewFilePractices','assessmentPanel']){
   $('#'+id).remove();
  }
  const controls=document.createElement('div');
@@ -1805,6 +1844,21 @@ if(aulaExercise){
  $('#submitToAula').onclick=submitAulaExercise;
 }
 else loadSaved();
+if(!aulaExercise||aulaExercise.guided){
+ const help=document.createElement('details');
+ help.id='learningHelp';
+ help.style.cssText='background:#fff6dd;color:#362500;border-left:4px solid #aa7600;padding:.5rem 1rem';
+ help.innerHTML='<summary>Ayuda de aprendizaje</summary>'
+  +'<p>Estas orientaciones son propias de la práctica. En el puesto de trabajo tendrás los avisos del sistema y los protocolos del servicio.</p>'
+  +'<p>En una alarma, confirma quién habla y recoge los datos que permiten valorar el riesgo. En una agenda, identifícate, explica el motivo de la llamada y comprueba que se ha entendido.</p>'
+  +'<label>Consultar un protocolo <select id="learningProtocol"><option value="">Selecciona un protocolo</option>'
+  +INCOMING_PROTOCOLS.map(([id,name])=>'<option value="'+id+'">'+clean(name)+'</option>').join('')+'</select></label><ul id="learningSteps"></ul>';
+ $('#workspace').before(help);
+ $('#learningProtocol').onchange=event=>{
+  $('#learningSteps').innerHTML=(PROTOCOL_STEPS[event.target.value]||[]).map(step=>'<li>'+clean(step)+'</li>').join('');
+ };
+ help.addEventListener('toggle',layout);
+}
 renderAll();layout();
 /* RESTABLECER: guardar estado limpio después de confirmar el diálogo */
 if(!aulaExercise)$('#reset').onclick=()=>modal('<h2>Restaurar datos de demostración</h2><p>Se perderán los cambios de esta copia local (expedientes, contactos, agendas y registros).</p><p class="muted">Exporta una copia antes si deseas conservarlos.</p><div class="actions"><button id="confirmReset" class="danger">Restaurar datos iniciales</button><button id="dialogCancel">Cancelar</button></div>',()=>{
