@@ -6,7 +6,7 @@ module.exports = {
   ...build,
   appId: 'es.jlpalmes.simtele.alumno',
   productName: 'SIMTELE Alumno',
-  extraMetadata: { name: 'simtele-alumno', main: 'escritorio/alumno-main.cjs' },
+  extraMetadata: { name: 'simtele-alumno', productName: 'SIMTELE Alumno', main: 'escritorio/alumno-main.cjs' },
   directories: { output: 'dist/alumno' },
   files: ['LICENSE', 'escritorio/alumno-main.cjs', 'escritorio/alumno.cjs'],
   nsis: {
