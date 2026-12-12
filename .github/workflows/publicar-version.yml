@@ -1,4 +1,4 @@
-name: Publicar SIMTELE 0.19.0
+name: Publicar SIMTELE 1.1.0
 on:
   push:
     branches: [main]
@@ -19,22 +19,26 @@ jobs:
         with:
           node-version: '22'
       - run: npm test
-      - name: Comprobar el código correspondiente al instalador probado
+      - name: Comprobar la correspondencia con los instaladores probados
         run: |
-          git diff --exit-code 3e6171d647de9182ad924da1391bef202c32f7af HEAD -- aula/server.cjs aula/views.cjs aula/cases.json escritorio/main.cjs prototipo/v0.14.5/index.html
-          test "$(node -p 'require("./package.json").version')" = 0.19.0
-          test -s LICENSE
+          git diff --exit-code 5b4cd5e496eb493a87a84bf82ce506a604c0ff75 HEAD -- aula escritorio package.json package-lock.json prototipo/v0.14.5/index.html LICENSE
+          test "$(node -p 'require("./package.json").version')" = 1.1.0
       - uses: actions/download-artifact@v4
         with:
           name: SIMTELE-Docente-Windows-x64
           path: distribucion
-          run-id: 48880571420
+          run-id: 48996844710
           github-token: ${{ github.token }}
-      - name: Publicar instalador, práctica libre y licencia
+      - name: Publicar los instaladores, la práctica libre y la licencia
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test -s distribucion/SIMTELE-Docente-0.19.0-Windows-x64.exe
-          cp prototipo/v0.14.5/index.html distribucion/SIMTELE-Practica-libre.html
+          docente=distribucion/SIMTELE-Docente-1.1.0-Windows-x64.exe
+          alumno=distribucion/alumno/SIMTELE-Alumno-1.1.0-Windows-x64.exe
+          libre=distribucion/SIMTELE-Practica-libre-1.1.0.html
+          test -s "$docente"
+          test -s "$alumno"
+          cp prototipo/v0.14.5/index.html "$libre"
           cp LICENSE distribucion/LICENSE
-          gh release create v0.19.0 --target "$GITHUB_SHA" --title "SIMTELE 0.19.0" --notes "Versión estable de SIMTELE, de Juan Luis Palmés Martín, bajo GNU AGPL v3.0. Incluye el puesto docente de Windows x64 y el HTML autónomo de práctica libre. El código correspondiente está disponible en esta etiqueta." distribucion/SIMTELE-Docente-0.19.0-Windows-x64.exe distribucion/SIMTELE-Practica-libre.html distribucion/LICENSE
+          gh release create v1.1.0 --target "$GITHUB_SHA" --latest --title "SIMTELE 1.1.0" --notes "Simulador docente de teleasistencia de Juan Luis Palmés Martín, bajo GNU AGPL v3.0. Incluye los puestos Docente y Alumno para Windows x64 y un HTML autónomo de práctica libre. Esta versión incorpora práctica de turno con relevo, rúbricas, recuperación de audio y copias del aula." "$docente" "$alumno" "$libre" distribucion/LICENSE
+          gh release view v1.1.0 --json tagName,isDraft,assets,url
