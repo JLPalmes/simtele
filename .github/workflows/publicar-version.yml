@@ -1,4 +1,4 @@
-name: Publicar SIMTELE 1.1.0
+name: Publicar SIMTELE 1.2.0
 on:
   push:
     branches: [main]
@@ -21,24 +21,24 @@ jobs:
       - run: npm test
       - name: Comprobar la correspondencia con los instaladores probados
         run: |
-          git diff --exit-code 5b4cd5e496eb493a87a84bf82ce506a604c0ff75 HEAD -- aula escritorio package.json package-lock.json prototipo/v0.14.5/index.html LICENSE
-          test "$(node -p 'require("./package.json").version')" = 1.1.0
+          git diff --exit-code edb3e3ab95397f8f521f9dfcc170bf1534b962b6 HEAD -- aula escritorio package.json package-lock.json prototipo/v0.14.5/index.html LICENSE
+          test "$(node -p 'require("./package.json").version')" = 1.2.0
       - uses: actions/download-artifact@v4
         with:
           name: SIMTELE-Docente-Windows-x64
           path: distribucion
-          run-id: 48996844710
+          run-id: 49004491958
           github-token: ${{ github.token }}
       - name: Publicar los instaladores, la práctica libre y la licencia
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          docente=distribucion/SIMTELE-Docente-1.1.0-Windows-x64.exe
-          alumno=distribucion/alumno/SIMTELE-Alumno-1.1.0-Windows-x64.exe
-          libre=distribucion/SIMTELE-Practica-libre-1.1.0.html
+          docente=distribucion/SIMTELE-Docente-1.2.0-Windows-x64.exe
+          alumno=distribucion/alumno/SIMTELE-Alumno-1.2.0-Windows-x64.exe
+          libre=distribucion/SIMTELE-Practica-libre-1.2.0.html
           test -s "$docente"
           test -s "$alumno"
           cp prototipo/v0.14.5/index.html "$libre"
           cp LICENSE distribucion/LICENSE
-          gh release create v1.1.0 --target "$GITHUB_SHA" --latest --title "SIMTELE 1.1.0" --notes "Simulador docente de teleasistencia de Juan Luis Palmés Martín, bajo GNU AGPL v3.0. Incluye los puestos Docente y Alumno para Windows x64 y un HTML autónomo de práctica libre. Esta versión incorpora práctica de turno con relevo, rúbricas, recuperación de audio y copias del aula." "$docente" "$alumno" "$libre" distribucion/LICENSE
-          gh release view v1.1.0 --json tagName,isDraft,assets,url
+          gh release create v1.2.0 --target "$GITHUB_SHA" --prerelease --title "SIMTELE 1.2.0" --notes "Simulador docente de teleasistencia de Juan Luis Palmés Martín, bajo GNU AGPL v3.0. Incluye los puestos Docente y Alumno para Windows x64 y un HTML autónomo de práctica libre. Piloto de IA local en texto para una alarma entrante y una agenda con reintento. Los modelos Qwen3 4B y Gemma 3 4B se descargan por separado mediante Ollama." "$docente" "$alumno" "$libre" distribucion/LICENSE
+          gh release view v1.2.0 --json tagName,isDraft,assets,url
