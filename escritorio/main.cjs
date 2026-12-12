@@ -6,7 +6,7 @@ const { mkdirSync } = require('node:fs');
 const { join } = require('node:path');
 const { once } = require('node:events');
 const { start } = require('../aula/server.cjs');
-const { openStudent, allowMicrophone } = require('./alumno.cjs');
+const { allowMicrophone } = require('./alumno.cjs');
 
 let server;
 let teacherWindow;
@@ -62,7 +62,6 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(async () => {
     Menu.setApplicationMenu(Menu.buildFromTemplate([
       {label:'Aula',submenu:[
-        {label:'Entrar como alumno',click:()=>openStudent().catch(showError)},
         {label:'Mostrar puesto docente',click:()=>teacherWindow?.focus()},
         {type:'separator'},{label:'Salir',role:'quit'}
       ]}

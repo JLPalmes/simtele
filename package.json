@@ -1,6 +1,6 @@
 {
   "name": "simtele-docente",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Simulador docente de teleasistencia",
   "author": "Juan Luis Palmés Martín",
@@ -8,7 +8,8 @@
   "scripts": {
     "start": "electron .",
     "test": "node --test aula/*.test.cjs",
-    "build:windows": "electron-builder --win nsis --x64 --publish never"
+    "build:windows": "electron-builder --win nsis --x64 --publish never",
+    "build:windows:alumno": "electron-builder --config escritorio/alumno-build.cjs --win nsis --x64 --publish never"
   },
   "build": {
     "appId": "es.jlpalmes.simtele.docente",

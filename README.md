@@ -107,7 +107,7 @@ interlocutor o una agenda y marca **Interpretación en directo con audio**.
 Entrega la dirección del aula y el código a cada alumno. El docente abre
 **Abrir audio** en la fila del alumno. Se atiende una conversación a la vez.
 
-En el equipo del alumno, abre SIMTELE y elige **Aula → Entrar como alumno**.
+En el equipo del alumno, abre **SIMTELE Alumno**.
 Introduce la dirección del aula y el código. Ambos equipos deben estar en
 la misma red local y tener entrada y salida de audio. Con una alarma, el
 docente pulsa **Lanzar alarma** y el alumno la atiende en la consola. Con una

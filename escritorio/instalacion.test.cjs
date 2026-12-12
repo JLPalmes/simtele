@@ -458,7 +458,8 @@ test('la práctica libre arranca sin alarma y deja elegir el escenario', {timeou
 
 test('audio bidireccional de alarma y de agenda con reintento', {timeout: 150000}, async()=>{
   const profile=mkdtempSync(join(tmpdir(),'simtele-audio-'));
-  let app;
+  const studentProfile=mkdtempSync(join(tmpdir(),'simtele-perfil-alumno-'));
+  let app, studentApp;
   try {
     app=await _electron.launch({executablePath:process.env.SIMTELE_TEST_EXE,
       args:['--user-data-dir='+profile,'--use-fake-device-for-media-stream']});
@@ -475,10 +476,18 @@ test('audio bidireccional de alarma y de agenda con reintento', {timeout: 150000
       await teacher.getByRole('button',{name:'Generar códigos'}).click();
       const entry=teacher.getByRole('row').filter({hasText:alias});
       const code=await entry.locator('code').textContent();
-      const [student]=await Promise.all([
-        app.waitForEvent('window'),
-        app.evaluate(({Menu})=>Menu.getApplicationMenu().items[0].submenu.items[0].click())
-      ]);
+      studentApp=await _electron.launch({ executablePath:process.env.SIMTELE_TEST_STUDENT_EXE,
+        args:['--user-data-dir='+studentProfile,'--use-fake-device-for-media-stream'] });
+      const student=await studentApp.firstWindow();
+      await student.getByRole('heading',{name:'Entrar como alumno'}).waitFor();
+      assert.equal(await student.getByRole('button',{name:'Abrir aula en la red local'}).count(),0);
+      assert.deepEqual(await studentApp.evaluate(({app,Menu})=>{
+        const fs=require('node:fs');
+        const join=require('node:path').join;
+        return [app.getName(), Menu.getApplicationMenu()===null,
+          fs.existsSync(join(app.getAppPath(),'aula/server.cjs')),
+          fs.existsSync(join(app.getAppPath(),'escritorio/main.cjs'))];
+      }),['SIMTELE Alumno',true,false,false]);
       await student.getByLabel('Dirección del aula').fill(address);
       await student.getByRole('button',{name:'Conectar al aula'}).click();
       await student.getByLabel('Código individual').fill(code);
@@ -530,7 +539,8 @@ test('audio bidireccional de alarma y de agenda con reintento', {timeout: 150000
     await alarm.locator('#confirmIncoming').click();
     await alarm.getByRole('button',{name:'Entregar ejercicio',exact:true}).click();
     await alarm.getByText('Entregado',{exact:true}).waitFor();
-    await alarm.close();
+    await studentApp.close();
+    studentApp=null;
     await teacher.getByRole('link',{name:'Volver al puesto docente'}).click();
 
     const agenda=await prepare('ESC-6-01','Alumno agenda audio');
@@ -559,7 +569,9 @@ test('audio bidireccional de alarma y de agenda con reintento', {timeout: 150000
       ['Sin respuesta','Comunicación realizada']);
     assert.ok(!JSON.stringify(records).includes('a=fingerprint'));
   } finally {
+    await studentApp?.close();
     await app?.close();
+    rmSync(studentProfile,{recursive:true,force:true,maxRetries:5,retryDelay:200});
     rmSync(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200});
   }
 });

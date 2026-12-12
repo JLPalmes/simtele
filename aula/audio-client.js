@@ -54,7 +54,7 @@
     $('audioEnd').hidden = state !== 'accepted' && !(state==='ringing' && role===caller);
     $('audioMute').hidden = !stream || !connected;
     for (const button of panel.querySelectorAll('button')) button.disabled = blocked;
-    $('audioStatus').textContent = !audioWorks ? 'Para usar el micrófono, entra desde SIMTELE → Aula → Entrar como alumno.'
+    $('audioStatus').textContent = !audioWorks ? 'Para usar el micrófono, abre SIMTELE Alumno.'
       : notice || (state === 'idle' ? 'En espera'
       : state === 'ringing' ? (role === caller ? 'Llamando…' : 'Llamada entrante')
       : state === 'accepted' ? (connected ? 'Comunicación en curso' : 'Conectando el audio…')

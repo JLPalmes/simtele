@@ -55,7 +55,7 @@ function classroomPanel(session, cases, assignments, classroom) {
     +'<label>Alumnos (un alias por línea) <textarea name="students" required maxlength="2440"></textarea></label>'
     +'<label><input type="checkbox" name="guided" value="yes"> Habilitar ayuda de aprendizaje durante la práctica</label>'
     +'<label><input type="checkbox" name="audio" value="yes"> Interpretación en directo con audio</label>'
-    +'<p>Para el audio, el alumnado abre SIMTELE y elige Aula → Entrar como alumno. Tu equipo y el suyo deben compartir la red local.</p>'
+    +'<p>Para el audio, el alumnado abre SIMTELE Alumno. Tu equipo y el suyo deben compartir la red local.</p>'
     +'<button>Generar códigos</button></form>'
     +(entries.length?'<h3>Accesos del alumnado</h3><p><a href="/">Actualizar estado</a></p><table>'
       +'<thead><tr><th>Alumno</th><th>Caso</th><th>Estado</th><th>Código individual</th></tr></thead><tbody>'
