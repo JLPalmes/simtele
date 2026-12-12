@@ -466,7 +466,11 @@ test('banco completo y recorridos de agenda, saliente y expediente en el aula', 
         hasText:exercise.alias+' · '+exercise.title
       })});
       await delivery.locator('summary').click();
-      await delivery.getByText('Prueba aula',{exact:false}).waitFor();
+      await delivery.locator('pre').getByText('Prueba aula',{exact:false}).waitFor();
+      if(exercise.alias==='Turno'){
+        await delivery.getByRole('heading',{name:'Registro del turno validado por el sistema'}).waitFor();
+        await delivery.getByText(/10:00 · Agenda disponible de nuevo/).waitFor();
+      }
     }
   } finally {
     await app?.close();
