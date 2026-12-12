@@ -51,7 +51,7 @@ function allowMicrophone(contents, origin) {
   const owns = (candidate, url, permission) => candidate===contents &&
     permission==='media' && typeof url==='string' && (url===origin || url.startsWith(origin+'/'));
   contents.session.setPermissionRequestHandler((candidate,permission,callback,details)=>
-    callback(owns(candidate,details.requestingUrl,permission) && details.mediaTypes?.every(type=>type==='audio')));
+    callback(owns(candidate,details.requestingUrl,permission) && details.mediaTypes?.every(type=>type==='audio')===true));
   contents.session.setPermissionCheckHandler((candidate,permission,requestingOrigin,details)=>
     owns(candidate,requestingOrigin,permission) && details.mediaType==='audio');
 }

@@ -251,6 +251,14 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
       if (form.get('csrf') !== session.csrf) return page(response, 403, '<h1>Solicitud no autorizada</h1>');
       if (path === '/audio-signal') {
         const {status,body}=signal(session,form);
+        if(body && session.role==='docente'){
+          const assignment=audioAssignment(form.get('id'),session);
+          const responses=assignment&&cases[assignment.scenario].responses;
+          if(responses?.length){
+            const attempt=assignment.attempts?.length||0;
+            body.prompt=responses[Math.min(attempt,responses.length-1)][1];
+          }
+        }
         response.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});
         return response.end(JSON.stringify(body||{}));
       }

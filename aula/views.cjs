@@ -269,7 +269,7 @@ function audioPage(session, assignment, scenario){
   const script=scenario.responses[Math.min(attempt,scenario.responses.length-1)]?.[1];
   return page(teacher?'Interpretación del docente':'Llamada de agenda', '<p><a href="/">Volver '+(teacher?'al puesto docente':'a la agenda')+'</a></p>'
     +'<h2>'+esc(scenario.title)+'</h2>'
-    +(teacher?'<p>Alumno: '+esc(assignment.studentLabel)+'</p><details open><summary>Guion de interpretación</summary><p>'+esc(script)+'</p></details>'
+    +(teacher?'<p>Alumno: '+esc(assignment.studentLabel)+'</p><details open><summary>Guion de interpretación</summary><p id="audioPrompt">'+esc(script)+'</p></details>'
      :'<p>Destinatario: '+esc(scenario.recipient)+'</p>')
     +audioPanel(session,assignment,scenario));
 }

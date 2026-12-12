@@ -65,6 +65,7 @@
 
   async function update(next) {
     current = next;
+    if (next.prompt && $('audioPrompt')) $('audioPrompt').textContent=next.prompt;
     if (next.state==='ended') release();
     if (next.state==='accepted' && localCall===next.id && role===caller && pc && !pc.remoteDescription && !applying) {
       applying = true;
