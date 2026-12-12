@@ -83,7 +83,7 @@ function reviewForm(session, assignment) {
     +'<label>Comentario docente <textarea name="feedback" required maxlength="2000"></textarea></label>'
     +'<button>Guardar revisión</button></form>';
 }
-const activationOrigin = {pulsador:'Pulsador de colgante o muñeca',sobremesa:'Comunicador de sobremesa',tecnico:'Aviso técnico automático'};
+const activationOrigin = {pulsador:'Pulsador de colgante o muñeca',sobremesa:'Terminal fijo',tecnico:'Aviso técnico automático'};
 function submissionDetail(submission, scenario, attempts) {
   return (submission.origin ? '<p>Origen de activación: '+esc(activationOrigin[submission.origin])+'</p>' : '')
    +'<p>'+resultLabel(scenario)+': '+esc(submission.result)+'</p>'

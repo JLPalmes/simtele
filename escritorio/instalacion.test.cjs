@@ -124,7 +124,7 @@ test('instalación, alarma en la consola, entrega, revisión y persistencia', { 
     ]) {
       const pair=await openPractice(reopened,scenario,scenario);
       await pair.getByText('Pulsador de colgante o muñeca', { exact: false }).first().waitFor();
-      await pair.getByText('Comunicador de sobremesa', { exact: false }).first().waitFor();
+      await pair.getByText('Terminal fijo', { exact: false }).first().waitFor();
       const queue = pair.locator('#callQueue .callcard').filter({ has: pair.locator('[data-answer]') });
       assert.deepEqual(await queue.locator('strong').allTextContents(), titles);
       if (scenario === 'ESC-SIM-02') await queue.first().getByText('Urgencia comunicada: Crítica').waitFor();
@@ -422,6 +422,7 @@ test('la práctica libre arranca sin alarma y deja elegir el escenario', {timeou
     await help.getByText('Recoger síntomas de avería',{exact:true}).waitFor();
     await help.getByText('Ayuda de aprendizaje',{exact:true}).click();
     await standalone.getByText('No hay alarmas pendientes.',{exact:true}).waitFor();
+    assert.equal(await standalone.locator('#followButton').isDisabled(),true);
     for(const [person, origin] of [['SIM-1001','tecnico'],['SIM-1002','sobremesa'],['SIM-1003','pulsador']]){
       await standalone.locator('#simulate').click();
       await standalone.locator('#alarmPerson').selectOption(person);
@@ -430,6 +431,10 @@ test('la práctica libre arranca sin alarma y deja elegir el escenario', {timeou
     }
     const queue=standalone.locator('#callQueue [data-answer]');
     assert.deepEqual(await queue.evaluateAll(buttons=>buttons.map(button=>button.dataset.answer)),['3','2','1']);
+    await queue.first().click();
+    assert.equal(await standalone.locator('#followButton').isEnabled(),true);
+    await standalone.locator('#finishCall').click();
+    assert.equal(await standalone.locator('#followButton').isDisabled(),true);
     await standalone.locator('#reset').click();
     await standalone.locator('#confirmReset').click();
     await standalone.locator('#simulate').click();

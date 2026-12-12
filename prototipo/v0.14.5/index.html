@@ -80,7 +80,7 @@ const currentPerson=()=>people.find(p=>p.id===person);
 const log=s=>{events.unshift({time:new Date().toLocaleTimeString('es-ES'),text:s});saveSnapshot();renderRecord()};
 function raise(id){const w=$('#'+id);w.classList.remove('hidden');w.style.zIndex=++z;$$('[data-open]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.open===id)));return w;}
 function status(){const p=active?people.find(x=>x.id===active.person):null;$('#activeBanner').classList.toggle('active',!!active);$('#bannerTitle').textContent=active?'LLAMADA ACTIVA · '+active.direction+' · '+(p?.name||'Sin identificar')+' · '+active.type:'SIN LLAMADA ACTIVA';$('#operatorStatus').textContent=active?'Ocupado':'Disponible';$('#operatorStatus').className='badge '+(active?'warn':'success');$('#bannerTime').textContent=active?'Unidad '+(active.person||'sin identificar')+(aulaExercise?.audio?' · Audio en directo':' · Prototipo sin audio'):'Modo prototipo · Sin telefonía real'}
-const alarmOrigins={pulsador:'Pulsador de colgante o muñeca',sobremesa:'Comunicador de sobremesa',tecnico:'Aviso técnico automático'};
+const alarmOrigins={pulsador:'Pulsador de colgante o muñeca',sobremesa:'Terminal fijo',tecnico:'Aviso técnico automático'};
 function describeAlarmOrigin(call){
  return alarmOrigins[call.origin]||'Origen sin registrar';
 }
@@ -396,7 +396,7 @@ renderRecord=function(){
  const pendingResources=resourceRequests.filter(item=>resourceTransitions[item.result]);
  const panel=document.createElement('div');panel.innerHTML='<div class="section">Movilización y seguimiento</div><div class="actions"><button id="resourceButton" '+(!active?'disabled':'')+'>Gestionar recurso simulado</button>'
  +(pendingResources.length?'<button id="updateResourceButton">Actualizar recurso</button>':'')
- +'<button id="followButton" '+(!(active?active.person:person)?'disabled':'')+'>Crear seguimiento</button></div><div class="muted">Solicitudes: '+resourceRequests.length+' · Seguimientos: '+followUps.length+'</div>';
+ +'<button id="followButton" '+(!active?.person?'disabled':'')+'>Crear seguimiento</button></div><div class="muted">Solicitudes: '+resourceRequests.length+' · Seguimientos: '+followUps.length+'</div>';
  container.append(panel);
  $('#resourceButton').onclick=resourceDialog;
  const update=$('#updateResourceButton');
@@ -476,10 +476,11 @@ function resourceDialog(){
  });
 }
 function followDialog(){
- const id=active?active.person:person;
- if(!id)return;
+ const call=active;
+ if(!call?.person)return;
+ const id=call.person;
  modal('<h2>Crear seguimiento</h2><div class="grid2">'+fieldInput('followDate','Fecha y hora (dd/mm/aaaa hh:mm)','11/12/2026 12:00')+fieldInput('followReason','Motivo','Seguimiento de intervención')+'</div><label>Descripción<textarea id="followDesc"></textarea></label><div id="validation" role="alert" style="color:#982626"></div><div class="actions"><button id="saveFollow" class="primary">Crear agenda de seguimiento</button><button id="dialogCancel">Cancelar</button></div>',()=>{
- $('#dialogCancel').onclick=closeModal;$('#saveFollow').onclick=()=>{const desc=$('#followDesc').value.trim(),date=$('#followDate').value.trim(),why=$('#followReason').value.trim();if(!desc||!why||!/^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/.test(date)){$('#validation').textContent='Complete motivo, descripción y fecha en el formato indicado.';return}const a={id:++agendaNext,person:id,type:why,date,delay:'0 m',priority:'Media',typology:'TAD',description:desc,state:'Pendiente',attempts:0,repeat:'Puntual'};agendas.push(a);followUps.push({callId:active?.id||null,agendaId:a.id,person:id});selected=a.id;if(active?.direction==='Entrante')auditIncoming(active,'Seguimiento programado',why+' · '+date+' · '+desc);log('Seguimiento programado: agenda '+a.id+' · '+id);closeModal();renderAgenda();renderRecord();raise('agenda')}
+ $('#dialogCancel').onclick=closeModal;$('#saveFollow').onclick=()=>{if(active!==call){closeModal();return}const desc=$('#followDesc').value.trim(),date=$('#followDate').value.trim(),why=$('#followReason').value.trim();if(!desc||!why||!/^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/.test(date)){$('#validation').textContent='Complete motivo, descripción y fecha en el formato indicado.';return}const a={id:++agendaNext,person:id,type:why,date,delay:'0 m',priority:'Media',typology:'TAD',description:desc,state:'Pendiente',attempts:0,repeat:'Puntual'};agendas.push(a);followUps.push({callId:call.id,agendaId:a.id,person:id});selected=a.id;if(call.direction==='Entrante')auditIncoming(call,'Seguimiento programado',why+' · '+date+' · '+desc);log('Seguimiento programado: agenda '+a.id+' · '+id);closeModal();renderAgenda();renderRecord();raise('agenda')}
  });
 }
 /* END EXTENSION 0.2 */
