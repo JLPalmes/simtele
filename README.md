@@ -1,13 +1,13 @@
 # SIMTELE — Simulador docente de teleasistencia
 
 **Autor y responsable funcional:** Juan Luis Palmés Martín  
-**Versión del código fuente:** 1.2.0
+**Versión del código fuente:** 1.2.1
 
 SIMTELE es un simulador de teleasistencia para Formación Profesional. El puesto docente permite asignar casos, recibir entregas y revisar prácticas. El archivo de práctica libre permite al alumnado entrenar de forma autónoma.
 
-## Piloto de IA local 1.2.0
+## Piloto de IA local 1.2.1
 
-[Descargar SIMTELE Docente 1.2.0 para Windows x64](https://github.com/JLPalmes/simtele/releases/download/v1.2.0/SIMTELE-Docente-1.2.0-Windows-x64.exe). Usa SIMTELE Alumno 1.1.0 para conectarte al aula. Consulta la [publicación del piloto](https://github.com/JLPalmes/simtele/releases/tag/v1.2.0).
+[Descargar SIMTELE Docente 1.2.1 para Windows x64](https://github.com/JLPalmes/simtele/releases/download/v1.2.1/SIMTELE-Docente-1.2.1-Windows-x64.exe). Usa SIMTELE Alumno 1.1.0 para conectarte al aula. Consulta la [publicación del piloto](https://github.com/JLPalmes/simtele/releases/tag/v1.2.1).
 
 ## Descargar SIMTELE 1.1.0
 
