@@ -1,6 +1,6 @@
 'use strict';
 
-const { app, BrowserWindow, Menu } = require('electron');
+const { app, BrowserWindow, Menu, dialog } = require('electron');
 const { randomBytes, scryptSync } = require('node:crypto');
 const { mkdirSync } = require('node:fs');
 const { join } = require('node:path');
@@ -48,6 +48,34 @@ async function createWindow() {
   }
 }
 
+const backupFilters=[{name:'Copia de SIMTELE',extensions:['json']}];
+
+async function exportClassroom(){
+  const {canceled,filePath}=await dialog.showSaveDialog(teacherWindow,{
+    title:'Exportar copia del aula',defaultPath:'SIMTELE-Aula.json',filters:backupFilters
+  });
+  if(!canceled&&filePath)server.exportBackup(filePath);
+}
+
+async function restoreClassroom(){
+  const {canceled,filePaths}=await dialog.showOpenDialog(teacherWindow,{
+    title:'Restaurar copia del aula',properties:['openFile'],filters:backupFilters
+  });
+  if(canceled||!filePaths[0])return;
+  const file=filePaths[0];
+  const count=server.inspectBackup(file).length;
+  const {response}=await dialog.showMessageBox(teacherWindow,{
+    type:'warning',title:'Restaurar copia',message:'La copia contiene '+count+' asignaciones.',
+    detail:'Se sustituirán las prácticas del aula. Se conservará una copia del estado actual en la carpeta de datos de SIMTELE.',
+    buttons:['Cancelar','Restaurar copia'],defaultId:0,cancelId:0
+  });
+  if(response!==1)return;
+  const safety=join(app.getPath('userData'),'SIMTELE-Antes-de-restaurar-'+randomBytes(8).toString('hex')+'.json');
+  server.restoreBackup(file,safety);
+  await teacherWindow.loadURL(origin);
+  await dialog.showMessageBox(teacherWindow,{type:'info',message:'Copia restaurada',detail:'Copia anterior: '+safety});
+}
+
 function showError(error) {
   require('electron').dialog.showErrorBox('SIMTELE Docente', error.message);
 }
@@ -63,6 +91,8 @@ if (!app.requestSingleInstanceLock()) {
     Menu.setApplicationMenu(Menu.buildFromTemplate([
       {label:'Aula',submenu:[
         {label:'Mostrar puesto docente',click:()=>teacherWindow?.focus()},
+        {label:'Exportar copia del aula…',click:()=>exportClassroom().catch(showError)},
+        {label:'Restaurar copia del aula…',click:()=>restoreClassroom().catch(showError)},
         {type:'separator'},{label:'Salir',role:'quit'}
       ]}
     ]));

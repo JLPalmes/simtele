@@ -1346,5 +1346,10 @@
       "correct": "no-emergencia",
       "criterion": "La UD 4 incluye las pulsaciones por error entre las llamadas de no emergencia. En este caso se ha confirmado que no hay una emergencia ni se requiere movilizar recursos."
     }
+  },
+  "ESC-TURNO-01": {
+    "title": "Turno · agendas, alarma y relevo",
+    "route": "Turno",
+    "objective": "Ordenar el trabajo, reprogramar el recordatorio, atender una alarma sobrevenida y traspasar las tareas pendientes."
   }
 }

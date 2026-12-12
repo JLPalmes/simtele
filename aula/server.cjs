@@ -8,8 +8,11 @@ const { readFileSync, writeFileSync, renameSync } = require('node:fs');
 const { classroomLogin, loginPage, teacherPage, studentPage, practiceId, audioPage, audioPanel } = require('./views.cjs');
 
 const cases = require('./cases.json');
+const { readRubric } = require('./evaluation.cjs');
+const {readBackup,writeBackup}=require('./backup.cjs');
+const { shiftAction } = require('./turno.cjs');
 const { audioCalls } = require('./audio.cjs');
-const callResults = ['Comunicación realizada', 'Sin respuesta', 'Atiende un tercero', 'Comunica', 'Rechazo de comunicación', 'Fallo técnico'];
+const callResults = ['Comunicación realizada', 'Sin respuesta', 'Atiende un tercero', 'Comunica', 'Rechazo de comunicación', 'Fallo técnico', 'Comunicación interrumpida'];
 const incomingCategories = ['Sanitaria', 'Social/emocional', 'Seguridad', 'Técnica', 'Accidental', 'Sin respuesta', 'Otra'];
 const priorities = ['Crítica', 'Alta', 'Media', 'Baja'];
 function choicesFor(scenario) {
@@ -35,6 +38,8 @@ function consoleResult(data, scenario) {
       !trace.every(item => item && typeof item.event === 'string' && item.event.trim() && item.event.length <= 100 &&
         typeof item.details === 'string' && item.details.length <= 4000) ||
       !['Atención', 'Valoración', 'Cierre documental'].every(event => trace.some(item => item.event === event))) return null;
+  const attended=trace.findIndex(item=>item.event==='Atención');
+  if(['Valoración','Cierre documental'].some(event=>trace.findIndex(item=>item.event===event)<=attended))return null;
   const question=scenario.protocolQuestion;
   const answer=data.protocolAnswer;
   if(question && !Object.hasOwn(question.options,answer))return null;
@@ -46,7 +51,7 @@ function consoleResult(data, scenario) {
       ...(typeof realTime==='string' && !Number.isNaN(Date.parse(realTime)) ? {realTime} : {})})) };
 }
 
-const classroomPaths = new Set(['/', '/entrar-aula', '/logout', '/console', '/save-draft', '/submit-console', '/attempt', '/submit', '/audio', '/audio-signal', '/audio-client.js']);
+const classroomPaths = new Set(['/', '/entrar-aula', '/logout', '/console', '/save-draft', '/submit-console', '/attempt', '/submit', '/audio', '/audio-signal', '/audio-client.js', '/turn-action']);
 const privateAddress = address => /^(?:10\.|172\.(?:1[6-9]|2[0-9]|3[01])\.|192\.168\.)/.test(address || '');
 const hashCode = code => createHash('sha256').update(code).digest('hex');
 const codeAlphabet = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
@@ -371,7 +376,9 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
         if (!feedback || feedback.length > 2000) {
           return page(response, 400, '<h1>Escribe un comentario de hasta 2000 caracteres</h1><a href="/">Volver</a>');
         }
-        const review = { feedback, reviewedAt: new Date().toISOString(), teacher: session.alias };
+        const rubric=readRubric(form,cases[assignment.scenario].route);
+        if(!rubric)return page(response,400,'<h1>Justifica cada criterio observado</h1><a href="/">Volver</a>');
+        const review = { feedback, rubric, reviewedAt: new Date().toISOString(), teacher: session.alias };
         store(assignments.map(item => item.id === assignment.id ? { ...assignment, review } : item));
         return redirect(response);
       }
@@ -400,9 +407,21 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
         } catch { /* Invalid exercise data is handled below. */ }
         if (!submission) return page(response, 400, '<h1>Completa la valoración y el cierre de cada alarma</h1>');
         submission.submittedAt = new Date().toISOString();
+        if(assignment.audio)submission.audioAttempts=assignment.attempts||[];
         const completed={...assignment,submission};
         delete completed.draft;
         store(assignments.map(item => item.id === assignment.id ? completed : item));
+        return redirect(response);
+      }
+      if(path==='/turn-action' && session.role==='alumno'){
+        const assignment=assignments.find(item=>item.id===form.get('id')&&item.student===session.alias);
+        if(!assignment||cases[assignment.scenario].route!=='Turno')return page(response,404,'<h1>Turno no disponible</h1>');
+        if(assignment.archivedAt||assignment.submission||form.get('revision')!==String(assignment.shift?.events.length||0))
+          return page(response,409,'<h1>El estado del turno ha cambiado</h1><a href="/">Volver al turno</a>');
+        const result=shiftAction(assignment.shift,form);
+        if(!result)return page(response,400,'<h1>Revisa los datos o el estado de la actuación</h1><a href="/">Volver al turno</a>');
+        store(assignments.map(item=>item===assignment ? {...item,shift:result.state,
+          ...(result.submission?{submission:{...result.submission,submittedAt:new Date().toISOString()}}:{})} : item));
         return redirect(response);
       }
       if ((path === '/attempt' || path === '/submit') && session.role === 'alumno') {
@@ -412,6 +431,7 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
         if (assignment.submission) return page(response, 409, '<h1>Ejercicio ya entregado</h1><a href="/">Volver</a>');
         if (assignment.console) return page(response, 409, '<h1>Abre el ejercicio en la consola</h1><a href="/">Volver</a>');
         const scenario = cases[assignment.scenario];
+        if(scenario.route==='Turno')return page(response,409,'<h1>Abre la práctica de turno</h1>');
         const attempts = assignment.attempts || [];
         const structuredAgenda = assignment.codeHash && scenario.route==='Agenda';
         const reached = attempts.at(-1)?.outcome==='Comunicación realizada';
@@ -471,6 +491,21 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
 
   const server=http.createServer((request,response)=>handle(request,response));
   server.on('close',()=>{classroomServer?.close();classroomServer?.closeAllConnections();});
+  if(desktop){
+    server.exportBackup=file=>writeBackup(file,assignments);
+    server.inspectBackup=file=>readBackup(file,cases);
+    server.restoreBackup=(file,safetyFile)=>{
+      if(classroomServer?.listening||openingClassroom)throw new Error('Cierra el aula antes de restaurar una copia.');
+      const next=readBackup(file,cases);
+      writeBackup(safetyFile,assignments,{flag:'wx'});
+      store(next);
+      displayedCodes.clear();
+      for(const [id,session] of sessions)if(session.classroom)sessions.delete(id);
+      signal.reset();
+      return next.length;
+    };
+  }
+
   return server;
 }
 

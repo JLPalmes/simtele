@@ -46,7 +46,7 @@
     const state = current?.state || 'idle';
     const connected = pc?.connectionState === 'connected';
     const blocked = !audioWorks || busy || disposed;
-    const complete = state === 'ended' && (direction === 'Entrante' ? current.accepted : current.result === 'Comunicación realizada');
+    const complete = state === 'ended' && (direction === 'Entrante' ? ['Comunicación realizada','Comunicación interrumpida'].includes(current.result) : current.result === 'Comunicación realizada');
     $('audioStart').hidden = role !== caller || !['idle','ended'].includes(state) || complete;
     $('audioStart').textContent = direction === 'Entrante' ? 'Lanzar alarma' : state === 'ended' ? 'Reintentar llamada' : 'Marcar agenda';
     $('audioAnswer').hidden = incomingConsole || state !== 'ringing' || role === caller;

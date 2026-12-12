@@ -1,14 +1,15 @@
 # SIMTELE — Simulador docente de teleasistencia
 
 **Autor y responsable funcional:** Juan Luis Palmés Martín  
-**Versión estable:** 0.19.0
+**Versión del código fuente:** 1.1.0
 
 SIMTELE es un simulador de teleasistencia para Formación Profesional. El puesto docente permite asignar casos, recibir entregas y revisar prácticas. El archivo de práctica libre permite al alumnado entrenar de forma autónoma.
 
 ## Descargas y uso
 
-- **SIMTELE Docente para Windows x64.** Descarga el instalador desde [Versiones](https://github.com/JLPalmes/simtele/releases). Abre **Modo aula** para asignar ejercicios y repartir los códigos individuales.
-- **Práctica libre.** Descarga `SIMTELE-Practica-libre.html` desde la misma publicación. Entrega al alumnado ese archivo para que lo abra en el navegador y utilice **Banco de escenarios**. Incluye los 100 casos originales y funciona sin conexión.
+- **SIMTELE Docente para Windows x64.** Desde **Modo aula** se asignan ejercicios, se generan códigos individuales y se revisan entregas.
+- **SIMTELE Alumno para Windows x64.** Aplicación independiente para acceder por dirección y código, con soporte de audio. Los dos instaladores se generan en la [validación de Windows](https://github.com/JLPalmes/simtele/actions/workflows/validar-windows.yml).
+- **Práctica libre.** Abre el [HTML autónomo](prototipo/v0.14.5/index.html) en un navegador y utiliza **Banco de escenarios**. Incluye los 100 casos originales y funciona sin conexión.
 - **Alcance de despliegue.** El modo aula usa HTTP en la red local y está pensado para alias y datos ficticios. El instalador se probó en Windows x64 y Windows 11 ARM. La conectividad debe comprobarse en la red del centro.
 
 ## Licencia
@@ -78,7 +79,23 @@ Copyright © 2026 Juan Luis Palmés Martín. SIMTELE se distribuye bajo la **GNU
 
 ## Puesto docente
 
-El catálogo contiene 102 casos, incluidos los dos ejercicios adicionales de alarmas simultáneas. Las tandas se pueden archivar, restaurar y borrar con confirmación. El [piloto de examen con puestos separados](docs/piloto-aula.md) describe la evolución del modo aula.
+El catálogo del aula contiene 105 casos, incluidos ejercicios de alarmas simultáneas y una pregunta de protocolo de selección única, separada de la valoración general. Las tandas se pueden archivar, restaurar y borrar con confirmación. El [piloto de examen con puestos separados](docs/piloto-aula.md) describe la evolución del modo aula.
+
+### Práctica de turno y revisión
+
+Selecciona **Turno · agendas, alarma y relevo** en el banco del aula. El
+alumno organiza las llamadas, documenta una alarma sobrevenida, aplaza
+y retoma un recordatorio y entrega el relevo. El servidor conserva la
+secuencia de acciones y el docente revisa esa secuencia junto al informe
+del alumno. La rúbrica incluye criterios observables según el caso y la
+opción **No observado**. Los criterios observados requieren una evidencia.
+
+### Copias del aula
+
+Usa **Aula → Exportar copia del aula** para guardar asignaciones, entregas,
+borradores, estados de archivo y revisiones. Para restaurar, cierra el aula
+y usa **Aula → Restaurar copia del aula**. Antes de sustituir las prácticas
+se guarda una copia del estado anterior en la carpeta de datos.
 
 ## Documentación
 - [Especificación funcional](docs/especificacion-funcional.md)
@@ -93,12 +110,9 @@ El catálogo contiene 102 casos, incluidos los dos ejercicios adicionales de ala
 - D7: confirmar el alcance de la distribución fuera del aula (propuesta: modo autónomo).
 - Validar conectividad y permisos del centro, navegadores, micrófonos y auriculares.
 - Aportar, si es posible, capturas legítimas de PNC 8.3 para contrastar la apariencia.
-- Aprobar licencia: AGPL-3.0 es una **propuesta**, no se ha aplicado.
 - Revisar y validar visualmente el prototipo en un navegador antes de iniciar la implementación del sistema completo.
 
 Los materiales y expedientes utilizarán identidades ficticias. Cualquier documento de terceros se revisará antes de incorporarlo al repositorio.
-
-© Juan Luis Palmés Martín. Licencia pendiente de decisión.
 
 ## Práctica de audio en el aula
 
