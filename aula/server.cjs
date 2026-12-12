@@ -5,9 +5,10 @@ const { createHash, randomBytes, randomInt, scryptSync, timingSafeEqual } = requ
 const { join } = require('node:path');
 const { networkInterfaces } = require('node:os');
 const { readFileSync, writeFileSync, renameSync } = require('node:fs');
-const { classroomLogin, loginPage, teacherPage, studentPage, practiceId } = require('./views.cjs');
+const { classroomLogin, loginPage, teacherPage, studentPage, practiceId, audioPage, audioPanel } = require('./views.cjs');
 
 const cases = require('./cases.json');
+const { audioCalls } = require('./audio.cjs');
 const callResults = ['Comunicación realizada', 'Sin respuesta', 'Atiende un tercero', 'Comunica', 'Rechazo de comunicación', 'Fallo técnico'];
 const incomingCategories = ['Sanitaria', 'Social/emocional', 'Seguridad', 'Técnica', 'Accidental', 'Sin respuesta', 'Otra'];
 const priorities = ['Crítica', 'Alta', 'Media', 'Baja'];
@@ -40,7 +41,7 @@ function consoleResult(data, scenario) {
       ...(typeof realTime==='string' && !Number.isNaN(Date.parse(realTime)) ? {realTime} : {})})) };
 }
 
-const classroomPaths = new Set(['/', '/entrar-aula', '/logout', '/console', '/save-draft', '/submit-console', '/attempt', '/submit']);
+const classroomPaths = new Set(['/', '/entrar-aula', '/logout', '/console', '/save-draft', '/submit-console', '/attempt', '/submit', '/audio', '/audio-signal', '/audio-client.js']);
 const privateAddress = address => /^(?:10\.|172\.(?:1[6-9]|2[0-9]|3[01])\.|192\.168\.)/.test(address || '');
 const hashCode = code => createHash('sha256').update(code).digest('hex');
 const codeAlphabet = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
@@ -119,12 +120,22 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
     assignments = next;
   }
 
+  const signal = audioCalls({
+    assignmentFor: (id, session) => assignments.find(item => item.id===id && item.audio &&
+      !item.archivedAt && !item.submission && (session.role==='docente' ? item.teacher===session.alias : item.student===session.alias)),
+    recordAttempt: (id, outcome, startedAt) => store(assignments.map(item => item.id!==id ? item : {
+      ...item,attempts:[...(item.attempts||[]),{outcome,message:outcome,startedAt,at:new Date().toISOString()}]
+    }))
+  });
+  const audioAssignment = (id, session) => session && assignments.find(item => item.id===id && item.audio &&
+    !item.archivedAt && !item.submission && (session.role==='docente' ? item.teacher===session.alias : item.student===session.alias));
+
   function page(response, status, markup, consoleMode = false) {
     response.writeHead(status, {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff',
-      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; " + (consoleMode ? "script-src 'unsafe-inline'; connect-src 'self'; " : "") + "form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
+      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; " + (consoleMode ? "script-src 'self' 'unsafe-inline'; connect-src 'self'; " : "") + "form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
     });
     response.end(markup);
   }
@@ -167,6 +178,15 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
         return page(response, 200, studentPage(session, cases, assignments.filter(item =>
           item.student === session.alias), choicesFor, priorities));
       }
+      if (request.method === 'GET' && path === '/audio-client.js' && session) {
+        response.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
+        return response.end(readFileSync(join(__dirname,'audio-client.js')));
+      }
+      if (request.method === 'GET' && path === '/audio') {
+        const assignment = audioAssignment(url.searchParams.get('id'), session);
+        if (!assignment || (session.role==='alumno' && assignment.console)) return page(response,404,'<h1>Práctica de audio no disponible</h1>');
+        return page(response,200,audioPage(session,assignment,cases[assignment.scenario]),true);
+      }
       if (request.method === 'GET' && path === '/console') {
         const id = url.searchParams.get('id');
         const assignment = session?.role === 'alumno' && assignments.find(item => item.id === id && item.student === session.alias);
@@ -179,12 +199,14 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
         });
         const alarms = exerciseAlarms(scenario);
         const data = JSON.stringify({ id, csrf: session.csrf, title: scenario.title,
-          ...(assignment.codeHash ? { classroom: true, guided: assignment.guided===true, draft: assignment.draft } : {}),
+          ...(assignment.codeHash ? { classroom: true, audio:assignment.audio===true, guided: assignment.guided===true, draft: assignment.draft } : {}),
           ...(alarms.length ? { alarms: alarms.map(alarm) } : alarm(scenario)) })
           .replace(/</g, '\\u003c');
         const markup = readFileSync(join(__dirname, '../prototipo/v0.14.5/index.html'), 'utf8');
-        return page(response, 200, markup.replace('<body>', () =>
-          '<body><script type="application/json" id="aulaExercise">' + data + '</script>'), true);
+        const withExercise=markup.replace('<body>', () =>
+          '<body><script type="application/json" id="aulaExercise">' + data + '</script>');
+        return page(response,200,assignment.audio ? withExercise.replace('</body>',
+          audioPanel(session,assignment,scenario)+'</body>') : withExercise,true);
       }
       if (request.method !== 'POST') return page(response, 404, '<h1>Página no disponible</h1>');
       if (!request.headers['content-type']?.startsWith('application/x-www-form-urlencoded')) {
@@ -194,7 +216,7 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
       const chunks = [];
       for await (const chunk of request) {
         size += chunk.length;
-        if (size > (path === '/save-draft' ? 600000 : path === '/submit-console' ? 200000 : 16000)) return page(response, 413, '<h1>Formulario demasiado largo</h1>');
+        if (size > (path === '/save-draft' ? 600000 : path === '/submit-console' ? 200000 : path === '/audio-signal' ? 35000 : 16000)) return page(response, 413, '<h1>Formulario demasiado largo</h1>');
         chunks.push(chunk);
       }
       const form = new URLSearchParams(Buffer.concat(chunks).toString('utf8'));
@@ -227,6 +249,11 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
       }
       if (!session) return page(response, 401, loginPage('Inicia sesión.'));
       if (form.get('csrf') !== session.csrf) return page(response, 403, '<h1>Solicitud no autorizada</h1>');
+      if (path === '/audio-signal') {
+        const {status,body}=signal(session,form);
+        response.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});
+        return response.end(JSON.stringify(body||{}));
+      }
       if (path === '/logout') {
         sessions.delete(token);
         return redirect(response, sessionCookie('', 0));
@@ -245,6 +272,11 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
       }
       if (desktop && session.role==='docente' && path==='/prepare-classroom') {
         const scenario=form.get('scenario');
+        const audio=form.get('audio')==='yes';
+        const selected=Object.hasOwn(cases,scenario) ? cases[scenario] : null;
+        if(audio && (!selected || !['Agenda','Entrante'].includes(selected.route) || selected.alarms?.length || selected.origin==='tecnico')){
+          return page(response,400,'<h1>Elige una agenda o una alarma con interlocutor para el audio</h1><a href="/">Volver</a>');
+        }
         const names=(form.get('students')||'').split(/\r?\n/).map(name=>name.trim()).filter(Boolean);
         if (!classroomServer?.listening || !Object.hasOwn(cases,scenario) ||
             !names.length || names.length>40 || names.some(name=>name.length>60) ||
@@ -258,7 +290,7 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
           const id=randomBytes(16).toString('hex');
           const {code,digest}=newClassroomCode(used);
           return {code,assignment:{id, practiceId:group, student:'aula-'+id, studentLabel, scenario,
-            console:cases[scenario].route==='Entrante',guided:form.get('guided')==='yes',codeHash:digest,teacher:session.alias,assignedAt}};
+            console:cases[scenario].route==='Entrante',audio,guided:form.get('guided')==='yes',codeHash:digest,teacher:session.alias,assignedAt}};
         });
         store([...assignments,...entries.map(({assignment})=>assignment)]);
         for (const {code,assignment} of entries) displayedCodes.set(assignment.id,code);
@@ -373,6 +405,7 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
         }
         let updated;
         if (path === '/attempt') {
+          if (assignment.audio) return page(response,409,'<h1>Inicia el intento desde la práctica de audio</h1>');
           if ((structuredAgenda && reached) || attempts.length >= (scenario.responses?.length || 0)) {
             return page(response, 409, '<h1>El guion no tiene más intentos</h1><a href="/">Volver</a>');
           }

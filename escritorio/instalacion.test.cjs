@@ -455,3 +455,110 @@ test('la práctica libre arranca sin alarma y deja elegir el escenario', {timeou
     rmSync(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200});
   }
 });
+
+test('audio bidireccional de alarma y de agenda con reintento', {timeout: 150000}, async()=>{
+  const profile=mkdtempSync(join(tmpdir(),'simtele-audio-'));
+  let app;
+  try {
+    app=await _electron.launch({executablePath:process.env.SIMTELE_TEST_EXE,
+      args:['--user-data-dir='+profile,'--use-fake-device-for-media-stream']});
+    const teacher=await app.firstWindow();
+    await teacher.getByRole('button',{name:'Abrir aula en la red local'}).click();
+    const addressLine=teacher.getByText(/^http:\/\/(?:10\.|172\.|192\.168\.)/).first();
+    await addressLine.waitFor();
+    const address=await addressLine.textContent();
+
+    async function prepare(scenario, alias) {
+      await teacher.getByLabel('Caso para el aula').selectOption(scenario);
+      await teacher.getByLabel('Alumnos (un alias por línea)').fill(alias);
+      await teacher.getByLabel('Interpretación en directo con audio').check();
+      await teacher.getByRole('button',{name:'Generar códigos'}).click();
+      const entry=teacher.getByRole('row').filter({hasText:alias});
+      const code=await entry.locator('code').textContent();
+      const [student]=await Promise.all([
+        app.waitForEvent('window'),
+        app.evaluate(({Menu})=>Menu.getApplicationMenu().items[0].submenu.items[0].click())
+      ]);
+      await student.getByLabel('Dirección del aula').fill(address);
+      await student.getByRole('button',{name:'Conectar al aula'}).click();
+      await student.getByLabel('Código individual').fill(code);
+      await student.getByRole('button',{name:'Entrar',exact:true}).click();
+      assert.equal(await student.evaluate(()=>window.isSecureContext),true);
+      await entry.getByRole('link',{name:'Abrir audio'}).click();
+      return student;
+    }
+
+    async function hear(page) {
+      await page.getByText('Comunicación en curso',{exact:true}).first().waitFor();
+      await page.waitForFunction(()=>document.querySelector('#audioRemote').srcObject?.getAudioTracks()[0]?.readyState==='live');
+      assert.ok(await page.evaluate(async ()=>{
+        const audio=document.querySelector('#audioRemote');
+        await audio.play();
+        const context=new AudioContext();
+        await context.resume();
+        const analyser=context.createAnalyser();
+        context.createMediaStreamSource(audio.srcObject).connect(analyser);
+        const samples=new Float32Array(analyser.fftSize);
+        try {
+          for(let index=0;index<30;index++){
+            analyser.getFloatTimeDomainData(samples);
+            if(samples.some(value=>Math.abs(value)>.001))return true;
+            await new Promise(resolve=>setTimeout(resolve,150));
+          }
+          return false;
+        }finally{await context.close();}
+      }),'El audio remoto debe contener señal en ambos sentidos');
+    }
+
+    const alarm=await prepare('ESC-1-02','Alumno alarma audio');
+    await alarm.getByRole('link',{name:'Abrir en la consola'}).click();
+    assert.equal(await alarm.getByRole('button',{name:'Atender alarma',exact:true}).count(),0);
+    await teacher.getByRole('button',{name:'Lanzar alarma'}).click();
+    await alarm.getByRole('button',{name:'Atender alarma',exact:true}).click();
+    await Promise.all([hear(teacher),hear(alarm)]);
+    await alarm.getByRole('button',{name:'Silenciar micrófono'}).click();
+    await alarm.getByRole('button',{name:'Activar micrófono'}).click();
+    await alarm.locator('#finishCall').click();
+    await teacher.waitForFunction(()=>document.querySelector('#audioStatus').textContent==='Comunicación realizada');
+    await alarm.getByRole('button',{name:'Completar valoración',exact:true}).click();
+    await alarm.getByLabel('Prioridad valorada').selectOption('Alta');
+    await alarm.getByLabel('Clasificación').selectOption('Sanitaria');
+    await alarm.getByLabel('Observaciones de valoración').fill('Valoración tras hablar con la persona usuaria.');
+    await alarm.getByRole('button',{name:'Registrar valoración'}).click();
+    await alarm.locator('#closeOutcome').selectOption('Comunicación realizada');
+    await alarm.getByLabel('Síntesis y resultado').fill('Informe de la alarma con audio.');
+    await alarm.locator('#confirmIncoming').click();
+    await alarm.getByRole('button',{name:'Entregar ejercicio',exact:true}).click();
+    await alarm.getByText('Entregado',{exact:true}).waitFor();
+    await alarm.close();
+    await teacher.getByRole('link',{name:'Volver al puesto docente'}).click();
+
+    const agenda=await prepare('ESC-6-01','Alumno agenda audio');
+    await agenda.getByRole('link',{name:'Llamar con audio'}).click();
+    await agenda.getByRole('button',{name:'Marcar agenda'}).click();
+    await teacher.getByRole('button',{name:'Simular sin respuesta'}).click();
+    await agenda.waitForFunction(()=>document.querySelector('#audioStatus').textContent==='Sin respuesta');
+    await agenda.getByRole('button',{name:'Reintentar llamada'}).click();
+    await teacher.getByRole('button',{name:'Contestar con audio'}).click();
+    await Promise.all([hear(teacher),hear(agenda)]);
+    await teacher.getByRole('button',{name:'Colgar',exact:true}).click();
+    await agenda.waitForFunction(()=>document.querySelector('#audioStatus').textContent==='Comunicación realizada');
+    await agenda.getByRole('link',{name:'Volver a la agenda'}).click();
+    await agenda.getByRole('heading',{name:'Intentos de llamada'}).waitFor();
+    await agenda.locator('select[name="result"]').selectOption('Comunicación realizada');
+    await agenda.getByLabel('Dejar la agenda').selectOption('Atendida');
+    await agenda.getByLabel('Síntesis y resultado').fill('Segundo intento atendido por la persona usuaria.');
+    await agenda.getByRole('button',{name:'Entregar ejercicio',exact:true}).click();
+    await agenda.getByText('Entregado',{exact:true}).waitFor();
+    assert.equal(await agenda.locator('article ol li').count(),2);
+    await teacher.getByRole('link',{name:'Volver al puesto docente'}).click();
+    await teacher.getByRole('link',{name:'Por revisar (2)',exact:true}).waitFor();
+    const records=JSON.parse(readFileSync(join(profile,'entregas.json'),'utf8'));
+    assert.deepEqual(records.find(record=>record.studentLabel==='Alumno agenda audio').attempts.map(item=>item.outcome),
+      ['Sin respuesta','Comunicación realizada']);
+    assert.ok(!JSON.stringify(records).includes('a=fingerprint'));
+  } finally {
+    await app?.close();
+    rmSync(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200});
+  }
+});

@@ -79,7 +79,7 @@ let resetState=()=>{agendas=templates.map((t,i)=>({id:i+1,person:t[0],type:t[1],
 const currentPerson=()=>people.find(p=>p.id===person);
 const log=s=>{events.unshift({time:new Date().toLocaleTimeString('es-ES'),text:s});saveSnapshot();renderRecord()};
 function raise(id){const w=$('#'+id);w.classList.remove('hidden');w.style.zIndex=++z;$$('[data-open]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.open===id)));return w;}
-function status(){const p=active?people.find(x=>x.id===active.person):null;$('#activeBanner').classList.toggle('active',!!active);$('#bannerTitle').textContent=active?'LLAMADA ACTIVA · '+active.direction+' · '+(p?.name||'Sin identificar')+' · '+active.type:'SIN LLAMADA ACTIVA';$('#operatorStatus').textContent=active?'Ocupado':'Disponible';$('#operatorStatus').className='badge '+(active?'warn':'success');$('#bannerTime').textContent=active?'Unidad '+(active.person||'sin identificar')+' · Prototipo sin audio':'Modo prototipo · Sin telefonía real'}
+function status(){const p=active?people.find(x=>x.id===active.person):null;$('#activeBanner').classList.toggle('active',!!active);$('#bannerTitle').textContent=active?'LLAMADA ACTIVA · '+active.direction+' · '+(p?.name||'Sin identificar')+' · '+active.type:'SIN LLAMADA ACTIVA';$('#operatorStatus').textContent=active?'Ocupado':'Disponible';$('#operatorStatus').className='badge '+(active?'warn':'success');$('#bannerTime').textContent=active?'Unidad '+(active.person||'sin identificar')+(aulaExercise?.audio?' · Audio en directo':' · Prototipo sin audio'):'Modo prototipo · Sin telefonía real'}
 const alarmOrigins={pulsador:'Pulsador de colgante o muñeca',sobremesa:'Comunicador de sobremesa',tecnico:'Aviso técnico automático'};
 function describeAlarmOrigin(call){
  return alarmOrigins[call.origin]||'Origen sin registrar';
@@ -88,7 +88,8 @@ function knownAlarmUrgency(call){
  return call.assessment?.priority||call.reportedPriority||'';
 }
 function renderQueue(){const el=$('#callQueue');const pending=calls.filter(c=>c.status==='Pendiente').sort(compareAlarms);el.innerHTML=(active?'<div class="callcard"><strong>En curso: '+clean(active.type)+'</strong>'+(active.simulation?'<div class="call-response">'+clean(active.simulation.message)+'</div>':'')+'<span class="muted">'+clean(active.person)+' · '+clean(active.direction)+(active.direction==='Entrante'?' · '+clean(describeAlarmOrigin(active)):'')+'</span><div class="actions"><button id="finishCall" class="danger">Finalizar comunicación</button></div></div>':'')+(pending.length?pending.map(c=>'<div class="callcard"><strong>'+clean(c.type)+'</strong><span class="badge '+(['Crítica','Alta'].includes(knownAlarmUrgency(c))?'critical':'')+'">'+clean(c.assessment?.priority||(c.reportedPriority?'Urgencia comunicada: '+c.reportedPriority:'Sin valorar'))+'</span> <span class="muted">'+clean(describeAlarmOrigin(c))+' · '+clean(people.find(p=>p.id===c.person)?.name||c.person||'Sin identificar')+'</span><div class="actions"><button class="primary" data-answer="'+c.id+'" '+(active?'disabled':'')+'>Atender alarma</button></div></div>').join(''):'<p class="muted">No hay alarmas pendientes.</p>');$$('[data-answer]').forEach(b=>b.onclick=()=>answer(+b.dataset.answer));const f=$('#finishCall');if(f)f.onclick=finishCall}
-function answer(id){if(active)return;const c=calls.find(x=>x.id===id);if(!c||c.status!=='Pendiente')return;c.status='En curso';active=c;person=c.person;tab='Resumen';if(c.direction==='Entrante'){c.receivedAt=c.receivedAt||new Date().toISOString();c.answeredAt=new Date().toISOString();auditIncoming(c,'Atención','Llamada aceptada por operador');}log('Atendida llamada entrante: '+c.type);renderAll();raise('file');raise('record');}
+async function answer(id){if(active)return;const c=calls.find(x=>x.id===id);if(!c||c.status!=='Pendiente')return;
+ if(aulaExercise?.audio && !await window.simteleAnswerAudio?.())return;c.status='En curso';active=c;person=c.person;tab='Resumen';if(c.direction==='Entrante'){c.receivedAt=c.receivedAt||new Date().toISOString();c.answeredAt=new Date().toISOString();auditIncoming(c,'Atención','Llamada aceptada por operador');}log('Atendida llamada entrante: '+c.type);renderAll();raise('file');raise('record');}
 function renderFile(){const p=currentPerson();$('#fileHeader').textContent=p.name+' · '+p.id;$('#personSelect').innerHTML=people.map(v=>'<option value="'+v.id+'" '+(v.id===person?'selected':'')+'>'+clean(v.name)+' · '+v.id+'</option>').join('');$('#fileTabs').innerHTML=['Resumen','Residente','Vivienda','Grupo de contacto','Notas','Equipo','Histórico llamadas','Auditoría'].map(t=>'<button class="'+(tab===t?'active':'')+'" data-tab="'+t+'">'+t+'</button>').join('');$$('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderFile()});const fields=(arr)=>'<div class="fields">'+arr.map(([k,v])=>'<div class="field"><b>'+clean(k)+'</b>'+clean(v)+'</div>').join('')+'</div>';let h='';
 if(tab==='Resumen'||tab==='Residente')h=fields([['Expediente',p.id],['Nombre',p.name],['Edad',p.age+' años'],['Riesgo',p.risk],['Estado usuario',p.status],['Salud',p.health]])+'<div class="section">Avisos y observaciones</div><p>'+clean(p.notes)+'</p>';
 else if(tab==='Vivienda')h=fields([['Domicilio',p.address],['Equipo de vivienda',p.equipment],['Estado','Servicio simulado activo']]);
@@ -581,7 +582,8 @@ function compareAlarms(a,b){
 function nextCallId(){
  return calls.reduce((highest,c)=>Math.max(highest,c.id),0)+1;
 }
-function endIncoming(c,result='Comunicación simulada finalizada'){
+function endIncoming(c,result='Comunicación simulada finalizada',fromAudio=false){
+ if(aulaExercise?.audio&&!fromAudio)window.simteleEndAudio?.();
  if(c!==active)return;
  c.communicationEndedAt=new Date().toISOString();
  c.status='Pendiente de registro';
@@ -1824,8 +1826,8 @@ if(aulaExercise){
   const receivedAt=new Date().toISOString();
   calls=alarms.map((alarm,index)=>({id:index+1,person:people[index].id,
    type:alarm.title,origin:alarm.origin,reportedPriority:alarm.reportedPriority,
-   priority:alarm.reportedPriority||'Media',direction:'Entrante',status:'Pendiente',
-   receivedAt,simulation:{message:alarm.message}}));
+   priority:alarm.reportedPriority||'Media',direction:'Entrante',status:aulaExercise.audio?'En espera':'Pendiente',
+   receivedAt,...(aulaExercise.audio?{}:{simulation:{message:alarm.message}})}));
   incomingAudit=[];
   calls.forEach(call=>auditIncoming(call,'Recepción',call.type+' · '+describeAlarmOrigin(call)));
  }else{
@@ -1842,6 +1844,26 @@ if(aulaExercise){
  controls.innerHTML='<a href="/">Volver a Aula</a> <button id="submitToAula" class="primary">Entregar ejercicio</button> <span id="aulaStatus" role="status"></span>';
  $('#workspace').before(controls);
  $('#submitToAula').onclick=submitAulaExercise;
+ if(aulaExercise.audio){
+  window.addEventListener('simtele-audio-state',({detail})=>{
+   const call=calls.find(item=>item.id===1);
+   if(!call)return;
+   if(call.status==='En curso' && ['ended','idle'].includes(detail.state)){
+    endIncoming(call,detail.result||'Audio interrumpido',true);
+    return;
+   }
+   if(!['En espera','Pendiente'].includes(call.status))return;
+   const next=detail.canAnswer?'Pendiente':'En espera';
+   if(next!==call.status){
+    call.status=next;
+    if(next==='Pendiente'){
+     call.receivedAt=new Date().toISOString();
+     auditIncoming(call,'Recepción',call.type+' · '+describeAlarmOrigin(call));
+    }
+    renderAll();
+   }
+  });
+ }
 }
 else loadSaved();
 if(!aulaExercise||aulaExercise.guided){

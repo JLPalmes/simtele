@@ -54,10 +54,13 @@ function classroomPanel(session, cases, assignments, classroom) {
     +'<label>Caso para el aula <select name="scenario">'+exerciseOptions(cases)+'</select></label>'
     +'<label>Alumnos (un alias por línea) <textarea name="students" required maxlength="2440"></textarea></label>'
     +'<label><input type="checkbox" name="guided" value="yes"> Habilitar ayuda de aprendizaje durante la práctica</label>'
+    +'<label><input type="checkbox" name="audio" value="yes"> Interpretación en directo con audio</label>'
+    +'<p>Para el audio, el alumnado abre SIMTELE y elige Aula → Entrar como alumno. Tu equipo y el suyo deben compartir la red local.</p>'
     +'<button>Generar códigos</button></form>'
     +(entries.length?'<h3>Accesos del alumnado</h3><p><a href="/">Actualizar estado</a></p><table>'
       +'<thead><tr><th>Alumno</th><th>Caso</th><th>Estado</th><th>Código individual</th></tr></thead><tbody>'
       +entries.map(item=>'<tr><td>'+esc(item.studentLabel)+'</td><td>'+esc(cases.find(([key])=>key===item.scenario)?.[1].title)+'</td><td>'
+        +(item.audio&&!item.submission?' <a href="/audio?id='+esc(item.id)+'">Abrir audio</a> ':'')
         +(item.review?'Revisada':item.submission?'Entregada':item.enteredAt?'Ha entrado':'Por entrar')+'</td><td>'
         +(classroom.codes.has(item.id)?'<code>'+esc(classroom.codes.get(item.id))+'</code>':
           '<form class="inline" method="post" action="/replace-code">'+input('csrf',session.csrf)+input('id',item.id)
@@ -234,7 +237,8 @@ function studentPage(session, cases, assignments, choicesFor, priorities) {
          +(item.review?'<h4>Comentario docente</h4><pre>'+esc(item.review.feedback)+'</pre>':''):
         item.archivedAt ? '<p>Práctica archivada</p>' :
         item.console ? '<p><a href="/console?id='+esc(item.id)+'">Abrir en la consola</a></p>' :
-        (count<(scenario.responses?.length||0)&&!(structuredAgenda&&reached)?'<form method="post" action="/attempt">'+hidden
+        (item.audio&&!reached?'<p><a href="/audio?id='+esc(item.id)+'">'+(count?'Reintentar agenda con audio':'Llamar con audio')+'</a></p>':'')
+        +(!item.audio&&count<(scenario.responses?.length||0)&&!(structuredAgenda&&reached)?'<form method="post" action="/attempt">'+hidden
           +'<button>'+(isIncoming?'Atender alarma':count?'Reintentar llamada':'Iniciar llamada simulada')+'</button></form>':'')
         +(count||isFile||structuredAgenda?'<form method="post" action="/submit">'+hidden
           +(count||isFile?'<label>'+resultLabel(scenario)+' <select name="result" required><option value="">Selecciona una opción</option>'
@@ -247,4 +251,27 @@ function studentPage(session, cases, assignments, choicesFor, priorities) {
        +'</article>';
     }).join('')||'<p>No tienes ejercicios asignados.</p>'));
 }
-module.exports = { classroomLogin, loginPage, teacherPage, studentPage, practiceId };
+function audioPanel(session, assignment, scenario){
+  return '<section id="audioPanel" data-id="'+esc(assignment.id)+'" data-csrf="'+esc(session.csrf)
+    +'" data-role="'+esc(session.role)+'" data-direction="'+esc(scenario.route)+'" aria-label="Audio de la llamada">'
+    +'<strong>Audio en directo</strong> <span id="audioStatus" role="status">Conectando con el aula…</span> '
+    +'<button type="button" id="audioStart" hidden></button> '
+    +'<button type="button" id="audioAnswer" hidden>Contestar con audio</button> '
+    +'<button type="button" id="audioNoAnswer" hidden>Simular sin respuesta</button> '
+    +'<button type="button" id="audioEnd" hidden>Colgar</button> '
+    +'<button type="button" id="audioMute" hidden>Silenciar micrófono</button>'
+    +'<audio id="audioRemote" autoplay></audio></section><script src="/audio-client.js"></script>';
+}
+
+function audioPage(session, assignment, scenario){
+  const teacher=session.role==='docente';
+  const attempt=assignment.attempts?.length||0;
+  const script=scenario.responses[Math.min(attempt,scenario.responses.length-1)]?.[1];
+  return page(teacher?'Interpretación del docente':'Llamada de agenda', '<p><a href="/">Volver '+(teacher?'al puesto docente':'a la agenda')+'</a></p>'
+    +'<h2>'+esc(scenario.title)+'</h2>'
+    +(teacher?'<p>Alumno: '+esc(assignment.studentLabel)+'</p><details open><summary>Guion de interpretación</summary><p>'+esc(script)+'</p></details>'
+     :'<p>Destinatario: '+esc(scenario.recipient)+'</p>')
+    +audioPanel(session,assignment,scenario));
+}
+
+module.exports = { audioPage, audioPanel, classroomLogin, loginPage, teacherPage, studentPage, practiceId };

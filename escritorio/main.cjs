@@ -1,11 +1,12 @@
 'use strict';
 
-const { app, BrowserWindow } = require('electron');
+const { app, BrowserWindow, Menu } = require('electron');
 const { randomBytes, scryptSync } = require('node:crypto');
 const { mkdirSync } = require('node:fs');
 const { join } = require('node:path');
 const { once } = require('node:events');
 const { start } = require('../aula/server.cjs');
+const { openStudent, allowMicrophone } = require('./alumno.cjs');
 
 let server;
 let teacherWindow;
@@ -20,10 +21,11 @@ async function createWindow() {
     width: 1280,
     height: 900,
     show: false,
-    autoHideMenuBar: true,
+    autoHideMenuBar: false,
     webPreferences: { partition: 'simtele-docente', sandbox: true }
   });
   const contents = window.webContents;
+  allowMicrophone(contents,origin);
   contents.setWindowOpenHandler(() => ({ action: 'deny' }));
   contents.on('will-navigate', event => {
     if (new URL(event.url).origin !== origin) event.preventDefault();
@@ -58,6 +60,13 @@ if (!app.requestSingleInstanceLock()) {
 } else {
   app.on('second-instance', () => teacherWindow?.focus());
   app.whenReady().then(async () => {
+    Menu.setApplicationMenu(Menu.buildFromTemplate([
+      {label:'Aula',submenu:[
+        {label:'Entrar como alumno',click:()=>openStudent().catch(showError)},
+        {label:'Mostrar puesto docente',click:()=>teacherWindow?.focus()},
+        {type:'separator'},{label:'Salir',role:'quit'}
+      ]}
+    ]));
     const folder = app.getPath('userData');
     mkdirSync(folder, { recursive: true });
     server = start({ config: accounts, statePath: join(folder, 'entregas.json'), desktop: true });
