@@ -1023,7 +1023,7 @@
     "title": "Prueba automática sin confirmación",
     "objective": "Recoger síntomas de avería y valorar la continuidad del servicio.",
     "priority": "Media",
-    "origin": "sobremesa",
+    "origin": "tecnico",
     "responses": [
       [
         "Técnica",
@@ -1308,5 +1308,43 @@
         "Hay una transferencia pendiente de acuse cuando se activa una nueva alarma por dificultad respiratoria."
       ]
     ]
+  },
+  "ESC-SIM-03": {
+    "title": "Simultáneas · pulsador, sobremesa y aviso automático",
+    "route": "Entrante",
+    "objective": "Aplica el criterio de prioridad inicial y documenta cada aviso en su expediente.",
+    "alarms": [
+      "ESC-5-02",
+      "ESC-5-03",
+      "ESC-1-02"
+    ],
+    "expectedOrder": [
+      3,
+      2,
+      1
+    ]
+  },
+  "ESC-PRO-01": {
+    "title": "Protocolos · activación por error confirmada",
+    "route": "Entrante",
+    "origin": "pulsador",
+    "objective": "Identificar el bloque de atención según el motivo confirmado de la llamada.",
+    "responses": [
+      [
+        "Accidental",
+        "He pulsado el botón por error. Estoy bien y no necesito ayuda."
+      ]
+    ],
+    "priority": "Baja",
+    "protocolQuestion": {
+      "prompt": "Confirmado que la pulsación fue accidental y que la persona está bien y no necesita ayuda, ¿qué bloque de protocolos corresponde al motivo de esta llamada?",
+      "options": {
+        "emergencia": "Atención de alarmas por emergencias",
+        "no-emergencia": "Atención de llamadas de no emergencia",
+        "movilizacion": "Movilización de recursos"
+      },
+      "correct": "no-emergencia",
+      "criterion": "La UD 4 incluye las pulsaciones por error entre las llamadas de no emergencia. En este caso se ha confirmado que no hay una emergencia ni se requiere movilizar recursos."
+    }
   }
 }

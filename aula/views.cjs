@@ -53,10 +53,14 @@ function classroomPanel(session, cases, assignments, classroom) {
     +'<form method="post" action="/prepare-classroom">'+input('csrf',session.csrf)
     +'<label>Caso para el aula <select name="scenario">'+exerciseOptions(cases)+'</select></label>'
     +'<label>Alumnos (un alias por línea) <textarea name="students" required maxlength="2440"></textarea></label>'
+    +'<label><input type="checkbox" name="guided" value="yes"> Habilitar ayuda de aprendizaje durante la práctica</label>'
+    +'<label><input type="checkbox" name="audio" value="yes"> Interpretación en directo con audio</label>'
+    +'<p>Para el audio, el alumnado abre SIMTELE Alumno. Tu equipo y el suyo deben compartir la red local.</p>'
     +'<button>Generar códigos</button></form>'
     +(entries.length?'<h3>Accesos del alumnado</h3><p><a href="/">Actualizar estado</a></p><table>'
       +'<thead><tr><th>Alumno</th><th>Caso</th><th>Estado</th><th>Código individual</th></tr></thead><tbody>'
       +entries.map(item=>'<tr><td>'+esc(item.studentLabel)+'</td><td>'+esc(cases.find(([key])=>key===item.scenario)?.[1].title)+'</td><td>'
+        +(item.audio&&!item.submission?' <a href="/audio?id='+esc(item.id)+'">Abrir audio</a> ':'')
         +(item.review?'Revisada':item.submission?'Entregada':item.enteredAt?'Ha entrado':'Por entrar')+'</td><td>'
         +(classroom.codes.has(item.id)?'<code>'+esc(classroom.codes.get(item.id))+'</code>':
           '<form class="inline" method="post" action="/replace-code">'+input('csrf',session.csrf)+input('id',item.id)
@@ -66,7 +70,7 @@ function classroomPanel(session, cases, assignments, classroom) {
 function attemptsList(attempts, discloseOutcome) {
   if (!attempts?.length) return '';
   return '<h4>Intentos de llamada</h4><ol>'+attempts.map(item=>'<li>'+esc(item.message)
-    +(discloseOutcome?' <strong>'+esc(item.outcome)+'</strong>':'')+'</li>').join('')+'</ol>';
+    +'<small> · '+esc(item.at)+'</small>'+(discloseOutcome?' <strong>'+esc(item.outcome)+'</strong>':'')+'</li>').join('')+'</ol>';
 }
 function resultLabel(scenario) {
   return ({ Entrante:'Clasificación', Expediente:'Decisión' })[scenario.route] || 'Resultado';
@@ -79,17 +83,23 @@ function reviewForm(session, assignment) {
     +'<label>Comentario docente <textarea name="feedback" required maxlength="2000"></textarea></label>'
     +'<button>Guardar revisión</button></form>';
 }
-const activationOrigin = {pulsador:'Pulsador de colgante o muñeca',sobremesa:'Comunicador de sobremesa'};
+const activationOrigin = {pulsador:'Pulsador de colgante o muñeca',sobremesa:'Terminal fijo',tecnico:'Aviso técnico automático'};
 function submissionDetail(submission, scenario, attempts) {
   return (submission.origin ? '<p>Origen de activación: '+esc(activationOrigin[submission.origin])+'</p>' : '')
    +'<p>'+resultLabel(scenario)+': '+esc(submission.result)+'</p>'
-   +'<p>'+ (scenario.route==='Expediente'?'Pauta docente':'Resultado del guion')+': '+esc(submission.expected)+'</p>'
+   +(submission.expected?'<p>'+ (scenario.route==='Expediente'?'Pauta docente':'Resultado del guion')+': '+esc(submission.expected)+'</p>':'')
+   +(submission.protocolReview?'<h4>Pregunta de protocolo</h4><p>'+esc(submission.protocolReview.prompt)+'</p>'
+      +'<p>'+esc(submission.protocolReview.correct?'Respuesta correcta':'Respuesta incorrecta')+' · '+esc(submission.protocolReview.answer)+'</p>'
+      +'<p>Respuesta esperada: '+esc(submission.protocolReview.expected)+'</p><p>'+esc(submission.protocolReview.criterion)+'</p>':'')
+   +(submission.callOutcome?'<p>Resultado de la llamada: '+esc(submission.callOutcome)+'</p>':'')
+   +(submission.agenda?'<h4>Estado de la agenda</h4><p>'+esc([submission.agenda.state,submission.agenda.reason,
+      submission.agenda.nextAt?.replace('T',' '),submission.agenda.replacement].filter(Boolean).join(' · '))+'</p>':'')
    +(submission.priority?'<p>Prioridad registrada: '+esc(submission.priority)+' · Prioridad del guion: '+esc(submission.expectedPriority)+'</p>':'')
    +(submission.source?'<p>Procedencia: '+esc(submission.source)+'</p>':'')
    +(submission.trace ? '<h4>Acciones registradas en la consola</h4><ol>'+submission.trace.map(action =>
-     '<li><strong>'+esc(action.event)+'</strong> · '+esc(action.details)+'</li>').join('')+'</ol>' : '')
+     '<li>'+(action.realTime?esc(action.realTime)+' · ':'')+'<strong>'+esc(action.event)+'</strong> · '+esc(action.details)+'</li>').join('')+'</ol>' : '')
    +attemptsList(attempts,true)+'<h4>'+(submission.trace?'Observaciones de valoración':'Actuación documentada')+'</h4><pre>'+esc(submission.note)+'</pre>'
-   +(submission.closingNote?'<h4>Actuaciones y seguimiento</h4><pre>'+esc(submission.closingNote)+'</pre>':'');
+   +(submission.closingNote?'<h4>Síntesis y resultado</h4><pre>'+esc(submission.closingNote)+'</pre>':'');
 }
 function simultaneousDetail(submission) {
   const order = indexes => indexes.map(id=>esc(submission.alarms[id-1].title)).join(' → ');
@@ -206,25 +216,65 @@ function studentPage(session, cases, assignments, choicesFor, priorities) {
       const scenario=cases[item.scenario],count=item.attempts?.length||0;
       const isFile=scenario.route==='Expediente';
       const isIncoming=scenario.route==='Entrante';
+      const isAgenda=scenario.route==='Agenda';
+      const structuredAgenda=isAgenda && !!item.codeHash;
+      const reached=item.attempts?.at(-1)?.outcome==='Comunicación realizada';
+      const titlePrefix=isAgenda?'Agenda · ':scenario.route==='Saliente'?'Llamada saliente · ':'';
+      const guidance=item.guided||item.submission;
+      const agendaFields=structuredAgenda
+        ? '<fieldset><legend>Estado de la agenda</legend><label>Dejar la agenda <select name="agendaState" required>'
+         +'<option value="">Selecciona un estado</option>'
+         +options([...(reached?['Atendida']:count?['Pendiente de reintento']:[]),'Aplazada','Cancelada'].map(state=>[state,state]))
+         +'</select></label><label>Nueva fecha y hora (si se aplaza) <input name="nextAt" type="datetime-local"></label>'
+         +'<label>Motivo (si se aplaza o se cancela) <input name="reason" maxlength="300"></label>'
+         +'<label>Actuación sustitutiva (si corresponde) <input name="replacement" maxlength="300"></label></fieldset>'
+        : '';
       const hidden=input('csrf',session.csrf)+input('id',item.id)+input('attemptCount',count);
-      return '<article><h3>'+esc(scenario.title)+'</h3><p>'+esc(scenario.objective)+'</p>'
+      return '<article><h3>'+esc(titlePrefix+scenario.title)+'</h3>'
+       +(guidance&&(!item.console||item.submission)?'<details style="background:#fff6dd;color:#362500;border-left:4px solid #aa7600;padding:.5rem 1rem">'
+        +'<summary>Ayuda de aprendizaje</summary><p>Estas orientaciones son propias de la práctica. En el puesto de trabajo tendrás los avisos del sistema y los protocolos del servicio.</p><p>'+esc(scenario.objective)+'</p></details>':'')
        +(scenario.recipient?'<p>Destinatario: '+esc(scenario.recipient)+'</p>':'')
        +attemptsList(item.attempts,false)
        +(item.submission?'<p><strong>Entregado</strong> · '+esc(item.submission.submittedAt)+'</p>'
+         +(item.submission.agenda?'<p>Agenda · '+esc([item.submission.agenda.state,item.submission.agenda.nextAt?.replace('T',' '),item.submission.agenda.reason,item.submission.agenda.replacement].filter(Boolean).join(' · '))+'</p>':'')
          +(item.review?'<h4>Comentario docente</h4><pre>'+esc(item.review.feedback)+'</pre>':''):
         item.archivedAt ? '<p>Práctica archivada</p>' :
         item.console ? '<p><a href="/console?id='+esc(item.id)+'">Abrir en la consola</a></p>' :
-        (count<(scenario.responses?.length||0)?'<form method="post" action="/attempt">'+hidden
+        (item.audio&&!reached?'<p><a href="/audio?id='+esc(item.id)+'">'+(count?'Reintentar agenda con audio':'Llamar con audio')+'</a></p>':'')
+        +(!item.audio&&count<(scenario.responses?.length||0)&&!(structuredAgenda&&reached)?'<form method="post" action="/attempt">'+hidden
           +'<button>'+(isIncoming?'Atender alarma':count?'Reintentar llamada':'Iniciar llamada simulada')+'</button></form>':'')
-        +(count||isFile?'<form method="post" action="/submit">'+hidden
-          +'<label>'+resultLabel(scenario)+' <select name="result" required><option value="">Selecciona una opción</option>'
-          +options(choicesFor(scenario).map(result=>[result,result]))+'</select></label>'
+        +(count||isFile||structuredAgenda?'<form method="post" action="/submit">'+hidden
+          +(count||isFile?'<label>'+resultLabel(scenario)+' <select name="result" required><option value="">Selecciona una opción</option>'
+          +options(choicesFor(scenario).map(result=>[result,result]))+'</select></label>':'')+agendaFields
           +(isIncoming?'<label>Prioridad valorada <select name="priority" required><option value="">Selecciona una prioridad</option>'
            +options(priorities.map(priority=>[priority,priority]))+'</select></label>':'')
           +(isFile?'<label>Procedencia <input name="source" required maxlength="200"></label>':'')
-          +'<label>'+(isFile?'Propuesta y justificación':'Actuación y seguimiento')+' <textarea name="note" required maxlength="2000"></textarea></label>'
+          +'<label>'+(isFile?'Propuesta y justificación':'Síntesis y resultado')+' <textarea name="note" required maxlength="2000"></textarea></label>'
           +'<button>Entregar ejercicio</button></form>':''))
        +'</article>';
     }).join('')||'<p>No tienes ejercicios asignados.</p>'));
 }
-module.exports = { classroomLogin, loginPage, teacherPage, studentPage, practiceId };
+function audioPanel(session, assignment, scenario){
+  return '<section id="audioPanel" data-id="'+esc(assignment.id)+'" data-csrf="'+esc(session.csrf)
+    +'" data-role="'+esc(session.role)+'" data-direction="'+esc(scenario.route)+'" aria-label="Audio de la llamada">'
+    +'<strong>Audio en directo</strong> <span id="audioStatus" role="status">Conectando con el aula…</span> '
+    +'<button type="button" id="audioStart" hidden></button> '
+    +'<button type="button" id="audioAnswer" hidden>Contestar con audio</button> '
+    +'<button type="button" id="audioNoAnswer" hidden>Simular sin respuesta</button> '
+    +'<button type="button" id="audioEnd" hidden>Colgar</button> '
+    +'<button type="button" id="audioMute" hidden>Silenciar micrófono</button>'
+    +'<audio id="audioRemote" autoplay></audio></section><script src="/audio-client.js"></script>';
+}
+
+function audioPage(session, assignment, scenario){
+  const teacher=session.role==='docente';
+  const attempt=assignment.attempts?.length||0;
+  const script=scenario.responses[Math.min(attempt,scenario.responses.length-1)]?.[1];
+  return page(teacher?'Interpretación del docente':'Llamada de agenda', '<p><a href="/">Volver '+(teacher?'al puesto docente':'a la agenda')+'</a></p>'
+    +'<h2>'+esc(scenario.title)+'</h2>'
+    +(teacher?'<p>Alumno: '+esc(assignment.studentLabel)+'</p><details open><summary>Guion de interpretación</summary><p id="audioPrompt">'+esc(script)+'</p></details>'
+     :'<p>Destinatario: '+esc(scenario.recipient)+'</p>')
+    +audioPanel(session,assignment,scenario));
+}
+
+module.exports = { audioPage, audioPanel, classroomLogin, loginPage, teacherPage, studentPage, practiceId };

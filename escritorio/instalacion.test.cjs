@@ -45,6 +45,16 @@ test('instalación, alarma en la consola, entrega, revisión y persistencia', { 
     const errors = [];
     student.on('pageerror', error => errors.push(error.message));
     await student.getByRole('button', { name: 'Atender alarma', exact: true }).click();
+    await student.getByText('María Rodríguez Vega · SIM-1001',{exact:true}).filter({visible:true}).first().waitFor();
+    assert.equal(await student.locator('#learningHelp').count(),0);
+    const tabs=student.locator('#fileTabs');
+    assert.deepEqual((await tabs.getByRole('button').allTextContents()).slice(0,3),['Usuario','Domicilio','Contactos']);
+    assert.equal(await tabs.getByRole('button',{name:/Resumen|Residente|Vivienda|Grupo de contacto/}).count(),0);
+    await tabs.getByRole('button',{name:'Domicilio',exact:true}).click();
+    await student.locator('#fileBody').getByText('Dirección',{exact:true}).waitFor();
+    await tabs.getByRole('button',{name:'Contactos',exact:true}).click();
+    await student.locator('#fileBody').getByText('Contactos y recursos (datos ficticios)',{exact:true}).waitFor();
+    await tabs.getByRole('button',{name:'Usuario',exact:true}).click();
     await student.getByText('El terminal transmite la alarma', { exact: false }).waitFor();
     await student.getByRole('heading', { name: 'Entrante · Silencio tras pulsación' }).waitFor();
     assert.equal(await student.locator('#updateResourceButton').count(), 0);
@@ -61,19 +71,25 @@ test('instalación, alarma en la consola, entrega, revisión y persistencia', { 
     await student.getByRole('button', { name: 'Registrar valoración' }).click();
     await student.getByText('Selecciona una prioridad.', { exact: true }).waitFor();
     await student.getByLabel('Prioridad valorada').selectOption('Alta');
+    assert.equal(await student.getByLabel('Clasificación').inputValue(),'');
+    await student.getByRole('button',{name:'Registrar valoración'}).click();
+    await student.getByText('Selecciona una clasificación.',{exact:true}).waitFor();
+    assert.equal(await student.locator('.dialog').getByText(/protocolo/i).count(),0);
     await student.getByLabel('Clasificación').selectOption('Sin respuesta');
     await student.getByLabel('Observaciones de valoración').fill('No se oye respuesta por el terminal.');
     await student.getByRole('button', { name: 'Registrar valoración' }).click();
     await student.getByRole('heading', { name: 'Cierre de la intervención' }).waitFor();
     await student.locator('#closeOutcome').selectOption('Sin respuesta');
-    await student.getByLabel('Actuaciones y seguimiento').fill('Consulté a la unidad y dejé seguimiento.');
+    await student.getByLabel('Síntesis y resultado').fill('Consulté a la unidad y dejé seguimiento.');
     await student.locator('#confirmIncoming').click();
+    await student.getByText('Incidencias abiertas (0)',{exact:true}).waitFor();
     await student.getByRole('button', { name: 'Entregar ejercicio', exact: true }).click();
     await student.getByText('Entregado', { exact: true }).waitFor();
     await teacher.reload();
     await teacher.getByRole('link', { name: 'Por revisar (1)', exact: true }).click();
     await teacher.locator('summary').click();
     await teacher.getByRole('heading', { name: 'Acciones registradas en la consola' }).waitFor();
+    assert.equal(await teacher.getByRole('heading',{name:'Pregunta de protocolo'}).count(),0);
     await teacher.getByLabel('Comentario docente').fill('Revisión de práctica guardada.');
     await teacher.getByRole('button', { name: 'Guardar revisión' }).click();
     await teacher.getByRole('link', { name: 'Revisadas (1)', exact: true }).click();
@@ -106,7 +122,7 @@ test('instalación, alarma en la consola, entrega, revisión y persistencia', { 
     await teacher.reload();
     await teacher.getByRole('link', { name: 'Por revisar (1)', exact: true }).click();
     await teacher.locator('summary').click();
-    await teacher.getByRole('heading', { name: 'Actuaciones y seguimiento', exact: true }).waitFor();
+    await teacher.getByRole('heading', { name: 'Síntesis y resultado', exact: true }).waitFor();
     await teacher.locator('pre').filter({ hasText: 'Seguimiento anterior conservado.' }).waitFor();
     assert.deepEqual(errors, []);
     await app.close();
@@ -121,7 +137,7 @@ test('instalación, alarma en la consola, entrega, revisión y persistencia', { 
     ]) {
       const pair=await openPractice(reopened,scenario,scenario);
       await pair.getByText('Pulsador de colgante o muñeca', { exact: false }).first().waitFor();
-      await pair.getByText('Comunicador de sobremesa', { exact: false }).first().waitFor();
+      await pair.getByText('Terminal fijo', { exact: false }).first().waitFor();
       const queue = pair.locator('#callQueue .callcard').filter({ has: pair.locator('[data-answer]') });
       assert.deepEqual(await queue.locator('strong').allTextContents(), titles);
       if (scenario === 'ESC-SIM-02') await queue.first().getByText('Urgencia comunicada: Crítica').waitFor();
@@ -137,7 +153,7 @@ test('instalación, alarma en la consola, entrega, revisión y persistencia', { 
         await pair.locator('#finishCall').click();
         await pair.getByRole('button', { name: 'Cerrar registro', exact: true }).click();
         await pair.locator('#closeOutcome').selectOption('Comunicación realizada');
-        await pair.getByLabel('Actuaciones y seguimiento').fill('Actuación documentada.');
+        await pair.getByLabel('Síntesis y resultado').fill('Actuación documentada.');
         await pair.locator('#confirmIncoming').click();
         if (index===0) {
           await pair.getByRole('button', { name: 'Entregar ejercicio', exact: true }).click();
@@ -155,6 +171,35 @@ test('instalación, alarma en la consola, entrega, revisión y persistencia', { 
       assert.equal(await delivery.getByText('Origen de activación:', { exact: false }).count(), 2);
       await pair.close();
     }
+    const protocol=await openPractice(reopened,'ESC-PRO-01','Práctica de protocolos');
+    await protocol.getByRole('button',{name:'Atender alarma',exact:true}).click();
+    await protocol.getByRole('button',{name:'Valorar y clasificar alarma'}).click();
+    assert.equal(await protocol.locator('.dialog').getByText(/protocolo aplicado/i).count(),0);
+    await protocol.getByLabel('Prioridad valorada').selectOption('Baja');
+    await protocol.getByLabel('Clasificación').selectOption('Accidental');
+    await protocol.getByLabel('Observaciones de valoración').fill('Pulsación accidental confirmada.');
+    await protocol.getByRole('button',{name:'Registrar valoración'}).click();
+    await protocol.locator('#finishCall').click();
+    await protocol.getByRole('button',{name:'Cerrar registro',exact:true}).click();
+    await protocol.locator('#closeOutcome').selectOption('Comunicación realizada');
+    await protocol.getByLabel('Síntesis y resultado').fill('Confirmado que no necesita ayuda.');
+    await protocol.locator('#confirmIncoming').click();
+    await protocol.getByRole('button',{name:'Entregar ejercicio',exact:true}).click();
+    await protocol.getByRole('heading',{name:'Pregunta del ejercicio'}).waitFor();
+    await protocol.getByRole('button',{name:'Registrar respuesta y entregar'}).click();
+    await protocol.getByText('Selecciona una respuesta.',{exact:true}).waitFor();
+    await protocol.getByRole('radio',{name:'Movilización de recursos'}).check();
+    await protocol.getByRole('radio',{name:'Atención de llamadas de no emergencia'}).check();
+    assert.equal(await protocol.getByRole('radio',{name:'Movilización de recursos'}).isChecked(),false);
+    await protocol.getByRole('button',{name:'Registrar respuesta y entregar'}).click();
+    await protocol.getByText('Entregado',{exact:true}).first().waitFor();
+    await reopened.reload();
+    await reopened.getByRole('link',{name:'Por revisar (4)',exact:true}).click();
+    const protocolDelivery=reopened.locator('details').filter({hasText:'Práctica de protocolos'});
+    await protocolDelivery.locator('summary').click();
+    await protocolDelivery.getByText('Respuesta correcta · Atención de llamadas de no emergencia',{exact:true}).waitFor();
+    await protocolDelivery.getByText(/La UD 4 incluye las pulsaciones por error/).waitFor();
+
 
   } finally {
     await app?.close();
@@ -238,7 +283,7 @@ test('un docente y dos alumnos en la dirección de red del aula', { timeout: 120
       await student.locator('#finishCall').click();
       await student.getByRole('button',{name:'Cerrar registro',exact:true}).click();
       await student.locator('#closeOutcome').selectOption('Sin respuesta');
-      await student.getByLabel('Actuaciones y seguimiento').fill('Actuación registrada.');
+      await student.getByLabel('Síntesis y resultado').fill('Actuación registrada.');
       await student.locator('#confirmIncoming').click();
       // Replay the exact submission in parallel and verify only one is stored.
       await student.evaluate(()=>{
@@ -333,7 +378,7 @@ test('banco completo y recorridos de agenda, saliente y expediente en el aula', 
   ];
 
   async function complete(student, exercise, mode) {
-    await student.getByRole('heading', { name:exercise.title, exact:true }).waitFor();
+    await student.getByRole('heading', { name:({Agenda:'Agenda · ',Saliente:'Llamada saliente · '}[exercise.alias]||'')+exercise.title, exact:true }).waitFor();
     assert.equal(await student.locator('article').count(),1);
     if (exercise.alias==='Expediente') {
       assert.equal(await student.getByLabel('Decisión').locator('option[value="Aplicar cambio"]').count(),0);
@@ -348,7 +393,8 @@ test('banco completo y recorridos de agenda, saliente y expediente en el aula', 
       }
       await student.getByText(exercise.reply,{exact:false}).waitFor();
       await student.locator('select[name="result"]').selectOption(exercise.result);
-      await student.getByLabel('Actuación y seguimiento').fill('Prueba '+mode+' · '+exercise.alias);
+      if(exercise.alias==='Agenda')await student.getByLabel('Dejar la agenda').selectOption('Atendida');
+      await student.getByLabel('Síntesis y resultado').fill('Prueba '+mode+' · '+exercise.alias);
     }
     await student.getByRole('button',{name:'Entregar ejercicio'}).click();
     await student.getByText('Entregado',{exact:true}).waitFor();
@@ -363,7 +409,7 @@ test('banco completo y recorridos de agenda, saliente y expediente en el aula', 
     const address=await addressLine.textContent();
     const classroom=teacher.locator('form[action="/prepare-classroom"] select[name="scenario"]');
     await classroom.waitFor();
-    assert.equal(await classroom.locator('option').count(),102);
+    assert.equal(await classroom.locator('option').count(),104);
     const students=[];
     for(const exercise of exercises){
       await classroom.selectOption(exercise.id);
@@ -411,7 +457,28 @@ test('la práctica libre arranca sin alarma y deja elegir el escenario', {timeou
       })
     ]);
     await standalone.getByRole('button',{name:'Sesión: Práctica libre'}).waitFor();
+    const help=standalone.locator('#learningHelp');
+    assert.equal(await help.getAttribute('open'),null);
+    await help.getByText('Ayuda de aprendizaje',{exact:true}).click();
+    await help.getByLabel('Consultar un protocolo').selectOption('P11');
+    await help.getByText('Recoger síntomas de avería',{exact:true}).waitFor();
+    await help.getByText('Ayuda de aprendizaje',{exact:true}).click();
     await standalone.getByText('No hay alarmas pendientes.',{exact:true}).waitFor();
+    assert.equal(await standalone.locator('#followButton').isDisabled(),true);
+    for(const [person, origin] of [['SIM-1001','tecnico'],['SIM-1002','sobremesa'],['SIM-1003','pulsador']]){
+      await standalone.locator('#simulate').click();
+      await standalone.locator('#alarmPerson').selectOption(person);
+      await standalone.locator('#alarmOrigin').selectOption(origin);
+      await standalone.locator('#confirmAlarm').click();
+    }
+    const queue=standalone.locator('#callQueue [data-answer]');
+    assert.deepEqual(await queue.evaluateAll(buttons=>buttons.map(button=>button.dataset.answer)),['3','2','1']);
+    await queue.first().click();
+    assert.equal(await standalone.locator('#followButton').isEnabled(),true);
+    await standalone.locator('#finishCall').click();
+    assert.equal(await standalone.locator('#followButton').isDisabled(),true);
+    await standalone.locator('#reset').click();
+    await standalone.locator('#confirmReset').click();
     await standalone.locator('#simulate').click();
     await standalone.locator('#alarmScenario').selectOption('5');
     await standalone.locator('#confirmAlarm').click();
@@ -432,6 +499,126 @@ test('la práctica libre arranca sin alarma y deja elegir el escenario', {timeou
     assert.equal(await standalone.locator('#callQueue').getByText('Alarma personal · posible caída',{exact:true}).count(),0);
   } finally {
     await app?.close();
+    rmSync(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200});
+  }
+});
+
+test('audio bidireccional de alarma y de agenda con reintento', {timeout: 150000}, async()=>{
+  const profile=mkdtempSync(join(tmpdir(),'simtele-audio-'));
+  const studentProfile=mkdtempSync(join(tmpdir(),'simtele-perfil-alumno-'));
+  let app, studentApp;
+  try {
+    app=await _electron.launch({executablePath:process.env.SIMTELE_TEST_EXE,
+      args:['--user-data-dir='+profile,'--use-fake-device-for-media-stream']});
+    const teacher=await app.firstWindow();
+    await teacher.getByRole('button',{name:'Abrir aula en la red local'}).click();
+    const addressLine=teacher.getByText(/^http:\/\/(?:10\.|172\.|192\.168\.)/).first();
+    await addressLine.waitFor();
+    const address=await addressLine.textContent();
+
+    async function prepare(scenario, alias) {
+      await teacher.getByLabel('Caso para el aula').selectOption(scenario);
+      await teacher.getByLabel('Alumnos (un alias por línea)').fill(alias);
+      await teacher.getByLabel('Interpretación en directo con audio').check();
+      await teacher.getByRole('button',{name:'Generar códigos'}).click();
+      const entry=teacher.getByRole('row').filter({hasText:alias});
+      const code=await entry.locator('code').textContent();
+      studentApp=await _electron.launch({ executablePath:process.env.SIMTELE_TEST_STUDENT_EXE,
+        args:['--user-data-dir='+studentProfile,'--use-fake-device-for-media-stream'] });
+      const student=await studentApp.firstWindow();
+      await student.getByRole('heading',{name:'Entrar como alumno'}).waitFor();
+      assert.equal(await student.getByRole('button',{name:'Abrir aula en la red local'}).count(),0);
+      assert.deepEqual(await studentApp.evaluate(({app,Menu})=>{
+        const fs=process.getBuiltinModule('node:fs');
+        const join=process.getBuiltinModule('node:path').join;
+        return [app.getName(), Menu.getApplicationMenu()===null,
+          fs.existsSync(join(app.getAppPath(),'aula/server.cjs')),
+          fs.existsSync(join(app.getAppPath(),'escritorio/main.cjs'))];
+      }),['SIMTELE Alumno',true,false,false]);
+      await student.getByLabel('Dirección del aula').fill(address);
+      await student.getByRole('button',{name:'Conectar al aula'}).click();
+      await student.getByLabel('Código individual').fill(code);
+      await student.getByRole('button',{name:'Entrar',exact:true}).click();
+      assert.equal(await student.evaluate(()=>window.isSecureContext),true);
+      await entry.getByRole('link',{name:'Abrir audio'}).click();
+      return student;
+    }
+
+    async function hear(page) {
+      await page.getByText('Comunicación en curso',{exact:true}).first().waitFor();
+      await page.waitForFunction(()=>document.querySelector('#audioRemote').srcObject?.getAudioTracks()[0]?.readyState==='live');
+      assert.ok(await page.evaluate(async ()=>{
+        const audio=document.querySelector('#audioRemote');
+        await audio.play();
+        const context=new AudioContext();
+        await context.resume();
+        const analyser=context.createAnalyser();
+        context.createMediaStreamSource(audio.srcObject).connect(analyser);
+        const samples=new Float32Array(analyser.fftSize);
+        try {
+          for(let index=0;index<30;index++){
+            analyser.getFloatTimeDomainData(samples);
+            if(samples.some(value=>Math.abs(value)>.001))return true;
+            await new Promise(resolve=>setTimeout(resolve,150));
+          }
+          return false;
+        }finally{await context.close();}
+      }),'El audio remoto debe contener señal en ambos sentidos');
+    }
+
+    const alarm=await prepare('ESC-1-02','Alumno alarma audio');
+    await alarm.getByRole('link',{name:'Abrir en la consola'}).click();
+    assert.equal(await alarm.getByRole('button',{name:'Atender alarma',exact:true}).count(),0);
+    await teacher.getByRole('button',{name:'Lanzar alarma'}).click();
+    await alarm.getByRole('button',{name:'Atender alarma',exact:true}).click();
+    await Promise.all([hear(teacher),hear(alarm)]);
+    await alarm.getByRole('button',{name:'Silenciar micrófono'}).click();
+    await alarm.getByRole('button',{name:'Activar micrófono'}).click();
+    await alarm.locator('#finishCall').click();
+    await teacher.waitForFunction(()=>document.querySelector('#audioStatus').textContent==='Comunicación realizada');
+    await alarm.getByRole('button',{name:'Completar valoración',exact:true}).click();
+    await alarm.getByLabel('Prioridad valorada').selectOption('Alta');
+    await alarm.getByLabel('Clasificación').selectOption('Sanitaria');
+    await alarm.getByLabel('Observaciones de valoración').fill('Valoración tras hablar con la persona usuaria.');
+    await alarm.getByRole('button',{name:'Registrar valoración'}).click();
+    await alarm.locator('#closeOutcome').selectOption('Comunicación realizada');
+    await alarm.getByLabel('Síntesis y resultado').fill('Informe de la alarma con audio.');
+    await alarm.locator('#confirmIncoming').click();
+    await alarm.getByRole('button',{name:'Entregar ejercicio',exact:true}).click();
+    await alarm.getByText('Entregado',{exact:true}).waitFor();
+    await studentApp.close();
+    studentApp=null;
+    await teacher.getByRole('link',{name:'Volver al puesto docente'}).click();
+
+    const agenda=await prepare('ESC-6-01','Alumno agenda audio');
+    await agenda.getByRole('link',{name:'Llamar con audio'}).click();
+    await agenda.getByRole('button',{name:'Marcar agenda'}).click();
+    await teacher.getByRole('button',{name:'Simular sin respuesta'}).click();
+    await agenda.waitForFunction(()=>document.querySelector('#audioStatus').textContent==='Sin respuesta');
+    await teacher.getByText('Sigo con molestias desde la caída.',{exact:false}).waitFor();
+    await agenda.getByRole('button',{name:'Reintentar llamada'}).click();
+    await teacher.getByRole('button',{name:'Contestar con audio'}).click();
+    await Promise.all([hear(teacher),hear(agenda)]);
+    await teacher.getByRole('button',{name:'Colgar',exact:true}).click();
+    await agenda.waitForFunction(()=>document.querySelector('#audioStatus').textContent==='Comunicación realizada');
+    await agenda.getByRole('link',{name:'Volver a la agenda'}).click();
+    await agenda.getByRole('heading',{name:'Intentos de llamada'}).waitFor();
+    await agenda.locator('select[name="result"]').selectOption('Comunicación realizada');
+    await agenda.getByLabel('Dejar la agenda').selectOption('Atendida');
+    await agenda.getByLabel('Síntesis y resultado').fill('Segundo intento atendido por la persona usuaria.');
+    await agenda.getByRole('button',{name:'Entregar ejercicio',exact:true}).click();
+    await agenda.getByText('Entregado',{exact:true}).waitFor();
+    assert.equal(await agenda.locator('article ol li').count(),2);
+    await teacher.getByRole('link',{name:'Volver al puesto docente'}).click();
+    await teacher.getByRole('link',{name:'Por revisar (2)',exact:true}).waitFor();
+    const records=JSON.parse(readFileSync(join(profile,'entregas.json'),'utf8'));
+    assert.deepEqual(records.find(record=>record.studentLabel==='Alumno agenda audio').attempts.map(item=>item.outcome),
+      ['Sin respuesta','Comunicación realizada']);
+    assert.ok(!JSON.stringify(records).includes('a=fingerprint'));
+  } finally {
+    await studentApp?.close();
+    await app?.close();
+    rmSync(studentProfile,{recursive:true,force:true,maxRetries:5,retryDelay:200});
     rmSync(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200});
   }
 });
