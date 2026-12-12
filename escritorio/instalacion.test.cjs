@@ -657,3 +657,94 @@ test('audio bidireccional de alarma y de agenda con reintento', {timeout: 150000
     rmSync(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200});
   }
 });
+
+test('piloto de IA local: conversación entrante y agenda con reintento', {timeout:120000},async()=>{
+  const {createServer}=require('node:http');
+  const profile=mkdtempSync(join(tmpdir(),'simtele-ia-'));
+  const requests=[];
+  const ollama=createServer(async (req,res)=>{
+    const chunks=[];
+    for await(const chunk of req)chunks.push(chunk);
+    const body=chunks.length?JSON.parse(Buffer.concat(chunks).toString()):null;
+    const message=body?.messages?.at(-1)?.content||'';
+    const intent=message.includes('qué parte')?'ubicacion':'estado';
+    requests.push({path:req.url,model:body?.model});
+    const result=req.url==='/api/tags'?{models:[{name:'qwen3:4b'},{name:'gemma3:4b'}]}:
+      {message:{content:JSON.stringify({intencion:intent})}};
+    res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(result));
+  });
+  let app;
+  try{
+    await new Promise((resolve,reject)=>ollama.listen(11434,'127.0.0.1',resolve).once('error',reject));
+    app=await _electron.launch({executablePath:process.env.SIMTELE_TEST_EXE,args:['--user-data-dir='+profile]});
+    const teacher=await app.firstWindow();
+    await teacher.getByRole('link',{name:'Preparar modelos de IA local'}).click();
+    assert.equal(await teacher.getByText('Instalado',{exact:true}).count(),2);
+    await teacher.getByRole('link',{name:'Volver al aula'}).click();
+    await teacher.getByRole('button',{name:'Abrir aula en la red local'}).click();
+    const addressLine=teacher.getByText(/^http:\/\/(?:10\.|172\.|192\.168\.)/).first();
+    await addressLine.waitFor();
+    const address=await addressLine.textContent();
+    async function prepare(scenario,model,alias){
+      await teacher.getByLabel('Caso para el aula').selectOption(scenario);
+      await teacher.getByLabel('Interlocutor de IA en texto').selectOption(model);
+      await teacher.getByLabel('Alumnos (un alias por línea)').fill(alias);
+      await teacher.getByRole('button',{name:'Generar códigos'}).click();
+      const code=await teacher.getByRole('row').filter({hasText:alias}).locator('code').textContent();
+      const [student]=await Promise.all([
+        app.waitForEvent('window'),
+        app.evaluate(async ({BrowserWindow},{address,alias})=>{
+          const client=new BrowserWindow({width:1280,height:900,webPreferences:{partition:alias,sandbox:true}});
+          await client.loadURL(address);
+        },{address,alias})
+      ]);
+      await student.getByLabel('Código individual').fill(code);
+      await student.getByRole('button',{name:'Entrar',exact:true}).click();
+      await student.getByRole('link',{name:'Abrir práctica de texto'}).click();
+      return student;
+    }
+    const alarm=await prepare('ESC-1-02','qwen3:4b','Piloto alarma');
+    await alarm.getByRole('button',{name:'Atender alarma',exact:true}).click();
+    await alarm.getByLabel('Mensaje del operador').fill('¿En qué parte de la casa está?');
+    await alarm.getByRole('button',{name:'Enviar mensaje',exact:true}).click();
+    await alarm.getByText('Estoy en el cuarto de baño, al lado de la bañera.',{exact:true}).waitFor();
+    await alarm.getByRole('button',{name:'Terminar conversación y documentar'}).click();
+    await alarm.getByRole('button',{name:'Atender alarma',exact:true}).click();
+    await alarm.locator('#finishCall').click();
+    await alarm.getByRole('button',{name:'Completar valoración',exact:true}).click();
+    await alarm.getByLabel('Prioridad valorada').selectOption('Alta');
+    await alarm.getByLabel('Clasificación').selectOption('Sanitaria');
+    await alarm.getByLabel('Observaciones de valoración').fill('Registro de la conversación en texto.');
+    await alarm.getByRole('button',{name:'Registrar valoración'}).click();
+    await alarm.locator('#closeOutcome').selectOption('Comunicación realizada');
+    await alarm.getByLabel('Síntesis y resultado').fill('Informe de alarma.');
+    await alarm.locator('#confirmIncoming').click();
+    await alarm.getByRole('button',{name:'Entregar ejercicio',exact:true}).click();
+    await alarm.getByText('Entregado',{exact:true}).waitFor();
+
+    const agenda=await prepare('ESC-6-01','gemma3:4b','Piloto agenda');
+    await agenda.getByRole('button',{name:'Marcar agenda'}).click();
+    await agenda.getByText('Sin respuesta',{exact:true}).waitFor();
+    assert.equal(requests.filter(item=>item.path==='/api/chat').length,1);
+    await agenda.getByRole('button',{name:'Reintentar agenda'}).click();
+    await agenda.getByLabel('Mensaje del operador').fill('¿Cómo se encuentra hoy?');
+    await agenda.getByRole('button',{name:'Enviar mensaje'}).click();
+    await agenda.getByText(/Todavía me molesta la cadera/).waitFor();
+    await agenda.getByRole('button',{name:'Terminar conversación y documentar'}).click();
+    await agenda.locator('select[name="result"]').selectOption('Comunicación realizada');
+    await agenda.getByLabel('Dejar la agenda').selectOption('Atendida');
+    await agenda.getByLabel('Síntesis y resultado').fill('Informe de agenda con reintento.');
+    await agenda.getByRole('button',{name:'Entregar ejercicio',exact:true}).click();
+    await agenda.getByText('Entregado',{exact:true}).waitFor();
+    assert.deepEqual(requests.filter(item=>item.path==='/api/chat').map(item=>item.model),['qwen3:4b','gemma3:4b']);
+    const records=JSON.parse(readFileSync(join(profile,'entregas.json'),'utf8'));
+    assert.deepEqual(records.find(item=>item.studentLabel==='Piloto agenda').attempts.map(item=>item.outcome),
+      ['Sin respuesta','Comunicación realizada']);
+    assert.ok(!JSON.stringify(records).includes('¿Cómo se encuentra hoy?'));
+  }finally{
+    await app?.close();
+    ollama.closeAllConnections();
+    ollama.close();
+    rmSync(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200});
+  }
+});

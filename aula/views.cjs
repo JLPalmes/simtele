@@ -1,5 +1,6 @@
 'use strict';
 
+const {models}=require('./ia.cjs');
 const {levels,criteriaFor}=require('./evaluation.cjs');
 const {agenda,alarmMessage,initialShift}=require('./turno.cjs');
 
@@ -47,7 +48,7 @@ function classroomLogin(error='') {
     +'<input name="code" required maxlength="32" autocomplete="off"></label><button>Entrar</button></form>');
 }
 function classroomPanel(session, cases, assignments, classroom) {
-  const title='<h2>Modo aula</h2>';
+  const title='<h2>Modo aula</h2><p><a href="/ai-models">Preparar modelos de IA local</a></p>';
   if (!classroom.addresses.length) return title+'<form method="post" action="/open-classroom">'
     +input('csrf',session.csrf)+'<button>Abrir aula en la red local</button></form>';
   const entries=assignments.filter(item=>item.codeHash&&!item.archivedAt).slice().reverse();
@@ -59,6 +60,8 @@ function classroomPanel(session, cases, assignments, classroom) {
     +'<label><input type="checkbox" name="guided" value="yes"> Habilitar ayuda de aprendizaje durante la práctica</label>'
     +'<label><input type="checkbox" name="audio" value="yes"> Interpretación en directo con audio</label>'
     +'<p>Para el audio, el alumnado abre SIMTELE Alumno. Tu equipo y el suyo deben compartir la red local.</p>'
+    +'<label>Interlocutor de IA en texto <select name="aiModel">'+options([['','Desactivado'],...Object.entries(models)])+'</select></label>'
+    +'<p>Piloto individual: «Caída con dolor de cadera» o «Seguimiento al día siguiente de una caída».</p>'
     +'<button>Generar códigos</button></form>'
     +(entries.length?'<h3>Accesos del alumnado</h3><p><a href="/">Actualizar estado</a></p><table>'
       +'<thead><tr><th>Alumno</th><th>Caso</th><th>Estado</th><th>Código individual</th></tr></thead><tbody>'
@@ -136,6 +139,7 @@ function submissionDetail(submission, scenario, attempts) {
    +(submission.protocolReview?'<h4>Pregunta de protocolo</h4><p>'+esc(submission.protocolReview.prompt)+'</p>'
       +'<p>'+esc(submission.protocolReview.correct?'Respuesta correcta':'Respuesta incorrecta')+' · '+esc(submission.protocolReview.answer)+'</p>'
       +'<p>Respuesta esperada: '+esc(submission.protocolReview.expected)+'</p><p>'+esc(submission.protocolReview.criterion)+'</p>':'')
+   +(submission.aiPractice?'<p>Interlocutor local: '+esc(models[submission.aiPractice.model])+(submission.aiPractice.fallback?' · Se utilizó el guion de respaldo':'')+'</p>':'')
    +(submission.callOutcome?'<p>Resultado de la llamada: '+esc(submission.callOutcome)+'</p>':'')
    +(submission.agenda?'<h4>Estado de la agenda</h4><p>'+esc([submission.agenda.state,submission.agenda.reason,
       submission.agenda.nextAt?.replace('T',' '),submission.agenda.replacement].filter(Boolean).join(' · '))+'</p>':'')
@@ -276,7 +280,7 @@ function studentPage(session, cases, assignments, choicesFor, priorities) {
          +'<label>Actuación sustitutiva (si corresponde) <input name="replacement" maxlength="300"></label></fieldset>'
         : '';
       const hidden=input('csrf',session.csrf)+input('id',item.id)+input('attemptCount',count);
-      return '<article><h3>'+esc(titlePrefix+scenario.title)+'</h3>'
+      return '<article><h3>'+esc(titlePrefix+(item.aiModel&&isIncoming&&!item.submission?'Alarma por pulsador':scenario.title))+'</h3>'
        +(guidance&&(!item.console||item.submission)?'<details style="background:#fff6dd;color:#362500;border-left:4px solid #aa7600;padding:.5rem 1rem">'
         +'<summary>Ayuda de aprendizaje</summary><p>Estas orientaciones son propias de la práctica. En el puesto de trabajo tendrás los avisos del sistema y los protocolos del servicio.</p><p>'+esc(scenario.objective)+'</p></details>':'')
        +(scenario.recipient?'<p>Destinatario: '+esc(scenario.recipient)+'</p>':'')
@@ -286,9 +290,11 @@ function studentPage(session, cases, assignments, choicesFor, priorities) {
          +(item.review?rubricSummary(item.review)+'<h4>Comentario docente</h4><pre>'+esc(item.review.feedback)+'</pre>':''):
         item.archivedAt ? '<p>Práctica archivada</p>' :
         scenario.route==='Turno'?shiftPanel(session,item):
+        item.aiModel&&item.aiDialogue?.phase!=='done'?
+          '<p><a href="/ai-practice?id='+esc(item.id)+'">Abrir práctica de texto</a></p>':
         item.console ? '<p><a href="/console?id='+esc(item.id)+'">Abrir en la consola</a></p>' :
         (item.audio&&!reached?'<p><a href="/audio?id='+esc(item.id)+'">'+(count?'Reintentar agenda con audio':'Llamar con audio')+'</a></p>':'')
-        +(!item.audio&&count<(scenario.responses?.length||0)&&!(structuredAgenda&&reached)?'<form method="post" action="/attempt">'+hidden
+        +(!item.audio&&!item.aiModel&&count<(scenario.responses?.length||0)&&!(structuredAgenda&&reached)?'<form method="post" action="/attempt">'+hidden
           +'<button>'+(isIncoming?'Atender alarma':count?'Reintentar llamada':'Iniciar llamada simulada')+'</button></form>':'')
         +(count||isFile||structuredAgenda?'<form method="post" action="/submit">'+hidden
           +(count||isFile?'<label>'+resultLabel(scenario)+' <select name="result" required><option value="">Selecciona una opción</option>'
@@ -324,4 +330,44 @@ function audioPage(session, assignment, scenario){
     +audioPanel(session,assignment,scenario));
 }
 
-module.exports = { audioPage, audioPanel, classroomLogin, loginPage, teacherPage, studentPage, practiceId };
+function aiModelsPage(session,statuses){
+  return page('Modelos de IA local','<p><a href="/">Volver al aula</a></p>'
+    +'<p>Instala y abre <a href="/instalar-ollama">Ollama para Windows</a> en el equipo docente. Después descarga un modelo desde esta pantalla. La descarga necesita internet. Las conversaciones se ejecutan en el equipo docente.</p>'
+    +'<p>Qwen ocupa unos 2,5 GB de disco y Gemma unos 3,4 GB. En el piloto se procesa una respuesta a la vez.</p>'
+    +'<p><a href="/ai-models">Actualizar estado</a></p>'
+    +statuses.map(({model,available,online,progress})=>'<section><h2>'+esc(models[model])+'</h2><p>'
+      +esc(available?'Instalado':progress||(!online?'Ollama no está abierto':'Pendiente de descarga'))+'</p>'
+      +(!available&&online?'<form method="post" action="/ai-model">'+input('csrf',session.csrf)+input('model',model)
+        +'<button>Descargar '+esc(models[model])+'</button></form>':'')+'</section>').join(''));
+}
+
+function aiPage(session,item,scenario,error){
+  const phase=item.aiDialogue?.phase||'waiting';
+  const replies=item.aiDialogue?.replies||[];
+  const hidden=input('csrf',session.csrf)+input('id',item.id)+input('revision',item.aiDialogue?.revision||0);
+  const form=(action,label,content='')=>'<form method="post" action="/ai-action">'+hidden+input('action',action)
+    +content+'<button>'+label+'</button></form>';
+  const errors={revision:'La práctica ha cambiado. Continúa desde el estado que se muestra.',
+    message:'Escribe un mensaje entre 1 y 600 caracteres.',busy:'La IA está atendiendo otra consulta. Vuelve a intentarlo.',
+    model:'El modelo local no respondió correctamente. Puedes reintentar o continuar con el guion.'};
+  const link='/ai-practice?id='+esc(item.id);
+  const content='<p><a href="/">Volver a mis ejercicios</a></p>'
+    +'<p>Interlocutor simulado · '+esc(models[item.aiModel])+'</p><p>Usa solo los datos ficticios del caso.</p>'
+    +(Object.hasOwn(errors,error)?'<p role="alert">'+esc(errors[error])+'</p>':'')
+    +(scenario.route==='Entrante'?'<p>Origen: pulsador de colgante o muñeca. Expediente asociado: María Rodríguez Vega.</p>':'')
+    +(replies.length?'<h2>Respuestas de la persona usuaria</h2><ol>'
+      +replies.map(entry=>'<li>'+esc(entry.text)+'</li>').join('')+'</ol>':'')
+    +(error==='pending'?'<p role="status">La persona interlocutora está contestando…</p><p><a href="'+link+'">Actualizar</a></p>':
+      phase==='waiting'?form('start',scenario.route==='Entrante'?'Atender alarma':'Marcar agenda'):
+      phase==='no-answer'?'<p role="status">Sin respuesta</p>'+form('retry','Reintentar agenda'):
+      phase==='talking'?
+        (!item.aiDialogue.fallback&&replies.length<13?form('say','Enviar mensaje',
+          '<label>Mensaje del operador <textarea name="message" maxlength="600" required></textarea></label>')
+          +form('fallback','Continuar con el guion'):'')
+        +(replies.length>1?form('end','Terminar conversación y documentar'):''):
+      '<p><a href="'+(item.console?'/console?id='+esc(item.id):'/')+'">Continuar con el informe</a></p>');
+  const markup=page(scenario.route==='Entrante'?'Alarma entrante':scenario.title,content);
+  return error==='pending'?markup.replace('<title>','<meta http-equiv="refresh" content="2"><title>'):markup;
+}
+
+module.exports = { aiPage, aiModelsPage, audioPage, audioPanel, classroomLogin, loginPage, teacherPage, studentPage, practiceId };

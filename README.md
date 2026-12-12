@@ -1,7 +1,7 @@
 # SIMTELE — Simulador docente de teleasistencia
 
 **Autor y responsable funcional:** Juan Luis Palmés Martín  
-**Versión del código fuente:** 1.1.0
+**Versión del código fuente:** 1.2.0
 
 SIMTELE es un simulador de teleasistencia para Formación Profesional. El puesto docente permite asignar casos, recibir entregas y revisar prácticas. El archivo de práctica libre permite al alumnado entrenar de forma autónoma.
 
@@ -83,3 +83,27 @@ responde. El alumno puede reintentar y después registrar el resultado.
 
 El audio se transmite directamente entre los equipos mediante WebRTC y no
 se graba. SIMTELE conserva los intentos y la documentación del ejercicio.
+
+
+## Piloto de IA local en texto
+
+En **SIMTELE Docente → Modo aula → Preparar modelos de IA local**, abre
+la descarga oficial de Ollama para Windows, instálalo en el equipo docente
+y descarga Qwen3 4B o Gemma 3 4B desde SIMTELE. Los modelos ocupan
+aproximadamente 2,5 GB y 3,4 GB de disco, respectivamente. La descarga
+inicial necesita internet. El puesto del alumno sigue entrando por
+dirección y código y no instala el modelo.
+
+Asigna **Caída con dolor de cadera** o **Seguimiento al día siguiente de una
+caída** a un alumno y selecciona su interlocutor de IA en texto. En la
+agenda, el primer intento da «Sin respuesta» por guion y el segundo abre la
+conversación. El modelo identifica la intención del mensaje y SIMTELE
+devuelve una respuesta escrita del caso. La valoración, el cierre y la
+revisión siguen a cargo del alumno y el docente. Si el modelo falla, la
+práctica puede continuar con el guion.
+
+Usa datos ficticios. El diálogo se procesa contra Ollama en la interfaz
+local del equipo docente. SIMTELE conserva las respuestas del personaje
+y los intentos y no incorpora el texto libre del alumno a la entrega.
+La comparación de modelos puede reproducirse con `node scripts/comparar-ia.cjs`
+desde un entorno de desarrollo con los dos modelos instalados.
