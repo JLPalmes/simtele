@@ -482,8 +482,8 @@ test('audio bidireccional de alarma y de agenda con reintento', {timeout: 150000
       await student.getByRole('heading',{name:'Entrar como alumno'}).waitFor();
       assert.equal(await student.getByRole('button',{name:'Abrir aula en la red local'}).count(),0);
       assert.deepEqual(await studentApp.evaluate(({app,Menu})=>{
-        const fs=require('node:fs');
-        const join=require('node:path').join;
+        const fs=process.getBuiltinModule('node:fs');
+        const join=process.getBuiltinModule('node:path').join;
         return [app.getName(), Menu.getApplicationMenu()===null,
           fs.existsSync(join(app.getAppPath(),'aula/server.cjs')),
           fs.existsSync(join(app.getAppPath(),'escritorio/main.cjs'))];
