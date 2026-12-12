@@ -91,10 +91,13 @@ test('instalación, alarma en la consola, entrega, revisión y persistencia', { 
     await teacher.getByRole('heading', { name: 'Acciones registradas en la consola' }).waitFor();
     assert.equal(await teacher.getByRole('heading',{name:'Pregunta de protocolo'}).count(),0);
     await teacher.getByLabel('Comentario docente').fill('Revisión de práctica guardada.');
+    await teacher.locator('[name="rubric-alarma"]').selectOption('logrado');
+    await teacher.locator('[name="evidence-alarma"]').fill('Justifica la urgencia ante el silencio.');
     await teacher.getByRole('button', { name: 'Guardar revisión' }).click();
     await teacher.getByRole('link', { name: 'Revisadas (1)', exact: true }).click();
     await teacher.locator('summary').click();
     await teacher.getByText('Revisión de práctica guardada.', { exact: true }).waitFor();
+    await teacher.getByText('Valoración y decisión · Logrado',{exact:true}).waitFor();
     const recovered=await openPractice(teacher,'ESC-8-03','Práctica recuperada');
     await recovered.getByRole('button', { name: 'Atender alarma', exact: true }).click();
     await recovered.locator('#finishCall').click();
@@ -374,12 +377,40 @@ test('banco completo y recorridos de agenda, saliente y expediente en el aula', 
   const exercises = [
     { id:'ESC-6-01', title:'Seguimiento al día siguiente de una caída', alias:'Agenda', first:'nadie contesta', reply:'Sigo con molestias', result:'Comunicación realizada' },
     { id:'ESC-7-02', title:'Contactar con vecino autorizado', alias:'Saliente', reply:'persona vecina autorizada', result:'Comunicación realizada' },
-    { id:'ESC-9-06', title:'Solicitud de cambio de titularidad', alias:'Expediente', result:'Elevar a supervisión' }
+    { id:'ESC-9-06', title:'Solicitud de cambio de titularidad', alias:'Expediente', result:'Elevar a supervisión' },
+    { id:'ESC-TURNO-01', title:'Turno · agendas, alarma y relevo', alias:'Turno' }
   ];
 
   async function complete(student, exercise, mode) {
     await student.getByRole('heading', { name:({Agenda:'Agenda · ',Saliente:'Llamada saliente · '}[exercise.alias]||'')+exercise.title, exact:true }).waitFor();
     assert.equal(await student.locator('article').count(),1);
+    if(exercise.alias==='Turno'){
+      const click=name=>student.getByRole('button',{name,exact:true}).click();
+      const form=button=>student.locator('form').filter({has:student.getByRole('button',{name:button,exact:true})});
+      const fill=button=>form(button).locator('textarea[name="note"]').fill('Prueba aula · turno.');
+      await click('Marcar · Confirmar vuelta al domicilio');
+      await fill('Registrar como atendida');
+      await click('Registrar como atendida');
+      await student.getByRole('heading',{name:'Alarma sobrevenida'}).waitFor();
+      await student.locator('select[name="priority"]').selectOption('Alta');
+      await student.locator('select[name="resource"]').selectOption('Contacto autorizado');
+      await fill('Registrar actuación de la alarma');
+      await click('Registrar actuación de la alarma');
+      await click('Marcar · Recordatorio de cita');
+      await fill('Aplazar hasta las 10:00');
+      await click('Aplazar hasta las 10:00');
+      await student.reload();
+      await click('Avanzar a las 10:00');
+      await click('Marcar · Recordatorio de cita');
+      await fill('Registrar como atendida');
+      await click('Registrar como atendida');
+      await fill('Entregar relevo');
+      await student.getByLabel('Responsable del seguimiento').fill('Turno siguiente');
+      await student.getByLabel('Siguiente acción').fill('Realizar seguimiento de bienestar');
+      await click('Entregar relevo');
+      await student.getByText('Entregado',{exact:true}).waitFor();
+      return;
+    }
     if (exercise.alias==='Expediente') {
       assert.equal(await student.getByLabel('Decisión').locator('option[value="Aplicar cambio"]').count(),0);
       await student.getByLabel('Decisión').selectOption(exercise.result);
@@ -409,7 +440,7 @@ test('banco completo y recorridos de agenda, saliente y expediente en el aula', 
     const address=await addressLine.textContent();
     const classroom=teacher.locator('form[action="/prepare-classroom"] select[name="scenario"]');
     await classroom.waitFor();
-    assert.equal(await classroom.locator('option').count(),104);
+    assert.equal(await classroom.locator('option').count(),105);
     const students=[];
     for(const exercise of exercises){
       await classroom.selectOption(exercise.id);
@@ -429,13 +460,17 @@ test('banco completo y recorridos de agenda, saliente y expediente en el aula', 
     }
     await Promise.all(students.map((student,index)=>complete(student,exercises[index],'aula')));
     await teacher.getByRole('link',{name:'Actualizar estado'}).click();
-    assert.equal(await teacher.getByText('Entregada',{exact:true}).count(),3);
+    assert.equal(await teacher.getByText('Entregada',{exact:true}).count(),exercises.length);
     for(const exercise of exercises){
       const delivery=teacher.locator('details').filter({has:teacher.locator('summary').filter({
         hasText:exercise.alias+' · '+exercise.title
       })});
       await delivery.locator('summary').click();
-      await delivery.getByText('Prueba aula',{exact:false}).waitFor();
+      await delivery.locator('pre').getByText('Prueba aula',{exact:false}).waitFor();
+      if(exercise.alias==='Turno'){
+        await delivery.getByRole('heading',{name:'Registro del turno validado por el sistema'}).waitFor();
+        await delivery.getByText(/10:00 · Agenda disponible de nuevo/).waitFor();
+      }
     }
   } finally {
     await app?.close();

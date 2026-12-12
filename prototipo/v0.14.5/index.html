@@ -89,7 +89,7 @@ function knownAlarmUrgency(call){
 }
 function renderQueue(){const el=$('#callQueue');const pending=calls.filter(c=>c.status==='Pendiente').sort(compareAlarms);el.innerHTML=(active?'<div class="callcard"><strong>En curso: '+clean(active.type)+'</strong>'+(active.simulation?'<div class="call-response">'+clean(active.simulation.message)+'</div>':'')+'<span class="muted">'+clean(active.person)+' · '+clean(active.direction)+(active.direction==='Entrante'?' · '+clean(describeAlarmOrigin(active)):'')+'</span><div class="actions"><button id="finishCall" class="danger">Finalizar comunicación</button></div></div>':'')+(pending.length?pending.map(c=>'<div class="callcard"><strong>'+clean(c.type)+'</strong><span class="badge '+(['Crítica','Alta'].includes(knownAlarmUrgency(c))?'critical':'')+'">'+clean(c.assessment?.priority||(c.reportedPriority?'Urgencia comunicada: '+c.reportedPriority:'Sin valorar'))+'</span> <span class="muted">'+clean(describeAlarmOrigin(c))+' · '+clean(people.find(p=>p.id===c.person)?.name||c.person||'Sin identificar')+'</span><div class="actions"><button class="primary" data-answer="'+c.id+'" '+(active?'disabled':'')+'>Atender alarma</button></div></div>').join(''):'<p class="muted">No hay alarmas pendientes.</p>');$$('[data-answer]').forEach(b=>b.onclick=()=>answer(+b.dataset.answer));const f=$('#finishCall');if(f)f.onclick=finishCall}
 async function answer(id){if(active)return;const c=calls.find(x=>x.id===id);if(!c||c.status!=='Pendiente')return;
- if(aulaExercise?.audio && !await window.simteleAnswerAudio?.())return;c.status='En curso';active=c;person=c.person;tab='Usuario';if(c.direction==='Entrante'){c.receivedAt=c.receivedAt||new Date().toISOString();c.answeredAt=new Date().toISOString();auditIncoming(c,'Atención','Llamada aceptada por operador');}log('Atendida llamada entrante: '+c.type);renderAll();raise('file');raise('record');}
+ if(aulaExercise?.audio && !await window.simteleAnswerAudio?.())return;c.status='En curso';active=c;person=c.person;tab='Usuario';if(c.direction==='Entrante'){c.receivedAt=c.receivedAt||new Date().toISOString();c.answeredAt=new Date().toISOString();if(!incomingAudit.some(entry=>entry.callId===c.id&&entry.event==='Atención'))auditIncoming(c,'Atención','Llamada aceptada por operador');}log('Atendida llamada entrante: '+c.type);renderAll();raise('file');raise('record');}
 function renderFile(){const p=currentPerson();$('#fileHeader').textContent=p.name+' · '+p.id;$('#personSelect').innerHTML=people.map(v=>'<option value="'+v.id+'" '+(v.id===person?'selected':'')+'>'+clean(v.name)+' · '+v.id+'</option>').join('');$('#fileTabs').innerHTML=['Usuario','Domicilio','Contactos','Notas','Equipo','Histórico llamadas','Auditoría'].map(t=>'<button class="'+(tab===t?'active':'')+'" data-tab="'+t+'">'+t+'</button>').join('');$$('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderFile()});const fields=(arr)=>'<div class="fields">'+arr.map(([k,v])=>'<div class="field"><b>'+clean(k)+'</b>'+clean(v)+'</div>').join('')+'</div>';let h='';
 if(tab==='Usuario')h=fields([['Expediente',p.id],['Nombre',p.name],['Edad',p.age+' años'],['Riesgo',p.risk],['Estado usuario',p.status],['Salud',p.health]])+'<div class="section">Avisos y observaciones</div><p>'+clean(p.notes)+'</p>';
 else if(tab==='Domicilio')h=fields([['Dirección',p.address],['Equipo del domicilio',p.equipment],['Estado','Servicio simulado activo']]);
@@ -584,7 +584,7 @@ function nextCallId(){
  return calls.reduce((highest,c)=>Math.max(highest,c.id),0)+1;
 }
 function endIncoming(c,result='Comunicación simulada finalizada',fromAudio=false){
- if(aulaExercise?.audio&&!fromAudio)window.simteleEndAudio?.();
+ if(aulaExercise?.audio&&!fromAudio){window.simteleEndAudio?.();return}
  if(c!==active)return;
  c.communicationEndedAt=new Date().toISOString();
  c.status='Pendiente de registro';
@@ -1885,7 +1885,13 @@ if(aulaExercise){
    const call=calls.find(item=>item.id===1);
    if(!call)return;
    if(call.status==='En curso' && ['ended','idle'].includes(detail.state)){
-    endIncoming(call,detail.result||'Audio interrumpido',true);
+    if(detail.result==='Fallo técnico'||detail.state==='idle'){
+     active=null;
+     call.status='En espera';
+     delete call.answeredAt;
+     auditIncoming(call,'Fallo técnico de audio','Se conserva la valoración. El docente puede relanzar esta alarma.');
+     renderAll();
+    }else endIncoming(call,detail.result||'Audio interrumpido',true);
     return;
    }
    if(!['En espera','Pendiente'].includes(call.status))return;

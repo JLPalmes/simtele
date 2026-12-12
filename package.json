@@ -1,9 +1,9 @@
 {
   "name": "simtele-docente",
-  "version": "1.0.4",
+  "version": "1.1.0",
   "private": true,
   "description": "Simulador docente de teleasistencia",
-  "author": "Juan Luis Palmés Martín",
+  "author": "Juan Luis Palm\u00e9s Mart\u00edn",
   "main": "escritorio/main.cjs",
   "scripts": {
     "start": "electron .",
@@ -23,7 +23,10 @@
       "prototipo/v0.14.5/index.html",
       "escritorio/alumno.cjs",
       "aula/audio.cjs",
-      "aula/audio-client.js"
+      "aula/audio-client.js",
+      "aula/evaluation.cjs",
+      "aula/turno.cjs",
+      "aula/backup.cjs"
     ],
     "win": {
       "target": "nsis"

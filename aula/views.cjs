@@ -1,5 +1,8 @@
 'use strict';
 
+const {levels,criteriaFor}=require('./evaluation.cjs');
+const {agenda,alarmMessage,initialShift}=require('./turno.cjs');
+
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -25,7 +28,7 @@ function options(values) {
   return values.map(([value, name])=>'<option value="'+esc(value)+'">'+esc(name)+'</option>').join('');
 }
 function exerciseOptions(cases) {
-  return [['Entrante','Alarmas entrantes'],['Agenda','Agenda'],['Saliente','Llamadas salientes'],['Expediente','Expediente']]
+  return [['Entrante','Alarmas entrantes'],['Agenda','Agenda'],['Saliente','Llamadas salientes'],['Expediente','Expediente'],['Turno','Práctica de turno']]
     .map(([route,label])=>'<optgroup label="'+label+'">'
       +options(cases.filter(([,item])=>item.route===route).map(([id,item])=>[id,item.title]))+'</optgroup>').join('');
 }
@@ -75,16 +78,58 @@ function attemptsList(attempts, discloseOutcome) {
 function resultLabel(scenario) {
   return ({ Entrante:'Clasificación', Expediente:'Decisión' })[scenario.route] || 'Resultado';
 }
-function reviewForm(session, assignment) {
+function reviewForm(session, assignment, scenario) {
   if (assignment.review) {
-    return '<p><strong>Revisada</strong></p><h4>Comentario docente</h4><pre>'+esc(assignment.review.feedback)+'</pre>';
+    return '<p><strong>Revisada</strong></p>'+rubricSummary(assignment.review)+'<h4>Comentario docente</h4><pre>'+esc(assignment.review.feedback)+'</pre>';
   }
   return '<form method="post" action="/review">'+input('csrf',session.csrf)+input('id',assignment.id)
+    +'<h4>Rúbrica docente</h4><p>Logrado: conducta adecuada y consistente. En proceso: respuesta parcial. Por mejorar: omisión o actuación inadecuada. Justifica cada criterio observado.</p>'
+    +criteriaFor(scenario).map(([id,label,description])=>'<fieldset><legend>'+esc(label)+'</legend><p>'+esc(description)+'</p>'
+      +'<label>Nivel de '+esc(label)+' <select name="rubric-'+id+'">'+options(Object.entries(levels))+'</select></label>'
+      +'<label>Evidencia de '+esc(label)+' <textarea name="evidence-'+id+'" maxlength="500"></textarea></label></fieldset>').join('')
     +'<label>Comentario docente <textarea name="feedback" required maxlength="2000"></textarea></label>'
     +'<button>Guardar revisión</button></form>';
 }
+function rubricSummary(review){
+  return review.rubric?'<h4>Rúbrica docente</h4><ul>'+review.rubric.items.map(item=>
+    '<li><strong>'+esc(item.label)+' · '+esc(levels[item.level])+'</strong>'+(item.evidence?' · '+esc(item.evidence):'')+'</li>').join('')+'</ul>':'';
+}
+function shiftEvents(events){
+  return '<ol>'+events.map(item=>'<li>'+esc(item.time+' · '+item.type+' · '+item.details)+'</li>').join('')+'</ol>';
+}
+function shiftPanel(session,item){
+  const shift=item.shift||initialShift();
+  const active=Object.values(shift.items).some(entry=>entry.status==='En llamada');
+  const hidden=input('csrf',session.csrf)+input('id',item.id)+input('revision',shift.events.length);
+  const form=(action,body,text,extra='')=>'<form method="post" action="/turn-action">'+hidden+input('action',action)+extra+body+'<button>'+text+'</button></form>';
+  const note='<label>Actuación y resultado <textarea name="note" required maxlength="1000"></textarea></label>';
+  return '<h4>Agenda del turno · '+shift.time+'</h4><p>Ordena las llamadas según su hora y prioridad. Si el recordatorio se aplaza, retómalo a su nueva hora.</p>'
+    +(shift.alarm==='pendiente'?'<section><h4>Alarma sobrevenida</h4><p>'+esc(alarmMessage)+'</p>'
+      +form('alarm','<label>Prioridad <select name="priority" required><option value="">Selecciona</option>'+
+        options(['Crítica','Alta','Media','Baja'].map(value=>[value,value]))+'</select></label>'
+        +'<label>Recurso <select name="resource" required><option value="">Selecciona</option>'+
+        options(['Contacto autorizado','Servicio de emergencias simulado','Supervisor simulado','Ninguno'].map(value=>[value,value]))+
+        '</select></label>'+note,'Registrar actuación de la alarma')+'</section>':'')
+    +agenda.map(entry=>{
+      const state=shift.items[entry.id];
+      const id=input('agenda',entry.id);
+      return '<section><h5>'+esc(entry.title)+'</h5><p>'+esc((state?.due||entry.at)+' · '+entry.priority+' · '+(state?.status||'Pendiente'))+'</p>'
+        +(state?.status==='En llamada'?'<p>'+esc(state.reply)+'</p>'+(entry.id==='cita'&&shift.time==='09:00'?'':form('finish',note,'Registrar como atendida',id))
+          +(entry.id==='cita'&&shift.time==='09:00'?form('defer',note,'Aplazar hasta las 10:00',id):''):
+          !active&&shift.alarm!=='pendiente'&&(!state||state.status==='Disponible')?form('call','','Marcar · '+esc(entry.title),id):'')+'</section>';
+    }).join('')
+    +(shift.alarm==='documentada'&&shift.time==='09:00'&&shift.items.cita?.status==='Aplazada'&&!active?
+      form('advance','','Avanzar a las 10:00'):'')
+    +(shift.alarm==='documentada'&&shift.time==='10:00'&&shift.items.cita?.status==='Atendida'&&!active?
+      '<h4>Relevo</h4>'+form('handover',note+'<label>Responsable del seguimiento <input name="owner" required maxlength="100"></label>'
+       +'<label>Siguiente acción <input name="next" required maxlength="300"></label>','Entregar relevo'):'')
+    +(shift.events.length?'<h4>Registro del turno</h4>'+shiftEvents(shift.events):'');
+}
 const activationOrigin = {pulsador:'Pulsador de colgante o muñeca',sobremesa:'Terminal fijo',tecnico:'Aviso técnico automático'};
 function submissionDetail(submission, scenario, attempts) {
+  if(submission.shift)return '<h4>Registro del turno validado por el sistema</h4>'+shiftEvents(submission.shift.events)
+    +'<h4>Informe del alumno</h4><pre>'+esc(submission.note)+'</pre>';
+
   return (submission.origin ? '<p>Origen de activación: '+esc(activationOrigin[submission.origin])+'</p>' : '')
    +'<p>'+resultLabel(scenario)+': '+esc(submission.result)+'</p>'
    +(submission.expected?'<p>'+ (scenario.route==='Expediente'?'Pauta docente':'Resultado del guion')+': '+esc(submission.expected)+'</p>':'')
@@ -96,7 +141,8 @@ function submissionDetail(submission, scenario, attempts) {
       submission.agenda.nextAt?.replace('T',' '),submission.agenda.replacement].filter(Boolean).join(' · '))+'</p>':'')
    +(submission.priority?'<p>Prioridad registrada: '+esc(submission.priority)+' · Prioridad del guion: '+esc(submission.expectedPriority)+'</p>':'')
    +(submission.source?'<p>Procedencia: '+esc(submission.source)+'</p>':'')
-   +(submission.trace ? '<h4>Acciones registradas en la consola</h4><ol>'+submission.trace.map(action =>
+   +(submission.audioAttempts?.length?'<h4>Intentos de audio registrados por el servidor</h4>'+attemptsList(submission.audioAttempts,false):'')
+   +(submission.trace ? '<h4>Acciones registradas en la consola</h4><p>Registro aportado por la consola del alumno.</p><ol>'+submission.trace.map(action =>
      '<li>'+(action.realTime?esc(action.realTime)+' · ':'')+'<strong>'+esc(action.event)+'</strong> · '+esc(action.details)+'</li>').join('')+'</ol>' : '')
    +attemptsList(attempts,true)+'<h4>'+(submission.trace?'Observaciones de valoración':'Actuación documentada')+'</h4><pre>'+esc(submission.note)+'</pre>'
    +(submission.closingNote?'<h4>Síntesis y resultado</h4><pre>'+esc(submission.closingNote)+'</pre>':'');
@@ -150,7 +196,7 @@ function practiceList(session, groups, cases, archived, base, confirmation) {
           +'<details><summary>Consultar práctica</summary>'+items.map(item=>
             '<section><h5>'+esc(item.studentLabel||item.student)+'</h5>'
             +(item.submission?(item.submission.alarms?simultaneousDetail(item.submission):submissionDetail(item.submission,scenario,item.attempts))
-               +(item.review?reviewForm(session,item):''):'<p>Pendiente de entrega</p>')+'</section>').join('')+'</details>'
+               +(item.review?reviewForm(session,item,scenario):''):'<p>Pendiente de entrega</p>')+'</section>').join('')+'</details>'
           : practiceAction(session,id,'archive','Archivar práctica'))
         +'</article>';
     }).join('')||'<p>No hay prácticas en esta vista.</p>');
@@ -207,7 +253,7 @@ function teacherPage(session, students, cases, assignments, desktop = false, que
       return '<details><summary>'+heading+' · '+label+' · '+esc(date)+'</summary><article>'
        +'<p><strong>Entregado</strong> · '+esc(item.submission.submittedAt)+'</p>'
        +(item.submission.alarms?simultaneousDetail(item.submission):submissionDetail(item.submission,cases[item.scenario],item.attempts))
-       +reviewForm(session,item)+'</article></details>';
+       +reviewForm(session,item,cases[item.scenario])+'</article></details>';
      }).join('')||'<p>No hay ejercicios en esta vista.</p>')+pagination);
 }
 function studentPage(session, cases, assignments, choicesFor, priorities) {
@@ -237,8 +283,9 @@ function studentPage(session, cases, assignments, choicesFor, priorities) {
        +attemptsList(item.attempts,false)
        +(item.submission?'<p><strong>Entregado</strong> · '+esc(item.submission.submittedAt)+'</p>'
          +(item.submission.agenda?'<p>Agenda · '+esc([item.submission.agenda.state,item.submission.agenda.nextAt?.replace('T',' '),item.submission.agenda.reason,item.submission.agenda.replacement].filter(Boolean).join(' · '))+'</p>':'')
-         +(item.review?'<h4>Comentario docente</h4><pre>'+esc(item.review.feedback)+'</pre>':''):
+         +(item.review?rubricSummary(item.review)+'<h4>Comentario docente</h4><pre>'+esc(item.review.feedback)+'</pre>':''):
         item.archivedAt ? '<p>Práctica archivada</p>' :
+        scenario.route==='Turno'?shiftPanel(session,item):
         item.console ? '<p><a href="/console?id='+esc(item.id)+'">Abrir en la consola</a></p>' :
         (item.audio&&!reached?'<p><a href="/audio?id='+esc(item.id)+'">'+(count?'Reintentar agenda con audio':'Llamar con audio')+'</a></p>':'')
         +(!item.audio&&count<(scenario.responses?.length||0)&&!(structuredAgenda&&reached)?'<form method="post" action="/attempt">'+hidden
