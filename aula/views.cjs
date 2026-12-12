@@ -88,6 +88,9 @@ function submissionDetail(submission, scenario, attempts) {
   return (submission.origin ? '<p>Origen de activación: '+esc(activationOrigin[submission.origin])+'</p>' : '')
    +'<p>'+resultLabel(scenario)+': '+esc(submission.result)+'</p>'
    +(submission.expected?'<p>'+ (scenario.route==='Expediente'?'Pauta docente':'Resultado del guion')+': '+esc(submission.expected)+'</p>':'')
+   +(submission.protocolReview?'<h4>Pregunta de protocolo</h4><p>'+esc(submission.protocolReview.prompt)+'</p>'
+      +'<p>'+esc(submission.protocolReview.correct?'Respuesta correcta':'Respuesta incorrecta')+' · '+esc(submission.protocolReview.answer)+'</p>'
+      +'<p>Respuesta esperada: '+esc(submission.protocolReview.expected)+'</p><p>'+esc(submission.protocolReview.criterion)+'</p>':'')
    +(submission.callOutcome?'<p>Resultado de la llamada: '+esc(submission.callOutcome)+'</p>':'')
    +(submission.agenda?'<h4>Estado de la agenda</h4><p>'+esc([submission.agenda.state,submission.agenda.reason,
       submission.agenda.nextAt?.replace('T',' '),submission.agenda.replacement].filter(Boolean).join(' · '))+'</p>':'')

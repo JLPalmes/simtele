@@ -70,7 +70,7 @@ test('puestos separados, permisos, entrega única y persistencia', async t => {
   assert.equal(saved.submission.note,answer.note);
   assert.deepEqual(saved.attempts.map(item=>item.outcome),['Sin respuesta','Comunicación realizada']);
   assert.match(report,/Intentos de llamada/);
-  assert.equal(Object.keys(require('./cases.json')).length,103);
+  assert.equal(Object.keys(require('./cases.json')).length,104);
   for(const scenario of ['ESC-9-06','ESC-8-03']){
     assert.equal((await post('/assign',{csrf:teacher.csrf,student:'alumno-b',scenario},teacher.cookie)).status,303);
   }
@@ -125,6 +125,19 @@ test('puestos separados, permisos, entrega única y persistencia', async t => {
   assert.match(await (await get(student.cookie)).text(),/Justifica cuándo corresponde reintentar/);
   assert.doesNotMatch(await (await get(other.cookie)).text(),/Justifica cuándo corresponde reintentar/);
   assert.equal(JSON.parse(readFileSync(statePath,'utf8'))[0].review.feedback,feedback);
+  assert.equal((await post('/assign',{csrf:teacher.csrf,student:'alumno-b',scenario:'ESC-PRO-01'},teacher.cookie)).status,303);
+  const assignment=JSON.parse(readFileSync(statePath,'utf8')).find(item=>item.scenario==='ESC-PRO-01');
+  const promptMarkup=await (await fetch(url+'/console?id='+assignment.id,{headers:{Cookie:other.cookie}})).text();
+  const question=JSON.parse(promptMarkup.match(/id="aulaExercise">([^<]+)<\/script>/)[1]).protocolQuestion;
+  assert.deepEqual(Object.keys(question.options),['emergencia','no-emergencia','movilizacion']);
+  assert.equal(Object.hasOwn(question,'correct'),false);
+  const protocolDelivery={...alarm,id:assignment.id,result:'Accidental',priority:'Baja'};
+  assert.equal((await post('/submit-console',protocolDelivery,other.cookie)).status,400);
+  assert.equal((await post('/submit-console',{...protocolDelivery,protocolAnswer:'emergencia,movilizacion'},other.cookie)).status,400);
+  assert.equal((await post('/submit-console',{...protocolDelivery,protocolAnswer:'movilizacion'},other.cookie)).status,303);
+  const marked=JSON.parse(readFileSync(statePath,'utf8')).find(item=>item.id===assignment.id).submission.protocolReview;
+  assert.equal(marked.correct,false);
+  assert.equal(marked.expected,'Atención de llamadas de no emergencia');
   assert.equal((await post('/logout',{csrf:student.csrf},student.cookie)).status,303);
   assert.match(await (await get(student.cookie)).text(),/Acceso a SIMTELE Aula/);
 });

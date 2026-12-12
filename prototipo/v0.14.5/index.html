@@ -669,6 +669,23 @@ const PROTOCOL_STEPS={
  P19:['Comprobar resolución real de incidencia','Registrar seguimiento independiente','Documentar cierre'],
  P20:['Comprobar legitimidad del interlocutor','Limitar datos compartidos','Registrar trazabilidad']
 };
+function answerProtocolQuestion(call,question){
+ const options=Object.entries(question.options).map(([id,label])=>
+  '<label class="row"><input type="radio" name="protocolAnswer" value="'+clean(id)+'"> '+clean(label)+'</label>').join('');
+ modal('<h2>Pregunta del ejercicio</h2><p>'+clean(call.type)+'</p><fieldset><legend>'+clean(question.prompt)+'</legend>'
+  +options+'</fieldset><div id="validation" role="alert"></div><div class="actions">'
+  +'<button id="submitProtocolAnswer" class="primary">Registrar respuesta y entregar</button><button id="dialogCancel">Volver</button></div>',()=>{
+   $('#dialogCancel').onclick=closeModal;
+   $('#submitProtocolAnswer').onclick=()=>{
+    const checked=$('input[name="protocolAnswer"]:checked');
+    if(!checked){$('#validation').textContent='Selecciona una respuesta.';return;}
+    call.protocolAnswer=checked.value;
+    saveSnapshot();
+    closeModal();
+    submitAulaExercise();
+   };
+  });
+}
 async function submitAulaExercise(){
  const expected=aulaExercise.alarms?.length||1;
  const assignedCalls=calls.filter(item=>item.id>=1&&item.id<=expected).sort((a,b)=>a.id-b.id);
@@ -685,12 +702,22 @@ async function submitAulaExercise(){
   return;
  }
  if(assignedCalls.length!==expected){status.textContent='El ejercicio no ha cargado todas sus alarmas.';return}
+ const alarms=aulaExercise.alarms||[aulaExercise];
+ const unanswered=assignedCalls.find((item,index)=>{
+  const question=alarms[index].protocolQuestion;
+  return question&&!Object.hasOwn(question.options,item.protocolAnswer);
+ });
+ if(unanswered){
+  answerProtocolQuestion(unanswered,alarms[unanswered.id-1].protocolQuestion);
+  return;
+ }
  const button=$('#submitToAula');
  button.disabled=true;
  status.textContent='Enviando entrega…';
  const entries=assignedCalls.map(item=>({
   result:item.assessment.category,priority:item.assessment.priority,note:item.assessment.notes,
   closingNote:item.closing.note||'',callOutcome:item.closing.result,
+  ...(item.protocolAnswer?{protocolAnswer:item.protocolAnswer}:{}),
   trace:incomingAudit.filter(entry=>entry.callId===item.id).map(({event,details,realTime})=>({event,details,realTime}))
  }));
  const order=[...new Set(incomingAudit.filter(entry=>entry.event==='Atención'&&entry.callId<=expected)
@@ -835,16 +862,12 @@ function classifyIncoming(c=active, afterSave=null){
  if(!c||c.direction!=='Entrante')return;
  const prev=c.assessment||{};
  const heading=c.status==='Finalizada'?'Completar valoración pendiente':c.assessment?'Reevaluación de la alarma':'Valoración inicial de la alarma';
- const selected=selectedProtocols(prev);
- const options=INCOMING_PROTOCOLS.map(([id,name])=>'<label class="row"><input type="checkbox" name="inProtocols" value="'+id+'"'
-  +(selected.includes(id)?' checked':'')+'> '+clean(name)+'</label>').join('');
  const identities=c.person?['Por confirmar','Identificación confirmada','Identificación parcial','Familiar o cuidador','Otra persona','No identificada','Sin respuesta','Aviso automático sin interlocutor']:['No identificada','Sin respuesta'];
  modal('<h2>'+heading+'</h2><p class="muted">Llamada '+c.id+' · '+clean(c.person)+' · '+clean(c.type)+'</p>'
  +'<div class="grid2"><label>Interlocutor<select id="inIdentity">'+identities.map(v=>'<option '+(prev.identity===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'
  +'<label>Prioridad valorada<select id="inPriority" required><option value="">Selecciona una prioridad</option>'+['Crítica','Alta','Media','Baja'].map(v=>'<option '+(prev.priority===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'
  +'<label>Clasificación<select id="inCategory" required><option value="">Selecciona una clasificación</option>'+['Sanitaria','Social/emocional','Seguridad','Técnica','Accidental','Sin respuesta','Otra'].map(v=>'<option '+(prev.category===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'
- +'</div><details id="inProtocols"><summary>Protocolos aplicados (opcional)</summary>'
- +'<p class="muted">Marca todos los que hayas aplicado.</p>'+options+'</details>'
+ +'</div>'
  +'<label>Observaciones de valoración<textarea id="inNotes" placeholder="Qué sucede, qué riesgos observas y en qué basas la prioridad">'+clean(prev.notes||'')+'</textarea></label>'
 
  +'<div id="validation" role="alert"></div><div class="actions"><button id="saveAssessment" class="primary">Registrar valoración</button><button id="dialogCancel">Volver</button></div>',()=>{
@@ -858,13 +881,10 @@ function classifyIncoming(c=active, afterSave=null){
    const notes=$('#inNotes').value.trim();
    if(aulaExercise&&notes.length>2000){$('#validation').textContent='Reduce las observaciones a 2000 caracteres.';return}
    if(!notes){$('#validation').textContent='Registre los datos observados o indique expresamente que no se obtuvo información.';return}
-   const protocols=$$('input[name="inProtocols"]:checked').map(input=>input.value);
    c.assessment={...prev,identity:$('#inIdentity').value,priority,category,
-    protocols,notes,registeredAt:new Date().toISOString()};
-   delete c.assessment.protocol;
+    notes,registeredAt:new Date().toISOString()};
    c.priority=priority;
-   const applied=protocolNames(c.assessment);
-   auditIncoming(c,'Valoración',[c.assessment.identity,category,priority,applied].filter(Boolean).join(' · '));
+   auditIncoming(c,'Valoración',[c.assessment.identity,category,priority].join(' · '));
    closeModal();log('Valorada alarma '+c.id+' · '+priority);renderAll();
    afterSave?.();
   };

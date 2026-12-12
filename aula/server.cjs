@@ -35,7 +35,12 @@ function consoleResult(data, scenario) {
       !trace.every(item => item && typeof item.event === 'string' && item.event.trim() && item.event.length <= 100 &&
         typeof item.details === 'string' && item.details.length <= 4000) ||
       !['Atención', 'Valoración', 'Cierre documental'].every(event => trace.some(item => item.event === event))) return null;
+  const question=scenario.protocolQuestion;
+  const answer=data.protocolAnswer;
+  if(question && !Object.hasOwn(question.options,answer))return null;
   return { title: scenario.title, origin: scenario.origin, result, priority, note, closingNote, callOutcome,
+    ...(question?{protocolReview:{prompt:question.prompt,answer:question.options[answer],
+      expected:question.options[question.correct],correct:answer===question.correct,criterion:question.criterion}}:{}),
     expected: scenario.responses[0][0], expectedPriority: scenario.priority,
     trace: trace.map(({event, details, realTime}) => ({event, details,
       ...(typeof realTime==='string' && !Number.isNaN(Date.parse(realTime)) ? {realTime} : {})})) };
@@ -195,7 +200,9 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
         }
         const scenario = cases[assignment.scenario];
         const alarm = item => ({
-          title: item.title, origin: item.origin, message: item.responses[0][1], reportedPriority: item.reportedPriority
+          title: item.title, origin: item.origin, message: item.responses[0][1], reportedPriority: item.reportedPriority,
+          ...(item.protocolQuestion?{protocolQuestion:{prompt:item.protocolQuestion.prompt,
+            options:item.protocolQuestion.options}}:{})
         });
         const alarms = exerciseAlarms(scenario);
         const data = JSON.stringify({ id, csrf: session.csrf, title: scenario.title,

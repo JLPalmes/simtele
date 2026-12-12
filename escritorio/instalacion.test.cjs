@@ -74,9 +74,7 @@ test('instalación, alarma en la consola, entrega, revisión y persistencia', { 
     assert.equal(await student.getByLabel('Clasificación').inputValue(),'');
     await student.getByRole('button',{name:'Registrar valoración'}).click();
     await student.getByText('Selecciona una clasificación.',{exact:true}).waitFor();
-    await student.getByText('Protocolos aplicados (opcional)',{exact:true}).click();
-    await student.getByRole('checkbox',{name:'Recepción de alarmas',exact:true}).check();
-    await student.getByRole('checkbox',{name:'Ausencia de respuesta',exact:true}).check();
+    assert.equal(await student.locator('.dialog').getByText(/protocolo/i).count(),0);
     await student.getByLabel('Clasificación').selectOption('Sin respuesta');
     await student.getByLabel('Observaciones de valoración').fill('No se oye respuesta por el terminal.');
     await student.getByRole('button', { name: 'Registrar valoración' }).click();
@@ -91,7 +89,7 @@ test('instalación, alarma en la consola, entrega, revisión y persistencia', { 
     await teacher.getByRole('link', { name: 'Por revisar (1)', exact: true }).click();
     await teacher.locator('summary').click();
     await teacher.getByRole('heading', { name: 'Acciones registradas en la consola' }).waitFor();
-    await teacher.getByText(/Recepción de alarmas, Ausencia de respuesta/).waitFor();
+    assert.equal(await teacher.getByRole('heading',{name:'Pregunta de protocolo'}).count(),0);
     await teacher.getByLabel('Comentario docente').fill('Revisión de práctica guardada.');
     await teacher.getByRole('button', { name: 'Guardar revisión' }).click();
     await teacher.getByRole('link', { name: 'Revisadas (1)', exact: true }).click();
@@ -173,6 +171,35 @@ test('instalación, alarma en la consola, entrega, revisión y persistencia', { 
       assert.equal(await delivery.getByText('Origen de activación:', { exact: false }).count(), 2);
       await pair.close();
     }
+    const protocol=await openPractice(reopened,'ESC-PRO-01','Práctica de protocolos');
+    await protocol.getByRole('button',{name:'Atender alarma',exact:true}).click();
+    await protocol.getByRole('button',{name:'Valorar y clasificar alarma'}).click();
+    assert.equal(await protocol.locator('.dialog').getByText(/protocolo aplicado/i).count(),0);
+    await protocol.getByLabel('Prioridad valorada').selectOption('Baja');
+    await protocol.getByLabel('Clasificación').selectOption('Accidental');
+    await protocol.getByLabel('Observaciones de valoración').fill('Pulsación accidental confirmada.');
+    await protocol.getByRole('button',{name:'Registrar valoración'}).click();
+    await protocol.locator('#finishCall').click();
+    await protocol.getByRole('button',{name:'Cerrar registro',exact:true}).click();
+    await protocol.locator('#closeOutcome').selectOption('Comunicación realizada');
+    await protocol.getByLabel('Síntesis y resultado').fill('Confirmado que no necesita ayuda.');
+    await protocol.locator('#confirmIncoming').click();
+    await protocol.getByRole('button',{name:'Entregar ejercicio',exact:true}).click();
+    await protocol.getByRole('heading',{name:'Pregunta del ejercicio'}).waitFor();
+    await protocol.getByRole('button',{name:'Registrar respuesta y entregar'}).click();
+    await protocol.getByText('Selecciona una respuesta.',{exact:true}).waitFor();
+    await protocol.getByRole('radio',{name:'Movilización de recursos'}).check();
+    await protocol.getByRole('radio',{name:'Atención de llamadas de no emergencia'}).check();
+    assert.equal(await protocol.getByRole('radio',{name:'Movilización de recursos'}).isChecked(),false);
+    await protocol.getByRole('button',{name:'Registrar respuesta y entregar'}).click();
+    await protocol.getByText('Entregado',{exact:true}).first().waitFor();
+    await reopened.reload();
+    await reopened.getByRole('link',{name:'Por revisar (4)',exact:true}).click();
+    const protocolDelivery=reopened.locator('details').filter({hasText:'Práctica de protocolos'});
+    await protocolDelivery.locator('summary').click();
+    await protocolDelivery.getByText('Respuesta correcta · Atención de llamadas de no emergencia',{exact:true}).waitFor();
+    await protocolDelivery.getByText(/La UD 4 incluye las pulsaciones por error/).waitFor();
+
 
   } finally {
     await app?.close();
@@ -382,7 +409,7 @@ test('banco completo y recorridos de agenda, saliente y expediente en el aula', 
     const address=await addressLine.textContent();
     const classroom=teacher.locator('form[action="/prepare-classroom"] select[name="scenario"]');
     await classroom.waitFor();
-    assert.equal(await classroom.locator('option').count(),103);
+    assert.equal(await classroom.locator('option').count(),104);
     const students=[];
     for(const exercise of exercises){
       await classroom.selectOption(exercise.id);
