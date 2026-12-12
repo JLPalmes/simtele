@@ -667,7 +667,7 @@ test('piloto de IA local: conversación entrante y agenda con reintento', {timeo
     for await(const chunk of req)chunks.push(chunk);
     const body=chunks.length?JSON.parse(Buffer.concat(chunks).toString()):null;
     const message=body?.messages?.at(-1)?.content||'';
-    const intent=message.includes('qué parte')?'ubicacion':'estado';
+    const intent=message.includes('avisemos')?'avisar':message.includes('qué parte')?'ubicacion':'estado';
     requests.push({path:req.url,model:body?.model});
     const result=req.url==='/api/tags'?{models:[{name:'qwen3:4b'},{name:'gemma3:4b'}]}:
       {message:{content:JSON.stringify({intencion:intent})}};
@@ -708,6 +708,9 @@ test('piloto de IA local: conversación entrante y agenda con reintento', {timeo
     await alarm.getByLabel('Mensaje del operador').fill('¿En qué parte de la casa está?');
     await alarm.getByRole('button',{name:'Enviar mensaje',exact:true}).click();
     await alarm.getByText('Estoy en el cuarto de baño, al lado de la bañera.',{exact:true}).waitFor();
+    await alarm.getByLabel('Mensaje del operador').fill('¿Quiere que avisemos a un familiar?');
+    await alarm.getByRole('button',{name:'Enviar mensaje',exact:true}).click();
+    await alarm.getByText('Sí, por favor, avise a mi hija Elena. Es mi contacto de referencia.',{exact:true}).waitFor();
     await alarm.getByRole('button',{name:'Terminar conversación y documentar'}).click();
     await alarm.getByRole('button',{name:'Atender alarma',exact:true}).click();
     await alarm.locator('#finishCall').click();
@@ -725,7 +728,7 @@ test('piloto de IA local: conversación entrante y agenda con reintento', {timeo
     const agenda=await prepare('ESC-6-01','gemma3:4b','Piloto agenda');
     await agenda.getByRole('button',{name:'Marcar agenda'}).click();
     await agenda.getByText('Sin respuesta',{exact:true}).waitFor();
-    assert.equal(requests.filter(item=>item.path==='/api/chat').length,1);
+    assert.equal(requests.filter(item=>item.path==='/api/chat').length,2);
     await agenda.getByRole('button',{name:'Reintentar agenda'}).click();
     await agenda.getByLabel('Mensaje del operador').fill('¿Cómo se encuentra hoy?');
     await agenda.getByRole('button',{name:'Enviar mensaje'}).click();
@@ -736,7 +739,7 @@ test('piloto de IA local: conversación entrante y agenda con reintento', {timeo
     await agenda.getByLabel('Síntesis y resultado').fill('Informe de agenda con reintento.');
     await agenda.getByRole('button',{name:'Entregar ejercicio',exact:true}).click();
     await agenda.getByText('Entregado',{exact:true}).waitFor();
-    assert.deepEqual(requests.filter(item=>item.path==='/api/chat').map(item=>item.model),['qwen3:4b','gemma3:4b']);
+    assert.deepEqual(requests.filter(item=>item.path==='/api/chat').map(item=>item.model),['qwen3:4b','qwen3:4b','gemma3:4b']);
     const records=JSON.parse(readFileSync(join(profile,'entregas.json'),'utf8'));
     assert.deepEqual(records.find(item=>item.studentLabel==='Piloto agenda').attempts.map(item=>item.outcome),
       ['Sin respuesta','Comunicación realizada']);
