@@ -84,7 +84,7 @@ function reviewForm(session, assignment, scenario) {
   }
   return '<form method="post" action="/review">'+input('csrf',session.csrf)+input('id',assignment.id)
     +'<h4>Rúbrica docente</h4><p>Logrado: conducta adecuada y consistente. En proceso: respuesta parcial. Por mejorar: omisión o actuación inadecuada. Justifica cada criterio observado.</p>'
-    +criteriaFor(scenario.route).map(([id,label,description])=>'<fieldset><legend>'+esc(label)+'</legend><p>'+esc(description)+'</p>'
+    +criteriaFor(scenario).map(([id,label,description])=>'<fieldset><legend>'+esc(label)+'</legend><p>'+esc(description)+'</p>'
       +'<label>Nivel de '+esc(label)+' <select name="rubric-'+id+'">'+options(Object.entries(levels))+'</select></label>'
       +'<label>Evidencia de '+esc(label)+' <textarea name="evidence-'+id+'" maxlength="500"></textarea></label></fieldset>').join('')
     +'<label>Comentario docente <textarea name="feedback" required maxlength="2000"></textarea></label>'

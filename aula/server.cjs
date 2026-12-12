@@ -376,7 +376,7 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
         if (!feedback || feedback.length > 2000) {
           return page(response, 400, '<h1>Escribe un comentario de hasta 2000 caracteres</h1><a href="/">Volver</a>');
         }
-        const rubric=readRubric(form,cases[assignment.scenario].route);
+        const rubric=readRubric(form,cases[assignment.scenario]);
         if(!rubric)return page(response,400,'<h1>Justifica cada criterio observado</h1><a href="/">Volver</a>');
         const review = { feedback, rubric, reviewedAt: new Date().toISOString(), teacher: session.alias };
         store(assignments.map(item => item.id === assignment.id ? { ...assignment, review } : item));

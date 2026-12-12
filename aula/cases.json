@@ -13,7 +13,10 @@
         "Comunicación realizada",
         "Ya puedo hablar. Sigo con molestias desde la caída."
       ]
-    ]
+    ],
+    "rubricEvidence": {
+      "agenda": "Distingue el primer intento sin respuesta y la conversación posterior. Comprueba el estado actual y deja indicado si procede continuar el seguimiento."
+    }
   },
   "ESC-6-02": {
     "title": "Recordatorio de cita",
@@ -311,7 +314,10 @@
     "route": "Expediente",
     "objective": "Un tercero sin autorización acreditada pide cambiar la titularidad.",
     "guide": "Rechazar solicitud o elevar a supervisión",
-    "restricted": true
+    "restricted": true,
+    "rubricEvidence": {
+      "expediente": "Comprueba procedencia y autorización. Justifica por qué rechaza el cambio o lo deriva a supervisión."
+    }
   },
   "ESC-1-02": {
     "title": "Caída con dolor de cadera",
@@ -389,7 +395,10 @@
         "El terminal transmite la alarma y mantiene abierta la comunicación, pero no se oye una respuesta."
       ]
     ],
-    "priority": "Alta"
+    "priority": "Alta",
+    "rubricEvidence": {
+      "alarma": "Registra los intentos sin respuesta y justifica la prioridad y el contacto según la información del expediente."
+    }
   },
   "ESC-SIM-01": {
     "title": "Simultáneas · silencio y soledad",
@@ -1350,6 +1359,10 @@
   "ESC-TURNO-01": {
     "title": "Turno · agendas, alarma y relevo",
     "route": "Turno",
-    "objective": "Ordenar el trabajo, reprogramar el recordatorio, atender una alarma sobrevenida y traspasar las tareas pendientes."
+    "objective": "Ordenar el trabajo, reprogramar el recordatorio, atender una alarma sobrevenida y traspasar las tareas pendientes.",
+    "rubricEvidence": {
+      "turno": "La confirmación de retorno tiene prioridad inicial alta. Comprueba que el alumno explica el orden, atiende la alarma y reincorpora el recordatorio a las 10:00.",
+      "continuidad": "Contrasta el relevo con el registro del sistema, incluida la lista de agendas pendientes, el responsable y la siguiente actuación."
+    }
   }
 }

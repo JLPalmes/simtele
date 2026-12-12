@@ -16,7 +16,8 @@ const indicators = {
   continuidad:['Registro y continuidad','Registra hechos y acciones y deja constancia de la siguiente actuación y su responsable cuando procede.']
 };
 
-function criteriaFor(route) {
+function criteriaFor(scenario) {
+  const route=typeof scenario==='string'?scenario:scenario.route;
   const keys={
     Entrante:['comunicacion','alarma','continuidad'],
     Agenda:['comunicacion','agenda','continuidad'],
@@ -24,11 +25,11 @@ function criteriaFor(route) {
     Expediente:['expediente','continuidad'],
     Turno:['turno','continuidad']
   }[route];
-  return keys.map(key=>[key,...indicators[key]]);
+  return keys.map(key=>[key,indicators[key][0],scenario.rubricEvidence?.[key]||indicators[key][1]]);
 }
 
-function readRubric(form,route) {
-  const criteria=criteriaFor(route);
+function readRubric(form,scenario) {
+  const criteria=criteriaFor(scenario);
   const items=criteria.map(([id,label,description])=>{
     const level=form.get('rubric-'+id)||'no-observado';
     const evidence=form.get('evidence-'+id)?.trim()||'';
