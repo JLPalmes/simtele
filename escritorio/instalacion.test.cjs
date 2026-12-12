@@ -47,6 +47,14 @@ test('instalación, alarma en la consola, entrega, revisión y persistencia', { 
     await student.getByRole('button', { name: 'Atender alarma', exact: true }).click();
     await student.getByText('María Rodríguez Vega · SIM-1001',{exact:true}).filter({visible:true}).first().waitFor();
     assert.equal(await student.locator('#learningHelp').count(),0);
+    const tabs=student.locator('#fileTabs');
+    assert.deepEqual((await tabs.getByRole('button').allTextContents()).slice(0,3),['Usuario','Domicilio','Contactos']);
+    assert.equal(await tabs.getByRole('button',{name:/Resumen|Residente|Vivienda|Grupo de contacto/}).count(),0);
+    await tabs.getByRole('button',{name:'Domicilio',exact:true}).click();
+    await student.locator('#fileBody').getByText('Dirección',{exact:true}).waitFor();
+    await tabs.getByRole('button',{name:'Contactos',exact:true}).click();
+    await student.locator('#fileBody').getByText('Contactos y recursos priorizados',{exact:true}).waitFor();
+    await tabs.getByRole('button',{name:'Usuario',exact:true}).click();
     await student.getByText('El terminal transmite la alarma', { exact: false }).waitFor();
     await student.getByRole('heading', { name: 'Entrante · Silencio tras pulsación' }).waitFor();
     assert.equal(await student.locator('#updateResourceButton').count(), 0);
@@ -63,6 +71,12 @@ test('instalación, alarma en la consola, entrega, revisión y persistencia', { 
     await student.getByRole('button', { name: 'Registrar valoración' }).click();
     await student.getByText('Selecciona una prioridad.', { exact: true }).waitFor();
     await student.getByLabel('Prioridad valorada').selectOption('Alta');
+    assert.equal(await student.getByLabel('Clasificación').inputValue(),'');
+    await student.getByRole('button',{name:'Registrar valoración'}).click();
+    await student.getByText('Selecciona una clasificación.',{exact:true}).waitFor();
+    await student.getByText('Protocolos aplicados (opcional)',{exact:true}).click();
+    await student.getByRole('checkbox',{name:'Recepción de alarmas',exact:true}).check();
+    await student.getByRole('checkbox',{name:'Ausencia de respuesta',exact:true}).check();
     await student.getByLabel('Clasificación').selectOption('Sin respuesta');
     await student.getByLabel('Observaciones de valoración').fill('No se oye respuesta por el terminal.');
     await student.getByRole('button', { name: 'Registrar valoración' }).click();
@@ -77,6 +91,7 @@ test('instalación, alarma en la consola, entrega, revisión y persistencia', { 
     await teacher.getByRole('link', { name: 'Por revisar (1)', exact: true }).click();
     await teacher.locator('summary').click();
     await teacher.getByRole('heading', { name: 'Acciones registradas en la consola' }).waitFor();
+    await teacher.getByText(/Recepción de alarmas, Ausencia de respuesta/).waitFor();
     await teacher.getByLabel('Comentario docente').fill('Revisión de práctica guardada.');
     await teacher.getByRole('button', { name: 'Guardar revisión' }).click();
     await teacher.getByRole('link', { name: 'Revisadas (1)', exact: true }).click();

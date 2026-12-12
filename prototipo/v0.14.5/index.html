@@ -22,10 +22,10 @@
 <body>
 <header class="appheader"><div class="brand">SIMTELE <small>Simulador docente · Datos ficticios</small></div><div class="row"><button id="localSessions" type="button">Sesión: Práctica libre</button><span class="badge success" id="operatorStatus">Disponible</span><span id="saveStatus" class="badge" role="status">Comprobando guardado…</span><button id="saveNow">Guardar ahora</button><button id="exportBackup">Exportar copia</button><button id="importBackup">Importar copia</button><input id="importFile" type="file" accept=".json,application/json" class="visually-hidden" aria-label="Archivo de copia de seguridad JSON"><button id="reset">Restaurar datos de ejemplo</button></div></header>
 <div id="activeBanner" class="banner"><span id="bannerTitle">SIN LLAMADA ACTIVA</span><span id="bannerTime">Modo prototipo · Sin telefonía real</span></div>
-<nav class="toolbar" aria-label="Ventanas de trabajo"><button data-open="calls" aria-pressed="true">Llamadas</button><button data-open="file" aria-pressed="true">Residente / Vivienda</button><button data-open="agenda" aria-pressed="true">Agendas</button><button data-open="record" aria-pressed="true">Intervención</button><button id="dock">Acoplar ventanas</button><button id="undock">Distribución libre</button><span class="muted">Arrastra las barras azules para mover; utiliza la esquina para redimensionar.</span></nav>
+<nav class="toolbar" aria-label="Ventanas de trabajo"><button data-open="calls" aria-pressed="true">Llamadas</button><button data-open="file" aria-pressed="true">Expediente</button><button data-open="agenda" aria-pressed="true">Agendas</button><button data-open="record" aria-pressed="true">Intervención</button><button id="dock">Acoplar ventanas</button><button id="undock">Distribución libre</button><span class="muted">Arrastra las barras azules para mover; utiliza la esquina para redimensionar.</span></nav>
 <main id="workspace" class="workspace" aria-label="Área de trabajo">
 <section class="window" id="calls" style="left:12px;top:12px;width:38%;height:265px"><div class="windowhead"><strong>Llamadas / Alarmas</strong><span><button data-max="calls" aria-label="Maximizar llamadas">□</button> <button data-close="calls" aria-label="Ocultar llamadas">×</button></span></div><div class="windowcontent"><div id="callQueue"></div><div class="actions"><button id="simulate">Generar alarma de prueba</button></div></div><span class="resize" aria-hidden="true"></span></section>
-<section class="window" id="file" style="left:40%;top:12px;width:59%;height:375px"><div class="windowhead"><strong id="fileHeader">Residente / Vivienda</strong><span><button data-max="file" aria-label="Maximizar expediente">□</button> <button data-close="file" aria-label="Ocultar expediente">×</button></span></div><div class="filecontrols" role="group" aria-label="Seleccionar y editar expediente"><label class="grow">Expediente <select id="personSelect"></select></label><button id="findFile" type="button">Buscar expediente</button><button id="editFileTop" class="primary" type="button">Editar expediente</button><span class="badge">Datos ficticios</span></div><div class="windowcontent"><div class="tabs" id="fileTabs"></div><div id="fileBody"></div></div><span class="resize" aria-hidden="true"></span></section>
+<section class="window" id="file" style="left:40%;top:12px;width:59%;height:375px"><div class="windowhead"><strong id="fileHeader">Expediente</strong><span><button data-max="file" aria-label="Maximizar expediente">□</button> <button data-close="file" aria-label="Ocultar expediente">×</button></span></div><div class="filecontrols" role="group" aria-label="Seleccionar y editar expediente"><label class="grow">Expediente <select id="personSelect"></select></label><button id="findFile" type="button">Buscar expediente</button><button id="editFileTop" class="primary" type="button">Editar expediente</button><span class="badge">Datos ficticios</span></div><div class="windowcontent"><div class="tabs" id="fileTabs"></div><div id="fileBody"></div></div><span class="resize" aria-hidden="true"></span></section>
 <section class="window" id="agenda" style="left:12px;top:287px;width:53%;height:360px"><div class="windowhead"><strong>AgendaNet · Agendas activas (simulación)</strong><span><button data-max="agenda" aria-label="Maximizar agendas">□</button> <button data-close="agenda" aria-label="Ocultar agendas">×</button></span></div><div class="windowcontent"><div class="row"><label class="grow">Estado <select id="agendaFilter"><option value="all">Todas</option><option value="Pendiente">Pendientes</option><option value="Atrasada">Atrasadas</option><option value="Realizada">Realizadas</option><option value="Aplazada">Aplazadas</option><option value="Cancelada">Canceladas</option></select></label><label class="grow">Buscar <input id="agendaSearch" placeholder="Persona o descripción"></label></div><div class="section">Agendas programadas</div><div class="tablewrap"><table><thead><tr><th>Tipo</th><th>Activación</th><th>Retraso</th><th>Expediente</th><th>Prioridad</th><th>Tipología</th><th>Descripción</th><th>Estado</th><th>Intentos</th></tr></thead><tbody id="agendaRows"></tbody></table></div><div id="agendaDetail" class="callcard">Seleccione una agenda para consultar y realizar la llamada.</div></div><span class="resize" aria-hidden="true"></span></section>
 <section class="window" id="record" style="left:55%;top:400px;width:44%;height:247px"><div class="windowhead"><strong>Intervención · Registro de actuaciones</strong><span><button data-max="record" aria-label="Maximizar intervención">□</button> <button data-close="record" aria-label="Ocultar intervención">×</button></span></div><div class="windowcontent"><div id="recordContent"></div></div><span class="resize" aria-hidden="true"></span></section>
 </main><footer class="footer">SIMTELE © Juan Luis Palmés Martín · Prototipo local · Guardado en navegador cuando esté disponible · Exportación JSON · No es Tunstall PNC</footer>
@@ -75,7 +75,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const aulaExercise=$('#aulaExercise') ? JSON.parse($('#aulaExercise').textContent) : null;
 const clean=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let agendas,calls,active,person,selected,tab,events,z=10,dialogOpen=false,previousFocus=null;
-let resetState=()=>{agendas=templates.map((t,i)=>({id:i+1,person:t[0],type:t[1],date:t[2],delay:t[3],priority:t[4],typology:t[5],description:t[6],state:t[7],attempts:0}));calls=[];active=null;person='SIM-1001';selected=1;tab='Resumen';events=[];};
+let resetState=()=>{agendas=templates.map((t,i)=>({id:i+1,person:t[0],type:t[1],date:t[2],delay:t[3],priority:t[4],typology:t[5],description:t[6],state:t[7],attempts:0}));calls=[];active=null;person='SIM-1001';selected=1;tab='Usuario';events=[];};
 const currentPerson=()=>people.find(p=>p.id===person);
 const log=s=>{events.unshift({time:new Date().toLocaleTimeString('es-ES'),text:s});saveSnapshot();renderRecord()};
 function raise(id){const w=$('#'+id);w.classList.remove('hidden');w.style.zIndex=++z;$$('[data-open]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.open===id)));return w;}
@@ -89,11 +89,11 @@ function knownAlarmUrgency(call){
 }
 function renderQueue(){const el=$('#callQueue');const pending=calls.filter(c=>c.status==='Pendiente').sort(compareAlarms);el.innerHTML=(active?'<div class="callcard"><strong>En curso: '+clean(active.type)+'</strong>'+(active.simulation?'<div class="call-response">'+clean(active.simulation.message)+'</div>':'')+'<span class="muted">'+clean(active.person)+' · '+clean(active.direction)+(active.direction==='Entrante'?' · '+clean(describeAlarmOrigin(active)):'')+'</span><div class="actions"><button id="finishCall" class="danger">Finalizar comunicación</button></div></div>':'')+(pending.length?pending.map(c=>'<div class="callcard"><strong>'+clean(c.type)+'</strong><span class="badge '+(['Crítica','Alta'].includes(knownAlarmUrgency(c))?'critical':'')+'">'+clean(c.assessment?.priority||(c.reportedPriority?'Urgencia comunicada: '+c.reportedPriority:'Sin valorar'))+'</span> <span class="muted">'+clean(describeAlarmOrigin(c))+' · '+clean(people.find(p=>p.id===c.person)?.name||c.person||'Sin identificar')+'</span><div class="actions"><button class="primary" data-answer="'+c.id+'" '+(active?'disabled':'')+'>Atender alarma</button></div></div>').join(''):'<p class="muted">No hay alarmas pendientes.</p>');$$('[data-answer]').forEach(b=>b.onclick=()=>answer(+b.dataset.answer));const f=$('#finishCall');if(f)f.onclick=finishCall}
 async function answer(id){if(active)return;const c=calls.find(x=>x.id===id);if(!c||c.status!=='Pendiente')return;
- if(aulaExercise?.audio && !await window.simteleAnswerAudio?.())return;c.status='En curso';active=c;person=c.person;tab='Resumen';if(c.direction==='Entrante'){c.receivedAt=c.receivedAt||new Date().toISOString();c.answeredAt=new Date().toISOString();auditIncoming(c,'Atención','Llamada aceptada por operador');}log('Atendida llamada entrante: '+c.type);renderAll();raise('file');raise('record');}
-function renderFile(){const p=currentPerson();$('#fileHeader').textContent=p.name+' · '+p.id;$('#personSelect').innerHTML=people.map(v=>'<option value="'+v.id+'" '+(v.id===person?'selected':'')+'>'+clean(v.name)+' · '+v.id+'</option>').join('');$('#fileTabs').innerHTML=['Resumen','Residente','Vivienda','Grupo de contacto','Notas','Equipo','Histórico llamadas','Auditoría'].map(t=>'<button class="'+(tab===t?'active':'')+'" data-tab="'+t+'">'+t+'</button>').join('');$$('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderFile()});const fields=(arr)=>'<div class="fields">'+arr.map(([k,v])=>'<div class="field"><b>'+clean(k)+'</b>'+clean(v)+'</div>').join('')+'</div>';let h='';
-if(tab==='Resumen'||tab==='Residente')h=fields([['Expediente',p.id],['Nombre',p.name],['Edad',p.age+' años'],['Riesgo',p.risk],['Estado usuario',p.status],['Salud',p.health]])+'<div class="section">Avisos y observaciones</div><p>'+clean(p.notes)+'</p>';
-else if(tab==='Vivienda')h=fields([['Domicilio',p.address],['Equipo de vivienda',p.equipment],['Estado','Servicio simulado activo']]);
-else if(tab==='Grupo de contacto')h='<div class="section">Contactos y recursos priorizados</div><div class="tablewrap"><table><thead><tr><th>Parentesco / Tipo</th><th>Nombre</th><th>Teléfono ficticio</th></tr></thead><tbody>'+p.contacts.map(c=>'<tr><td>'+clean(c[0])+'</td><td>'+clean(c[1])+'</td><td>'+clean(c[2])+'</td></tr>').join('')+'</tbody></table></div>';
+ if(aulaExercise?.audio && !await window.simteleAnswerAudio?.())return;c.status='En curso';active=c;person=c.person;tab='Usuario';if(c.direction==='Entrante'){c.receivedAt=c.receivedAt||new Date().toISOString();c.answeredAt=new Date().toISOString();auditIncoming(c,'Atención','Llamada aceptada por operador');}log('Atendida llamada entrante: '+c.type);renderAll();raise('file');raise('record');}
+function renderFile(){const p=currentPerson();$('#fileHeader').textContent=p.name+' · '+p.id;$('#personSelect').innerHTML=people.map(v=>'<option value="'+v.id+'" '+(v.id===person?'selected':'')+'>'+clean(v.name)+' · '+v.id+'</option>').join('');$('#fileTabs').innerHTML=['Usuario','Domicilio','Contactos','Notas','Equipo','Histórico llamadas','Auditoría'].map(t=>'<button class="'+(tab===t?'active':'')+'" data-tab="'+t+'">'+t+'</button>').join('');$$('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderFile()});const fields=(arr)=>'<div class="fields">'+arr.map(([k,v])=>'<div class="field"><b>'+clean(k)+'</b>'+clean(v)+'</div>').join('')+'</div>';let h='';
+if(tab==='Usuario')h=fields([['Expediente',p.id],['Nombre',p.name],['Edad',p.age+' años'],['Riesgo',p.risk],['Estado usuario',p.status],['Salud',p.health]])+'<div class="section">Avisos y observaciones</div><p>'+clean(p.notes)+'</p>';
+else if(tab==='Domicilio')h=fields([['Dirección',p.address],['Equipo del domicilio',p.equipment],['Estado','Servicio simulado activo']]);
+else if(tab==='Contactos')h='<div class="section">Contactos y recursos priorizados</div><div class="tablewrap"><table><thead><tr><th>Parentesco / Tipo</th><th>Nombre</th><th>Teléfono ficticio</th></tr></thead><tbody>'+p.contacts.map(c=>'<tr><td>'+clean(c[0])+'</td><td>'+clean(c[1])+'</td><td>'+clean(c[2])+'</td></tr>').join('')+'</tbody></table></div>';
 else if(tab==='Notas')h='<p class="muted">Histórico de notas de demostración</p><div class="callcard">'+clean(p.notes)+'</div>';
 else if(tab==='Equipo')h=fields([['Terminal / Equipo',p.equipment],['Conexión','Simulación local']]);
 else if(tab==='Histórico llamadas')h='<div class="section">Comunicaciones de esta sesión</div>'+(calls.filter(c=>c.person===p.id).slice().reverse().map(c=>c.closing
@@ -101,9 +101,9 @@ else if(tab==='Histórico llamadas')h='<div class="section">Comunicaciones de es
   +'<p>'+clean(c.closing.result)+'</p><p>'+clean(c.closing.note)+'</p></details>'
  :'<div class="event">'+clean(c.direction+' · '+c.type+' · '+c.status)+'</div>').join('')||'<p class="muted">Sin comunicaciones registradas en esta sesión.</p>');
 else h='<p class="muted">Auditoría local de demostración; se reinicia al recargar la página.</p>'+events.slice(0,6).map(e=>'<div class="event">'+clean(e.time+' · '+e.text)+'</div>').join('');
-if(tab!=='Grupo de contacto'){h+='<div class="section">Contactos y recursos de referencia</div>'+p.contacts.map(c=>'<div class="muted">'+clean(c[0]+' · '+c[1]+' · '+c[2])+'</div>').join('')}
+if(tab!=='Contactos'){h+='<div class="section">Contactos y recursos de referencia</div>'+p.contacts.map(c=>'<div class="muted">'+clean(c[0]+' · '+c[1]+' · '+c[2])+'</div>').join('')}
 $('#fileBody').innerHTML=h;$('#personSelect').onchange=e=>{person=e.target.value;renderFile()};const topButton=$('#editFileTop');if(topButton)topButton.onclick=()=>editPerson(currentPerson())}
-function renderAgenda(){const filter=$('#agendaFilter').value,q=$('#agendaSearch').value.toLowerCase();const rows=agendas.filter(a=>(filter==='all'||a.state===filter)&&(a.description.toLowerCase().includes(q)||people.find(p=>p.id===a.person).name.toLowerCase().includes(q)));$('#agendaRows').innerHTML=rows.map(a=>'<tr class="selectable '+(selected===a.id?'selected ':'')+(a.state==='Atrasada'?'overdue':'')+'" tabindex="0" role="button" aria-label="Seleccionar agenda '+a.id+'" data-agenda="'+a.id+'"><td>'+clean(a.type)+'</td><td>'+clean(a.date)+'</td><td>'+clean(a.delay)+'</td><td>'+clean(a.person)+'</td><td>'+clean(a.priority)+'</td><td>'+clean(a.typology)+'</td><td>'+clean(a.description)+'</td><td>'+clean(a.state)+'</td><td>'+a.attempts+'</td></tr>').join('');$$('[data-agenda]').forEach(el=>{el.onclick=()=>{selected=+el.dataset.agenda;renderAgenda();};el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}}});const a=agendas.find(x=>x.id===selected);if(!a){$('#agendaDetail').textContent='Selecciona una agenda para ver los detalles.';return}const p=people.find(x=>x.id===a.person);$('#agendaDetail').innerHTML='<div class="row"><strong class="grow">'+clean(a.type)+' · '+clean(p.name)+'</strong><span class="badge '+(a.state==='Atrasada'?'warn':'')+'">'+clean(a.state)+'</span></div><p>'+clean(a.description)+' · '+clean(a.date)+'</p><div class="muted">Unidad '+clean(a.person)+' · Prioridad '+clean(a.priority)+' · '+a.attempts+' intentos registrados</div><div class="actions"><button class="primary" id="makeCall" '+(active||['Realizada','Cancelada'].includes(a.state)||(a.state==='Aplazada'&&parseSim(a.date)>parseSim(simClock))?'disabled':'')+'>Realizar llamada</button><button id="delayAgenda" '+(['Realizada','Cancelada'].includes(a.state)?'disabled':'')+'>Retrasar agenda</button><button id="cancelAgenda" class="danger" '+(['Realizada','Cancelada'].includes(a.state)?'disabled':'')+'>Cancelar agenda</button><button id="openPerson">Abrir expediente</button></div>';$('#makeCall').onclick=()=>outgoing(a);$('#delayAgenda').onclick=()=>agendaModal(a,'Aplazada');$('#cancelAgenda').onclick=()=>agendaModal(a,'Cancelada');$('#openPerson').onclick=()=>{person=a.person;tab='Resumen';renderFile();raise('file')}}
+function renderAgenda(){const filter=$('#agendaFilter').value,q=$('#agendaSearch').value.toLowerCase();const rows=agendas.filter(a=>(filter==='all'||a.state===filter)&&(a.description.toLowerCase().includes(q)||people.find(p=>p.id===a.person).name.toLowerCase().includes(q)));$('#agendaRows').innerHTML=rows.map(a=>'<tr class="selectable '+(selected===a.id?'selected ':'')+(a.state==='Atrasada'?'overdue':'')+'" tabindex="0" role="button" aria-label="Seleccionar agenda '+a.id+'" data-agenda="'+a.id+'"><td>'+clean(a.type)+'</td><td>'+clean(a.date)+'</td><td>'+clean(a.delay)+'</td><td>'+clean(a.person)+'</td><td>'+clean(a.priority)+'</td><td>'+clean(a.typology)+'</td><td>'+clean(a.description)+'</td><td>'+clean(a.state)+'</td><td>'+a.attempts+'</td></tr>').join('');$$('[data-agenda]').forEach(el=>{el.onclick=()=>{selected=+el.dataset.agenda;renderAgenda();};el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}}});const a=agendas.find(x=>x.id===selected);if(!a){$('#agendaDetail').textContent='Selecciona una agenda para ver los detalles.';return}const p=people.find(x=>x.id===a.person);$('#agendaDetail').innerHTML='<div class="row"><strong class="grow">'+clean(a.type)+' · '+clean(p.name)+'</strong><span class="badge '+(a.state==='Atrasada'?'warn':'')+'">'+clean(a.state)+'</span></div><p>'+clean(a.description)+' · '+clean(a.date)+'</p><div class="muted">Unidad '+clean(a.person)+' · Prioridad '+clean(a.priority)+' · '+a.attempts+' intentos registrados</div><div class="actions"><button class="primary" id="makeCall" '+(active||['Realizada','Cancelada'].includes(a.state)||(a.state==='Aplazada'&&parseSim(a.date)>parseSim(simClock))?'disabled':'')+'>Realizar llamada</button><button id="delayAgenda" '+(['Realizada','Cancelada'].includes(a.state)?'disabled':'')+'>Retrasar agenda</button><button id="cancelAgenda" class="danger" '+(['Realizada','Cancelada'].includes(a.state)?'disabled':'')+'>Cancelar agenda</button><button id="openPerson">Abrir expediente</button></div>';$('#makeCall').onclick=()=>outgoing(a);$('#delayAgenda').onclick=()=>agendaModal(a,'Aplazada');$('#cancelAgenda').onclick=()=>agendaModal(a,'Cancelada');$('#openPerson').onclick=()=>{person=a.person;tab='Usuario';renderFile();raise('file')}}
 function renderRecord(){let h=active?'<p><strong>'+clean(active.direction+' · '+active.type)+'</strong> <span class="badge warn">Comunicación en curso</span></p><p class="muted">Unidad '+clean(active.person)+'</p><div class="actions"><button id="recordFinish">Finalizar comunicación</button></div>':'<p class="muted">Sin comunicación activa. Seleccione una alarma o una agenda.</p>';h+='<div class="section">Actuaciones de esta sesión</div>'+events.slice(0,8).map(e=>'<div class="event">'+clean(e.time)+' · '+clean(e.text)+'</div>').join('');$('#recordContent').innerHTML=h;const f=$('#recordFinish');if(f)f.onclick=finishCall;}
 function renderAll(){status();renderQueue();renderFile();renderAgenda();renderRecord()}
 function outgoing(a,scenario=null,personId=a?.person){
@@ -142,7 +142,7 @@ function outgoing(a,scenario=null,personId=a?.person){
      recordAgendaAttempt(a,c);
     }
     person=p.id;
-    tab='Resumen';
+    tab='Usuario';
     closeModal();
     log('Marcada llamada saliente '+c.id+' · '+recipient+' · '+type);
     renderAll();
@@ -220,9 +220,9 @@ renderFile=function(){
   const fragment=document.createElement('div');
   fragment.innerHTML='<div class="section">Notas registradas en esta práctica</div>'+(notes.length?notes.map(n=>'<div class="event">'+clean(n.time+' · '+(n.author||DEFAULT_SESSION.alias)+' · '+n.text)+'</div>').join(''):'<p class="muted">No hay notas nuevas.</p>')+'<button id="addNote" class="primary">Añadir nota</button>';
   area.append(fragment);$('#addNote').onclick=()=>modal('<h2>Añadir nota al expediente</h2>'+fieldInput('noteText','Contenido de la nota','','textarea')+'<div id="validation" role="alert" style="color:#982626"></div><div class="actions"><button id="saveNote" class="primary">Guardar nota</button><button id="dialogCancel">Cancelar</button></div>',()=>{$('#dialogCancel').onclick=closeModal;$('#saveNote').onclick=()=>{const v=$('#noteText').value.trim();if(!v){$('#validation').textContent='Escriba una nota.';return}(notesHistory[p.id]??=[]).push({text:v,author:currentSession.alias,time:new Date().toLocaleString('es-ES')});log('Nota registrada en '+p.id);closeModal();renderFile();}});
- }else if(tab==='Grupo de contacto'){
+ }else if(tab==='Contactos'){
   renderContacts(p,area);
- }else if(tab==='Resumen'||tab==='Residente'||tab==='Vivienda'){
+ }else if(tab==='Usuario'||tab==='Domicilio'){
   // La edición permanece visible junto al selector de expediente.
  }
 };
@@ -242,7 +242,7 @@ function findFile(){
      ||'<p>Sin expedientes coincidentes.</p>';
     $$('[data-file]').forEach(button=>button.onclick=()=>{
      person=button.dataset.file;
-     tab='Resumen';
+     tab='Usuario';
      closeModal();
      renderFile();
      saveSnapshot();
@@ -257,13 +257,13 @@ function findFile(){
 $('#findFile').onclick=findFile;
 function editPerson(p){
  const sections=[
- {id:'domicilio',title:'Vivienda y domicilio',keys:[['address','editAddress']]},
+ {id:'domicilio',title:'Domicilio',keys:[['address','editAddress']]},
  {id:'riesgos',title:'Riesgos e información sociosanitaria',keys:[['risk','editRisk'],['health','editHealth']]},
  {id:'observaciones',title:'Observaciones',keys:[['notes','editNotes']]}
  ];
  const modalHtml='<h2>Editar expediente · '+clean(p.id)+'</h2><p class="muted">Persona usuaria: '+clean(p.name)+'. Solo campos autorizados en este prototipo.</p>'
  +'<div class="tabs editor-tabs" role="tablist" aria-label="Secciones de edición">'+sections.map((x,i)=>'<button type="button" role="tab" data-edit-tab="'+x.id+'" aria-selected="'+(i===0)+'" class="'+(i===0?'active':'')+'">'+x.title+'</button>').join('')+'</div>'
- +'<div class="editsection" data-edit-section="domicilio">'+fieldInput('editAddress','Domicilio ficticio',p.address)+'</div>'
+ +'<div class="editsection" data-edit-section="domicilio">'+fieldInput('editAddress','Dirección ficticia',p.address)+'</div>'
  +'<div class="editsection" data-edit-section="riesgos" hidden>'+fieldInput('editRisk','Riesgos y avisos',p.risk)+fieldInput('editHealth','Información sociosanitaria',p.health,'textarea')+'</div>'
  +'<div class="editsection" data-edit-section="observaciones" hidden>'+fieldInput('editNotes','Observaciones',p.notes,'textarea')+'</div>'
  +'<div id="validation" role="alert" style="color:#982626"></div><div class="actions"><button id="savePerson" class="primary">Guardar cambios</button><button id="dialogCancel">Cancelar</button></div>';
@@ -344,7 +344,7 @@ function contactDialog(p,index){
     p.contacts.push(parts);selectedContactIndex=p.contacts.length-1;
     recordContactChange(p,selectedContactIndex,'Alta',parts[1],source,reason);
    }
-   closeModal();tab='Grupo de contacto';renderFile();
+   closeModal();tab='Contactos';renderFile();
   };
  });
 }
@@ -359,7 +359,7 @@ function deactivateContact(p,index){
    if(!source||!reason){$('#validation').textContent='Indique procedencia y justificación.';return}
    inactiveFor(p).push(index);
    recordContactChange(p,index,'Baja',c[1],source,reason);
-   closeModal();tab='Grupo de contacto';renderFile();
+   closeModal();tab='Contactos';renderFile();
   };
  });
 }
@@ -742,7 +742,7 @@ function createIncident(c,reason,owner){
  const origin=calls.find(call=>call.id===c.duplicateOf)||c;
  let incident=incidents.find(i=>i.callId===origin.id&&i.status==='Abierta')||incidents.find(i=>i.callId===c.id);
  if(incident)return incident;
- incident={id:'INC-'+c.id,callId:c.id,person:c.person,status:'Abierta',reason,owner,openedAt:new Date().toISOString(),closedAt:null,resolution:null,protocol:c.assessment?.protocol||'Sin asignar'};
+ incident={id:'INC-'+c.id,callId:c.id,person:c.person,status:'Abierta',reason,owner,openedAt:new Date().toISOString(),closedAt:null,resolution:null,protocols:[...selectedProtocols(c.assessment)]};
  incidents.push(incident);auditIncoming(c,'Incidencia abierta',reason+' · '+owner);
  return incident;
 }
@@ -824,17 +824,27 @@ function acknowledgeHandoff(c,handoff){
    };
  });
 }
+function selectedProtocols(assessment){
+ return assessment?.protocols || (assessment?.protocol?[assessment.protocol]:[]);
+}
+function protocolNames(assessment){
+ const selected=selectedProtocols(assessment);
+ return INCOMING_PROTOCOLS.filter(([id])=>selected.includes(id)).map(([,name])=>name).join(', ');
+}
 function classifyIncoming(c=active, afterSave=null){
  if(!c||c.direction!=='Entrante')return;
  const prev=c.assessment||{};
  const heading=c.status==='Finalizada'?'Completar valoración pendiente':c.assessment?'Reevaluación de la alarma':'Valoración inicial de la alarma';
- const options=INCOMING_PROTOCOLS.map(([id,name])=>'<option value="'+id+'" '+(prev.protocol===id?'selected':'')+'>'+id+' · '+clean(name)+'</option>').join('');
+ const selected=selectedProtocols(prev);
+ const options=INCOMING_PROTOCOLS.map(([id,name])=>'<label class="row"><input type="checkbox" name="inProtocols" value="'+id+'"'
+  +(selected.includes(id)?' checked':'')+'> '+clean(name)+'</label>').join('');
  const identities=c.person?['Por confirmar','Identificación confirmada','Identificación parcial','Familiar o cuidador','Otra persona','No identificada','Sin respuesta','Aviso automático sin interlocutor']:['No identificada','Sin respuesta'];
  modal('<h2>'+heading+'</h2><p class="muted">Llamada '+c.id+' · '+clean(c.person)+' · '+clean(c.type)+'</p>'
  +'<div class="grid2"><label>Interlocutor<select id="inIdentity">'+identities.map(v=>'<option '+(prev.identity===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'
  +'<label>Prioridad valorada<select id="inPriority" required><option value="">Selecciona una prioridad</option>'+['Crítica','Alta','Media','Baja'].map(v=>'<option '+(prev.priority===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'
- +'<label>Clasificación<select id="inCategory">'+['Sanitaria','Social/emocional','Seguridad','Técnica','Accidental','Sin respuesta','Otra'].map(v=>'<option '+(prev.category===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'
- +'<label>Protocolo aplicado<select id="inProtocol"><option value="">Seleccionar si procede</option>'+options+'</select></label></div>'
+ +'<label>Clasificación<select id="inCategory" required><option value="">Selecciona una clasificación</option>'+['Sanitaria','Social/emocional','Seguridad','Técnica','Accidental','Sin respuesta','Otra'].map(v=>'<option '+(prev.category===v?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'
+ +'</div><details id="inProtocols"><summary>Protocolos aplicados (opcional)</summary>'
+ +'<p class="muted">Marca todos los que hayas aplicado.</p>'+options+'</details>'
  +'<label>Observaciones de valoración<textarea id="inNotes" placeholder="Qué sucede, qué riesgos observas y en qué basas la prioridad">'+clean(prev.notes||'')+'</textarea></label>'
 
  +'<div id="validation" role="alert"></div><div class="actions"><button id="saveAssessment" class="primary">Registrar valoración</button><button id="dialogCancel">Volver</button></div>',()=>{
@@ -843,14 +853,19 @@ function classifyIncoming(c=active, afterSave=null){
   $('#saveAssessment').onclick=()=>{
    const priority=$('#inPriority').value;
    if(!priority){$('#validation').textContent='Selecciona una prioridad.';$('#inPriority').focus();return}
+   const category=$('#inCategory').value;
+   if(!category){$('#validation').textContent='Selecciona una clasificación.';$('#inCategory').focus();return}
    const notes=$('#inNotes').value.trim();
    if(aulaExercise&&notes.length>2000){$('#validation').textContent='Reduce las observaciones a 2000 caracteres.';return}
    if(!notes){$('#validation').textContent='Registre los datos observados o indique expresamente que no se obtuvo información.';return}
-   c.assessment={...prev,identity:$('#inIdentity').value,priority,category:$('#inCategory').value,
-    protocol:$('#inProtocol').value,notes,registeredAt:new Date().toISOString()};
+   const protocols=$$('input[name="inProtocols"]:checked').map(input=>input.value);
+   c.assessment={...prev,identity:$('#inIdentity').value,priority,category,
+    protocols,notes,registeredAt:new Date().toISOString()};
+   delete c.assessment.protocol;
    c.priority=priority;
-   auditIncoming(c,'Valoración',[c.assessment.identity,c.assessment.category,priority,c.assessment.protocol].filter(Boolean).join(' · '));
-   closeModal();log('Valorada alarma '+c.id+' · '+c.assessment.protocol+' · '+c.assessment.priority);renderAll();
+   const applied=protocolNames(c.assessment);
+   auditIncoming(c,'Valoración',[c.assessment.identity,category,priority,applied].filter(Boolean).join(' · '));
+   closeModal();log('Valorada alarma '+c.id+' · '+priority);renderAll();
    afterSave?.();
   };
  });
@@ -1196,7 +1211,7 @@ function prepareOutgoingScenario(scenario){
 }
 let filePractices=[];
 const fileScripts={
- 'ESC-9-01':{prompt:'La persona usuaria se identifica y comunica que se muda a Sector ficticio 12, unidad 4.',field:'Domicilio propuesto',key:'address'},
+ 'ESC-9-01':{prompt:'La persona usuaria se identifica y comunica que se muda a Sector ficticio 12, unidad 4.',field:'Dirección propuesta',key:'address'},
  'ESC-9-02':{prompt:'La persona usuaria identificada autoriza a su sobrina, Contacto de práctica A, con extensión simbólica EXT-PR-A.',contact:'add'},
  'ESC-9-03':{prompt:'La persona usuaria identificada pide dar de baja al contacto que ya no convive con ella. Identifique el contacto afectado.',contact:'remove'},
  'ESC-9-04':{prompt:'La supervisora confirma que la observación de riesgo debe indicar movilidad reducida y uso de andador.',field:'Observación de riesgo propuesta',key:'risk'},
@@ -1434,7 +1449,7 @@ function availableEvidence(){
   const items=[];
   if(call.direction==='Entrante'){
    items.push(['valuation',!!call.assessment,call.assessment?
-    [call.assessment.category,call.assessment.priority,call.assessment.protocol,call.assessment.notes].filter(Boolean).join(' · '):'Sin valoración registrada']);
+    [call.assessment.category,call.assessment.priority,protocolNames(call.assessment),call.assessment.notes].filter(Boolean).join(' · '):'Sin valoración registrada']);
   }
   items.push(['closure',!!(call.closing.motive&&call.closing.result),
    [call.closing.motive,call.closing.result,call.closing.note].filter(Boolean).join(' · ')||'Sin motivo ni resultado']);
@@ -1725,7 +1740,7 @@ function applyState(d){
  const existingIds=new Set(restored.map(p=>p.id));
  const missing=INITIAL_PEOPLE.filter(p=>!existingIds.has(p.id));
  people.splice(0,people.length,...restored,...clone(missing));
- agendas=clone(d.agendas);calls=clone(d.calls);active=d.active?calls.find(c=>c.id===d.active.id)||null:null;person=d.person;selected=d.selected;tab=d.tab;
+ agendas=clone(d.agendas);calls=clone(d.calls);active=d.active?calls.find(c=>c.id===d.active.id)||null:null;person=d.person;selected=d.selected;tab=({Resumen:'Usuario',Residente:'Usuario',Vivienda:'Domicilio','Grupo de contacto':'Contactos'})[d.tab]||d.tab;
  events=clone(d.events);notesHistory=clone(d.notesHistory);resourceRequests=clone(d.resourceRequests);
  followUps=clone(d.followUps);simClock=d.simClock||'10/12/2026 12:00';agendaSeries=clone(d.agendaSeries||{});agendaAttempts=clone(d.agendaAttempts||[]);agendaNext=d.agendaNext;contactsAudit=clone(d.contactsAudit);
  Object.keys(inactiveContacts).forEach(k=>delete inactiveContacts[k]);
