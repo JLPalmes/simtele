@@ -53,7 +53,7 @@ test('instalación, alarma en la consola, entrega, revisión y persistencia', { 
     await tabs.getByRole('button',{name:'Domicilio',exact:true}).click();
     await student.locator('#fileBody').getByText('Dirección',{exact:true}).waitFor();
     await tabs.getByRole('button',{name:'Contactos',exact:true}).click();
-    await student.locator('#fileBody').getByText('Contactos y recursos priorizados',{exact:true}).waitFor();
+    await student.locator('#fileBody').getByText('Contactos y recursos (datos ficticios)',{exact:true}).waitFor();
     await tabs.getByRole('button',{name:'Usuario',exact:true}).click();
     await student.getByText('El terminal transmite la alarma', { exact: false }).waitFor();
     await student.getByRole('heading', { name: 'Entrante · Silencio tras pulsación' }).waitFor();
