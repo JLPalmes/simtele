@@ -20,7 +20,7 @@
 }
 </style></head>
 <body>
-<header class="appheader"><div class="brand">SIMTELE <small>Simulador docente · Consola 0.14.5 · Datos ficticios</small></div><div class="row"><button id="localSessions" type="button">Sesión: Práctica libre</button><span class="badge success" id="operatorStatus">Disponible</span><span id="saveStatus" class="badge" role="status">Comprobando guardado…</span><button id="saveNow">Guardar ahora</button><button id="exportBackup">Exportar copia</button><button id="importBackup">Importar copia</button><input id="importFile" type="file" accept=".json,application/json" class="visually-hidden" aria-label="Archivo de copia de seguridad JSON"><button id="reset">Restaurar datos de ejemplo</button></div></header>
+<header class="appheader"><div class="brand">SIMTELE <small>Simulador docente · Datos ficticios</small></div><div class="row"><button id="localSessions" type="button">Sesión: Práctica libre</button><span class="badge success" id="operatorStatus">Disponible</span><span id="saveStatus" class="badge" role="status">Comprobando guardado…</span><button id="saveNow">Guardar ahora</button><button id="exportBackup">Exportar copia</button><button id="importBackup">Importar copia</button><input id="importFile" type="file" accept=".json,application/json" class="visually-hidden" aria-label="Archivo de copia de seguridad JSON"><button id="reset">Restaurar datos de ejemplo</button></div></header>
 <div id="activeBanner" class="banner"><span id="bannerTitle">SIN LLAMADA ACTIVA</span><span id="bannerTime">Modo prototipo · Sin telefonía real</span></div>
 <nav class="toolbar" aria-label="Ventanas de trabajo"><button data-open="calls" aria-pressed="true">Llamadas</button><button data-open="file" aria-pressed="true">Residente / Vivienda</button><button data-open="agenda" aria-pressed="true">Agendas</button><button data-open="record" aria-pressed="true">Intervención</button><button id="dock">Acoplar ventanas</button><button id="undock">Distribución libre</button><span class="muted">Arrastra las barras azules para mover; utiliza la esquina para redimensionar.</span></nav>
 <main id="workspace" class="workspace" aria-label="Área de trabajo">
@@ -1177,7 +1177,7 @@ function prepareOutgoingScenario(scenario){
     }
     const date=$('#scenarioDate').value.trim();
     if(!parseSim(date)){$('#validation').textContent='Use una fecha y hora válidas en formato dd/mm/aaaa hh:mm.';return;}
-    const agenda={id:++agendaNext,person:personId,type:scenario.title,description:scenario.objective,
+    const agenda={id:++agendaNext,person:personId,type:scenario.title,description:scenario.title,
      priority:scenario.priority,typology:'TAD',date,delay:'0 m',state:'Pendiente',attempts:0,repeat:'Puntual',scenarioId:scenario.id};
     agendas.push(agenda);
     selected=agenda.id;
@@ -1283,7 +1283,7 @@ function scenarioBank(categoryFilter=null){
     const category=$('#bankCategory').value;
     const cases=scenarioLibrary.filter(item=>!category||item.category===category);
     $('#bankList').innerHTML=cases.map(item=>'<div class="event" data-scenario-id="'+item.id+'"><strong>'+clean(item.id+' · '+item.title)
-     +'</strong><div>'+clean(item.category+' · '+item.route+' · '+item.priority)+'</div><div>'+clean(item.objective)+'</div>'
+     +'</strong><div>'+clean(item.category+' · '+item.route)+'</div>'
      +'<button data-launch="'+item.id+'" '+(active&&item.route==='Saliente'?'disabled':'')+'>'+({Entrante:'Preparar alarma',Agenda:'Preparar agenda',Saliente:'Preparar llamada',Expediente:'Preparar práctica'})[item.route]+'</button>'+'</div>').join('');
     $$('[data-launch]').forEach(button=>button.onclick=()=>{
      closeModal();
@@ -1822,7 +1822,7 @@ if(aulaExercise){
  if(!loadSaved()){
   agendas=[];
   const receivedAt=new Date().toISOString();
-  calls=alarms.map((alarm,index)=>({id:index+1,person:index? 'SIM-1002':'SIM-1001',
+  calls=alarms.map((alarm,index)=>({id:index+1,person:people[index].id,
    type:alarm.title,origin:alarm.origin,reportedPriority:alarm.reportedPriority,
    priority:alarm.reportedPriority||'Media',direction:'Entrante',status:'Pendiente',
    receivedAt,simulation:{message:alarm.message}}));

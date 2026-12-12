@@ -1232,7 +1232,7 @@
     "objective": "Mantener la trazabilidad de cada aviso y priorizar por el riesgo observado.",
     "priority": "Alta",
     "alarms": [
-      "ESC-5-02",
+      "ESC-5-03",
       "ESC-1-02"
     ],
     "expectedOrder": [
@@ -1307,6 +1307,21 @@
         "Sanitaria",
         "Hay una transferencia pendiente de acuse cuando se activa una nueva alarma por dificultad respiratoria."
       ]
+    ]
+  },
+  "ESC-SIM-03": {
+    "title": "Simultáneas · pulsador, sobremesa y aviso automático",
+    "route": "Entrante",
+    "objective": "Aplica el criterio de prioridad inicial y documenta cada aviso en su expediente.",
+    "alarms": [
+      "ESC-5-02",
+      "ESC-5-03",
+      "ESC-1-02"
+    ],
+    "expectedOrder": [
+      3,
+      2,
+      1
     ]
   }
 }

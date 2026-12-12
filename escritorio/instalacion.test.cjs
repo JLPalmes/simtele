@@ -367,7 +367,7 @@ test('banco completo y recorridos de agenda, saliente y expediente en el aula', 
     const address=await addressLine.textContent();
     const classroom=teacher.locator('form[action="/prepare-classroom"] select[name="scenario"]');
     await classroom.waitFor();
-    assert.equal(await classroom.locator('option').count(),102);
+    assert.equal(await classroom.locator('option').count(),103);
     const students=[];
     for(const exercise of exercises){
       await classroom.selectOption(exercise.id);
