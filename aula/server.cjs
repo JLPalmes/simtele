@@ -5,12 +5,13 @@ const { createHash, randomBytes, randomInt, scryptSync, timingSafeEqual } = requ
 const { join } = require('node:path');
 const { networkInterfaces } = require('node:os');
 const { readFileSync, writeFileSync, renameSync } = require('node:fs');
-const { classroomLogin, loginPage, teacherPage, studentPage, practiceId, audioPage, audioPanel } = require('./views.cjs');
+const { classroomLogin, loginPage, teacherPage, studentPage, practiceId, audioPage, audioPanel, aiPage, aiModelsPage } = require('./views.cjs');
 
 const cases = require('./cases.json');
 const { readRubric } = require('./evaluation.cjs');
 const {readBackup,writeBackup}=require('./backup.cjs');
 const { shiftAction } = require('./turno.cjs');
+const ai=require('./ia.cjs');
 const { audioCalls } = require('./audio.cjs');
 const callResults = ['Comunicación realizada', 'Sin respuesta', 'Atiende un tercero', 'Comunica', 'Rechazo de comunicación', 'Fallo técnico', 'Comunicación interrumpida'];
 const incomingCategories = ['Sanitaria', 'Social/emocional', 'Seguridad', 'Técnica', 'Accidental', 'Sin respuesta', 'Otra'];
@@ -51,7 +52,7 @@ function consoleResult(data, scenario) {
       ...(typeof realTime==='string' && !Number.isNaN(Date.parse(realTime)) ? {realTime} : {})})) };
 }
 
-const classroomPaths = new Set(['/', '/entrar-aula', '/logout', '/console', '/save-draft', '/submit-console', '/attempt', '/submit', '/audio', '/audio-signal', '/audio-client.js', '/turn-action']);
+const classroomPaths = new Set(['/', '/entrar-aula', '/logout', '/console', '/save-draft', '/submit-console', '/attempt', '/submit', '/audio', '/audio-signal', '/audio-client.js', '/turn-action', '/ai-practice', '/ai-action']);
 const privateAddress = address => /^(?:10\.|172\.(?:1[6-9]|2[0-9]|3[01])\.|192\.168\.)/.test(address || '');
 const hashCode = code => createHash('sha256').update(code).digest('hex');
 const codeAlphabet = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
@@ -85,6 +86,12 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
   let classroomServer;
   let openingClassroom;
   const displayedCodes = new Map();
+  const modelDownloads=new Map();
+  let aiBusy=false;
+  const aiJobs=new Map();
+  const aiAssignment=(session,id)=>session?.role==='alumno'&&assignments.find(item=>
+    item.id===id&&item.student===session.alias&&ai.isModel(item.aiModel)&&ai.isPilot(item.scenario)&&!item.archivedAt&&!item.submission);
+
 
   function classroomAddresses() {
     return Object.values(networkInterfaces()).flat().filter(item =>
@@ -192,6 +199,19 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
         response.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
         return response.end(readFileSync(join(__dirname,'audio-client.js')));
       }
+      if(request.method==='GET' && path==='/ai-models' && desktop && session?.role==='docente'){
+        const statuses=await Promise.all(Object.keys(ai.models).map(async model=>{
+          let available=false,online=true;
+          try{available=await ai.installed(model);}catch{online=false;}
+          return {model,available,online,progress:modelDownloads.get(model)?.status};
+        }));
+        return page(response,200,aiModelsPage(session,statuses));
+      }
+      if(request.method==='GET' && path==='/ai-practice'){
+        const item=aiAssignment(session,url.searchParams.get('id'));
+        if(!item)return page(response,404,'<h1>Práctica no disponible</h1>');
+        return page(response,200,aiPage(session,item,cases[item.scenario],url.searchParams.get('error')||aiJobs.get(item.id)));
+      }
       if (request.method === 'GET' && path === '/audio') {
         const assignment = audioAssignment(url.searchParams.get('id'), session);
         if (!assignment || (session.role==='alumno' && assignment.console)) return page(response,404,'<h1>Práctica de audio no disponible</h1>');
@@ -200,17 +220,17 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
       if (request.method === 'GET' && path === '/console') {
         const id = url.searchParams.get('id');
         const assignment = session?.role === 'alumno' && assignments.find(item => item.id === id && item.student === session.alias);
-        if (!assignment?.console || assignment.submission || assignment.archivedAt) {
+        if (!assignment?.console || assignment.submission || assignment.archivedAt || (assignment.aiModel&&assignment.aiDialogue?.phase!=='done')) {
           return page(response, 404, '<h1>Ejercicio no disponible</h1><a href="/">Volver</a>');
         }
         const scenario = cases[assignment.scenario];
         const alarm = item => ({
-          title: item.title, origin: item.origin, message: item.responses[0][1], reportedPriority: item.reportedPriority,
+          title: assignment.aiModel?'Alarma por pulsador':item.title, origin: item.origin, message: assignment.aiModel?assignment.aiDialogue.replies.map(entry=>entry.text).join(' '):item.responses[0][1], reportedPriority: item.reportedPriority,
           ...(item.protocolQuestion?{protocolQuestion:{prompt:item.protocolQuestion.prompt,
             options:item.protocolQuestion.options}}:{})
         });
         const alarms = exerciseAlarms(scenario);
-        const data = JSON.stringify({ id, csrf: session.csrf, title: scenario.title,
+        const data = JSON.stringify({ id, csrf: session.csrf, title: assignment.aiModel?'Alarma por pulsador':scenario.title,
           ...(assignment.codeHash ? { classroom: true, audio:assignment.audio===true, guided: assignment.guided===true, draft: assignment.draft } : {}),
           ...(alarms.length ? { alarms: alarms.map(alarm) } : alarm(scenario)) })
           .replace(/</g, '\\u003c');
@@ -290,9 +310,76 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
         for (const [id,entry] of sessions) if(entry.classroom)sessions.delete(id);
         return redirect(response);
       }
+      if(desktop && session.role==='docente' && path==='/ai-model'){
+        const model=form.get('model');
+        if(!ai.isModel(model))return page(response,400,'<h1>Modelo no disponible</h1>');
+        if(!modelDownloads.get(model)?.running){
+          const task={running:true,status:'Iniciando descarga…'};
+          modelDownloads.set(model,task);
+          ai.download(model,entry=>{
+            const percent=entry.total&&Number.isFinite(entry.completed)?' · '+Math.floor(100*entry.completed/entry.total)+' %':'';
+            task.status=String(entry.status||'Descargando')+percent;
+          }).then(()=>{task.status='Descarga completa';},()=>{task.status='Descarga interrumpida. Comprueba Ollama y vuelve a intentar.';})
+            .finally(()=>{task.running=false;});
+        }
+        return redirect(response,null,'/ai-models');
+      }
+      if(path==='/ai-action'){
+        const item=aiAssignment(session,form.get('id'));
+        if(!item)return page(response,404,'<h1>Práctica no disponible</h1>');
+        const location='/ai-practice?id='+item.id;
+        const fail=reason=>redirect(response,null,location+'&error='+reason);
+        const pilot=ai.pilots[item.scenario];
+        const attempts=[...(item.attempts||[])];
+        if(aiJobs.get(item.id)==='pending')return redirect(response,null,location);
+        const dialogue=structuredClone(item.aiDialogue||{phase:'waiting',revision:0,replies:[]});
+        if(String(dialogue.revision)!==form.get('revision'))return fail('revision');
+        const action=form.get('action');
+        const agenda=cases[item.scenario].route==='Agenda';
+        const now=new Date().toISOString();
+        if(action==='start'&&dialogue.phase==='waiting'){
+          if(agenda){
+            dialogue.phase='no-answer';
+            const [outcome,message]=cases[item.scenario].responses[0];
+            attempts.push({outcome,message,at:now,source:'guion'});
+          }else{
+            dialogue.phase='talking';
+            dialogue.replies.push({text:pilot.greeting,source:'guion'});
+          }
+        }else if(action==='retry'&&agenda&&dialogue.phase==='no-answer'){
+          dialogue.phase='talking';
+          dialogue.replies.push({text:pilot.greeting,source:'guion'});
+        }else if(action==='fallback'&&dialogue.phase==='talking'){
+          if(dialogue.fallback)return fail('revision');
+          dialogue.fallback=true;
+          dialogue.replies.push({text:cases[item.scenario].responses.at(-1)[1],source:'guion'});
+        }else if(action==='say'&&dialogue.phase==='talking'&&!dialogue.fallback&&dialogue.replies.length<13){
+          const message=form.get('message')?.trim()||'';
+          if(!message||message.length>600)return fail('message');
+          if(aiBusy)return fail('busy');
+          aiBusy=true;
+          aiJobs.set(item.id,'pending');
+          ai.interpret(item.aiModel,item.scenario,message,dialogue.replies.at(-1)?.intent).then(answer=>{
+            const current=aiAssignment(session,item.id);
+            if(current!==item)return;
+            dialogue.replies.push({text:answer.reply,intent:answer.id,source:'modelo'});
+            dialogue.revision++;
+            store(assignments.map(entry=>entry===current?{...entry,aiDialogue:dialogue}:entry));
+          }).then(()=>aiJobs.delete(item.id),()=>aiJobs.set(item.id,'model')).finally(()=>{aiBusy=false;});
+          return redirect(response,null,location);
+        }else if(action==='end'&&dialogue.phase==='talking'&&dialogue.replies.length>1){
+          dialogue.phase='done';
+          if(agenda)attempts.push({outcome:'Comunicación realizada',message:'Conversación de seguimiento finalizada.',at:now,source:'guion'});
+        }else return fail('revision');
+        dialogue.revision++;
+        aiJobs.delete(item.id);
+        store(assignments.map(entry=>entry===item?{...entry,aiDialogue:dialogue,attempts}:entry));
+        return redirect(response,null,dialogue.phase==='done'?(item.console?'/console?id='+item.id:'/'):location);
+      }
       if (desktop && session.role==='docente' && path==='/prepare-classroom') {
         const scenario=form.get('scenario');
         const audio=form.get('audio')==='yes';
+        const aiModel=form.get('aiModel')||'';
         const selected=Object.hasOwn(cases,scenario) ? cases[scenario] : null;
         if(audio && (!selected || !['Agenda','Entrante'].includes(selected.route) || selected.alarms?.length || selected.origin==='tecnico')){
           return page(response,400,'<h1>Elige una agenda o una alarma con interlocutor para el audio</h1><a href="/">Volver</a>');
@@ -303,6 +390,9 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
             new Set(names.map(name=>name.toLocaleLowerCase('es'))).size!==names.length) {
           return page(response, 400, '<h1>Indica entre 1 y 40 nombres distintos, uno por línea</h1><a href="/">Volver</a>');
         }
+        if(aiModel&&(audio||names.length!==1||!ai.isModel(aiModel)||!ai.isPilot(scenario))){
+          return page(response,400,'<h1>Elige uno de los dos casos de IA, un alumno y el modo de texto</h1><a href="/">Volver</a>');
+        }
         const group=randomBytes(16).toString('hex');
         const assignedAt=new Date().toISOString();
         const used=new Set(assignments.map(item=>item.codeHash));
@@ -310,7 +400,7 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
           const id=randomBytes(16).toString('hex');
           const {code,digest}=newClassroomCode(used);
           return {code,assignment:{id, practiceId:group, student:'aula-'+id, studentLabel, scenario,
-            console:cases[scenario].route==='Entrante',audio,guided:form.get('guided')==='yes',codeHash:digest,teacher:session.alias,assignedAt}};
+            console:cases[scenario].route==='Entrante',audio,...(aiModel?{aiModel}:{}),guided:form.get('guided')==='yes',codeHash:digest,teacher:session.alias,assignedAt}};
         });
         store([...assignments,...entries.map(({assignment})=>assignment)]);
         for (const {code,assignment} of entries) displayedCodes.set(assignment.id,code);
@@ -384,7 +474,7 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
       }
       if (path === '/submit-console' && session.role === 'alumno') {
         const assignment = assignments.find(item => item.id === form.get('id') && item.student === session.alias);
-        if (!assignment?.console) return page(response, 404, '<h1>Ejercicio no disponible</h1>');
+        if (!assignment?.console || (assignment.aiModel&&assignment.aiDialogue?.phase!=='done')) return page(response, 404, '<h1>Ejercicio no disponible</h1>');
         if (assignment.archivedAt) return page(response,409,'<h1>Práctica archivada</h1>');
         if (assignment.submission) return page(response, 409, '<h1>Ejercicio ya entregado</h1>');
         const scenario = cases[assignment.scenario];
@@ -407,6 +497,7 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
         } catch { /* Invalid exercise data is handled below. */ }
         if (!submission) return page(response, 400, '<h1>Completa la valoración y el cierre de cada alarma</h1>');
         submission.submittedAt = new Date().toISOString();
+        if(assignment.aiModel)submission.aiPractice={model:assignment.aiModel,fallback:!!assignment.aiDialogue?.fallback};
         if(assignment.audio)submission.audioAttempts=assignment.attempts||[];
         const completed={...assignment,submission};
         delete completed.draft;
@@ -429,6 +520,8 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
         if (!assignment) return page(response, 404, '<h1>Ejercicio no disponible</h1>');
         if (assignment.archivedAt) return page(response,409,'<h1>Práctica archivada</h1>');
         if (assignment.submission) return page(response, 409, '<h1>Ejercicio ya entregado</h1><a href="/">Volver</a>');
+        if(assignment.aiModel&&(path==='/attempt'||assignment.aiDialogue?.phase!=='done'))
+          return page(response,409,'<h1>Continúa la conversación de la práctica</h1><a href="/">Volver</a>');
         if (assignment.console) return page(response, 409, '<h1>Abre el ejercicio en la consola</h1><a href="/">Volver</a>');
         const scenario = cases[assignment.scenario];
         if(scenario.route==='Turno')return page(response,409,'<h1>Abre la práctica de turno</h1>');
@@ -470,6 +563,7 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
           }
           const submission = {
             result, note, submittedAt: new Date().toISOString(),
+            ...(assignment.aiModel?{aiPractice:{model:assignment.aiModel,fallback:!!assignment.aiDialogue?.fallback}}:{}),
             expected: isFile ? scenario.guide : attempts.at(-1)?.outcome,
             ...(structuredAgenda ? {agenda:{state:agendaState,reason,
               nextAt:agendaState==='Aplazada'?nextAt:'',replacement:agendaState==='Cancelada'?replacement:''}} : {}),
@@ -502,6 +596,7 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
       displayedCodes.clear();
       for(const [id,session] of sessions)if(session.classroom)sessions.delete(id);
       signal.reset();
+      aiJobs.clear();
       return next.length;
     };
   }

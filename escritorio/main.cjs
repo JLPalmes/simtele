@@ -1,6 +1,6 @@
 'use strict';
 
-const { app, BrowserWindow, Menu, dialog } = require('electron');
+const { app, BrowserWindow, Menu, dialog, shell } = require('electron');
 const { randomBytes, scryptSync } = require('node:crypto');
 const { mkdirSync } = require('node:fs');
 const { join } = require('node:path');
@@ -28,6 +28,11 @@ async function createWindow() {
   allowMicrophone(contents,origin);
   contents.setWindowOpenHandler(() => ({ action: 'deny' }));
   contents.on('will-navigate', event => {
+    if(event.url===origin+'/instalar-ollama'){
+      event.preventDefault();
+      shell.openExternal('https://ollama.com/download/windows').catch(showError);
+      return;
+    }
     if (new URL(event.url).origin !== origin) event.preventDefault();
   });
   try {
