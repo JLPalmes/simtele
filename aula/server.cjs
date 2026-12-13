@@ -207,7 +207,7 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
         const statuses=await Promise.all(Object.keys(ai.models).map(async model=>{
           let available=false,online=true;
           try{available=await ai.installed(model);}catch{online=false;}
-          return {model,available,online,progress:modelDownloads.get(model)?.status};
+          return {model,available,online,progress:modelDownloads.get(model)?.status,running:modelDownloads.get(model)?.running};
         }));
         return page(response,200,aiModelsPage(session,statuses));
       }
@@ -345,7 +345,10 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
           ai.download(model,entry=>{
             const percent=entry.total&&Number.isFinite(entry.completed)?' · '+Math.floor(100*entry.completed/entry.total)+' %':'';
             task.status=String(entry.status||'Descargando')+percent;
-          }).then(()=>{task.status='Descarga completa';},()=>{task.status='Descarga interrumpida. Comprueba Ollama y vuelve a intentar.';})
+          }).then(()=>{task.status='Descarga completa';},error=>{
+            const detail=error.code==='ECONNREFUSED'?'Abre Ollama en el equipo docente.':error.message.slice(0,350);
+            task.status='Descarga interrumpida. '+detail;
+          })
             .finally(()=>{task.running=false;});
         }
         return redirect(response,null,'/ai-models');
