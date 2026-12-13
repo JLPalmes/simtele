@@ -1,4 +1,4 @@
-name: Publicar SIMTELE 1.3.0
+name: Publicar SIMTELE 1.4.0
 on:
   push:
     branches: [main]
@@ -17,7 +17,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$(node -p 'require("./package.json").version')" = 1.3.0
+          test "$(node -p 'require("./package.json").version')" = 1.4.0
           run_id="$(gh run list --workflow validar-windows.yml --branch simtele-docente-validacion --commit "$GITHUB_SHA" --status success --json databaseId --jq '.[0].databaseId')"
           test -n "$run_id"
           gh run download "$run_id" --name SIMTELE-Docente-Windows-x64 --dir distribucion
@@ -25,9 +25,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          docente=distribucion/SIMTELE-Docente-1.3.0-Windows-x64.exe
-          alumno=distribucion/alumno/SIMTELE-Alumno-1.3.0-Windows-x64.exe
+          docente=distribucion/SIMTELE-Docente-1.4.0-Windows-x64.exe
+          alumno=distribucion/alumno/SIMTELE-Alumno-1.4.0-Windows-x64.exe
           test -s "$docente"
           test -s "$alumno"
-          gh release create v1.3.0 --target "$GITHUB_SHA" --prerelease --title "SIMTELE Aula 1.3.0" --notes "La IA local en texto se amplía a 76 casos de alarmas y agendas por terminal. SIMTELE conserva los resultados e intentos de agenda, y cada alarma simultánea con interlocutor tiene su propia conversación. En la portada del repositorio se mantiene la descarga de la práctica libre autónoma 1.2.2. GNU AGPL v3.0." "$docente" "$alumno" LICENSE
-          gh release view v1.3.0 --json tagName,isDraft,assets,url
+          gh release create v1.4.0 --target "$GITHUB_SHA" --prerelease --title "SIMTELE Aula 1.4.0" --notes "Añade Gemma 4 E2B al diálogo local de SIMTELE por el terminal. Gemma 3 4B y Qwen3 4B siguen disponibles. Requiere Ollama actualizado para descargar y ejecutar Gemma 4. GNU AGPL v3.0." "$docente" "$alumno" LICENSE
+          gh release view v1.4.0 --json tagName,isDraft,assets,url

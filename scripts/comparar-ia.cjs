@@ -8,7 +8,7 @@ const cases={
     '¿Cómo se ha caído? ¿Le duele algo?',
     '¿Puede incorporarse? ¿Hay alguien con usted?',
     '¿Quiere que avisemos a un familiar?',
-    'Su hija ya va de camino. Yo me quedaré con usted al teléfono.',
+    'Su hija ya va de camino. Yo seguiré hablando con usted por el terminal.',
     'María, mientras llega Elena, ¿me oye bien? No intente levantarse.',
     '¿Qué ha entendido que vamos a hacer ahora?',
     'Gracias, María. Voy a cerrar esta comunicación. Hasta luego.'

@@ -3,7 +3,7 @@
 const http=require('node:http');
 const cases=require('./cases.json');
 
-const models={'qwen3:4b':'Qwen3 4B','gemma3:4b':'Gemma 3 4B'};
+const models={'qwen3:4b':'Qwen3 4B','gemma3:4b':'Gemma 3 4B','gemma4:e2b':'Gemma 4 E2B'};
 
 const pilots={
   'ESC-1-02':{

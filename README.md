@@ -1,7 +1,7 @@
 # SIMTELE — Simulador docente de teleasistencia
 
 **Autor y responsable funcional:** Juan Luis Palmés Martín  
-**Puesto docente y puesto alumno:** 1.3.0 · **Práctica libre autónoma:** 1.2.2
+**Puesto docente y puesto alumno:** 1.4.0 · **Práctica libre autónoma:** 1.2.2
 
 SIMTELE es un simulador de teleasistencia para Formación Profesional. El puesto docente permite asignar casos, recibir entregas y revisar prácticas. El archivo de práctica libre permite al alumnado entrenar de forma autónoma.
 
@@ -9,10 +9,10 @@ SIMTELE es un simulador de teleasistencia para Formación Profesional. El puesto
 
 [Descargar SIMTELE Práctica libre 1.2.2 (HTML)](https://github.com/JLPalmes/simtele/releases/download/v1.2.2/SIMTELE-Practica-libre-1.2.2.html). Guarda el archivo y ábrelo en el navegador. Funciona sin instalación y sin conexión.
 
-## IA local en el aula 1.3.0
+## IA local en el aula 1.4.0
 
-- [Descargar SIMTELE Docente 1.3.0 para Windows x64](https://github.com/JLPalmes/simtele/releases/download/v1.3.0/SIMTELE-Docente-1.3.0-Windows-x64.exe)
-- [Descargar SIMTELE Alumno 1.3.0 para Windows x64](https://github.com/JLPalmes/simtele/releases/download/v1.3.0/SIMTELE-Alumno-1.3.0-Windows-x64.exe)
+- [Descargar SIMTELE Docente 1.4.0 para Windows x64](https://github.com/JLPalmes/simtele/releases/download/v1.4.0/SIMTELE-Docente-1.4.0-Windows-x64.exe)
+- [Descargar SIMTELE Alumno 1.4.0 para Windows x64](https://github.com/JLPalmes/simtele/releases/download/v1.4.0/SIMTELE-Alumno-1.4.0-Windows-x64.exe)
 
 ## Descargar SIMTELE 1.1.0
 
@@ -98,12 +98,12 @@ se graba. SIMTELE conserva los intentos y la documentación del ejercicio.
 
 En **SIMTELE Docente → Modo aula → Preparar modelos de IA local**, abre
 la descarga oficial de Ollama para Windows, instálalo en el equipo docente
-y descarga Qwen3 4B o Gemma 3 4B desde SIMTELE. Los modelos ocupan
-aproximadamente 2,5 GB y 3,4 GB de disco, respectivamente. La descarga
+y descarga Qwen3 4B, Gemma 3 4B o Gemma 4 E2B desde SIMTELE. Para Gemma 4 E2B
+usa una versión reciente de Ollama. La descarga
 inicial necesita internet. El puesto del alumno sigue entrando por
 dirección y código y no instala el modelo.
 
-Selecciona un caso marcado **IA por terminal** y elige Qwen o Gemma como
+Selecciona un caso marcado **IA por terminal** y elige el modelo como
 interlocutor en texto. Está disponible en 59 alarmas sencillas, 12 agendas
 y 5 casos de alarmas simultáneas. La IA interpreta a la persona usuaria.
 Si un intento da ocupado, sin respuesta u otro resultado, SIMTELE lo

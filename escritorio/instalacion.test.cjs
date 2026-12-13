@@ -678,7 +678,7 @@ test('piloto de IA local: conversación entrante y agenda con reintento', {timeo
     const text=message.includes('avisemos')?'Sí, por favor, avise a mi hija Elena.':
       message.includes('qué parte')?'Estoy en el cuarto de baño, al lado de la bañera.':'Todavía me molesta la cadera.';
     requests.push({path:req.url,model:body?.model});
-    const result=req.url==='/api/tags'?{models:[{name:'qwen3:4b'},{name:'gemma3:4b'}]}:
+    const result=req.url==='/api/tags'?{models:[{name:'qwen3:4b'},{name:'gemma3:4b'},{name:'gemma4:e2b'}]}:
       {message:{content:JSON.stringify({respuesta:text})}};
     res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(result));
   });
@@ -688,7 +688,7 @@ test('piloto de IA local: conversación entrante y agenda con reintento', {timeo
     app=await _electron.launch({executablePath:process.env.SIMTELE_TEST_EXE,args:['--user-data-dir='+profile]});
     const teacher=await app.firstWindow();
     await teacher.getByRole('link',{name:'Preparar modelos de IA local'}).click();
-    assert.equal(await teacher.getByText('Instalado',{exact:true}).count(),2);
+    assert.equal(await teacher.getByText('Instalado',{exact:true}).count(),3);
     await teacher.getByRole('link',{name:'Volver al aula'}).click();
     await teacher.getByRole('button',{name:'Abrir aula en la red local'}).click();
     const addressLine=teacher.getByText(/^http:\/\/(?:10\.|172\.|192\.168\.)/).first();
@@ -734,7 +734,7 @@ test('piloto de IA local: conversación entrante y agenda con reintento', {timeo
     await alarm.getByRole('button',{name:'Entregar ejercicio',exact:true}).click();
     await alarm.getByText('Entregado',{exact:true}).waitFor();
 
-    const agenda=await prepare('ESC-6-01','gemma3:4b','Piloto agenda');
+    const agenda=await prepare('ESC-6-01','gemma4:e2b','Piloto agenda');
     await agenda.getByRole('button',{name:'Realizar llamada'}).click();
     await agenda.getByText('Sin respuesta',{exact:true}).waitFor();
     assert.equal(requests.filter(item=>item.path==='/api/chat').length,2);
@@ -748,7 +748,7 @@ test('piloto de IA local: conversación entrante y agenda con reintento', {timeo
     await agenda.getByLabel('Síntesis y resultado').fill('Informe de agenda con reintento.');
     await agenda.getByRole('button',{name:'Entregar ejercicio',exact:true}).click();
     await agenda.getByText('Entregado',{exact:true}).waitFor();
-    assert.deepEqual(requests.filter(item=>item.path==='/api/chat').map(item=>item.model),['qwen3:4b','qwen3:4b','gemma3:4b']);
+    assert.deepEqual(requests.filter(item=>item.path==='/api/chat').map(item=>item.model),['qwen3:4b','qwen3:4b','gemma4:e2b']);
     const records=JSON.parse(readFileSync(join(profile,'entregas.json'),'utf8'));
     assert.deepEqual(records.find(item=>item.studentLabel==='Piloto agenda').attempts.map(item=>item.outcome),
       ['Sin respuesta','Comunicación realizada']);

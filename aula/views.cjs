@@ -370,7 +370,7 @@ function audioPage(session, assignment, scenario){
 function aiModelsPage(session,statuses){
   return page('Modelos de IA local','<p><a href="/">Volver al aula</a></p>'
     +'<p>Instala y abre <a href="/instalar-ollama">Ollama para Windows</a> en el equipo docente. Después descarga un modelo desde esta pantalla. La descarga necesita internet. Las conversaciones se ejecutan en el equipo docente.</p>'
-    +'<p>Qwen ocupa unos 2,5 GB de disco y Gemma unos 3,4 GB. En el piloto se procesa una respuesta a la vez.</p>'
+    +'<p>Qwen3 4B ocupa unos 2,5 GB y Gemma 3 4B, unos 3,4 GB. El tamaño de Gemma 4 E2B depende del equipo y de la variante que descargue Ollama. SIMTELE procesa una respuesta a la vez.</p>'
     +'<p><a href="/ai-models">Actualizar estado</a></p>'
     +statuses.map(({model,available,online,progress})=>'<section><h2>'+esc(models[model])+'</h2><p>'
       +esc(available?'Instalado':progress||(!online?'Ollama no está abierto':'Pendiente de descarga'))+'</p>'
