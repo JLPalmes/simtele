@@ -97,35 +97,55 @@ function request(path,payload,timeout=45000,onProgress=null){
       const ok=res.statusCode===200;
       let body='';
       let progress;
-      let received=0;
       res.setEncoding('utf8');
       res.on('data',chunk=>{
-        received+=Buffer.byteLength(chunk);
-        if(received>2*1024*1024){req.destroy(new Error('Respuesta local demasiado larga'));return}
         body+=chunk;
+        if((!onProgress||!ok)&&Buffer.byteLength(body)>2*1024*1024){
+          req.destroy(new Error('Respuesta local demasiado larga'));
+          return;
+        }
         if(!onProgress||!ok)return;
         let end;
         while((end=body.indexOf('\n'))!==-1){
           const line=body.slice(0,end);
           body=body.slice(end+1);
-          try{progress=JSON.parse(line);onProgress(progress);}
-          catch(error){req.destroy(error);break}
+          if(!line.trim())continue;
+          try{
+            progress=JSON.parse(line);
+            if(progress.error)throw new Error(String(progress.error));
+            onProgress(progress);
+          }
+          catch(error){req.destroy(error);return}
         }
+        if(Buffer.byteLength(body)>2*1024*1024)req.destroy(new Error('Respuesta local demasiado larga'));
       });
       res.on('error',reject);
       res.on('end',()=>{
         if(!ok){
-          const error=new Error('Ollama no pudo ejecutar la operación');
+          let detail;
+          if(onProgress){
+            try{detail=JSON.parse(body).error;}catch{}
+          }
+          const error=new Error(detail||'Ollama no pudo ejecutar la operación');
           error.status=res.statusCode;
           reject(error);
           return;
         }
-        try{resolve(onProgress&&!body.trim()?progress:JSON.parse(body));}
+        try{
+          const result=onProgress&&!body.trim()?progress:JSON.parse(body);
+          if(onProgress&&result?.error)throw new Error(String(result.error));
+          resolve(result);
+        }
         catch(error){reject(error)}
       });
     });
-    const timer=setTimeout(()=>req.destroy(new Error('Ollama no respondió a tiempo')),timeout);
-    req.once('close',()=>clearTimeout(timer));
+    const expire=()=>req.destroy(new Error('Ollama no respondió a tiempo'));
+    if(onProgress){
+      req.setTimeout(timeout,expire);
+    }else{
+      const timer=setTimeout(expire,timeout);
+      req.once('close',()=>clearTimeout(timer));
+    }
     req.once('error',reject);
     req.end(data||undefined);
   });
@@ -136,9 +156,9 @@ async function installed(model){
   return list.models?.some(item=>(item.name||item.model)===model)===true;
 }
 
-function download(model,progress){
+function download(model,progress=()=>{}){
   if(!isModel(model))throw new Error('Modelo desconocido');
-  return request('/api/pull',{model,stream:true},60*60*1000,progress).then(result=>{
+  return request('/api/pull',{model,stream:true},5*60*1000,progress).then(result=>{
     if(result?.status!=='success')throw new Error('No se pudo completar la descarga');
   });
 }
