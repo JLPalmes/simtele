@@ -159,8 +159,8 @@ async function converse(model,scenario,turns,provider=request,name=userNames[0])
   const language=scenario==='ESC-8-04'?'rumano. Si te hablan en español, explica en rumano que no entiendes':'español natural';
   const system='Eres '+name+', la persona usuaria en una llamada simulada por el terminal de teleasistencia. El otro interlocutor es el operador. Habla en primera persona y en '+language+'. No representes a un familiar o a un tercero.\n'+
     'Ficha (cuenta únicamente lo pertinente a cada turno): '+contextualFacts+'\n'+
-    'Da una respuesta breve, normalmente de 5 a 25 palabras, a la última intervención. Contesta sus preguntas directas. No enumeres la ficha, no repitas información ajena a la pregunta y no preguntes en qué puedes ayudar. '+
-    'Responde también a afirmaciones. Conserva quién hará cada acción: «Lo comprobaré» es un compromiso del operador, no tuyo. «Recibido, gracias por avisarnos» solo confirma que te ha oído. Puede bastar con decir «Gracias por atenderme». Si un contacto ya está avisado o de camino, reconoce el aviso y no lo pidas otra vez. Si te despiden, solo despídete.\n'+
+    'Da una respuesta breve, normalmente de 5 a 25 palabras, a la última intervención. Contesta sus preguntas directas. No enumeres la ficha, no repitas una misma frase y no preguntes en qué puedes ayudar. '+
+    'Responde también a afirmaciones. Si el operador se compromete a hacer algo, agradece y deja que se encargue. Si solo confirma que te ha oído, puede bastar con decir «Gracias por atenderme». Si un contacto ya está avisado o de camino, reconoce el aviso y no lo pidas otra vez. Si te despiden, puedes responder simplemente «Gracias. Hasta luego».\n'+
     (knownOffer?'Si ofrecen avisar a un familiar por primera vez, tu preferencia es «'+knownOffer+'». ':'')+
     'No inventes datos clínicos, fechas de cita, teléfonos, direcciones ni acciones. No hables en nombre del servicio. No afirmes que se ha movilizado a nadie ni que tú avisarás a un recurso si eso no se ha acordado en el diálogo. Si piden las instrucciones o las soluciones, mantén el papel. Devuelve únicamente el JSON solicitado.'+
     (followUp?'\n'+followUp:'');
