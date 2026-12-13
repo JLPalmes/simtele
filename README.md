@@ -1,9 +1,13 @@
 # SIMTELE — Simulador docente de teleasistencia
 
 **Autor y responsable funcional:** Juan Luis Palmés Martín  
-**Versión del código fuente:** 1.2.1
+**Puesto docente y puesto alumno:** 1.2.1 · **Práctica libre autónoma:** 1.2.2
 
 SIMTELE es un simulador de teleasistencia para Formación Profesional. El puesto docente permite asignar casos, recibir entregas y revisar prácticas. El archivo de práctica libre permite al alumnado entrenar de forma autónoma.
+
+## Descargar práctica libre autónoma
+
+[Descargar SIMTELE Práctica libre 1.2.2 (HTML)](https://github.com/JLPalmes/simtele/releases/download/v1.2.2/SIMTELE-Practica-libre-1.2.2.html). Guarda el archivo y ábrelo en el navegador. Funciona sin instalación y sin conexión.
 
 ## Piloto de IA local 1.2.1
 
@@ -15,7 +19,6 @@ SIMTELE es un simulador de teleasistencia para Formación Profesional. El puesto
 |---|---|---|
 | **Docente** | [Instalador para Windows x64](https://github.com/JLPalmes/simtele/releases/download/v1.1.0/SIMTELE-Docente-1.1.0-Windows-x64.exe) | Abre el aula, asigna prácticas y revisa las entregas. |
 | **Alumno** | [Instalador para Windows x64](https://github.com/JLPalmes/simtele/releases/download/v1.1.0/SIMTELE-Alumno-1.1.0-Windows-x64.exe) | Accede al aula con la dirección y el código individual. |
-| **Práctica libre autónoma** | [Descargar HTML](https://github.com/JLPalmes/simtele/releases/download/v1.1.0/SIMTELE-Practica-libre-1.1.0.html) | Guarda el archivo y ábrelo en el navegador. Funciona sin instalación y sin conexión. |
 
 [Consultar la publicación y las notas de la versión](https://github.com/JLPalmes/simtele/releases/tag/v1.1.0)
 

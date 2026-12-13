@@ -90,7 +90,7 @@ function knownAlarmUrgency(call){
 function renderQueue(){const el=$('#callQueue');const pending=calls.filter(c=>c.status==='Pendiente').sort(compareAlarms);el.innerHTML=(active?'<div class="callcard"><strong>En curso: '+clean(active.type)+'</strong>'+(active.simulation?'<div class="call-response">'+clean(active.simulation.message)+'</div>':'')+'<span class="muted">'+clean(active.person)+' · '+clean(active.direction)+(active.direction==='Entrante'?' · '+clean(describeAlarmOrigin(active)):'')+'</span><div class="actions"><button id="finishCall" class="danger">Finalizar comunicación</button></div></div>':'')+(pending.length?pending.map(c=>'<div class="callcard"><strong>'+clean(c.type)+'</strong><span class="badge '+(['Crítica','Alta'].includes(knownAlarmUrgency(c))?'critical':'')+'">'+clean(c.assessment?.priority||(c.reportedPriority?'Urgencia comunicada: '+c.reportedPriority:'Sin valorar'))+'</span> <span class="muted">'+clean(describeAlarmOrigin(c))+' · '+clean(people.find(p=>p.id===c.person)?.name||c.person||'Sin identificar')+'</span><div class="actions"><button class="primary" data-answer="'+c.id+'" '+(active?'disabled':'')+'>Atender alarma</button></div></div>').join(''):'<p class="muted">No hay alarmas pendientes.</p>');$$('[data-answer]').forEach(b=>b.onclick=()=>answer(+b.dataset.answer));const f=$('#finishCall');if(f)f.onclick=finishCall}
 async function answer(id){if(active)return;const c=calls.find(x=>x.id===id);if(!c||c.status!=='Pendiente')return;
  if(aulaExercise?.audio && !await window.simteleAnswerAudio?.())return;c.status='En curso';active=c;person=c.person;tab='Usuario';if(c.direction==='Entrante'){c.receivedAt=c.receivedAt||new Date().toISOString();c.answeredAt=new Date().toISOString();if(!incomingAudit.some(entry=>entry.callId===c.id&&entry.event==='Atención'))auditIncoming(c,'Atención','Llamada aceptada por operador');}log('Atendida llamada entrante: '+c.type);renderAll();raise('file');raise('record');}
-function renderFile(){const p=currentPerson();$('#fileHeader').textContent=p.name+' · '+p.id;$('#personSelect').innerHTML=people.map(v=>'<option value="'+v.id+'" '+(v.id===person?'selected':'')+'>'+clean(v.name)+' · '+v.id+'</option>').join('');$('#fileTabs').innerHTML=['Usuario','Domicilio','Contactos','Notas','Equipo','Histórico llamadas','Auditoría'].map(t=>'<button class="'+(tab===t?'active':'')+'" data-tab="'+t+'">'+t+'</button>').join('');$$('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderFile()});const fields=(arr)=>'<div class="fields">'+arr.map(([k,v])=>'<div class="field"><b>'+clean(k)+'</b>'+clean(v)+'</div>').join('')+'</div>';let h='';
+function renderFile(){const p=currentPerson();$('#fileHeader').textContent=p.name+' · '+p.id;$('#personSelect').innerHTML=people.map(v=>'<option value="'+clean(v.id)+'" '+(v.id===person?'selected':'')+'>'+clean(v.name)+' · '+clean(v.id)+'</option>').join('');$('#fileTabs').innerHTML=['Usuario','Domicilio','Contactos','Notas','Equipo','Histórico llamadas','Auditoría'].map(t=>'<button class="'+(tab===t?'active':'')+'" data-tab="'+t+'">'+t+'</button>').join('');$$('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderFile()});const fields=(arr)=>'<div class="fields">'+arr.map(([k,v])=>'<div class="field"><b>'+clean(k)+'</b>'+clean(v)+'</div>').join('')+'</div>';let h='';
 if(tab==='Usuario')h=fields([['Expediente',p.id],['Nombre',p.name],['Edad',p.age+' años'],['Riesgo',p.risk],['Estado usuario',p.status],['Salud',p.health]])+'<div class="section">Avisos y observaciones</div><p>'+clean(p.notes)+'</p>';
 else if(tab==='Domicilio')h=fields([['Dirección',p.address],['Equipo del domicilio',p.equipment],['Estado','Servicio simulado activo']]);
 else if(tab==='Contactos')h='<div class="section">Contactos y recursos priorizados</div><div class="tablewrap"><table><thead><tr><th>Parentesco / Tipo</th><th>Nombre</th><th>Teléfono ficticio</th></tr></thead><tbody>'+p.contacts.map(c=>'<tr><td>'+clean(c[0])+'</td><td>'+clean(c[1])+'</td><td>'+clean(c[2])+'</td></tr>').join('')+'</tbody></table></div>';
@@ -103,7 +103,7 @@ else if(tab==='Histórico llamadas')h='<div class="section">Comunicaciones de es
 else h='<p class="muted">Auditoría local de demostración; se reinicia al recargar la página.</p>'+events.slice(0,6).map(e=>'<div class="event">'+clean(e.time+' · '+e.text)+'</div>').join('');
 if(tab!=='Contactos'){h+='<div class="section">Contactos y recursos de referencia</div>'+p.contacts.map(c=>'<div class="muted">'+clean(c[0]+' · '+c[1]+' · '+c[2])+'</div>').join('')}
 $('#fileBody').innerHTML=h;$('#personSelect').onchange=e=>{person=e.target.value;renderFile()};const topButton=$('#editFileTop');if(topButton)topButton.onclick=()=>editPerson(currentPerson())}
-function renderAgenda(){const filter=$('#agendaFilter').value,q=$('#agendaSearch').value.toLowerCase();const rows=agendas.filter(a=>(filter==='all'||a.state===filter)&&(a.description.toLowerCase().includes(q)||people.find(p=>p.id===a.person).name.toLowerCase().includes(q)));$('#agendaRows').innerHTML=rows.map(a=>'<tr class="selectable '+(selected===a.id?'selected ':'')+(a.state==='Atrasada'?'overdue':'')+'" tabindex="0" role="button" aria-label="Seleccionar agenda '+a.id+'" data-agenda="'+a.id+'"><td>'+clean(a.type)+'</td><td>'+clean(a.date)+'</td><td>'+clean(a.delay)+'</td><td>'+clean(a.person)+'</td><td>'+clean(a.priority)+'</td><td>'+clean(a.typology)+'</td><td>'+clean(a.description)+'</td><td>'+clean(a.state)+'</td><td>'+a.attempts+'</td></tr>').join('');$$('[data-agenda]').forEach(el=>{el.onclick=()=>{selected=+el.dataset.agenda;renderAgenda();};el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}}});const a=agendas.find(x=>x.id===selected);if(!a){$('#agendaDetail').textContent='Selecciona una agenda para ver los detalles.';return}const p=people.find(x=>x.id===a.person);$('#agendaDetail').innerHTML='<div class="row"><strong class="grow">'+clean(a.type)+' · '+clean(p.name)+'</strong><span class="badge '+(a.state==='Atrasada'?'warn':'')+'">'+clean(a.state)+'</span></div><p>'+clean(a.description)+' · '+clean(a.date)+'</p><div class="muted">Unidad '+clean(a.person)+' · Prioridad '+clean(a.priority)+' · '+a.attempts+' intentos registrados</div><div class="actions"><button class="primary" id="makeCall" '+(active||['Realizada','Cancelada'].includes(a.state)||(a.state==='Aplazada'&&parseSim(a.date)>parseSim(simClock))?'disabled':'')+'>Realizar llamada</button><button id="delayAgenda" '+(['Realizada','Cancelada'].includes(a.state)?'disabled':'')+'>Retrasar agenda</button><button id="cancelAgenda" class="danger" '+(['Realizada','Cancelada'].includes(a.state)?'disabled':'')+'>Cancelar agenda</button><button id="openPerson">Abrir expediente</button></div>';$('#makeCall').onclick=()=>outgoing(a);$('#delayAgenda').onclick=()=>agendaModal(a,'Aplazada');$('#cancelAgenda').onclick=()=>agendaModal(a,'Cancelada');$('#openPerson').onclick=()=>{person=a.person;tab='Usuario';renderFile();raise('file')}}
+function renderAgenda(){const filter=$('#agendaFilter').value,q=$('#agendaSearch').value.toLowerCase();const rows=agendas.filter(a=>(filter==='all'||a.state===filter)&&(a.description.toLowerCase().includes(q)||people.find(p=>p.id===a.person).name.toLowerCase().includes(q)));$('#agendaRows').innerHTML=rows.map(a=>'<tr class="selectable '+(selected===a.id?'selected ':'')+(a.state==='Atrasada'?'overdue':'')+'" tabindex="0" role="button" aria-label="Seleccionar agenda '+a.id+'" data-agenda="'+a.id+'"><td>'+clean(a.type)+'</td><td>'+clean(a.date)+'</td><td>'+clean(a.delay)+'</td><td>'+clean(a.person)+'</td><td>'+clean(a.priority)+'</td><td>'+clean(a.typology)+'</td><td>'+clean(a.description)+'</td><td>'+clean(a.state)+'</td><td>'+clean(a.attempts)+'</td></tr>').join('');$$('[data-agenda]').forEach(el=>{el.onclick=()=>{selected=+el.dataset.agenda;renderAgenda();};el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}}});const a=agendas.find(x=>x.id===selected);if(!a){$('#agendaDetail').textContent='Selecciona una agenda para ver los detalles.';return}const p=people.find(x=>x.id===a.person);$('#agendaDetail').innerHTML='<div class="row"><strong class="grow">'+clean(a.type)+' · '+clean(p.name)+'</strong><span class="badge '+(a.state==='Atrasada'?'warn':'')+'">'+clean(a.state)+'</span></div><p>'+clean(a.description)+' · '+clean(a.date)+'</p><div class="muted">Unidad '+clean(a.person)+' · Prioridad '+clean(a.priority)+' · '+clean(a.attempts)+' intentos registrados</div><div class="actions"><button class="primary" id="makeCall" '+(active||['Realizada','Cancelada'].includes(a.state)||(a.state==='Aplazada'&&parseSim(a.date)>parseSim(simClock))?'disabled':'')+'>Realizar llamada</button><button id="delayAgenda" '+(['Realizada','Cancelada'].includes(a.state)?'disabled':'')+'>Retrasar agenda</button><button id="cancelAgenda" class="danger" '+(['Realizada','Cancelada'].includes(a.state)?'disabled':'')+'>Cancelar agenda</button><button id="openPerson">Abrir expediente</button></div>';$('#makeCall').onclick=()=>outgoing(a);$('#delayAgenda').onclick=()=>agendaModal(a,'Aplazada');$('#cancelAgenda').onclick=()=>agendaModal(a,'Cancelada');$('#openPerson').onclick=()=>{person=a.person;tab='Usuario';renderFile();raise('file')}}
 function renderRecord(){let h=active?'<p><strong>'+clean(active.direction+' · '+active.type)+'</strong> <span class="badge warn">Comunicación en curso</span></p><p class="muted">Unidad '+clean(active.person)+'</p><div class="actions"><button id="recordFinish">Finalizar comunicación</button></div>':'<p class="muted">Sin comunicación activa. Seleccione una alarma o una agenda.</p>';h+='<div class="section">Actuaciones de esta sesión</div>'+events.slice(0,8).map(e=>'<div class="event">'+clean(e.time)+' · '+clean(e.text)+'</div>').join('');$('#recordContent').innerHTML=h;const f=$('#recordFinish');if(f)f.onclick=finishCall;}
 function renderAll(){status();renderQueue();renderFile();renderAgenda();renderRecord()}
 function outgoing(a,scenario=null,personId=a?.person){
@@ -369,7 +369,7 @@ renderAgenda=function(){
  const container=$('#agendaDetail');if(!container)return;
  const a=agendas.find(x=>x.id===selected);
  const controls=document.createElement('div');controls.className='actions';controls.innerHTML='<button id="addAgenda" class="primary">Nueva agenda</button><button id="editAgenda" '+(!a||['Realizada','Cancelada'].includes(a.state)?'disabled':'')+'>Modificar agenda</button><button id="agendaHistory">Historial de intentos</button>';
- container.append(controls);$('#addAgenda').onclick=()=>agendaEditor(null);$('#editAgenda').onclick=()=>agendaEditor(a);$('#agendaHistory').onclick=()=>{modal('<h2>Historial de agenda '+a.id+'</h2><p>'+clean(a.description)+'</p><p>Intentos de llamada registrados: '+a.attempts+'</p><p>Estado actual: '+clean(a.state)+'</p><p class="muted">El prototipo 0.2 registra el contador y eventos de sesión; el histórico persistente por ocurrencia se desarrollará en el backend.</p><button id="dialogCancel">Cerrar</button>',()=>$('#dialogCancel').onclick=closeModal)};
+ container.append(controls);$('#addAgenda').onclick=()=>agendaEditor(null);$('#editAgenda').onclick=()=>agendaEditor(a);$('#agendaHistory').onclick=()=>{modal('<h2>Historial de agenda '+a.id+'</h2><p>'+clean(a.description)+'</p><p>Intentos de llamada registrados: '+clean(a.attempts)+'</p><p>Estado actual: '+clean(a.state)+'</p><p class="muted">El prototipo 0.2 registra el contador y eventos de sesión; el histórico persistente por ocurrencia se desarrollará en el backend.</p><button id="dialogCancel">Cerrar</button>',()=>$('#dialogCancel').onclick=closeModal)};
 };
 function agendaEditor(a){
  const personOptions=people.map(p=>'<option value="'+p.id+'" '+((a?.person||person)===p.id?'selected':'')+'>'+clean(p.name)+'</option>').join('');
@@ -549,7 +549,7 @@ function openHistory(a,wholeSeries){
  const related=wholeSeries&&a.seriesId?agendas.filter(v=>v.seriesId===a.seriesId):[a],ids=new Set(related.map(v=>v.id));
  const attempts=agendaAttempts.filter(v=>ids.has(v.agendaId));
  modal('<h2>'+(wholeSeries?'Historial de serie':'Historial de ejecución')+'</h2><p>'+clean(a.type)+' · '+clean(a.person)+'</p><div class="tablewrap"><table><thead><tr><th>Ocurrencia</th><th>Fecha</th><th>Estado</th><th>Intentos</th></tr></thead><tbody>'
- +related.map(v=>'<tr><td>'+v.id+'</td><td>'+clean(v.date)+'</td><td>'+clean(v.state)+'</td><td>'+v.attempts+'</td></tr>').join('')+'</tbody></table></div><div class="section">Intentos</div>'
+ +related.map(v=>'<tr><td>'+v.id+'</td><td>'+clean(v.date)+'</td><td>'+clean(v.state)+'</td><td>'+clean(v.attempts)+'</td></tr>').join('')+'</tbody></table></div><div class="section">Intentos</div>'
  +(attempts.map(v=>'<div class="event">'+clean(v.id)+' · Agenda '+v.agendaId+' · '+clean(v.simTime)+' · '+clean(v.outcome||v.status)+'<div>'+clean(v.note||'Sin observaciones')+'</div></div>').join('')||'<p class="muted">Sin intentos.</p>')+'<div class="actions"><button id="dialogCancel">Cerrar</button></div>',()=>$('#dialogCancel').onclick=closeModal);
 }
 function advanceSimulation(){
@@ -1695,11 +1695,15 @@ function snapshot(){
   agendaNext,contactsAudit:clone(contactsAudit),inactiveContacts:clone(inactiveContacts),
   contactMetadata:clone(contactMetadata),selectedContactIndex,incomingAudit:clone(incomingAudit),incidents:clone(incidents),filePractices:clone(filePractices),rubric:clone(rubric),reviews:clone(reviews)};
 }
+const stateRecord=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
+const stateRecords=value=>Array.isArray(value)&&value.every(stateRecord);
 function validState(d){
  return d&&(!Object.hasOwn(d,'reviews')||Array.isArray(d.reviews))&&(!Object.hasOwn(d,'rubric')||validRubric(d.rubric))&&(!Object.hasOwn(d,'filePractices')||Array.isArray(d.filePractices))&&d.format==='simtele-prototipo'&&d.schema===1&&
  Array.isArray(d.people)&&d.people.length>0&&d.people.every(p=>p&&typeof p.id==='string'&&typeof p.name==='string'&&Array.isArray(p.contacts)&&p.contacts.every(c=>Array.isArray(c)&&c.length>=3))&&
- Array.isArray(d.agendas)&&d.agendas.every(a=>a&&Number.isInteger(a.id)&&typeof a.person==='string'&&typeof a.state==='string')&&
- Array.isArray(d.calls)&&Array.isArray(d.events)&&
+ stateRecords(d.agendas)&&d.agendas.every(a=>Number.isInteger(a.id)&&typeof a.person==='string'&&typeof a.state==='string'&&typeof a.description==='string')&&
+ stateRecords(d.calls)&&d.calls.every(c=>Number.isInteger(c.id))&&stateRecords(d.events)&&
+ ['agendaAttempts','incomingAudit','incidents'].every(key=>!Object.hasOwn(d,key)||stateRecords(d[key]))&&
+ (!Object.hasOwn(d,'agendaSeries')||stateRecord(d.agendaSeries))&&
  d.notesHistory&&typeof d.notesHistory==='object'&&!Array.isArray(d.notesHistory)&&
  Array.isArray(d.resourceRequests)&&Array.isArray(d.followUps)&&Array.isArray(d.contactsAudit)&&
  d.inactiveContacts&&typeof d.inactiveContacts==='object'&&!Array.isArray(d.inactiveContacts)&&
@@ -1755,7 +1759,18 @@ function saveSnapshot(){
  }catch(e){lastSaveProblem=e;statusSave('Guardado local no disponible',false);return false}
 }
 function applyState(d){
- if(!validState(d))throw new Error('El archivo no contiene una copia compatible de SIMTELE 0.3, 0.4, 0.5 0.6, 0.7, 0.8, 0.9, 0.10, 0.11 o 0.12.');
+ if(!validState(d))throw new Error('El archivo no contiene una copia compatible de SIMTELE.');
+ const previous=snapshot();
+ try{
+  restoreState(d);
+  renderAll();
+ }catch(error){
+  restoreState(previous);
+  renderAll();
+  throw error;
+ }
+}
+function restoreState(d){
  const restored=clone(d.people);
  const existingIds=new Set(restored.map(p=>p.id));
  const missing=INITIAL_PEOPLE.filter(p=>!existingIds.has(p.id));
@@ -1764,9 +1779,13 @@ function applyState(d){
  events=clone(d.events);notesHistory=clone(d.notesHistory);resourceRequests=clone(d.resourceRequests);
  followUps=clone(d.followUps);simClock=d.simClock||'10/12/2026 12:00';agendaSeries=clone(d.agendaSeries||{});agendaAttempts=clone(d.agendaAttempts||[]);agendaNext=d.agendaNext;contactsAudit=clone(d.contactsAudit);
  Object.keys(inactiveContacts).forEach(k=>delete inactiveContacts[k]);
- Object.assign(inactiveContacts,clone(d.inactiveContacts));
+ Object.entries(clone(d.inactiveContacts)).forEach(([key,value])=>{
+  if(key!=='__proto__')inactiveContacts[key]=value;
+ });
  Object.keys(contactMetadata).forEach(k=>delete contactMetadata[k]);
- Object.assign(contactMetadata,clone(d.contactMetadata));
+ Object.entries(clone(d.contactMetadata)).forEach(([key,value])=>{
+  if(key!=='__proto__')contactMetadata[key]=value;
+ });
  filePractices=clone(d.filePractices||[]);
  rubric=clone(d.rubric||initialRubric);
  reviews=clone(d.reviews||[]);
@@ -1774,7 +1793,6 @@ function applyState(d){
  if(person!==''&&!people.some(p=>p.id===person))person=people[0].id;
  if(!agendas.some(a=>a.id===selected))selected=agendas[0]?.id??0;
  if(active&&!calls.some(c=>c.id===active.id))active=null;
- renderAll();
 }
 function loadSaved(){
  try{const legacy=()=>window.localStorage.getItem(LEGACY_KEY_0121)||window.localStorage.getItem(LEGACY_KEY_012)||window.localStorage.getItem(LEGACY_KEY_011)||window.localStorage.getItem(LEGACY_KEY_010)||window.localStorage.getItem(LEGACY_KEY_09)||window.localStorage.getItem(LEGACY_KEY_08)||window.localStorage.getItem(LEGACY_KEY_07)||window.localStorage.getItem(LEGACY_KEY_06)||window.localStorage.getItem(LEGACY_KEY_05)||window.localStorage.getItem(LEGACY_KEY)||window.localStorage.getItem(LEGACY_KEY_03);
@@ -1803,7 +1821,9 @@ function loadSaved(){
    local.incomingAudit=(local.incomingAudit||[]).filter(event=>event.callId!==sample.id);
   }
  }
- applyState(local);saveSnapshot();statusSave('Sesión recuperada');return true
+ applyState(local);
+ if(saveSnapshot())statusSave('Sesión recuperada');
+ return true
  }catch(e){statusSave('No se pudo recuperar el guardado',false);return false}
 }
 function exportState(){
@@ -1829,8 +1849,11 @@ function importState(file){
   modal('<h2>Importar copia de seguridad</h2><p>Se sustituirán todos los datos de esta sesión de <strong>'+clean(currentSession.alias)+'</strong> por los de <strong>'+clean(file.name)+'</strong>.</p><p class="muted">Antes de importar, exporta la sesión actual si quieres conservarla.</p><div class="actions"><button id="acceptImport" class="primary">Importar y sustituir</button><button id="dialogCancel">Cancelar</button></div>',()=>{
    $('#dialogCancel').onclick=closeModal;
    $('#acceptImport').onclick=()=>{
-    try{applyState(data);closeModal();saveSnapshot();statusSave('Copia importada y aplicada');}
-    catch(e){closeModal();statusSave('Error al aplicar la copia',false)}
+    try{applyState(data)}
+    catch(e){closeModal();statusSave('No se pudo aplicar la copia. Se conserva la sesión anterior.',false);return}
+    closeModal();
+    if(!saveSnapshot())statusSave('Copia aplicada. El navegador no pudo guardarla. Exporta una copia antes de cerrar.',false);
+    else if(!aulaExercise?.classroom)statusSave('Copia importada y guardada en el navegador');
    };
   });
  };

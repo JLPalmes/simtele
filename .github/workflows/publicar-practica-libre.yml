@@ -1,0 +1,23 @@
+name: Publicar práctica libre 1.2.2
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/publicar-practica-libre.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publicar el HTML probado
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          libre=SIMTELE-Practica-libre-1.2.2.html
+          cp prototipo/v0.14.5/index.html "$libre"
+          echo "fa0016c014f0c94ef19929575f4330b1fd7c721c4bbedd68dca167e653c04d70  $libre" | sha256sum -c
+          gh release create v1.2.2 --target "$GITHUB_SHA" --latest=false --title "SIMTELE Práctica libre 1.2.2" --notes "HTML autónomo de SIMTELE, bajo GNU AGPL v3.0. Mejora la validación de copias de seguridad y conserva la sesión anterior si falla la restauración. Si el navegador impide guardar una copia aplicada, aparece un aviso. Los instaladores del aula se distribuyen en sus versiones correspondientes." "$libre" LICENSE
+          gh release view v1.2.2 --json tagName,isDraft,assets,url
