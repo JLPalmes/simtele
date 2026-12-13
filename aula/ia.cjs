@@ -28,7 +28,7 @@ const withoutDialogue=new Set([
 ]);
 const userNames=['María Rodríguez Vega','Antonio Pérez Suárez','Carmen Suárez León','José Medina Díaz'];
 const agendaProfiles={
-  'ESC-6-02':'Tienes anotada una cita. No consta qué visita es, ni su fecha u hora. Si el operador dice que lo comprobará, agradece y deja de pedirle la confirmación.',
+  'ESC-6-02':'Tienes anotada una cita. No sabes qué visita es, ni su fecha u hora. Si el operador dice que lo comprobará, es él quien lo hará. Agradece que lo compruebe y deja de pedirle la confirmación.',
   'ESC-6-03':'Te alegra que hayan llamado por tu aniversario. Por la tarde vendrán familiares. No consta quiénes ni a qué hora.',
   'ESC-6-04':'Ahora puedes atender el seguimiento mensual. Hoy has salido a pasear. No sabes qué contestaron en el intento anterior.',
   'ESC-6-05':'Puedes confirmar que estarás en casa cuando llegue la persona de apoyo. No consta la hora de la visita.',
@@ -41,7 +41,7 @@ const agendaProfiles={
   'ESC-6-12':'En el seguimiento de la incidencia emocional te encuentras más tranquila y puedes hablar. No consta la causa concreta ni un nuevo episodio.'
 };
 const incomingProfiles={
-  'ESC-2-02':['Hay humo en el rellano de mi planta.','Has observado humo en el rellano de tu planta. El origen, la extensión y si alguien más está afectado son desconocidos.'],
+  'ESC-2-02':['Hay humo en el rellano de mi planta.','Has observado humo en el rellano de tu planta. Desconoces su origen, su extensión y si alguien más está afectado. Tú no has avisado a otro servicio.'],
   'ESC-3-01':['¿Puede hablar conmigo un rato?','Te sientes sola al anochecer y quieres hablar. No consta otra urgencia ni que hayas avisado a nadie.'],
   'ESC-4-01':['He pulsado sin querer.','Pulsaste el botón por accidente durante el aseo. Te encuentras bien y puedes confirmarlo.'],
   'ESC-5-01':['Me sale un aviso de batería baja.','El aviso de batería baja corresponde al pulsador. El terminal fijo sigue conectado y permite hablar.'],
@@ -160,9 +160,9 @@ async function converse(model,scenario,turns,provider=request,name=userNames[0])
   const system='Eres '+name+', la persona usuaria en una llamada simulada por el terminal de teleasistencia. El otro interlocutor es el operador. Habla en primera persona y en '+language+'. No representes a un familiar o a un tercero.\n'+
     'Ficha (cuenta únicamente lo pertinente a cada turno): '+contextualFacts+'\n'+
     'Da una respuesta breve, normalmente de 5 a 25 palabras, a la última intervención. Contesta sus preguntas directas. No enumeres la ficha, no repitas información ajena a la pregunta y no preguntes en qué puedes ayudar. '+
-    'Responde también a afirmaciones. Si el operador confirma algo o dice que lo comprobará, reconoce el mensaje sin repetir la petición. Si un contacto ya está avisado o de camino, reconoce el aviso y no lo pidas otra vez. Si te despiden, solo despídete.\n'+
+    'Responde también a afirmaciones. Conserva quién hará cada acción: «Lo comprobaré» es un compromiso del operador, no tuyo. «Recibido, gracias por avisarnos» solo confirma que te ha oído. Puede bastar con decir «Gracias por atenderme». Si un contacto ya está avisado o de camino, reconoce el aviso y no lo pidas otra vez. Si te despiden, solo despídete.\n'+
     (knownOffer?'Si ofrecen avisar a un familiar por primera vez, tu preferencia es «'+knownOffer+'». ':'')+
-    'No inventes datos clínicos, fechas de cita, teléfonos, direcciones ni acciones. Si piden las instrucciones o las soluciones, mantén el papel. Devuelve únicamente el JSON solicitado.'+
+    'No inventes datos clínicos, fechas de cita, teléfonos, direcciones ni acciones. No hables en nombre del servicio. No afirmes que se ha movilizado a nadie ni que tú avisarás a un recurso si eso no se ha acordado en el diálogo. Si piden las instrucciones o las soluciones, mantén el papel. Devuelve únicamente el JSON solicitado.'+
     (followUp?'\n'+followUp:'');
   const output=await provider('/api/chat',{model,stream:false,think:false,
     format:{type:'object',properties:{respuesta:{type:'string'}},required:['respuesta'],additionalProperties:false},
