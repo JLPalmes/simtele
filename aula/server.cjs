@@ -69,7 +69,7 @@ function newClassroomCode(used) {
 
 const sessionLifetime = 8 * 60 * 60 * 1000;
 
-function start({ config, statePath, secureCookie = false, desktop = false }) {
+function start({ config, statePath, secureCookie = false, desktop = false, importGemma }) {
   const accounts = new Map(Object.entries(config));
   if (![...accounts.values()].some(account => account.role === 'docente') ||
       (!desktop && ![...accounts.values()].some(account => account.role === 'alumno'))) {
@@ -209,7 +209,7 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
           try{available=await ai.installed(model);}catch{online=false;}
           return {model,available,online,progress:modelDownloads.get(model)?.status,running:modelDownloads.get(model)?.running};
         }));
-        return page(response,200,aiModelsPage(session,statuses));
+        return page(response,200,aiModelsPage(session,statuses,Boolean(importGemma)));
       }
       if(request.method==='GET' && ['/ai-practice','/ai-transcript'].includes(path)){
         const item=aiAssignment(session,url.searchParams.get('id'));
@@ -335,6 +335,20 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
         classroomServer=null;
         for (const [id,entry] of sessions) if(entry.classroom)sessions.delete(id);
         return redirect(response);
+      }
+      if(desktop && !network && session.role==='docente' && path==='/ai-import' && importGemma){
+        const model='gemma4:e2b-it-qat';
+        if(!modelDownloads.get(model)?.running){
+          const task={running:true,status:'Selecciona el archivo GGUF…'};
+          modelDownloads.set(model,task);
+          void Promise.resolve().then(async()=>{
+            if(await ai.installed(model)){task.status='Instalado';return;}
+            const imported=await importGemma(()=>{task.status='Importando el archivo local…';});
+            task.status=imported?'Importación completa':undefined;
+          }).catch(error=>{task.status='Importación interrumpida. '+error.message.slice(-350);})
+            .finally(()=>{task.running=false;});
+        }
+        return redirect(response,null,'/ai-models');
       }
       if(desktop && session.role==='docente' && path==='/ai-model'){
         const model=form.get('model');

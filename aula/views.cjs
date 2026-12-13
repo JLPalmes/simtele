@@ -367,7 +367,7 @@ function audioPage(session, assignment, scenario){
     +audioPanel(session,assignment,scenario));
 }
 
-function aiModelsPage(session,statuses){
+function aiModelsPage(session,statuses,canImport=false){
   return page('Modelos de IA local','<p><a href="/">Volver al aula</a></p>'
     +'<p>Instala y abre <a href="/instalar-ollama">Ollama para Windows</a> en el equipo docente. Después descarga un modelo desde esta pantalla. La descarga necesita internet. Las conversaciones se ejecutan en el equipo docente.</p>'
     +'<p>Los modelos ocupan varios GB. Si una descarga se interrumpe, puedes reintentar desde esta pantalla.</p>'
@@ -375,7 +375,12 @@ function aiModelsPage(session,statuses){
     +statuses.map(({model,available,online,progress,running})=>'<section><h2>'+esc(models[model])+'</h2><p>'
       +esc(available?'Instalado':progress||(!online?'Ollama no está abierto':'Pendiente de descarga'))+'</p>'
       +(!available&&online&&!running?'<form method="post" action="/ai-model">'+input('csrf',session.csrf)+input('model',model)
-        +'<button>'+(progress?'Reintentar descarga de ':'Descargar ')+esc(models[model])+'</button></form>':'')+'</section>').join(''));
+        +'<button>'+(progress?'Reintentar descarga de ':'Descargar ')+esc(models[model])+'</button></form>':'')
+      +(canImport&&model==='gemma4:e2b-it-qat'&&!available&&online&&!running
+        ?'<form method="post" action="/ai-import">'+input('csrf',session.csrf)
+          +'<button>Importar Gemma 4 E2B desde archivo</button></form>'
+          +'<p>Selecciona un GGUF de Gemma 4 E2B en un solo archivo.</p>':'')
+      +'</section>').join(''));
 }
 
 function aiPage(session,item,scenario,target,error){

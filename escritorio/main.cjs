@@ -4,6 +4,11 @@ const { app, BrowserWindow, Menu, dialog, shell } = require('electron');
 const { randomBytes, scryptSync } = require('node:crypto');
 const { mkdirSync } = require('node:fs');
 const { join } = require('node:path');
+const { execFile } = require('node:child_process');
+const { promisify } = require('node:util');
+const { mkdtemp, open, rm, writeFile } = require('node:fs/promises');
+const { tmpdir } = require('node:os');
+const run = promisify(execFile);
 const { once } = require('node:events');
 const { start } = require('../aula/server.cjs');
 const { allowMicrophone } = require('./alumno.cjs');
@@ -14,6 +19,47 @@ let origin;
 const password = randomBytes(24).toString('base64url');
 const salt = randomBytes(16).toString('hex');
 const accounts = { docente: { role:'docente', salt, hash:scryptSync(password,salt,64).toString('hex') } };
+
+async function importGemma(onStart) {
+  const { canceled, filePaths } = await dialog.showOpenDialog(teacherWindow, {
+    title: 'Seleccionar Gemma 4 E2B en formato GGUF',
+    properties: ['openFile'],
+    filters: [{ name: 'Modelo GGUF de archivo único', extensions: ['gguf'] }]
+  });
+  if (canceled) return false;
+  const [file] = filePaths;
+  if (!file || /[\r\n]/.test(file)) throw new Error('Ruta de archivo no válida.');
+  const handle = await open(file, 'r');
+  try {
+    const magic = Buffer.alloc(4);
+    await handle.read(magic, 0, magic.length, 0);
+    if (magic.toString() !== 'GGUF') throw new Error('El archivo seleccionado no es un GGUF válido.');
+  } finally {
+    await handle.close();
+  }
+  onStart();
+  const folder = await mkdtemp(join(tmpdir(), 'simtele-gguf-'));
+  try {
+    const modelfile = join(folder, 'Modelfile');
+    await writeFile(modelfile, 'FROM ' + file.replaceAll('\\', '/') + '\n', 'utf8');
+    const executable = join(app.getPath('home'), 'AppData', 'Local', 'Programs', 'Ollama', 'ollama.exe');
+    const options = { windowsHide: true, env: { ...process.env, OLLAMA_HOST: '127.0.0.1:11434' } };
+    const args = ['create', 'gemma4:e2b-it-qat', '-f', modelfile];
+    try {
+      await run(executable, args, options);
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+      await run('ollama.exe', args, options);
+    }
+    return true;
+  } catch (error) {
+    if (error.code === 'ENOENT') throw new Error('No se encontró Ollama para Windows.');
+    const reason = error.stderr?.split(/[\r\n]+/).findLast(line => /^Error:/i.test(line.trim()));
+    throw new Error(reason?.trim() || 'Ollama no pudo importar el archivo GGUF.');
+  } finally {
+    await rm(folder, { recursive: true, force: true });
+  }
+}
 
 async function createWindow() {
   const window = new BrowserWindow({
@@ -103,7 +149,7 @@ if (!app.requestSingleInstanceLock()) {
     ]));
     const folder = app.getPath('userData');
     mkdirSync(folder, { recursive: true });
-    server = start({ config: accounts, statePath: join(folder, 'entregas.json'), desktop: true });
+    server = start({ config: accounts, statePath: join(folder, 'entregas.json'), desktop: true, importGemma });
     server.listen(0, '127.0.0.1');
     await once(server, 'listening');
     origin = 'http://127.0.0.1:' + server.address().port;
