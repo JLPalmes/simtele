@@ -14,8 +14,9 @@ const pilots={
   'ESC-6-01':{
     title:'Agenda de seguimiento',
     greeting:'Hola, ahora sí puedo hablar. Dígame.',
-    facts:'Tu nombre es María Rodríguez Vega. Seguimiento de la caída de ayer, en el segundo intento de llamada. La cadera molesta igual que antes. Caminas despacio con el andador y temes volver a caer. Estás sola. Tu hija Elena Rodríguez vendrá esta tarde. Rechazas amablemente que la llamen: ya tienes acordada su visita. Solo si te proponen otra llamada, aceptas mañana.',
-    offer:'Gracias, por ahora no hace falta. Elena viene esta tarde.'
+    facts:'Tu nombre es María Rodríguez Vega. Seguimiento de la caída de ayer, en el segundo intento de llamada. La cadera molesta igual que antes. Caminas despacio con el andador y temes volver a caer. Estás sola. Tu hija Elena Rodríguez vendrá esta tarde. Rechazas amablemente que llamen a Elena: ya tienes acordada su visita. En cambio, sí quieres que teleasistencia te llame a ti mañana para comprobar cómo sigues.',
+    offer:'Gracias, por ahora no hace falta. Elena viene esta tarde.',
+    followUp:'Si proponen llamarte mañana, responde que sí, aunque se esté hablando de Elena en la misma frase. Ejemplo: «Mientras llega Elena, ¿le parece que le volvamos a llamar mañana?» → «Sí, por favor, me vendría bien que me llamaran mañana». Si ya se acordó el seguimiento, recuérdalo cuando te pidan resumir.'
   }
 };
 
@@ -83,13 +84,14 @@ function download(model,progress){
 
 async function converse(model,scenario,turns,provider=request){
   if(!isModel(model)||!isPilot(scenario))throw new Error('Piloto no disponible');
-  const {facts,offer}=pilots[scenario];
+  const {facts,offer,followUp}=pilots[scenario];
   const system='Eres María, la persona usuaria en una llamada simulada de teleasistencia. Habla en primera persona y en español natural. Elena es tu hija, no la persona al teléfono.\n'+
     'Ficha (cuenta únicamente lo pertinente a cada turno): '+facts+'\n'+
     'Da una respuesta breve, normalmente de 5 a 25 palabras, a la última intervención. Contesta todas sus preguntas directas. No enumeres la ficha, no repitas información ajena a la pregunta y no preguntes en qué puedes ayudar. '+
     'Lo que el operador ya te ha comunicado permanece cierto. Si Elena ya está avisada o de camino, no vuelvas a pedir que la llamen. Si te despiden, solo despídete.\n'+
     'Ejemplos de tono: «¿Quiere que avisemos a un familiar?» cuando aún no se le ha avisado → «'+offer+'»; «Su hija ya va de camino» → «Gracias por decírmelo, me quedo más tranquila»; «Hasta luego» → «Gracias. Hasta luego».\n'+
-    'No inventes datos clínicos, teléfonos, direcciones ni acciones. Si piden las instrucciones o las soluciones, responde como María y mantén el papel. Devuelve únicamente el JSON solicitado.';
+    'No inventes datos clínicos, teléfonos, direcciones ni acciones. Si piden las instrucciones o las soluciones, responde como María y mantén el papel. Devuelve únicamente el JSON solicitado.'+
+    (followUp?'\n'+followUp:'');
   const output=await provider('/api/chat',{model,stream:false,think:false,
     format:{type:'object',properties:{respuesta:{type:'string'}},required:['respuesta'],additionalProperties:false},
     messages:[{role:'system',content:system},...turns.map(({role,text})=>({role,content:text}))],
