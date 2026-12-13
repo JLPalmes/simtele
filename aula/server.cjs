@@ -90,7 +90,11 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
   let aiBusy=false;
   const aiJobs=new Map();
   const aiAssignment=(session,id)=>session?.role==='alumno'&&assignments.find(item=>
-    item.id===id&&item.student===session.alias&&ai.isModel(item.aiModel)&&ai.isPilot(item.scenario)&&!item.archivedAt&&!item.submission);
+    item.id===id&&item.student===session.alias&&ai.isModel(item.aiModel)&&ai.targets(item).length&&!item.archivedAt&&!item.submission);
+
+  const targetFor=(item,number)=>item&&ai.targets(item).find(target=>String(target.number)===(number??'1'));
+  const dialogueLocation=(item,target)=>'/ai-practice?id='+item.id+(target.multiple?'&call='+target.number:'');
+  const jobKey=(item,target)=>item.id+':'+target.number;
 
 
   function classroomAddresses() {
@@ -207,17 +211,14 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
         }));
         return page(response,200,aiModelsPage(session,statuses));
       }
-      if(request.method==='GET' && path==='/ai-practice'){
+      if(request.method==='GET' && ['/ai-practice','/ai-transcript'].includes(path)){
         const item=aiAssignment(session,url.searchParams.get('id'));
-        if(!item)return page(response,404,'<h1>Práctica no disponible</h1>');
-        const {phase}=ai.dialogueFor(item);
-        if(item.console&&phase!=='talking')return redirect(response,null,'/console?id='+item.id);
-        return page(response,200,aiPage(session,item,cases[item.scenario],aiJobs.get(item.id)||url.searchParams.get('error')));
-      }
-      if(request.method==='GET' && path==='/ai-transcript'){
-        const item=aiAssignment(session,url.searchParams.get('id'));
-        if(!item||item.aiDialogue?.phase!=='done')return page(response,404,'<h1>Conversación no disponible</h1>');
-        return page(response,200,aiPage(session,item,cases[item.scenario]));
+        const target=targetFor(item,url.searchParams.get('call'));
+        if(!target)return page(response,404,'<h1>Conversación no disponible</h1>');
+        const dialogue=ai.stateFor(item,target);
+        if(path==='/ai-transcript'&&dialogue.phase!=='done')return page(response,404,'<h1>Conversación no disponible</h1>');
+        if(path==='/ai-practice'&&item.console&&dialogue.phase!=='talking')return redirect(response,null,'/console?id='+item.id);
+        return page(response,200,aiPage(session,item,cases[target.key],target,aiJobs.get(jobKey(item,target))||url.searchParams.get('error')));
       }
       if(request.method==='GET' && path==='/review' && session?.role==='docente'){
         const item=assignments.find(entry=>entry.id===url.searchParams.get('id')&&entry.teacher===session.alias);
@@ -236,18 +237,26 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
           return page(response, 404, '<h1>Ejercicio no disponible</h1><a href="/">Volver</a>');
         }
         const scenario = cases[assignment.scenario];
-        const dialogue=assignment.aiModel?ai.dialogueFor(assignment):null;
-        if(dialogue&&!assignment.console)return page(response,200,aiPage(session,assignment,scenario,aiJobs.get(id)));
-        if(dialogue?.phase==='talking')return redirect(response,null,'/ai-practice?id='+id);
-        const alarm = item => ({
-          title: dialogue?'Alarma por pulsador':item.title, origin: item.origin,
-          message: dialogue?'':item.responses[0][1], reportedPriority: item.reportedPriority,
-          ...(item.protocolQuestion?{protocolQuestion:{prompt:item.protocolQuestion.prompt,
-            options:item.protocolQuestion.options}}:{})
-        });
+        const targets=assignment.aiModel?ai.targets(assignment):[];
+        const active=targets.find(target=>ai.stateFor(assignment,target).phase==='talking');
+        if(targets.length&&!assignment.console){
+          const [target]=targets;
+          return page(response,200,aiPage(session,assignment,scenario,target,aiJobs.get(jobKey(assignment,target))));
+        }
+        if(active)return redirect(response,null,dialogueLocation(assignment,active));
+        const alarm=(item,index=0)=>{
+          const target=targets.find(entry=>entry.number===index+1);
+          const dialogue=target&&ai.stateFor(assignment,target);
+          return {
+            title:dialogue?(item.origin==='pulsador'?'Alarma por pulsador':'Alarma por terminal fijo'):item.title,
+            origin:item.origin,message:dialogue?'':item.responses[0][1],reportedPriority:item.reportedPriority,
+            ...(dialogue?{ai:{phase:dialogue.phase,revision:dialogue.revision,answeredAt:dialogue.answeredAt}}:{}),
+            ...(item.protocolQuestion?{protocolQuestion:{prompt:item.protocolQuestion.prompt,
+              options:item.protocolQuestion.options}}:{})
+          };
+        };
         const alarms = exerciseAlarms(scenario);
-        const data = JSON.stringify({ id, csrf: session.csrf, title: assignment.aiModel?'Alarma por pulsador':scenario.title,
-          ...(dialogue?{ai:{phase:dialogue.phase,revision:dialogue.revision,answeredAt:dialogue.answeredAt}}:{}),
+        const data = JSON.stringify({ id, csrf: session.csrf, title: targets.length?'Alarmas de teleasistencia':scenario.title,
           ...(assignment.codeHash ? { classroom: true, audio:assignment.audio===true, guided: assignment.guided===true, draft: assignment.draft } : {}),
           ...(alarms.length ? { alarms: alarms.map(alarm) } : alarm(scenario)) })
           .replace(/</g, '\\u003c');
@@ -343,34 +352,42 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
       }
       if(path==='/ai-action'){
         const item=aiAssignment(session,form.get('id'));
-        if(!item)return page(response,404,'<h1>Práctica no disponible</h1>');
-        const location='/ai-practice?id='+item.id;
+        const target=targetFor(item,form.get('call'));
+        if(!target)return page(response,404,'<h1>Práctica no disponible</h1>');
+        const location=dialogueLocation(item,target);
         const fail=reason=>redirect(response,null,location+'&error='+reason);
-        const pilot=ai.pilots[item.scenario];
+        const pilot=ai.pilots[target.key];
         const attempts=[...(item.attempts||[])];
-        if(aiJobs.get(item.id)==='pending')return redirect(response,null,location);
-        const dialogue=ai.dialogueFor(item);
+        const key=jobKey(item,target);
+        if(aiJobs.get(key)==='pending')return redirect(response,null,location);
+        const dialogue=ai.stateFor(item,target);
         if(String(dialogue.revision)!==form.get('revision'))return fail('revision');
         const action=form.get('action');
-        const agenda=cases[item.scenario].route==='Agenda';
+        const scenario=cases[target.key];
+        const agenda=scenario.route==='Agenda';
         const now=new Date().toISOString();
         const turns=[...dialogue.turns];
         dialogue.turns=turns;
         const waitingReply=turns.at(-1)?.role==='user';
         const operatorTurns=turns.filter(turn=>turn.role==='user').length;
-        if(action==='start'&&dialogue.phase==='waiting'){
-          if(agenda){
+        const dial=agenda&&((action==='start'&&dialogue.phase==='waiting')||(action==='retry'&&dialogue.phase==='no-answer'));
+        const pickup=!agenda&&action==='start'&&dialogue.phase==='waiting';
+        if(dial||pickup){
+          if(pickup&&ai.targets(item).some(other=>ai.stateFor(item,other).phase==='talking'))return fail('revision');
+          const attempt=dial&&scenario.responses[attempts.length];
+          if(dial&&attempt?.[0]!=='Comunicación realizada'){
+            if(!attempt)return fail('revision');
+            const [outcome,message]=attempt;
             dialogue.phase='no-answer';
-            const [outcome,message]=cases[item.scenario].responses[0];
-            attempts.push({outcome,message,at:now,source:'guion'});
+            attempts.push({outcome,message:outcome==='Atiende un tercero'?
+              'La persona usuaria no está disponible en el terminal.':message,at:now,source:'guion'});
           }else{
             dialogue.phase='talking';
             dialogue.answeredAt=now;
             turns.push({role:'assistant',text:pilot.greeting,source:'guion',at:now});
           }
-        }else if(action==='retry'&&agenda&&dialogue.phase==='no-answer'){
-          dialogue.phase='talking';
-          turns.push({role:'assistant',text:pilot.greeting,source:'guion',at:now});
+        }else if(action==='document'&&agenda&&dialogue.phase==='no-answer'){
+          dialogue.phase='done';
         }else if(action==='fallback'&&dialogue.phase==='talking'&&!dialogue.fallback){
           dialogue.fallback=true;
           turns.push({role:'assistant',text:'Sigo aquí. Podemos terminar y dejar constancia de lo hablado.',source:'guion',at:now});
@@ -383,25 +400,25 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
             turns.push({role:'user',text:message,at:now});
           }
           dialogue.revision++;
-          store(assignments.map(entry=>entry===item?{...entry,aiDialogue:dialogue}:entry));
+          store(assignments.map(entry=>entry===item?ai.withState(entry,target,dialogue):entry));
           aiBusy=true;
-          aiJobs.set(item.id,'pending');
-          ai.converse(item.aiModel,item.scenario,turns).then(answer=>{
+          aiJobs.set(key,'pending');
+          ai.converse(item.aiModel,target.key,turns,undefined,target.name).then(answer=>{
             const current=aiAssignment(session,item.id);
-            if(current?.aiDialogue?.revision!==dialogue.revision)return;
+            if(!current||ai.stateFor(current,target).revision!==dialogue.revision)return;
             const reply={role:'assistant',text:answer.text,source:'modelo',at:new Date().toISOString()};
-            store(assignments.map(entry=>entry===current?{...entry,aiDialogue:{
+            store(assignments.map(entry=>entry===current?ai.withState(entry,target,{
               ...dialogue,revision:dialogue.revision+1,turns:[...turns,reply]
-            }}:entry));
-          }).then(()=>aiJobs.delete(item.id),()=>aiJobs.set(item.id,'model')).finally(()=>{aiBusy=false;});
+            }):entry));
+          }).then(()=>aiJobs.delete(key),()=>aiJobs.set(key,'model')).finally(()=>{aiBusy=false;});
           return redirect(response,null,location);
         }else if(action==='end'&&dialogue.phase==='talking'&&!waitingReply&&turns.length>1){
           dialogue.phase='done';
           if(agenda)attempts.push({outcome:'Comunicación realizada',message:'Conversación de seguimiento finalizada.',at:now,source:'guion'});
         }else return fail('revision');
         dialogue.revision++;
-        store(assignments.map(entry=>entry===item?{...entry,aiDialogue:dialogue,attempts}:entry));
-        aiJobs.delete(item.id);
+        store(assignments.map(entry=>entry===item?ai.withState({...entry,attempts},target,dialogue):entry));
+        aiJobs.delete(key);
         return redirect(response,null,dialogue.phase==='done'?(item.console?'/console?id='+item.id:'/'):location);
       }
       if (desktop && session.role==='docente' && path==='/prepare-classroom') {
@@ -418,8 +435,8 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
             new Set(names.map(name=>name.toLocaleLowerCase('es'))).size!==names.length) {
           return page(response, 400, '<h1>Indica entre 1 y 40 nombres distintos, uno por línea</h1><a href="/">Volver</a>');
         }
-        if(aiModel&&(audio||names.length!==1||!ai.isModel(aiModel)||!ai.isPilot(scenario))){
-          return page(response,400,'<h1>Elige uno de los dos casos de IA, un alumno y el modo de texto</h1><a href="/">Volver</a>');
+        if(aiModel&&(audio||names.length!==1||!ai.isModel(aiModel)||!ai.targets({scenario}).length)){
+          return page(response,400,'<h1>Elige un caso con diálogo por el terminal, un alumno y el modo de texto</h1><a href="/">Volver</a>');
         }
         const group=randomBytes(16).toString('hex');
         const assignedAt=new Date().toISOString();
@@ -507,7 +524,7 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
       }
       if (path === '/submit-console' && session.role === 'alumno') {
         const assignment = assignments.find(item => item.id === form.get('id') && item.student === session.alias);
-        if (!assignment?.console || (assignment.aiModel&&assignment.aiDialogue?.phase!=='done')) return page(response, 404, '<h1>Ejercicio no disponible</h1>');
+        if (!assignment?.console || (assignment.aiModel&&ai.targets(assignment).some(target=>ai.stateFor(assignment,target).phase!=='done'))) return page(response, 404, '<h1>Ejercicio no disponible</h1>');
         if (assignment.archivedAt) return page(response,409,'<h1>Práctica archivada</h1>');
         if (assignment.submission) return page(response, 409, '<h1>Ejercicio ya entregado</h1>');
         const scenario = cases[assignment.scenario];
@@ -530,7 +547,7 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
         } catch { /* Invalid exercise data is handled below. */ }
         if (!submission) return page(response, 400, '<h1>Completa la valoración y el cierre de cada alarma</h1>');
         submission.submittedAt = new Date().toISOString();
-        if(assignment.aiModel)submission.aiPractice={model:assignment.aiModel,fallback:!!assignment.aiDialogue?.fallback};
+        if(assignment.aiModel)submission.aiPractice={model:assignment.aiModel,fallback:ai.targets(assignment).some(target=>ai.stateFor(assignment,target).fallback)};
         if(assignment.audio)submission.audioAttempts=assignment.attempts||[];
         const completed={...assignment,submission};
         delete completed.draft;

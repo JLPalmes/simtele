@@ -6,6 +6,9 @@ const format='simtele-aula';
 const maxBytes=64*1024*1024;
 const token=id=>typeof id==='string'&&/^[a-f0-9]{32}$/.test(id);
 const object=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
+const dialogue=value=>object(value)&&
+  ['turns','replies'].every(key=>!Object.hasOwn(value,key)||
+    (Array.isArray(value[key])&&value[key].every(turn=>object(turn)&&typeof turn.text==='string')));
 
 function writeBackup(path,assignments,options){
   const copy={format,version:1,createdAt:new Date().toISOString(),assignments};
@@ -34,10 +37,8 @@ function readBackup(path,cases){
     if(item.reviewDraft&&(!sub||!object(item.reviewDraft)||typeof item.reviewDraft.feedback!=='string'||
       !Array.isArray(item.reviewDraft.items)||!item.reviewDraft.items.every(entry=>
         object(entry)&&typeof entry.id==='string'&&typeof entry.level==='string'&&typeof entry.evidence==='string')))return false;
-    if(item.aiDialogue&&(!object(item.aiDialogue)||
-      (item.aiDialogue.turns&&!Array.isArray(item.aiDialogue.turns))||
-      (item.aiDialogue.replies&&!Array.isArray(item.aiDialogue.replies))||
-      (item.aiDialogue.turns||item.aiDialogue.replies||[]).some(turn=>!object(turn)||typeof turn.text!=='string')))return false;
+    if(item.aiDialogue&&!dialogue(item.aiDialogue))return false;
+    if(item.aiDialogues&&(!object(item.aiDialogues)||!Object.values(item.aiDialogues).every(dialogue)))return false;
     if(item.attempts&&!Array.isArray(item.attempts))return false;
     if(sub&&(!object(sub)||
       (sub.trace&&!Array.isArray(sub.trace))||

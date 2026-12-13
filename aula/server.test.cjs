@@ -153,3 +153,59 @@ test('puestos separados, permisos, entrega única y persistencia', async t => {
   assert.equal((await post('/logout',{csrf:student.csrf},student.cookie)).status,303);
   assert.match(await (await get(student.cookie)).text(),/Acceso a SIMTELE Aula/);
 });
+
+test('la IA se activa solo al atender el terminal o al conectar el intento de agenda',async t=>{
+  const {writeFileSync}=require('node:fs');
+  const temp=mkdtempSync(join(tmpdir(),'simtele-ia-terminal-'));
+  const statePath=join(temp,'entregas.json');
+  const salt='0123456789abcdef0123456789abcdef';
+  const hash=scryptSync('prueba',salt,64).toString('hex');
+  const bank=require('./cases.json');
+  const ids=[...Object.keys(bank).filter(id=>bank[id].route==='Agenda'),'ESC-SIM-01','ESC-SIM-02'];
+  const assigned=ids.map((scenario,index)=>({
+    id:String(index+1).padStart(32,'0'),student:'alumno',teacher:'docente',scenario,
+    console:bank[scenario].route==='Entrante',aiModel:'qwen3:4b',assignedAt:new Date().toISOString()
+  }));
+  writeFileSync(statePath,JSON.stringify(assigned));
+  const server=start({statePath,config:{alumno:{role:'alumno',salt,hash},docente:{role:'docente',salt,hash}}});
+  t.after(()=>{server.close();rmSync(temp,{recursive:true,force:true});});
+  server.listen(0,'127.0.0.1');
+  await once(server,'listening');
+  const url='http://127.0.0.1:'+server.address().port;
+  const login=await fetch(url+'/login',{method:'POST',redirect:'manual',body:new URLSearchParams({alias:'alumno',password:'prueba'})});
+  const headers={Cookie:login.headers.get('set-cookie').split(';')[0]};
+  const home=await (await fetch(url,{headers})).text();
+  const csrf=home.match(/name="csrf" value="([^"]+)"/)[1];
+  const get=path=>fetch(url+path,{headers,redirect:'manual'});
+  const act=(id,action,revision,call=1)=>fetch(url+'/ai-action',{
+    headers,method:'POST',redirect:'manual',body:new URLSearchParams({id,csrf,action,revision,call})
+  });
+  for(const entry of assigned.filter(item=>!item.console)){
+    const {id,scenario}=entry;
+    assert.doesNotMatch(await (await get('/console?id='+id)).text(),/Mensaje del operador/);
+    const outcomes=[];
+    for(const [index,[outcome]] of bank[scenario].responses.entries()){
+      assert.equal((await act(id,index?'retry':'start',index)).status,303);
+      const html=await (await get('/ai-practice?id='+id)).text();
+      if(outcome==='Comunicación realizada'){
+        assert.match(html,/Mensaje del operador/);
+        break;
+      }
+      outcomes.push(outcome);
+      assert.ok(html.includes(outcome));
+      assert.doesNotMatch(html,/Mensaje del operador/);
+    }
+    const record=JSON.parse(readFileSync(statePath,'utf8')).find(item=>item.id===id);
+    assert.deepEqual(record.attempts.map(item=>item.outcome),outcomes);
+    assert.equal(record.aiDialogue.turns.length,1);
+  }
+  const [mixed,two]=assigned.slice(-2);
+  assert.equal((await act(mixed.id,'start',0,2)).status,404);
+  assert.equal((await act(two.id,'start',0,2)).headers.get('location'),'/ai-practice?id='+two.id+'&call=2');
+  const smoke=await (await get('/ai-practice?id='+two.id+'&call=2')).text();
+  assert.match(smoke,/Antonio Pérez Suárez/);
+  assert.match(smoke,/Hay humo/);
+  assert.equal((await get('/ai-practice?id='+two.id+'&call=1')).status,303);
+  const twoState=JSON.parse(readFileSync(statePath,'utf8')).find(item=>item.id===two.id);
+  assert.deepEqual(Object.keys(twoState.aiDialogues),['2']);
+});

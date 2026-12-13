@@ -1,6 +1,6 @@
 'use strict';
 
-const {models,dialogueFor,maxTurns}=require('./ia.cjs');
+const {models,targets,stateFor,maxTurns}=require('./ia.cjs');
 const {levels,criteriaFor}=require('./evaluation.cjs');
 const {agenda,alarmMessage,initialShift}=require('./turno.cjs');
 
@@ -28,10 +28,11 @@ function input(name, value) {
 function options(values) {
   return values.map(([value, name])=>'<option value="'+esc(value)+'">'+esc(name)+'</option>').join('');
 }
-function exerciseOptions(cases) {
+function exerciseOptions(cases,markAI=false) {
   return [['Entrante','Alarmas entrantes'],['Agenda','Agenda'],['Saliente','Llamadas salientes'],['Expediente','Expediente'],['Turno','Práctica de turno']]
     .map(([route,label])=>'<optgroup label="'+label+'">'
-      +options(cases.filter(([,item])=>item.route===route).map(([id,item])=>[id,item.title]))+'</optgroup>').join('');
+      +options(cases.filter(([,item])=>item.route===route).map(([id,item])=>
+        [id,item.title+(markAI&&targets({scenario:id}).length?' · IA por terminal':'')]))+'</optgroup>').join('');
 }
 function logout(session) {
   return '<form method="post" action="/logout">'+input('csrf',session.csrf)
@@ -55,13 +56,13 @@ function classroomPanel(session, cases, assignments, classroom) {
   return title+'<p>Abre esta dirección en los equipos del alumnado y entrega a cada alumno su código.</p><ul>'
     +classroom.addresses.map(address=>'<li><strong>'+esc(address)+'</strong></li>').join('')+'</ul>'
     +'<form method="post" action="/prepare-classroom">'+input('csrf',session.csrf)
-    +'<label>Caso para el aula <select name="scenario">'+exerciseOptions(cases)+'</select></label>'
+    +'<label>Caso para el aula <select name="scenario">'+exerciseOptions(cases,true)+'</select></label>'
     +'<label>Alumnos (un alias por línea) <textarea name="students" required maxlength="2440"></textarea></label>'
     +'<label><input type="checkbox" name="guided" value="yes"> Habilitar ayuda de aprendizaje durante la práctica</label>'
     +'<label><input type="checkbox" name="audio" value="yes"> Interpretación en directo con audio</label>'
     +'<p>Para el audio, el alumnado abre SIMTELE Alumno. Tu equipo y el suyo deben compartir la red local.</p>'
     +'<label>Interlocutor de IA en texto <select name="aiModel">'+options([['','Desactivado'],...Object.entries(models)])+'</select></label>'
-    +'<p>Piloto individual: «Caída con dolor de cadera» o «Seguimiento al día siguiente de una caída».</p>'
+    +'<p>La IA en texto está disponible para un alumno en alarmas y agendas con diálogo de la persona usuaria por el terminal.</p>'
     +'<button>Generar códigos</button></form>'
     +(entries.length?'<h3>Accesos del alumnado</h3><p><a href="/">Actualizar estado</a></p><table>'
       +'<thead><tr><th>Alumno</th><th>Caso</th><th>Estado</th><th>Código individual</th></tr></thead><tbody>'
@@ -187,7 +188,11 @@ function conversation(turns){
 }
 function deliveryDetail(item,scenario){
   return (item.submission.alarms?simultaneousDetail(item.submission):submissionDetail(item.submission,scenario,item.attempts))
-    +(item.aiDialogue?conversation(dialogueFor(item).turns):'');
+    +(item.aiModel?targets(item).map(target=>{
+      const {turns}=stateFor(item,target);
+      if(!turns.length)return '';
+      return (target.multiple?'<h4>Alarma '+target.number+' · '+esc(target.name)+'</h4>':'')+conversation(turns);
+    }).join(''):'');
 }
 const practiceId = item => item.practiceId || item.id;
 
@@ -311,7 +316,7 @@ function studentPage(session, cases, assignments, choicesFor, priorities) {
          +'<label>Actuación sustitutiva (si corresponde) <input name="replacement" maxlength="300"></label></fieldset>'
         : '';
       const hidden=input('csrf',session.csrf)+input('id',item.id)+input('attemptCount',count);
-      return '<article><h3>'+esc(titlePrefix+(item.aiModel&&isIncoming&&!item.submission?'Alarma por pulsador':scenario.title))+'</h3>'
+      return '<article><h3>'+esc(titlePrefix+(item.aiModel&&isIncoming&&!item.submission?'Alarmas de teleasistencia':scenario.title))+'</h3>'
        +(guidance&&(!item.console||item.submission)?'<details style="background:#fff6dd;color:#362500;border-left:4px solid #aa7600;padding:.5rem 1rem">'
         +'<summary>Ayuda de aprendizaje</summary><p>Estas orientaciones son propias de la práctica. En el puesto de trabajo tendrás los avisos del sistema y los protocolos del servicio.</p><p>'+esc(scenario.objective)+'</p></details>':'')
        +(scenario.recipient?'<p>Destinatario: '+esc(scenario.recipient)+'</p>':'')
@@ -373,27 +378,32 @@ function aiModelsPage(session,statuses){
         +'<button>Descargar '+esc(models[model])+'</button></form>':'')+'</section>').join(''));
 }
 
-function aiPage(session,item,scenario,error){
-  const {phase,turns,revision,fallback}=dialogueFor(item);
+function aiPage(session,item,scenario,target,error){
+  const {phase,turns,revision,fallback}=stateFor(item,target);
   const agenda=scenario.route==='Agenda';
-  const hidden=input('csrf',session.csrf)+input('id',item.id)+input('revision',revision);
+  const hidden=input('csrf',session.csrf)+input('id',item.id)+input('revision',revision)+input('call',target.number);
   const form=(action,label,content='')=>'<form method="post" action="/ai-action">'+hidden+input('action',action)
     +content+'<button>'+label+'</button></form>';
   const errors={revision:'La práctica ha cambiado. Continúa desde el estado que se muestra.',
     message:'Escribe un mensaje entre 1 y 600 caracteres.',busy:'La IA está atendiendo otra consulta. Vuelve a intentarlo.',
     model:'El modelo local no respondió correctamente. Tu intervención está guardada. Puedes reintentar o continuar con el guion.'};
-  const link='/ai-practice?id='+esc(item.id);
+  const link='/ai-practice?id='+esc(item.id)+'&amp;call='+target.number;
   const waitingReply=turns.at(-1)?.role==='user';
   const limit=turns.filter(turn=>turn.role==='user').length>=maxTurns;
+  const attempt=item.attempts?.at(-1);
   const content='<p><a href="/">Volver a mis ejercicios</a></p>'
-    +(agenda?'<h2>'+esc(scenario.title)+'</h2><p>Destinatario: María Rodríguez Vega.</p>':
-      '<p>Origen: pulsador de colgante o muñeca. Expediente asociado: María Rodríguez Vega.</p>')
+    +(agenda?'<h2>'+esc(scenario.title)+'</h2><p>Destinatario: '+esc(target.name)+' · Terminal de teleasistencia.</p>':
+      '<p>Origen: '+esc(activationOrigin[scenario.origin])+'. Expediente asociado: '+esc(target.name)+'.</p>')
+    +(agenda&&item.attempts?.length?'<p>Intentos registrados: '+item.attempts.length+'</p>':'')
     +'<p>Interlocutor simulado · '+esc(models[item.aiModel])+'</p>'
     +(Object.hasOwn(errors,error)?'<p role="alert">'+esc(errors[error])+'</p>':'')
     +conversation(turns)
     +(error==='pending'?'<p role="status">La persona interlocutora está contestando…</p><p><a href="'+link+'">Actualizar</a></p>':
       phase==='waiting'&&agenda?form('start','Realizar llamada'):
-      phase==='no-answer'?'<p role="status">Sin respuesta</p>'+form('retry','Reintentar llamada'):
+      phase==='no-answer'?'<p role="status">'+esc(attempt?.outcome)+'</p>'
+        +(attempt?.outcome!=='Sin respuesta'?'<p>'+esc(attempt?.message)+'</p>':'')
+        +(item.attempts.length<scenario.responses.length?form('retry','Reintentar llamada'):'')
+        +form('document','Documentar el intento'):
       phase==='talking'?
         (!fallback?(waitingReply?form('retry-message','Reintentar respuesta'):
           limit?'<p role="status">Has alcanzado el límite de intervenciones. Finaliza la conversación para documentar la llamada.</p>':

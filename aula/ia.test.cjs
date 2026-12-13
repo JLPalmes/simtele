@@ -28,3 +28,32 @@ test('las prácticas anteriores conservan las intervenciones que llegaron a guar
     {role:'assistant',text:'Buenos días.',source:'guion'}
   ]});
 });
+
+test('el catálogo distingue conversación por terminal, señales sin voz y alarmas simultáneas',async()=>{
+  const {pilots,targets,stateFor,withState}=require('./ia.cjs');
+  const bank=require('./cases.json');
+  const available=Object.keys(bank).filter(scenario=>targets({scenario}).length);
+  assert.equal(available.length,76);
+  for(const id of ['ESC-1-07','ESC-5-02','ESC-5-04','ESC-8-03','ESC-8-07','ESC-10-04']){
+    assert.deepEqual(targets({scenario:id}),[]);
+  }
+  for(const [id,scenario] of Object.entries(bank)){
+    if(scenario.route!=='Agenda')continue;
+    assert.ok(pilots[id]?.facts);
+    assert.ok(scenario.responses.some(([result])=>result==='Comunicación realizada'));
+  }
+  const assignment={scenario:'ESC-SIM-02'};
+  const [first,second]=targets(assignment);
+  assert.equal(first.key,'ESC-4-01');
+  assert.equal(second.key,'ESC-2-02');
+  const partial=withState(assignment,second,{phase:'talking',revision:1,turns:[]});
+  assert.equal(stateFor(partial,first).phase,'waiting');
+  assert.equal(stateFor(partial,second).phase,'talking');
+  assert.deepEqual(targets({scenario:'ESC-SIM-01'}).map(target=>target.number),[1]);
+  await converse('gemma3:4b',second.key,[{role:'user',text:'¿Qué ha observado?'}],async(_path,payload)=>{
+    assert.match(payload.messages[0].content,/Antonio Pérez Suárez/);
+    assert.match(payload.messages[0].content,/humo en el rellano/);
+    assert.doesNotMatch(payload.messages[0].content,/María Rodríguez|Elena/);
+    return {message:{content:'{"respuesta":"He visto humo en el rellano."}'}};
+  },second.name);
+});

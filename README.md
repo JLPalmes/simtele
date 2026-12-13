@@ -1,7 +1,7 @@
 # SIMTELE — Simulador docente de teleasistencia
 
 **Autor y responsable funcional:** Juan Luis Palmés Martín  
-**Puesto docente y puesto alumno:** 1.2.3 · **Práctica libre autónoma:** 1.2.2
+**Puesto docente y puesto alumno:** 1.3.0 · **Práctica libre autónoma:** 1.2.2
 
 SIMTELE es un simulador de teleasistencia para Formación Profesional. El puesto docente permite asignar casos, recibir entregas y revisar prácticas. El archivo de práctica libre permite al alumnado entrenar de forma autónoma.
 
@@ -9,10 +9,10 @@ SIMTELE es un simulador de teleasistencia para Formación Profesional. El puesto
 
 [Descargar SIMTELE Práctica libre 1.2.2 (HTML)](https://github.com/JLPalmes/simtele/releases/download/v1.2.2/SIMTELE-Practica-libre-1.2.2.html). Guarda el archivo y ábrelo en el navegador. Funciona sin instalación y sin conexión.
 
-## Piloto de IA local 1.2.3
+## IA local en el aula 1.3.0
 
-- [Descargar SIMTELE Docente 1.2.3 para Windows x64](https://github.com/JLPalmes/simtele/releases/download/v1.2.3/SIMTELE-Docente-1.2.3-Windows-x64.exe)
-- [Descargar SIMTELE Alumno 1.2.3 para Windows x64](https://github.com/JLPalmes/simtele/releases/download/v1.2.3/SIMTELE-Alumno-1.2.3-Windows-x64.exe)
+- [Descargar SIMTELE Docente 1.3.0 para Windows x64](https://github.com/JLPalmes/simtele/releases/download/v1.3.0/SIMTELE-Docente-1.3.0-Windows-x64.exe)
+- [Descargar SIMTELE Alumno 1.3.0 para Windows x64](https://github.com/JLPalmes/simtele/releases/download/v1.3.0/SIMTELE-Alumno-1.3.0-Windows-x64.exe)
 
 ## Descargar SIMTELE 1.1.0
 
@@ -36,7 +36,7 @@ Copyright © 2026 Juan Luis Palmés Martín. SIMTELE se distribuye bajo la **GNU
 - Prácticas individuales sin IA y por parejas con audio, más modo evaluación.
 - Uso en servidor institucional, ordenador del profesor o equipo individual, sujeto a validación técnica.
 - Sin telefonía exterior ni avisos reales a servicios de emergencia.
-- Interlocutor opcional de IA local en texto para dos casos piloto.
+- Interlocutor opcional de IA local en texto en alarmas y agendas con diálogo por el terminal.
 
 ## Puesto docente
 
@@ -94,7 +94,7 @@ El audio se transmite directamente entre los equipos mediante WebRTC y no
 se graba. SIMTELE conserva los intentos y la documentación del ejercicio.
 
 
-## Piloto de IA local en texto
+## IA local en texto
 
 En **SIMTELE Docente → Modo aula → Preparar modelos de IA local**, abre
 la descarga oficial de Ollama para Windows, instálalo en el equipo docente
@@ -103,13 +103,13 @@ aproximadamente 2,5 GB y 3,4 GB de disco, respectivamente. La descarga
 inicial necesita internet. El puesto del alumno sigue entrando por
 dirección y código y no instala el modelo.
 
-Asigna **Caída con dolor de cadera** o **Seguimiento al día siguiente de una
-caída** a un alumno y selecciona su interlocutor de IA en texto. En la
-alarma, el diálogo empieza al pulsar **Atender alarma** dentro de la consola.
-En la agenda, el primer intento da **Sin respuesta** y el reintento abre
-la conversación. El modelo interpreta al personaje a partir de su ficha
-y de la conversación previa. La valoración, el cierre y la revisión
-siguen a cargo del alumno y el docente.
+Selecciona un caso marcado **IA por terminal** y elige Qwen o Gemma como
+interlocutor en texto. Está disponible en 59 alarmas sencillas, 12 agendas
+y 5 casos de alarmas simultáneas. La IA interpreta a la persona usuaria.
+Si un intento da ocupado, sin respuesta u otro resultado, SIMTELE lo
+registra. El diálogo se abre cuando la persona usuaria atiende. En alarmas
+simultáneas, cada comunicación tiene su propia conversación y las señales
+sin interlocutor se mantienen en el flujo habitual.
 
 Usa datos ficticios. El diálogo se procesa en Ollama en el equipo docente.
 SIMTELE conserva las intervenciones de ambos interlocutores y muestra la
