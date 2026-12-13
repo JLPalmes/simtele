@@ -63,13 +63,14 @@ async function importGemma(onStart) {
 
 async function createWindow() {
   const window = new BrowserWindow({
-    title: 'SIMTELE Docente',
+    title: 'SIMTELE Docente ' + app.getVersion(),
     width: 1280,
     height: 900,
     show: false,
     autoHideMenuBar: false,
     webPreferences: { partition: 'simtele-docente', sandbox: true }
   });
+  window.on('page-title-updated', event => event.preventDefault());
   const contents = window.webContents;
   allowMicrophone(contents,origin);
   contents.setWindowOpenHandler(() => ({ action: 'deny' }));

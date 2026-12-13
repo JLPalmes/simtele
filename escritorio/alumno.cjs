@@ -1,6 +1,6 @@
 'use strict';
 
-const { BrowserWindow } = require('electron');
+const { app, BrowserWindow } = require('electron');
 const { createServer, request } = require('node:http');
 const { once } = require('node:events');
 const { randomUUID } = require('node:crypto');
@@ -58,8 +58,9 @@ function allowMicrophone(contents, origin) {
 
 async function openStudent() {
   const partition='simtele-alumno-'+randomUUID();
-  const window=new BrowserWindow({title:'SIMTELE Alumno',width:1200,height:850,
+  const window=new BrowserWindow({title:'SIMTELE Alumno '+app.getVersion(),width:1200,height:850,
     webPreferences:{partition,sandbox:true}});
+  window.on('page-title-updated', event => event.preventDefault());
   const contents=window.webContents;
   let relay, origin, connecting=false;
   contents.setWindowOpenHandler(()=>({action:'deny'}));
