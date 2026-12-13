@@ -31,6 +31,13 @@ function readBackup(path,cases){
     const sub=item.submission;
     if(item.review&&(!sub||typeof item.review.feedback!=='string'||
       (item.review.rubric&&!Array.isArray(item.review.rubric.items))))return false;
+    if(item.reviewDraft&&(!sub||!object(item.reviewDraft)||typeof item.reviewDraft.feedback!=='string'||
+      !Array.isArray(item.reviewDraft.items)||!item.reviewDraft.items.every(entry=>
+        object(entry)&&typeof entry.id==='string'&&typeof entry.level==='string'&&typeof entry.evidence==='string')))return false;
+    if(item.aiDialogue&&(!object(item.aiDialogue)||
+      (item.aiDialogue.turns&&!Array.isArray(item.aiDialogue.turns))||
+      (item.aiDialogue.replies&&!Array.isArray(item.aiDialogue.replies))||
+      (item.aiDialogue.turns||item.aiDialogue.replies||[]).some(turn=>!object(turn)||typeof turn.text!=='string')))return false;
     if(item.attempts&&!Array.isArray(item.attempts))return false;
     if(sub&&(!object(sub)||
       (sub.trace&&!Array.isArray(sub.trace))||

@@ -1,4 +1,4 @@
-name: Publicar SIMTELE 1.2.1
+name: Publicar SIMTELE 1.2.3
 on:
   push:
     branches: [main]
@@ -13,32 +13,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - run: npm test
-      - name: Comprobar la correspondencia con los instaladores probados
-        run: |
-          git diff --exit-code 848b3cd345d34e381d4dcc51cebf0a3ebf74933a HEAD -- aula escritorio package.json package-lock.json prototipo/v0.14.5/index.html LICENSE
-          test "$(node -p 'require("./package.json").version')" = 1.2.1
-      - uses: actions/download-artifact@v4
-        with:
-          name: SIMTELE-Docente-Windows-x64
-          path: distribucion
-          run-id: 49012182140
-          github-token: ${{ github.token }}
-      - name: Publicar los instaladores, la práctica libre y la licencia
+      - name: Descargar los instaladores del mismo código probado en Windows
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          docente=distribucion/SIMTELE-Docente-1.2.1-Windows-x64.exe
-          alumno=distribucion/alumno/SIMTELE-Alumno-1.2.1-Windows-x64.exe
-          libre=distribucion/SIMTELE-Practica-libre-1.2.1.html
+          test "$(node -p 'require("./package.json").version')" = 1.2.3
+          run_id="$(gh run list --workflow validar-windows.yml --branch simtele-docente-validacion --commit "$GITHUB_SHA" --status success --json databaseId --jq '.[0].databaseId')"
+          test -n "$run_id"
+          gh run download "$run_id" --name SIMTELE-Docente-Windows-x64 --dir distribucion
+      - name: Publicar instaladores
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          docente=distribucion/SIMTELE-Docente-1.2.3-Windows-x64.exe
+          alumno=distribucion/alumno/SIMTELE-Alumno-1.2.3-Windows-x64.exe
           test -s "$docente"
           test -s "$alumno"
-          cp prototipo/v0.14.5/index.html "$libre"
-          cp LICENSE distribucion/LICENSE
-          gh release create v1.2.1 --target "$GITHUB_SHA" --prerelease --title "SIMTELE 1.2.1" --notes "Simulador docente de teleasistencia de Juan Luis Palmés Martín, bajo GNU AGPL v3.0. Incluye los puestos Docente y Alumno para Windows x64 y un HTML autónomo de práctica libre. Amplía el diálogo del piloto de IA en texto. Distingue pedir permiso para avisar a un familiar de preguntar por su identidad o por el apoyo de la persona. Añade respuestas de acompañamiento y seguimiento. Se puede seguir usando el modelo ya instalado." "$docente" "$alumno" "$libre" distribucion/LICENSE
-          gh release view v1.2.1 --json tagName,isDraft,assets,url
+          gh release create v1.2.3 --target "$GITHUB_SHA" --prerelease --title "SIMTELE Aula 1.2.3" --notes "La revisión conserva borradores y admite evidencias y comentarios vacíos. El diálogo local se abre al atender la alarma o al conectar el reintento de agenda. Qwen y Gemma redactan las respuestas teniendo en cuenta el caso y la conversación. La entrega conserva ambas voces en texto. Se puede seguir usando el modelo ya instalado. La práctica libre autónoma se distribuye aparte en su publicación 1.2.2. GNU AGPL v3.0." "$docente" "$alumno" LICENSE
+          gh release view v1.2.3 --json tagName,isDraft,assets,url

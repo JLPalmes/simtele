@@ -1,6 +1,6 @@
 'use strict';
 
-const {models}=require('./ia.cjs');
+const {models,dialogueFor,maxTurns}=require('./ia.cjs');
 const {levels,criteriaFor}=require('./evaluation.cjs');
 const {agenda,alarmMessage,initialShift}=require('./turno.cjs');
 
@@ -81,17 +81,39 @@ function attemptsList(attempts, discloseOutcome) {
 function resultLabel(scenario) {
   return ({ Entrante:'Clasificación', Expediente:'Decisión' })[scenario.route] || 'Resultado';
 }
-function reviewForm(session, assignment, scenario) {
+function reviewForm(session, assignment, scenario, status) {
   if (assignment.review) {
-    return '<p><strong>Revisada</strong></p>'+rubricSummary(assignment.review)+'<h4>Comentario docente</h4><pre>'+esc(assignment.review.feedback)+'</pre>';
+    return '<p><strong>Revisada</strong></p>'+rubricSummary(assignment.review)
+      +(assignment.review.feedback?'<h4>Comentario docente</h4><pre>'+esc(assignment.review.feedback)+'</pre>':'');
   }
+  const draft=assignment.reviewDraft;
+  const items=new Map((draft?.items||[]).map(item=>[item.id,item]));
+  const messages={
+    saved:'Borrador de revisión guardado.',
+    incomplete:'Faltan niveles por seleccionar. Se ha guardado lo que llevabas hecho.',
+    length:'Revisa los límites de los campos. Se conserva el último borrador guardado.'
+  };
   return '<form method="post" action="/review">'+input('csrf',session.csrf)+input('id',assignment.id)
-    +'<h4>Rúbrica docente</h4><p>Logrado: conducta adecuada y consistente. En proceso: respuesta parcial. Por mejorar: omisión o actuación inadecuada. Justifica cada criterio observado.</p>'
-    +criteriaFor(scenario).map(([id,label,description])=>'<fieldset><legend>'+esc(label)+'</legend><p>'+esc(description)+'</p>'
-      +'<label>Nivel de '+esc(label)+' <select name="rubric-'+id+'">'+options(Object.entries(levels))+'</select></label>'
-      +'<label>Evidencia de '+esc(label)+' <textarea name="evidence-'+id+'" maxlength="500"></textarea></label></fieldset>').join('')
-    +'<label>Comentario docente <textarea name="feedback" required maxlength="2000"></textarea></label>'
-    +'<button>Guardar revisión</button></form>';
+    +'<h4>Rúbrica docente</h4><p>Selecciona un nivel para cada criterio al finalizar. Las evidencias y el comentario son opcionales.</p>'
+    +(Object.hasOwn(messages,status)?'<p role="'+(status==='saved'?'status':'alert')+'">'+messages[status]+'</p>':
+      draft?'<p role="status">Borrador de revisión disponible.</p>':'')
+    +criteriaFor(scenario).map(([id,label,description])=>{
+      const item=items.get(id);
+      const choices=[['','Selecciona un nivel'],...Object.entries(levels)];
+      return '<fieldset><legend>'+esc(label)+'</legend><p>'+esc(description)+'</p>'
+        +'<label>Nivel de '+esc(label)+' <select name="rubric-'+id+'">'+choices.map(([value,name])=>
+          '<option value="'+esc(value)+'"'+((item?.level||'')===value?' selected':'')+'>'+esc(name)+'</option>').join('')
+        +'</select></label><label>Evidencia de '+esc(label)+' <textarea name="evidence-'+id+'" maxlength="500">'+esc(item?.evidence)+'</textarea></label></fieldset>';
+    }).join('')
+    +'<label>Comentario docente <textarea name="feedback" maxlength="2000">'+esc(draft?.feedback)+'</textarea></label>'
+    +'<button name="action" value="finish">Finalizar revisión</button> '
+    +'<button name="action" value="draft">Guardar borrador</button></form>';
+}
+
+function reviewPage(session,item,scenario,status){
+  return page('Revisión de la práctica','<p><a href="/">Volver a las entregas</a></p><h2>'+esc(item.studentLabel||item.student)
+    +' · '+esc(scenario.title)+'</h2>'+reviewForm(session,item,scenario,status)
+    +deliveryDetail(item,scenario));
 }
 function rubricSummary(review){
   return review.rubric?'<h4>Rúbrica docente</h4><ul>'+review.rubric.items.map(item=>
@@ -158,6 +180,15 @@ function simultaneousDetail(submission) {
    +submission.alarms.map(alarm=>'<section><h4>'+esc(alarm.title)+'</h4>'
     +submissionDetail(alarm,{route:'Entrante'},[])+'</section>').join('');
 }
+function conversation(turns){
+  if(!turns.length)return '';
+  return '<h4>Conversación de la llamada</h4><ol aria-label="Conversación de la llamada">'+turns.map(turn=>
+    '<li><strong>'+(turn.role==='user'?'Alumno · Teleoperador':'Persona usuaria')+'</strong><p>'+esc(turn.text)+'</p></li>').join('')+'</ol>';
+}
+function deliveryDetail(item,scenario){
+  return (item.submission.alarms?simultaneousDetail(item.submission):submissionDetail(item.submission,scenario,item.attempts))
+    +(item.aiDialogue?conversation(dialogueFor(item).turns):'');
+}
 const practiceId = item => item.practiceId || item.id;
 
 function practiceGroups(assignments) {
@@ -199,7 +230,7 @@ function practiceList(session, groups, cases, archived, base, confirmation) {
              +'<a href="'+base+'estado=archivadas&amp;borrar='+esc(id)+'">Borrar práctica</a>')
           +'<details><summary>Consultar práctica</summary>'+items.map(item=>
             '<section><h5>'+esc(item.studentLabel||item.student)+'</h5>'
-            +(item.submission?(item.submission.alarms?simultaneousDetail(item.submission):submissionDetail(item.submission,scenario,item.attempts))
+            +(item.submission?deliveryDetail(item,scenario)
                +(item.review?reviewForm(session,item,scenario):''):'<p>Pendiente de entrega</p>')+'</section>').join('')+'</details>'
           : practiceAction(session,id,'archive','Archivar práctica'))
         +'</article>';
@@ -252,11 +283,11 @@ function teacherPage(session, students, cases, assignments, desktop = false, que
     +(groupView?practiceList(session,listing,cases,filter==='archivadas',base,confirmation):listing.map(item=>{
       const heading = esc((item.studentLabel||item.student)+' · '+cases[item.scenario].title);
       if(!item.submission) return '<article><strong>'+heading+'</strong><p>Pendiente de entrega</p></article>';
-      const label = item.review ? 'Revisada' : 'Por revisar';
+      const label = item.review ? 'Revisada' : item.reviewDraft ? 'Revisión en borrador' : 'Por revisar';
       const date = item.submission.submittedAt?.slice(0,10).split('-').reverse().join('/') || '';
       return '<details><summary>'+heading+' · '+label+' · '+esc(date)+'</summary><article>'
        +'<p><strong>Entregado</strong> · '+esc(item.submission.submittedAt)+'</p>'
-       +(item.submission.alarms?simultaneousDetail(item.submission):submissionDetail(item.submission,cases[item.scenario],item.attempts))
+       +deliveryDetail(item,cases[item.scenario])
        +reviewForm(session,item,cases[item.scenario])+'</article></details>';
      }).join('')||'<p>No hay ejercicios en esta vista.</p>')+pagination);
 }
@@ -291,11 +322,12 @@ function studentPage(session, cases, assignments, choicesFor, priorities) {
         item.archivedAt ? '<p>Práctica archivada</p>' :
         scenario.route==='Turno'?shiftPanel(session,item):
         item.aiModel&&item.aiDialogue?.phase!=='done'?
-          '<p><a href="/ai-practice?id='+esc(item.id)+'">Abrir práctica de texto</a></p>':
+          '<p><a href="/console?id='+esc(item.id)+'">'+(item.console?'Abrir en la consola':'Abrir agenda en el simulador')+'</a></p>':
         item.console ? '<p><a href="/console?id='+esc(item.id)+'">Abrir en la consola</a></p>' :
         (item.audio&&!reached?'<p><a href="/audio?id='+esc(item.id)+'">'+(count?'Reintentar agenda con audio':'Llamar con audio')+'</a></p>':'')
         +(!item.audio&&!item.aiModel&&count<(scenario.responses?.length||0)&&!(structuredAgenda&&reached)?'<form method="post" action="/attempt">'+hidden
           +'<button>'+(isIncoming?'Atender alarma':count?'Reintentar llamada':'Iniciar llamada simulada')+'</button></form>':'')
+        +(item.aiDialogue?.phase==='done'?'<p><a href="/ai-transcript?id='+esc(item.id)+'">Consultar conversación</a></p>':'')
         +(count||isFile||structuredAgenda?'<form method="post" action="/submit">'+hidden
           +(count||isFile?'<label>'+resultLabel(scenario)+' <select name="result" required><option value="">Selecciona una opción</option>'
           +options(choicesFor(scenario).map(result=>[result,result]))+'</select></label>':'')+agendaFields
@@ -342,32 +374,35 @@ function aiModelsPage(session,statuses){
 }
 
 function aiPage(session,item,scenario,error){
-  const phase=item.aiDialogue?.phase||'waiting';
-  const replies=item.aiDialogue?.replies||[];
-  const hidden=input('csrf',session.csrf)+input('id',item.id)+input('revision',item.aiDialogue?.revision||0);
+  const {phase,turns,revision,fallback}=dialogueFor(item);
+  const agenda=scenario.route==='Agenda';
+  const hidden=input('csrf',session.csrf)+input('id',item.id)+input('revision',revision);
   const form=(action,label,content='')=>'<form method="post" action="/ai-action">'+hidden+input('action',action)
     +content+'<button>'+label+'</button></form>';
   const errors={revision:'La práctica ha cambiado. Continúa desde el estado que se muestra.',
     message:'Escribe un mensaje entre 1 y 600 caracteres.',busy:'La IA está atendiendo otra consulta. Vuelve a intentarlo.',
-    model:'El modelo local no respondió correctamente. Puedes reintentar o continuar con el guion.'};
+    model:'El modelo local no respondió correctamente. Tu intervención está guardada. Puedes reintentar o continuar con el guion.'};
   const link='/ai-practice?id='+esc(item.id);
+  const waitingReply=turns.at(-1)?.role==='user';
+  const limit=turns.filter(turn=>turn.role==='user').length>=maxTurns;
   const content='<p><a href="/">Volver a mis ejercicios</a></p>'
-    +'<p>Interlocutor simulado · '+esc(models[item.aiModel])+'</p><p>Usa solo los datos ficticios del caso.</p>'
+    +(agenda?'<h2>'+esc(scenario.title)+'</h2><p>Destinatario: María Rodríguez Vega.</p>':
+      '<p>Origen: pulsador de colgante o muñeca. Expediente asociado: María Rodríguez Vega.</p>')
+    +'<p>Interlocutor simulado · '+esc(models[item.aiModel])+'</p>'
     +(Object.hasOwn(errors,error)?'<p role="alert">'+esc(errors[error])+'</p>':'')
-    +(scenario.route==='Entrante'?'<p>Origen: pulsador de colgante o muñeca. Expediente asociado: María Rodríguez Vega.</p>':'')
-    +(replies.length?'<h2>Respuestas de la persona usuaria</h2><ol>'
-      +replies.map(entry=>'<li>'+esc(entry.text)+'</li>').join('')+'</ol>':'')
+    +conversation(turns)
     +(error==='pending'?'<p role="status">La persona interlocutora está contestando…</p><p><a href="'+link+'">Actualizar</a></p>':
-      phase==='waiting'?form('start',scenario.route==='Entrante'?'Atender alarma':'Marcar agenda'):
-      phase==='no-answer'?'<p role="status">Sin respuesta</p>'+form('retry','Reintentar agenda'):
+      phase==='waiting'&&agenda?form('start','Realizar llamada'):
+      phase==='no-answer'?'<p role="status">Sin respuesta</p>'+form('retry','Reintentar llamada'):
       phase==='talking'?
-        (!item.aiDialogue.fallback&&replies.length<13?form('say','Enviar mensaje',
-          '<label>Mensaje del operador <textarea name="message" maxlength="600" required></textarea></label>')
-          +form('fallback','Continuar con el guion'):'')
-        +(replies.length>1?form('end','Terminar conversación y documentar'):''):
+        (!fallback?(waitingReply?form('retry-message','Reintentar respuesta'):
+          limit?'<p role="status">Has alcanzado el límite de intervenciones. Finaliza la conversación para documentar la llamada.</p>':
+          form('say','Enviar mensaje','<label>Mensaje del operador <textarea name="message" maxlength="600" required></textarea></label>'))
+          +(waitingReply?form('fallback','Continuar con el guion'):''):'')
+        +(!waitingReply&&turns.length>1?form('end','Terminar conversación y documentar'):''):
       '<p><a href="'+(item.console?'/console?id='+esc(item.id):'/')+'">Continuar con el informe</a></p>');
-  const markup=page(scenario.route==='Entrante'?'Alarma entrante':scenario.title,content);
+  const markup=page(agenda?'AgendaNet · Llamada de agenda':'Alarma entrante · En comunicación',content);
   return error==='pending'?markup.replace('<title>','<meta http-equiv="refresh" content="2"><title>'):markup;
 }
 
-module.exports = { aiPage, aiModelsPage, audioPage, audioPanel, classroomLogin, loginPage, teacherPage, studentPage, practiceId };
+module.exports = { aiPage, aiModelsPage, audioPage, audioPanel, classroomLogin, loginPage, reviewPage, teacherPage, studentPage, practiceId };

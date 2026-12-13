@@ -5,7 +5,7 @@ const { createHash, randomBytes, randomInt, scryptSync, timingSafeEqual } = requ
 const { join } = require('node:path');
 const { networkInterfaces } = require('node:os');
 const { readFileSync, writeFileSync, renameSync } = require('node:fs');
-const { classroomLogin, loginPage, teacherPage, studentPage, practiceId, audioPage, audioPanel, aiPage, aiModelsPage } = require('./views.cjs');
+const { classroomLogin, loginPage, teacherPage, studentPage, practiceId, reviewPage, audioPage, audioPanel, aiPage, aiModelsPage } = require('./views.cjs');
 
 const cases = require('./cases.json');
 const { readRubric } = require('./evaluation.cjs');
@@ -52,7 +52,7 @@ function consoleResult(data, scenario) {
       ...(typeof realTime==='string' && !Number.isNaN(Date.parse(realTime)) ? {realTime} : {})})) };
 }
 
-const classroomPaths = new Set(['/', '/entrar-aula', '/logout', '/console', '/save-draft', '/submit-console', '/attempt', '/submit', '/audio', '/audio-signal', '/audio-client.js', '/turn-action', '/ai-practice', '/ai-action']);
+const classroomPaths = new Set(['/', '/entrar-aula', '/logout', '/console', '/save-draft', '/submit-console', '/attempt', '/submit', '/audio', '/audio-signal', '/audio-client.js', '/turn-action', '/ai-practice', '/ai-action', '/ai-transcript']);
 const privateAddress = address => /^(?:10\.|172\.(?:1[6-9]|2[0-9]|3[01])\.|192\.168\.)/.test(address || '');
 const hashCode = code => createHash('sha256').update(code).digest('hex');
 const codeAlphabet = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
@@ -210,7 +210,19 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
       if(request.method==='GET' && path==='/ai-practice'){
         const item=aiAssignment(session,url.searchParams.get('id'));
         if(!item)return page(response,404,'<h1>Práctica no disponible</h1>');
-        return page(response,200,aiPage(session,item,cases[item.scenario],url.searchParams.get('error')||aiJobs.get(item.id)));
+        const {phase}=ai.dialogueFor(item);
+        if(item.console&&phase!=='talking')return redirect(response,null,'/console?id='+item.id);
+        return page(response,200,aiPage(session,item,cases[item.scenario],aiJobs.get(item.id)||url.searchParams.get('error')));
+      }
+      if(request.method==='GET' && path==='/ai-transcript'){
+        const item=aiAssignment(session,url.searchParams.get('id'));
+        if(!item||item.aiDialogue?.phase!=='done')return page(response,404,'<h1>Conversación no disponible</h1>');
+        return page(response,200,aiPage(session,item,cases[item.scenario]));
+      }
+      if(request.method==='GET' && path==='/review' && session?.role==='docente'){
+        const item=assignments.find(entry=>entry.id===url.searchParams.get('id')&&entry.teacher===session.alias);
+        if(!item?.submission||item.archivedAt)return page(response,404,'<h1>Entrega no disponible</h1>');
+        return page(response,200,reviewPage(session,item,cases[item.scenario],url.searchParams.get('status')));
       }
       if (request.method === 'GET' && path === '/audio') {
         const assignment = audioAssignment(url.searchParams.get('id'), session);
@@ -220,17 +232,22 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
       if (request.method === 'GET' && path === '/console') {
         const id = url.searchParams.get('id');
         const assignment = session?.role === 'alumno' && assignments.find(item => item.id === id && item.student === session.alias);
-        if (!assignment?.console || assignment.submission || assignment.archivedAt || (assignment.aiModel&&assignment.aiDialogue?.phase!=='done')) {
+        if (!(assignment?.console||assignment?.aiModel) || assignment.submission || assignment.archivedAt) {
           return page(response, 404, '<h1>Ejercicio no disponible</h1><a href="/">Volver</a>');
         }
         const scenario = cases[assignment.scenario];
+        const dialogue=assignment.aiModel?ai.dialogueFor(assignment):null;
+        if(dialogue&&!assignment.console)return page(response,200,aiPage(session,assignment,scenario,aiJobs.get(id)));
+        if(dialogue?.phase==='talking')return redirect(response,null,'/ai-practice?id='+id);
         const alarm = item => ({
-          title: assignment.aiModel?'Alarma por pulsador':item.title, origin: item.origin, message: assignment.aiModel?assignment.aiDialogue.replies.map(entry=>entry.text).join(' '):item.responses[0][1], reportedPriority: item.reportedPriority,
+          title: dialogue?'Alarma por pulsador':item.title, origin: item.origin,
+          message: dialogue?'':item.responses[0][1], reportedPriority: item.reportedPriority,
           ...(item.protocolQuestion?{protocolQuestion:{prompt:item.protocolQuestion.prompt,
             options:item.protocolQuestion.options}}:{})
         });
         const alarms = exerciseAlarms(scenario);
         const data = JSON.stringify({ id, csrf: session.csrf, title: assignment.aiModel?'Alarma por pulsador':scenario.title,
+          ...(dialogue?{ai:{phase:dialogue.phase,revision:dialogue.revision,answeredAt:dialogue.answeredAt}}:{}),
           ...(assignment.codeHash ? { classroom: true, audio:assignment.audio===true, guided: assignment.guided===true, draft: assignment.draft } : {}),
           ...(alarms.length ? { alarms: alarms.map(alarm) } : alarm(scenario)) })
           .replace(/</g, '\\u003c');
@@ -248,7 +265,7 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
       const chunks = [];
       for await (const chunk of request) {
         size += chunk.length;
-        if (size > (path === '/save-draft' ? 600000 : path === '/submit-console' ? 200000 : path === '/audio-signal' ? 35000 : 16000)) return page(response, 413, '<h1>Formulario demasiado largo</h1>');
+        if (size > (path === '/save-draft' ? 600000 : path === '/submit-console' ? 200000 : path === '/review' ? 48000 : path === '/audio-signal' ? 35000 : 16000)) return page(response, 413, '<h1>Formulario demasiado largo</h1>');
         chunks.push(chunk);
       }
       const form = new URLSearchParams(Buffer.concat(chunks).toString('utf8'));
@@ -332,11 +349,15 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
         const pilot=ai.pilots[item.scenario];
         const attempts=[...(item.attempts||[])];
         if(aiJobs.get(item.id)==='pending')return redirect(response,null,location);
-        const dialogue=structuredClone(item.aiDialogue||{phase:'waiting',revision:0,replies:[]});
+        const dialogue=ai.dialogueFor(item);
         if(String(dialogue.revision)!==form.get('revision'))return fail('revision');
         const action=form.get('action');
         const agenda=cases[item.scenario].route==='Agenda';
         const now=new Date().toISOString();
+        const turns=[...dialogue.turns];
+        dialogue.turns=turns;
+        const waitingReply=turns.at(-1)?.role==='user';
+        const operatorTurns=turns.filter(turn=>turn.role==='user').length;
         if(action==='start'&&dialogue.phase==='waiting'){
           if(agenda){
             dialogue.phase='no-answer';
@@ -344,36 +365,43 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
             attempts.push({outcome,message,at:now,source:'guion'});
           }else{
             dialogue.phase='talking';
-            dialogue.replies.push({text:pilot.greeting,source:'guion'});
+            dialogue.answeredAt=now;
+            turns.push({role:'assistant',text:pilot.greeting,source:'guion',at:now});
           }
         }else if(action==='retry'&&agenda&&dialogue.phase==='no-answer'){
           dialogue.phase='talking';
-          dialogue.replies.push({text:pilot.greeting,source:'guion'});
-        }else if(action==='fallback'&&dialogue.phase==='talking'){
-          if(dialogue.fallback)return fail('revision');
+          turns.push({role:'assistant',text:pilot.greeting,source:'guion',at:now});
+        }else if(action==='fallback'&&dialogue.phase==='talking'&&!dialogue.fallback){
           dialogue.fallback=true;
-          dialogue.replies.push({text:cases[item.scenario].responses.at(-1)[1],source:'guion'});
-        }else if(action==='say'&&dialogue.phase==='talking'&&!dialogue.fallback&&dialogue.replies.length<13){
-          const message=form.get('message')?.trim()||'';
-          if(!message||message.length>600)return fail('message');
+          turns.push({role:'assistant',text:'Sigo aquí. Podemos terminar y dejar constancia de lo hablado.',source:'guion',at:now});
+        }else if(dialogue.phase==='talking'&&!dialogue.fallback&&
+           ((action==='say'&&!waitingReply&&operatorTurns<ai.maxTurns)||(action==='retry-message'&&waitingReply))){
           if(aiBusy)return fail('busy');
+          if(action==='say'){
+            const message=form.get('message')?.trim()||'';
+            if(!message||message.length>600)return fail('message');
+            turns.push({role:'user',text:message,at:now});
+          }
+          dialogue.revision++;
+          store(assignments.map(entry=>entry===item?{...entry,aiDialogue:dialogue}:entry));
           aiBusy=true;
           aiJobs.set(item.id,'pending');
-          ai.interpret(item.aiModel,item.scenario,message,dialogue.replies.at(-1)?.intent).then(answer=>{
+          ai.converse(item.aiModel,item.scenario,turns).then(answer=>{
             const current=aiAssignment(session,item.id);
-            if(current!==item)return;
-            dialogue.replies.push({text:answer.reply,intent:answer.id,source:'modelo'});
-            dialogue.revision++;
-            store(assignments.map(entry=>entry===current?{...entry,aiDialogue:dialogue}:entry));
+            if(current?.aiDialogue?.revision!==dialogue.revision)return;
+            const reply={role:'assistant',text:answer.text,source:'modelo',at:new Date().toISOString()};
+            store(assignments.map(entry=>entry===current?{...entry,aiDialogue:{
+              ...dialogue,revision:dialogue.revision+1,turns:[...turns,reply]
+            }}:entry));
           }).then(()=>aiJobs.delete(item.id),()=>aiJobs.set(item.id,'model')).finally(()=>{aiBusy=false;});
           return redirect(response,null,location);
-        }else if(action==='end'&&dialogue.phase==='talking'&&dialogue.replies.length>1){
+        }else if(action==='end'&&dialogue.phase==='talking'&&!waitingReply&&turns.length>1){
           dialogue.phase='done';
           if(agenda)attempts.push({outcome:'Comunicación realizada',message:'Conversación de seguimiento finalizada.',at:now,source:'guion'});
         }else return fail('revision');
         dialogue.revision++;
-        aiJobs.delete(item.id);
         store(assignments.map(entry=>entry===item?{...entry,aiDialogue:dialogue,attempts}:entry));
+        aiJobs.delete(item.id);
         return redirect(response,null,dialogue.phase==='done'?(item.console?'/console?id='+item.id:'/'):location);
       }
       if (desktop && session.role==='docente' && path==='/prepare-classroom') {
@@ -462,14 +490,19 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
         if (!assignment?.submission) return page(response, 404, '<h1>Entrega no disponible</h1>');
         if (assignment.archivedAt) return page(response,409,'<h1>Restaura la práctica antes de revisarla</h1>');
         if (assignment.review) return page(response, 409, '<h1>La entrega ya está revisada</h1><a href="/">Volver</a>');
-        const feedback = form.get('feedback')?.trim() || '';
-        if (!feedback || feedback.length > 2000) {
-          return page(response, 400, '<h1>Escribe un comentario de hasta 2000 caracteres</h1><a href="/">Volver</a>');
-        }
         const rubric=readRubric(form,cases[assignment.scenario]);
-        if(!rubric)return page(response,400,'<h1>Justifica cada criterio observado</h1><a href="/">Volver</a>');
-        const review = { feedback, rubric, reviewedAt: new Date().toISOString(), teacher: session.alias };
-        store(assignments.map(item => item.id === assignment.id ? { ...assignment, review } : item));
+        const feedback=form.get('feedback')?.trim()||'';
+        const location='/review?id='+assignment.id;
+        if(!rubric.valid||feedback.length>2000)
+          return redirect(response,null,location+'&status=length');
+        const draft={feedback,items:rubric.items};
+        if(form.get('action')==='draft'||!rubric.complete){
+          store(assignments.map(item=>item===assignment?{...item,reviewDraft:draft}:item));
+          return redirect(response,null,location+'&status='+(form.get('action')==='draft'?'saved':'incomplete'));
+        }
+        const {reviewDraft,...completed}=assignment;
+        const review={feedback,rubric:{version:rubric.version,items:rubric.items},reviewedAt:new Date().toISOString(),teacher:session.alias};
+        store(assignments.map(item=>item===assignment?{...completed,review}:item));
         return redirect(response);
       }
       if (path === '/submit-console' && session.role === 'alumno') {

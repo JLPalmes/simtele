@@ -93,7 +93,14 @@ test('instalación, alarma en la consola, entrega, revisión y persistencia', { 
     await teacher.getByLabel('Comentario docente').fill('Revisión de práctica guardada.');
     await teacher.locator('[name="rubric-alarma"]').selectOption('logrado');
     await teacher.locator('[name="evidence-alarma"]').fill('Justifica la urgencia ante el silencio.');
-    await teacher.getByRole('button', { name: 'Guardar revisión' }).click();
+    await teacher.getByRole('button', { name: 'Finalizar revisión' }).click();
+    await teacher.getByText('Faltan niveles por seleccionar.',{exact:false}).waitFor();
+    await teacher.reload();
+    assert.equal(await teacher.getByLabel('Comentario docente').inputValue(),'Revisión de práctica guardada.');
+    assert.equal(await teacher.locator('[name="rubric-alarma"]').inputValue(),'logrado');
+    await teacher.locator('[name="rubric-comunicacion"]').selectOption('logrado');
+    await teacher.locator('[name="rubric-continuidad"]').selectOption('no-observado');
+    await teacher.getByRole('button', { name: 'Finalizar revisión' }).click();
     await teacher.getByRole('link', { name: 'Revisadas (1)', exact: true }).click();
     await teacher.locator('summary').click();
     await teacher.getByText('Revisión de práctica guardada.', { exact: true }).waitFor();
@@ -309,7 +316,8 @@ test('un docente y dos alumnos en la dirección de red del aula', { timeout: 120
       const delivery=teacher.locator('details').filter({has:teacher.locator('summary').filter({hasText:name})});
       await delivery.locator('summary').click();
       await delivery.getByLabel('Comentario docente').fill(comment);
-      await delivery.getByRole('button',{name:'Guardar revisión'}).click();
+      for(const field of await delivery.locator('select[name^="rubric-"]').all())await field.selectOption('no-observado');
+      await delivery.getByRole('button',{name:'Finalizar revisión'}).click();
     }
     await Promise.all([first.reload(),second.reload()]);
     await first.getByText('Comentario privado uno',{exact:true}).waitFor();
@@ -627,7 +635,7 @@ test('audio bidireccional de alarma y de agenda con reintento', {timeout: 150000
 
     const agenda=await prepare('ESC-6-01','Alumno agenda audio');
     await agenda.getByRole('link',{name:'Llamar con audio'}).click();
-    await agenda.getByRole('button',{name:'Marcar agenda'}).click();
+    await agenda.getByRole('button',{name:'Realizar llamada'}).click();
     await teacher.getByRole('button',{name:'Simular sin respuesta'}).click();
     await agenda.waitForFunction(()=>document.querySelector('#audioStatus').textContent==='Sin respuesta');
     await teacher.getByText('Sigo con molestias desde la caída.',{exact:false}).waitFor();
@@ -667,10 +675,11 @@ test('piloto de IA local: conversación entrante y agenda con reintento', {timeo
     for await(const chunk of req)chunks.push(chunk);
     const body=chunks.length?JSON.parse(Buffer.concat(chunks).toString()):null;
     const message=body?.messages?.at(-1)?.content||'';
-    const intent=message.includes('avisemos')?'avisar':message.includes('qué parte')?'ubicacion':'estado';
+    const text=message.includes('avisemos')?'Sí, por favor, avise a mi hija Elena.':
+      message.includes('qué parte')?'Estoy en el cuarto de baño, al lado de la bañera.':'Todavía me molesta la cadera.';
     requests.push({path:req.url,model:body?.model});
     const result=req.url==='/api/tags'?{models:[{name:'qwen3:4b'},{name:'gemma3:4b'}]}:
-      {message:{content:JSON.stringify({intencion:intent})}};
+      {message:{content:JSON.stringify({respuesta:text})}};
     res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(result));
   });
   let app;
@@ -700,20 +709,20 @@ test('piloto de IA local: conversación entrante y agenda con reintento', {timeo
       ]);
       await student.getByLabel('Código individual').fill(code);
       await student.getByRole('button',{name:'Entrar',exact:true}).click();
-      await student.getByRole('link',{name:'Abrir práctica de texto'}).click();
+      await student.getByRole('link',{name:scenario==='ESC-1-02'?'Abrir en la consola':'Abrir agenda en el simulador'}).click();
       return student;
     }
     const alarm=await prepare('ESC-1-02','qwen3:4b','Piloto alarma');
+    assert.equal(await alarm.getByLabel('Mensaje del operador').count(),0);
     await alarm.getByRole('button',{name:'Atender alarma',exact:true}).click();
     await alarm.getByLabel('Mensaje del operador').fill('¿En qué parte de la casa está?');
     await alarm.getByRole('button',{name:'Enviar mensaje',exact:true}).click();
     await alarm.getByText('Estoy en el cuarto de baño, al lado de la bañera.',{exact:true}).waitFor();
     await alarm.getByLabel('Mensaje del operador').fill('¿Quiere que avisemos a un familiar?');
     await alarm.getByRole('button',{name:'Enviar mensaje',exact:true}).click();
-    await alarm.getByText('Sí, por favor, avise a mi hija Elena. Es mi contacto de referencia.',{exact:true}).waitFor();
+    await alarm.getByText('Sí, por favor, avise a mi hija Elena.',{exact:true}).waitFor();
     await alarm.getByRole('button',{name:'Terminar conversación y documentar'}).click();
-    await alarm.getByRole('button',{name:'Atender alarma',exact:true}).click();
-    await alarm.locator('#finishCall').click();
+    assert.equal(await alarm.getByRole('button',{name:'Atender alarma',exact:true}).count(),0);
     await alarm.getByRole('button',{name:'Completar valoración',exact:true}).click();
     await alarm.getByLabel('Prioridad valorada').selectOption('Alta');
     await alarm.getByLabel('Clasificación').selectOption('Sanitaria');
@@ -726,10 +735,10 @@ test('piloto de IA local: conversación entrante y agenda con reintento', {timeo
     await alarm.getByText('Entregado',{exact:true}).waitFor();
 
     const agenda=await prepare('ESC-6-01','gemma3:4b','Piloto agenda');
-    await agenda.getByRole('button',{name:'Marcar agenda'}).click();
+    await agenda.getByRole('button',{name:'Realizar llamada'}).click();
     await agenda.getByText('Sin respuesta',{exact:true}).waitFor();
     assert.equal(requests.filter(item=>item.path==='/api/chat').length,2);
-    await agenda.getByRole('button',{name:'Reintentar agenda'}).click();
+    await agenda.getByRole('button',{name:'Reintentar llamada'}).click();
     await agenda.getByLabel('Mensaje del operador').fill('¿Cómo se encuentra hoy?');
     await agenda.getByRole('button',{name:'Enviar mensaje'}).click();
     await agenda.getByText(/Todavía me molesta la cadera/).waitFor();
@@ -743,7 +752,14 @@ test('piloto de IA local: conversación entrante y agenda con reintento', {timeo
     const records=JSON.parse(readFileSync(join(profile,'entregas.json'),'utf8'));
     assert.deepEqual(records.find(item=>item.studentLabel==='Piloto agenda').attempts.map(item=>item.outcome),
       ['Sin respuesta','Comunicación realizada']);
-    assert.ok(!JSON.stringify(records).includes('¿Cómo se encuentra hoy?'));
+    assert.ok(records.find(item=>item.studentLabel==='Piloto agenda').aiDialogue.turns.some(turn=>
+      turn.role==='user'&&turn.text==='¿Cómo se encuentra hoy?'));
+    await teacher.reload();
+    const delivery=teacher.locator('details').filter({has:teacher.locator('summary').filter({hasText:'Piloto agenda'})});
+    await delivery.locator('summary').click();
+    const transcript=delivery.getByRole('list',{name:'Conversación de la llamada'});
+    await transcript.getByText('¿Cómo se encuentra hoy?',{exact:true}).waitFor();
+    await transcript.getByText('Todavía me molesta la cadera.',{exact:true}).waitFor();
   }finally{
     await app?.close();
     ollama.closeAllConnections();

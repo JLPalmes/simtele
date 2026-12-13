@@ -1,7 +1,7 @@
 # SIMTELE — Simulador docente de teleasistencia
 
 **Autor y responsable funcional:** Juan Luis Palmés Martín  
-**Puesto docente y puesto alumno:** 1.2.1 · **Práctica libre autónoma:** 1.2.2
+**Puesto docente y puesto alumno:** 1.2.3 · **Práctica libre autónoma:** 1.2.2
 
 SIMTELE es un simulador de teleasistencia para Formación Profesional. El puesto docente permite asignar casos, recibir entregas y revisar prácticas. El archivo de práctica libre permite al alumnado entrenar de forma autónoma.
 
@@ -9,9 +9,10 @@ SIMTELE es un simulador de teleasistencia para Formación Profesional. El puesto
 
 [Descargar SIMTELE Práctica libre 1.2.2 (HTML)](https://github.com/JLPalmes/simtele/releases/download/v1.2.2/SIMTELE-Practica-libre-1.2.2.html). Guarda el archivo y ábrelo en el navegador. Funciona sin instalación y sin conexión.
 
-## Piloto de IA local 1.2.1
+## Piloto de IA local 1.2.3
 
-[Descargar SIMTELE Docente 1.2.1 para Windows x64](https://github.com/JLPalmes/simtele/releases/download/v1.2.1/SIMTELE-Docente-1.2.1-Windows-x64.exe). Usa SIMTELE Alumno 1.1.0 para conectarte al aula. Consulta la [publicación del piloto](https://github.com/JLPalmes/simtele/releases/tag/v1.2.1).
+- [Descargar SIMTELE Docente 1.2.3 para Windows x64](https://github.com/JLPalmes/simtele/releases/download/v1.2.3/SIMTELE-Docente-1.2.3-Windows-x64.exe)
+- [Descargar SIMTELE Alumno 1.2.3 para Windows x64](https://github.com/JLPalmes/simtele/releases/download/v1.2.3/SIMTELE-Alumno-1.2.3-Windows-x64.exe)
 
 ## Descargar SIMTELE 1.1.0
 
@@ -35,7 +36,7 @@ Copyright © 2026 Juan Luis Palmés Martín. SIMTELE se distribuye bajo la **GNU
 - Prácticas individuales sin IA y por parejas con audio, más modo evaluación.
 - Uso en servidor institucional, ordenador del profesor o equipo individual, sujeto a validación técnica.
 - Sin telefonía exterior ni avisos reales a servicios de emergencia.
-- La inteligencia artificial se reserva para una versión posterior.
+- Interlocutor opcional de IA local en texto para dos casos piloto.
 
 ## Puesto docente
 
@@ -48,7 +49,9 @@ alumno organiza las llamadas, documenta una alarma sobrevenida, aplaza
 y retoma un recordatorio y entrega el relevo. El servidor conserva la
 secuencia de acciones y el docente revisa esa secuencia junto al informe
 del alumno. La rúbrica incluye criterios observables según el caso y la
-opción **No observado**. Los criterios observados requieren una evidencia.
+opción **No observado**. La evidencia escrita y el comentario son opcionales.
+Puedes guardar la revisión como borrador. Si intentas finalizar con criterios
+pendientes, también se guarda lo cumplimentado.
 
 ### Copias del aula
 
@@ -102,14 +105,16 @@ dirección y código y no instala el modelo.
 
 Asigna **Caída con dolor de cadera** o **Seguimiento al día siguiente de una
 caída** a un alumno y selecciona su interlocutor de IA en texto. En la
-agenda, el primer intento da «Sin respuesta» por guion y el segundo abre la
-conversación. El modelo identifica la intención del mensaje y SIMTELE
-devuelve una respuesta escrita del caso. La valoración, el cierre y la
-revisión siguen a cargo del alumno y el docente. Si el modelo falla, la
-práctica puede continuar con el guion.
+alarma, el diálogo empieza al pulsar **Atender alarma** dentro de la consola.
+En la agenda, el primer intento da **Sin respuesta** y el reintento abre
+la conversación. El modelo interpreta al personaje a partir de su ficha
+y de la conversación previa. La valoración, el cierre y la revisión
+siguen a cargo del alumno y el docente.
 
-Usa datos ficticios. El diálogo se procesa contra Ollama en la interfaz
-local del equipo docente. SIMTELE conserva las respuestas del personaje
-y los intentos y no incorpora el texto libre del alumno a la entrega.
+Usa datos ficticios. El diálogo se procesa en Ollama en el equipo docente.
+SIMTELE conserva las intervenciones de ambos interlocutores y muestra la
+conversación junto a la entrega. Si Ollama falla, el alumno puede reintentar
+la respuesta o terminar la comunicación y documentarla.
+
 La comparación de modelos puede reproducirse con `node scripts/comparar-ia.cjs`
 desde un entorno de desarrollo con los dos modelos instalados.

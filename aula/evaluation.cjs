@@ -31,13 +31,12 @@ function criteriaFor(scenario) {
 function readRubric(form,scenario) {
   const criteria=criteriaFor(scenario);
   const items=criteria.map(([id,label,description])=>{
-    const level=form.get('rubric-'+id)||'no-observado';
+    const level=form.get('rubric-'+id)||'';
     const evidence=form.get('evidence-'+id)?.trim()||'';
     return {id,label,description,level,evidence};
   });
-  if(items.some(item=>!Object.hasOwn(levels,item.level)||item.evidence.length>500||
-    (item.level!=='no-observado'&&!item.evidence)))return null;
-  return {version:1,items};
+  return {version:1,items,complete:items.every(item=>Object.hasOwn(levels,item.level)),
+    valid:items.every(item=>(!item.level||Object.hasOwn(levels,item.level))&&item.evidence.length<=500)};
 }
 
 module.exports={levels,criteriaFor,readRubric};

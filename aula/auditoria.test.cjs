@@ -60,11 +60,16 @@ test('turno con alarma sobrevenida, agenda aplazada y reanudada, y relevo verifi
   assert.ok(submission.shift.events.some(event=>event.type==='Agenda disponible de nuevo'));
 });
 
-test('la rúbrica exige evidencia para un criterio observado y admite No observado',()=>{
-  assert.equal(readRubric(new URLSearchParams({'rubric-comunicacion':'logrado'}),'Entrante'),null);
+test('la rúbrica conserva selecciones parciales y admite texto vacío al finalizar',()=>{
+  const partial=readRubric(new URLSearchParams({'rubric-comunicacion':'logrado'}),'Entrante');
+  assert.equal(partial.valid,true);
+  assert.equal(partial.complete,false);
+  assert.deepEqual(partial.items.map(item=>item.level),['logrado','','']);
   const review=readRubric(new URLSearchParams({'rubric-comunicacion':'logrado',
-    'evidence-comunicacion':'Comprueba el interlocutor y confirma la comprensión.'}),'Entrante');
-  assert.deepEqual(review.items.map(item=>item.level),['logrado','no-observado','no-observado']);
+    'rubric-alarma':'no-observado','rubric-continuidad':'en-proceso'}),'Entrante');
+  assert.equal(review.valid,true);
+  assert.equal(review.complete,true);
+  assert.ok(review.items.every(item=>item.evidence===''));
 });
 
 test('una copia de aula restaura entregas, rúbricas, archivo y guarda el estado anterior',()=>{
