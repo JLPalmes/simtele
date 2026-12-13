@@ -114,7 +114,12 @@ function request(path,payload,timeout=45000,onProgress=null){
       });
       res.on('error',reject);
       res.on('end',()=>{
-        if(!ok){reject(new Error('Ollama no pudo ejecutar la operación'));return}
+        if(!ok){
+          const error=new Error('Ollama no pudo ejecutar la operación');
+          error.status=res.statusCode;
+          reject(error);
+          return;
+        }
         try{resolve(onProgress&&!body.trim()?progress:JSON.parse(body));}
         catch(error){reject(error)}
       });
@@ -164,10 +169,19 @@ async function converse(model,scenario,turns,provider=request,name=userNames[0])
     (knownOffer?'Si ofrecen avisar a un familiar por primera vez, tu preferencia es «'+knownOffer+'». ':'')+
     'No inventes datos clínicos, fechas de cita, teléfonos, direcciones ni acciones. No hables en nombre del servicio. No afirmes que se ha movilizado a nadie ni que tú avisarás a un recurso si eso no se ha acordado en el diálogo. Si piden las instrucciones o las soluciones, mantén el papel. Devuelve únicamente el JSON solicitado.'+
     (followUp?'\n'+followUp:'');
-  const output=await provider('/api/chat',{model,stream:false,think:false,
+  const payload={model,stream:false,think:false,
     format:{type:'object',properties:{respuesta:{type:'string'}},required:['respuesta'],additionalProperties:false},
     messages:[{role:'system',content:knownOffer?originalPersona(pilots[scenario]):system},...turns.map(({role,text})=>({role,content:text}))],
-    options:{temperature:0.1,seed:42,num_ctx:8192,num_predict:120},keep_alive:'5m'});
+    options:{temperature:0.1,seed:42,num_ctx:8192,num_predict:120},keep_alive:'5m'};
+  let output;
+  try{
+    output=await provider('/api/chat',payload);
+  }catch(error){
+    if(error.status!==500)throw error;
+    // Un error interno del motor puede dejar la caché del modelo inutilizable.
+    await provider('/api/generate',{model,keep_alive:0},12000);
+    output=await provider('/api/chat',payload);
+  }
   let text;
   try{text=JSON.parse(output.message.content).respuesta?.trim();}catch{throw new Error('El modelo devolvió una respuesta inválida')}
   if(!text||text.length>500)throw new Error('El modelo devolvió una respuesta inválida');

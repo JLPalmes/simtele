@@ -57,3 +57,18 @@ test('el catálogo distingue conversación por terminal, señales sin voz y alar
     return {message:{content:'{"respuesta":"He visto humo en el rellano."}'}};
   },second.name);
 });
+
+test('un error interno del motor permite reintentar con el mismo historial',async()=>{
+  const calls=[];
+  const turns=[{role:'assistant',text:'Hola.'},{role:'user',text:'¿Me oye bien?'}];
+  const response=await converse('gemma3:4b','ESC-6-06',turns,async(path,payload)=>{
+    calls.push({path,payload});
+    if(calls.length===1)throw Object.assign(new Error('Error interno'),{status:500});
+    if(path==='/api/generate')return {done:true};
+    return {message:{content:'{"respuesta":"Ahora le oigo con claridad."}'}};
+  });
+  assert.equal(response.text,'Ahora le oigo con claridad.');
+  assert.deepEqual(calls.map(call=>call.path),['/api/chat','/api/generate','/api/chat']);
+  assert.deepEqual(calls[1].payload,{model:'gemma3:4b',keep_alive:0});
+  assert.deepEqual(calls[0].payload,calls[2].payload);
+});
