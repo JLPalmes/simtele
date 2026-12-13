@@ -14,9 +14,9 @@ const pilots={
   'ESC-6-01':{
     title:'Agenda de seguimiento',
     greeting:'Hola, ahora sí puedo hablar. Dígame.',
-    facts:'Tu nombre es María Rodríguez Vega. Seguimiento de la caída de ayer, en el segundo intento de llamada. La cadera molesta igual que antes. Caminas despacio con el andador y temes volver a caer. Estás sola. Tu hija Elena Rodríguez vendrá esta tarde. Rechazas amablemente que llamen a Elena: ya tienes acordada su visita. En cambio, sí quieres que teleasistencia te llame a ti mañana para comprobar cómo sigues.',
+    facts:'Tu nombre es María Rodríguez Vega. Seguimiento de la caída de ayer, en el segundo intento de llamada. La cadera molesta igual que antes. Caminas despacio con el andador y temes volver a caer. Estás sola. Tu hija Elena Rodríguez vendrá esta tarde. Rechazas amablemente que llamen a Elena: ya tienes acordada su visita. Al comienzo no está acordada otra llamada de teleasistencia.',
     offer:'Gracias, por ahora no hace falta. Elena viene esta tarde.',
-    followUp:'Si proponen llamarte mañana, responde que sí, aunque se esté hablando de Elena en la misma frase. Ejemplo: «Mientras llega Elena, ¿le parece que le volvamos a llamar mañana?» → «Sí, por favor, me vendría bien que me llamaran mañana». Si ya se acordó el seguimiento, recuérdalo cuando te pidan resumir.'
+    followUp:'Si aún no te han ofrecido otra llamada, no la menciones. Si te preguntan cómo estás, contesta sobre las molestias y la movilidad. Cuando te propongan llamarte mañana, acepta, aunque también mencionen a Elena. Ejemplo: «Mientras llega Elena, ¿le parece que le volvamos a llamar mañana?» → «Sí, por favor, me vendría bien que me llamaran mañana». Si ya se acordó el seguimiento, recuérdalo cuando te pidan resumir.'
   }
 };
 
