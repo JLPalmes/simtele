@@ -635,7 +635,7 @@ test('audio bidireccional de alarma y de agenda con reintento', {timeout: 150000
 
     const agenda=await prepare('ESC-6-01','Alumno agenda audio');
     await agenda.getByRole('link',{name:'Llamar con audio'}).click();
-    await agenda.getByRole('button',{name:'Realizar llamada'}).click();
+    await agenda.getByRole('button',{name:'Marcar agenda'}).click();
     await teacher.getByRole('button',{name:'Simular sin respuesta'}).click();
     await agenda.waitForFunction(()=>document.querySelector('#audioStatus').textContent==='Sin respuesta');
     await teacher.getByText('Sigo con molestias desde la caída.',{exact:false}).waitFor();
