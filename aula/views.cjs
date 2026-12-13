@@ -370,12 +370,12 @@ function audioPage(session, assignment, scenario){
 function aiModelsPage(session,statuses){
   return page('Modelos de IA local','<p><a href="/">Volver al aula</a></p>'
     +'<p>Instala y abre <a href="/instalar-ollama">Ollama para Windows</a> en el equipo docente. Después descarga un modelo desde esta pantalla. La descarga necesita internet. Las conversaciones se ejecutan en el equipo docente.</p>'
-    +'<p>Qwen ocupa unos 2,5 GB de disco y Gemma unos 3,4 GB. En el piloto se procesa una respuesta a la vez.</p>'
+    +'<p>Los modelos ocupan varios GB. Si una descarga se interrumpe, puedes reintentar desde esta pantalla.</p>'
     +'<p><a href="/ai-models">Actualizar estado</a></p>'
-    +statuses.map(({model,available,online,progress})=>'<section><h2>'+esc(models[model])+'</h2><p>'
+    +statuses.map(({model,available,online,progress,running})=>'<section><h2>'+esc(models[model])+'</h2><p>'
       +esc(available?'Instalado':progress||(!online?'Ollama no está abierto':'Pendiente de descarga'))+'</p>'
-      +(!available&&online?'<form method="post" action="/ai-model">'+input('csrf',session.csrf)+input('model',model)
-        +'<button>Descargar '+esc(models[model])+'</button></form>':'')+'</section>').join(''));
+      +(!available&&online&&!running?'<form method="post" action="/ai-model">'+input('csrf',session.csrf)+input('model',model)
+        +'<button>'+(progress?'Reintentar descarga de ':'Descargar ')+esc(models[model])+'</button></form>':'')+'</section>').join(''));
 }
 
 function aiPage(session,item,scenario,target,error){
