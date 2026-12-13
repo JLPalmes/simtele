@@ -346,7 +346,7 @@ function start({ config, statePath, secureCookie = false, desktop = false }) {
             const percent=entry.total&&Number.isFinite(entry.completed)?' · '+Math.floor(100*entry.completed/entry.total)+' %':'';
             task.status=String(entry.status||'Descargando')+percent;
           }).then(()=>{task.status='Descarga completa';},error=>{
-            const detail=error.code==='ECONNREFUSED'?'Abre Ollama en el equipo docente.':error.message.slice(0,350);
+            const detail=error.code==='ECONNREFUSED'?'Abre Ollama en el equipo docente.':error.message.replace(/https?:\/\/[^\s"?]+\?[^\s"]+/g,url=>url.split('?')[0]).slice(-350);
             task.status='Descarga interrumpida. '+detail;
           })
             .finally(()=>{task.running=false;});
