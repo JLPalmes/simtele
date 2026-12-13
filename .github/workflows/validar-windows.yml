@@ -1,7 +1,7 @@
 name: Compilar y probar SIMTELE Docente en Windows
 on:
   push:
-    branches: [simtele-docente-validacion]
+    branches: [simtele-docente-validacion, simtele-gemma4-e2b]
 permissions:
   contents: read
 jobs:
