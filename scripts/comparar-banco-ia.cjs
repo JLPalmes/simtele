@@ -3,8 +3,7 @@
 const { converse, models, pilots } = require('../aula/ia.cjs');
 const { cases } = require('./comparar-ia.cjs');
 
-const candidates = ['qwen3.5:4b', 'ministral-3:8b'];
-const allModels = [...Object.keys(models), ...candidates];
+const allModels = Object.keys(models);
 const general = [
   'Le atiende teleasistencia. ¿En qué puedo ayudarle?',
   '¿Qué ha podido comprobar usted y qué le preocupa ahora?',
@@ -51,14 +50,13 @@ async function main() {
       errors++;
       continue;
     }
-    const provider = (path, payload, timeout) => ollama(path, { ...payload, model }, timeout);
     for (const [scenario, pilot] of Object.entries(pilots)) {
       const turns = [{ role: 'assistant', text: pilot.greeting }];
       const prompts = cases[scenario] || extra[scenario] || general;
       try {
         for (const text of prompts) {
           turns.push({ role: 'user', text });
-          const answer = await converse(models[model] ? model : 'qwen3:4b', scenario, turns, provider);
+          const answer = await converse(model, scenario, turns, ollama);
           turns.push({ role: 'assistant', ...answer });
         }
         console.log(JSON.stringify({ model, scenario, status: 'complete', turns }));
