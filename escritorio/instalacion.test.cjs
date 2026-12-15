@@ -245,21 +245,39 @@ test('un docente y dos alumnos en la dirección de red del aula', { timeout: 120
     assert.notEqual(codes[0],codes[1]);
     for (const code of codes) assert.match(code,/^[2-9A-HJKMNP-Z]{8}$/);
 
-    async function connect(partition,code) {
+    await teacher.evaluate(()=>{
+      document.execCommand=command=>{
+        if(command!=='copy')return false;
+        window.copiedClassroomLinks=document.getElementById('classroom-link').value;
+        return true;
+      };
+    });
+    await teacher.getByRole('button',{name:'Copiar todos los enlaces'}).click();
+    const copied=await teacher.evaluate(()=>window.copiedClassroomLinks);
+    const personalLinks=new Map(copied.split('\n').map(line=>line.split(' — ')));
+    assert.equal(personalLinks.size,2);
+    for(const [index,name] of ['Alumno Uno','Alumno Dos'].entries()){
+      assert.equal(personalLinks.get(name),address+'/acceso#codigo='+codes[index]);
+    }
+    await teacher.getByText('2 enlaces personales copiados.',{exact:true}).waitFor();
+
+    async function connect(partition,code,personalLink) {
       const [student] = await Promise.all([
         app.waitForEvent('window'),
         app.evaluate(async ({BrowserWindow},{partition,address})=>{
           const client=new BrowserWindow({width:1280,height:900,webPreferences:{partition,sandbox:true}});
           await client.loadURL(address);
-        },{partition,address})
+        },{partition,address:personalLink||address})
       ]);
-      await student.getByLabel('Código individual').fill(code);
-      await student.getByRole('button',{name:'Entrar',exact:true}).click();
+      if(!personalLink){
+        await student.getByLabel('Código individual').fill(code);
+        await student.getByRole('button',{name:'Entrar',exact:true}).click();
+      }
       await student.waitForURL(/\/console\?id=/);
       return student;
     }
     const first = await connect('prueba-alumno-uno',codes[0].toLowerCase());
-    let second = await connect('prueba-alumno-dos',codes[1]);
+    let second = await connect('prueba-alumno-dos',codes[1],personalLinks.get('Alumno Dos'));
     const links=[first,second].map(student=>new URL(student.url()).pathname+new URL(student.url()).search);
     assert.notEqual(links[0],links[1]);
     assert.equal((await first.request.get(address+links[1])).status(),404);

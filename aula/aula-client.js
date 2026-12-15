@@ -15,23 +15,42 @@ if (classroom) {
   const address = document.getElementById('classroom-address');
   const field = document.getElementById('classroom-link');
   const feedback = document.getElementById('classroom-copy-status');
-  classroom.addEventListener('click', async event => {
-    const button = event.target.closest('[data-copy-code]');
-    if (!button) return;
+  function personalLink(code) {
     const link = new URL('/acceso', address.value);
-    link.hash = new URLSearchParams({codigo: button.dataset.copyCode}).toString();
-    field.value = link.href;
+    link.hash = new URLSearchParams({codigo: code}).toString();
+    return link.href;
+  }
+
+  async function copyLinks(button, value, confirmation) {
+    field.value = value;
     field.hidden = false;
     field.focus();
     field.select();
     try {
       // Keep clipboard copying available in Electron and in HTTP classrooms.
-      if (!document.execCommand('copy')) await navigator.clipboard.writeText(link.href);
+      if (!document.execCommand('copy')) await navigator.clipboard.writeText(value);
       field.hidden = true;
       button.focus();
-      feedback.textContent = 'Enlace personal copiado.';
+      feedback.textContent = confirmation;
     } catch {
-      feedback.textContent = 'Copia el enlace seleccionado.';
+      feedback.textContent = 'Copia el texto seleccionado.';
+    }
+  }
+
+  classroom.addEventListener('click', event => {
+    const button = event.target.closest('[data-copy-code]');
+    if (button) void copyLinks(button, personalLink(button.dataset.copyCode), 'Enlace personal copiado.');
+  });
+
+  const copyAll = document.getElementById('classroom-copy-all');
+  copyAll?.addEventListener('click', () => {
+    const links = [...classroom.querySelectorAll('[data-copy-code]')].map(button => {
+      const pupil = button.closest('tr').cells[0].textContent;
+      return pupil + ' — ' + personalLink(button.dataset.copyCode);
+    });
+    if (links.length) {
+      const confirmation = links.length === 1 ? '1 enlace personal copiado.' : links.length + ' enlaces personales copiados.';
+      void copyLinks(copyAll, links.join('\n'), confirmation);
     }
   });
 }

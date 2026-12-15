@@ -65,7 +65,9 @@ function classroomPanel(session, cases, assignments, classroom) {
     +'<label>Interlocutor de IA en texto <select name="aiModel">'+options([['','Desactivado'],...Object.entries(models)])+'</select></label>'
     +'<p>La IA en texto está disponible para un alumno en alarmas y agendas con diálogo de la persona usuaria por el terminal.</p>'
     +'<button>Generar códigos</button></form>'
-    +(entries.length?'<h3>Accesos del alumnado</h3><p><a href="/">Actualizar estado</a></p><p id="classroom-copy-status" role="status"></p><input id="classroom-link" aria-label="Enlace personal" readonly hidden><table id="classroom-access">'
+    +(entries.length?'<h3>Accesos del alumnado</h3><p><a href="/">Actualizar estado</a></p>'
+      +(entries.some(item=>classroom.codes.has(item.id))?'<button type="button" id="classroom-copy-all">Copiar todos los enlaces</button>':'')
+      +'<p id="classroom-copy-status" role="status"></p><textarea id="classroom-link" aria-label="Enlaces personales" readonly hidden></textarea><table id="classroom-access">'
       +'<thead><tr><th>Alumno</th><th>Caso</th><th>Estado</th><th>Código individual</th></tr></thead><tbody>'
       +entries.map(item=>'<tr><td>'+esc(item.studentLabel)+'</td><td>'+esc(cases.find(([key])=>key===item.scenario)?.[1].title)+'</td><td>'
         +(item.audio&&!item.submission?' <a href="/audio?id='+esc(item.id)+'">Abrir audio</a> ':'')
