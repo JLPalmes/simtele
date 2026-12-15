@@ -209,3 +209,47 @@ test('la IA se activa solo al atender el terminal o al conectar el intento de ag
   const twoState=JSON.parse(readFileSync(statePath,'utf8')).find(item=>item.id===two.id);
   assert.deepEqual(Object.keys(twoState.aiDialogues),['2']);
 });
+
+test('recupera dos mensajes pendientes al reiniciar y guarda las respuestas en orden',async t=>{
+  const {writeFileSync}=require('node:fs');
+  const ai=require('./ia.cjs');
+  const folder=mkdtempSync(join(tmpdir(),'simtele-cola-ia-'));
+  const statePath=join(folder,'entregas.json');
+  const salt='0123456789abcdef0123456789abcdef';
+  const hash=scryptSync('prueba',salt,64).toString('hex');
+  const config={docente:{role:'docente',salt,hash},alumno:{role:'alumno',salt,hash}};
+  const assignments=[2,1].map(order=>({
+    id:String(order).padStart(32,'0'),student:'alumno',teacher:'docente',scenario:'ESC-1-02',
+    console:true,aiModel:'qwen3:4b',aiDialogue:{phase:'talking',revision:2,queueOrder:order,turns:[
+      {role:'assistant',text:'Hola',source:'guion'},{role:'user',text:'Mensaje '+order}
+    ]}
+  }));
+  writeFileSync(statePath,JSON.stringify(assignments));
+  const calls=[];
+  t.mock.method(ai,'converse',async (_model,_scenario,turns)=>{
+    calls.push(turns.at(-1).text);
+    return {text:'Respuesta a '+turns.at(-1).text};
+  });
+  const server=start({statePath,config});
+  t.after(async()=>{
+    server.closeAllConnections();
+    await new Promise(resolve=>server.close(resolve));
+    rmSync(folder,{recursive:true,force:true});
+  });
+  server.listen(0,'127.0.0.1');
+  await once(server,'listening');
+  const {setTimeout:delay}=require('node:timers/promises');
+  const deadline=Date.now()+2000;
+  let stored;
+  do{
+    stored=JSON.parse(readFileSync(statePath,'utf8'));
+    if(stored.every(item=>item.aiDialogue.turns.length===3))break;
+    await delay(10);
+  }while(Date.now()<deadline);
+  assert.deepEqual(calls,['Mensaje 1','Mensaje 2']);
+  for(const [index,item] of stored.entries()){
+    assert.equal(item.aiDialogue.turns.at(-1).text,'Respuesta a Mensaje '+(2-index));
+    assert.equal(item.aiDialogue.queueOrder,undefined);
+    assert.equal(item.aiDialogue.revision,3);
+  }
+});

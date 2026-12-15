@@ -63,7 +63,7 @@ function classroomPanel(session, cases, assignments, classroom) {
     +'<label><input type="checkbox" name="audio" value="yes"> Interpretación en directo con audio</label>'
     +'<p>Para el audio, el alumnado abre SIMTELE Alumno. Tu equipo y el suyo deben compartir la red local.</p>'
     +'<label>Interlocutor de IA en texto <select name="aiModel">'+options([['','Desactivado'],...Object.entries(models)])+'</select></label>'
-    +'<p>La IA en texto está disponible para un alumno en alarmas y agendas con diálogo de la persona usuaria por el terminal.</p>'
+    +'<p>La IA en texto está disponible en alarmas y agendas con diálogo de la persona usuaria por el terminal.</p>'
     +'<button>Generar códigos</button></form>'
     +(entries.length?'<h3>Accesos del alumnado</h3><p><a href="/">Actualizar estado</a></p>'
       +(entries.some(item=>classroom.codes.has(item.id))?'<button type="button" id="classroom-copy-all">Copiar todos los enlaces</button>':'')
@@ -393,8 +393,9 @@ function aiPage(session,item,scenario,target,error){
   const form=(action,label,content='')=>'<form method="post" action="/ai-action">'+hidden+input('action',action)
     +content+'<button>'+label+'</button></form>';
   const errors={revision:'La práctica ha cambiado. Continúa desde el estado que se muestra.',
-    message:'Escribe un mensaje entre 1 y 600 caracteres.',busy:'La IA está atendiendo otra consulta. Vuelve a intentarlo.',
+    message:'Escribe un mensaje entre 1 y 600 caracteres.',
     model:'El modelo local no respondió correctamente. Tu intervención está guardada. Puedes reintentar o continuar con el guion.'};
+  const inQueue=error==='queued'||error==='pending';
   const link='/ai-practice?id='+esc(item.id)+'&amp;call='+target.number;
   const waitingReply=turns.at(-1)?.role==='user';
   const limit=turns.filter(turn=>turn.role==='user').length>=maxTurns;
@@ -406,21 +407,23 @@ function aiPage(session,item,scenario,target,error){
     +'<p>Interlocutor simulado · '+esc(models[item.aiModel])+'</p>'
     +(Object.hasOwn(errors,error)?'<p role="alert">'+esc(errors[error])+'</p>':'')
     +conversation(turns)
-    +(error==='pending'?'<p role="status">La persona interlocutora está contestando…</p><p><a href="'+link+'">Actualizar</a></p>':
+    +(inQueue?'<p role="status">'+(error==='queued'
+      ?'Tu mensaje está guardado y espera su turno.':'La persona interlocutora está contestando…')
+      +'</p><p><a href="'+link+'">Actualizar</a></p>':
       phase==='waiting'&&agenda?form('start','Realizar llamada'):
       phase==='no-answer'?'<p role="status">'+esc(attempt?.outcome)+'</p>'
         +(attempt?.outcome!=='Sin respuesta'?'<p>'+esc(attempt?.message)+'</p>':'')
         +(item.attempts.length<scenario.responses.length?form('retry','Reintentar llamada'):'')
         +form('document','Documentar el intento'):
       phase==='talking'?
-        (!fallback?(waitingReply?form('retry-message','Reintentar respuesta'):
+        (!fallback?(waitingReply?'<p>Tu mensaje está guardado. Puedes reintentar la respuesta.</p>'+form('retry-message','Reintentar respuesta'):
           limit?'<p role="status">Has alcanzado el límite de intervenciones. Finaliza la conversación para documentar la llamada.</p>':
           form('say','Enviar mensaje','<label>Mensaje del operador <textarea name="message" maxlength="600" required></textarea></label>'))
           +(waitingReply?form('fallback','Continuar con el guion'):''):'')
         +(!waitingReply&&turns.length>1?form('end','Terminar conversación y documentar'):''):
       '<p><a href="'+(item.console?'/console?id='+esc(item.id):'/')+'">Continuar con el informe</a></p>');
   const markup=page(agenda?'AgendaNet · Llamada de agenda':'Alarma entrante · En comunicación',content);
-  return error==='pending'?markup.replace('<title>','<meta http-equiv="refresh" content="2"><title>'):markup;
+  return inQueue?markup.replace('<title>','<meta http-equiv="refresh" content="2"><title>'):markup;
 }
 
 module.exports = { aiPage, aiModelsPage, audioPage, audioPanel, classroomLogin, loginPage, reviewPage, teacherPage, studentPage, practiceId };

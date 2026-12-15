@@ -88,14 +88,72 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
   let classroomPort=18786;
   const displayedCodes = new Map();
   const modelDownloads=new Map();
-  let aiBusy=false;
-  const aiJobs=new Map();
+  let aiWorkerRunning=false;
+  let activeAiJob=null;
+  let aiSequence=0;
+  let aiGeneration=0;
+  let serverClosed=false;
   const aiAssignment=(session,id)=>session?.role==='alumno'&&assignments.find(item=>
     item.id===id&&item.student===session.alias&&ai.isModel(item.aiModel)&&ai.targets(item).length&&!item.archivedAt&&!item.submission);
 
   const targetFor=(item,number)=>item&&ai.targets(item).find(target=>String(target.number)===(number??'1'));
   const dialogueLocation=(item,target)=>'/ai-practice?id='+item.id+(target.multiple?'&call='+target.number:'');
   const jobKey=(item,target)=>item.id+':'+target.number;
+  const hasQueuedMessage=dialogue=>dialogue.phase==='talking'&&!dialogue.fallback&&
+    dialogue.turns.at(-1)?.role==='user'&&Number.isSafeInteger(dialogue.queueOrder)&&dialogue.queueOrder>0;
+
+  function aiStatus(item,target){
+    const dialogue=ai.stateFor(item,target);
+    if(!hasQueuedMessage(dialogue))return '';
+    return activeAiJob===jobKey(item,target)?'pending':'queued';
+  }
+
+  function queuedMessages(items){
+    return items.filter(item=>ai.isModel(item.aiModel)).flatMap(item=>ai.targets(item).flatMap(target=>{
+      const dialogue=ai.stateFor(item,target);
+      return hasQueuedMessage(dialogue)?[{item,target,dialogue}]:[];
+    }));
+  }
+
+  async function drainAiQueue(){
+    if(aiWorkerRunning||serverClosed)return;
+    aiWorkerRunning=true;
+    try{
+      while(!serverClosed){
+        const next=queuedMessages(assignments.filter(item=>!item.archivedAt&&!item.submission))
+          .sort((a,b)=>a.dialogue.queueOrder-b.dialogue.queueOrder)[0];
+        if(!next)break;
+        const {item,target,dialogue}=next;
+        const generation=aiGeneration;
+        activeAiJob=jobKey(item,target);
+        let answer;
+        try{
+          answer=await ai.converse(item.aiModel,target.key,dialogue.turns,undefined,target.name);
+        }catch{
+          // Keep the intervention so a model error can be retried without retyping it.
+        }
+        activeAiJob=null;
+        if(serverClosed||generation!==aiGeneration)continue;
+        const current=assignments.find(entry=>entry.id===item.id&&!entry.archivedAt&&!entry.submission);
+        if(!current)continue;
+        const saved=ai.stateFor(current,target);
+        if(saved.revision!==dialogue.revision||saved.queueOrder!==dialogue.queueOrder)continue;
+        const nextDialogue={...saved,revision:saved.revision+1};
+        delete nextDialogue.queueOrder;
+        if(answer)nextDialogue.turns=[...saved.turns,{
+          role:'assistant',text:answer.text,source:'modelo',at:new Date().toISOString()
+        }];
+        store(assignments.map(entry=>entry===current?ai.withState(current,target,nextDialogue):entry));
+      }
+    }finally{
+      activeAiJob=null;
+      aiWorkerRunning=false;
+    }
+  }
+
+  function startAiQueue(){
+    void drainAiQueue().catch(error=>console.error('No se pudo guardar la respuesta de IA:',error.message));
+  }
 
 
   function classroomAddresses() {
@@ -144,6 +202,8 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
     if (error.code !== 'ENOENT') throw error;
     assignments = [];
   }
+
+  aiSequence=Math.max(0,...queuedMessages(assignments).map(({dialogue})=>dialogue.queueOrder));
 
   function store(next) {
     writeFileSync(statePath + '.tmp', JSON.stringify(next, null, 2), { mode: 0o600 });
@@ -252,7 +312,7 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
         const dialogue=ai.stateFor(item,target);
         if(path==='/ai-transcript'&&dialogue.phase!=='done')return page(response,404,'<h1>Conversación no disponible</h1>');
         if(path==='/ai-practice'&&item.console&&dialogue.phase!=='talking')return redirect(response,null,'/console?id='+item.id);
-        return page(response,200,aiPage(session,item,cases[target.key],target,aiJobs.get(jobKey(item,target))||url.searchParams.get('error')));
+        return page(response,200,aiPage(session,item,cases[target.key],target,aiStatus(item,target)||url.searchParams.get('error')));
       }
       if(request.method==='GET' && path==='/review' && session?.role==='docente'){
         const item=assignments.find(entry=>entry.id===url.searchParams.get('id')&&entry.teacher===session.alias);
@@ -278,7 +338,7 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
         const active=targets.find(target=>ai.stateFor(assignment,target).phase==='talking');
         if(targets.length&&!assignment.console){
           const [target]=targets;
-          return page(response,200,aiPage(session,assignment,scenario,target,aiJobs.get(jobKey(assignment,target))));
+          return page(response,200,aiPage(session,assignment,scenario,target,aiStatus(assignment,target)));
         }
         if(active)return redirect(response,null,dialogueLocation(assignment,active));
         const alarm=(item,index=0)=>{
@@ -413,12 +473,11 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
         const target=targetFor(item,form.get('call'));
         if(!target)return page(response,404,'<h1>Práctica no disponible</h1>');
         const location=dialogueLocation(item,target);
-        const fail=reason=>redirect(response,null,location+'&error='+reason);
+        const fail=reason=>redirect(response,null,location+(location.includes('?')?'&':'?')+'error='+reason);
         const pilot=ai.pilots[target.key];
         const attempts=[...(item.attempts||[])];
-        const key=jobKey(item,target);
-        if(aiJobs.get(key)==='pending')return redirect(response,null,location);
         const dialogue=ai.stateFor(item,target);
+        if(hasQueuedMessage(dialogue)){startAiQueue();return redirect(response,null,location);}
         if(String(dialogue.revision)!==form.get('revision'))return fail('revision');
         const action=form.get('action');
         const scenario=cases[target.key];
@@ -451,24 +510,15 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
           turns.push({role:'assistant',text:'Sigo aquí. Podemos terminar y dejar constancia de lo hablado.',source:'guion',at:now});
         }else if(dialogue.phase==='talking'&&!dialogue.fallback&&
            ((action==='say'&&!waitingReply&&operatorTurns<ai.maxTurns)||(action==='retry-message'&&waitingReply))){
-          if(aiBusy)return fail('busy');
           if(action==='say'){
             const message=form.get('message')?.trim()||'';
             if(!message||message.length>600)return fail('message');
             turns.push({role:'user',text:message,at:now});
           }
           dialogue.revision++;
+          dialogue.queueOrder=++aiSequence;
           store(assignments.map(entry=>entry===item?ai.withState(entry,target,dialogue):entry));
-          aiBusy=true;
-          aiJobs.set(key,'pending');
-          ai.converse(item.aiModel,target.key,turns,undefined,target.name).then(answer=>{
-            const current=aiAssignment(session,item.id);
-            if(!current||ai.stateFor(current,target).revision!==dialogue.revision)return;
-            const reply={role:'assistant',text:answer.text,source:'modelo',at:new Date().toISOString()};
-            store(assignments.map(entry=>entry===current?ai.withState(entry,target,{
-              ...dialogue,revision:dialogue.revision+1,turns:[...turns,reply]
-            }):entry));
-          }).then(()=>aiJobs.delete(key),()=>aiJobs.set(key,'model')).finally(()=>{aiBusy=false;});
+          startAiQueue();
           return redirect(response,null,location);
         }else if(action==='end'&&dialogue.phase==='talking'&&!waitingReply&&turns.length>1){
           dialogue.phase='done';
@@ -476,7 +526,6 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
         }else return fail('revision');
         dialogue.revision++;
         store(assignments.map(entry=>entry===item?ai.withState({...entry,attempts},target,dialogue):entry));
-        aiJobs.delete(key);
         return redirect(response,null,dialogue.phase==='done'?(item.console?'/console?id='+item.id:'/'):location);
       }
       if (desktop && session.role==='docente' && path==='/prepare-classroom') {
@@ -493,8 +542,8 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
             new Set(names.map(name=>name.toLocaleLowerCase('es'))).size!==names.length) {
           return page(response, 400, '<h1>Indica entre 1 y 40 nombres distintos, uno por línea</h1><a href="/">Volver</a>');
         }
-        if(aiModel&&(audio||names.length!==1||!ai.isModel(aiModel)||!ai.targets({scenario}).length)){
-          return page(response,400,'<h1>Elige un caso con diálogo por el terminal, un alumno y el modo de texto</h1><a href="/">Volver</a>');
+        if(aiModel&&(audio||!ai.isModel(aiModel)||!ai.targets({scenario}).length)){
+          return page(response,400,'<h1>Elige un caso con diálogo por el terminal y el modo de texto</h1><a href="/">Volver</a>');
         }
         const group=randomBytes(16).toString('hex');
         const assignedAt=new Date().toISOString();
@@ -535,6 +584,7 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
         } else {
           const archivedAt=path==='/archive-practice'?new Date().toISOString():null;
           store(assignments.map(item=>selected.has(item)?{...item,archivedAt}:item));
+          if(!archivedAt)startAiQueue();
         }
         return redirect(response, null, path==='/archive-practice' ? '/?estado=practicas' : '/?estado=archivadas');
       }
@@ -692,7 +742,8 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
   }
 
   const server=http.createServer((request,response)=>handle(request,response));
-  server.on('close',()=>{classroomServer?.close();classroomServer?.closeAllConnections();});
+  server.on('listening',startAiQueue);
+  server.on('close',()=>{serverClosed=true;classroomServer?.close();classroomServer?.closeAllConnections();});
   if(desktop){
     server.exportBackup=file=>writeBackup(file,assignments);
     server.inspectBackup=file=>readBackup(file,cases);
@@ -704,7 +755,9 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
       displayedCodes.clear();
       for(const [id,session] of sessions)if(session.classroom)sessions.delete(id);
       signal.reset();
-      aiJobs.clear();
+      aiGeneration++;
+      aiSequence=Math.max(aiSequence,...queuedMessages(assignments).map(({dialogue})=>dialogue.queueOrder));
+      startAiQueue();
       return next.length;
     };
   }
