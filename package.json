@@ -7,9 +7,10 @@
   "main": "escritorio/main.cjs",
   "scripts": {
     "start": "electron .",
-    "test": "node --test aula/*.test.cjs",
+    "test": "node --test aula/*.test.cjs && npm run test:interfaz",
     "build:windows": "electron-builder --win nsis --x64 --publish never",
-    "build:windows:alumno": "electron-builder --config escritorio/alumno-build.cjs --win nsis --x64 --publish never"
+    "build:windows:alumno": "electron-builder --config escritorio/alumno-build.cjs --win nsis --x64 --publish never",
+    "test:interfaz": "node pruebas/sesiones.cjs"
   },
   "build": {
     "appId": "es.jlpalmes.simtele.docente",
@@ -44,6 +45,7 @@
   "devDependencies": {
     "electron": "40.10.6",
     "electron-builder": "26.18.1",
-    "playwright": "1.58.2"
+    "playwright": "1.58.2",
+    "jsdom": "26.1.0"
   }
 }
