@@ -11,6 +11,8 @@ const { tmpdir } = require('node:os');
 const run = promisify(execFile);
 const { once } = require('node:events');
 const { start } = require('../aula/server.cjs');
+const { models } = require('../aula/ia.cjs');
+const isMac = process.platform === 'darwin';
 const { allowMicrophone } = require('./alumno.cjs');
 
 let server;
@@ -20,9 +22,9 @@ const password = randomBytes(24).toString('base64url');
 const salt = randomBytes(16).toString('hex');
 const accounts = { docente: { role:'docente', salt, hash:scryptSync(password,salt,64).toString('hex') } };
 
-async function importGemma(onStart) {
+async function importModel(model, onStart) {
   const { canceled, filePaths } = await dialog.showOpenDialog(teacherWindow, {
-    title: 'Seleccionar Gemma 4 E2B en formato GGUF',
+    title: 'Seleccionar ' + models[model] + ' en formato GGUF',
     properties: ['openFile'],
     filters: [{ name: 'Modelo GGUF de archivo único', extensions: ['gguf'] }]
   });
@@ -42,18 +44,20 @@ async function importGemma(onStart) {
   try {
     const modelfile = join(folder, 'Modelfile');
     await writeFile(modelfile, 'FROM ' + file.replaceAll('\\', '/') + '\n', 'utf8');
-    const executable = join(app.getPath('home'), 'AppData', 'Local', 'Programs', 'Ollama', 'ollama.exe');
+    const executable = isMac
+      ? '/Applications/Ollama.app/Contents/Resources/ollama'
+      : join(app.getPath('home'), 'AppData', 'Local', 'Programs', 'Ollama', 'ollama.exe');
     const options = { windowsHide: true, env: { ...process.env, OLLAMA_HOST: '127.0.0.1:11434' } };
-    const args = ['create', 'gemma4:e2b-it-qat', '-f', modelfile];
+    const args = ['create', model, '-f', modelfile];
     try {
       await run(executable, args, options);
     } catch (error) {
       if (error.code !== 'ENOENT') throw error;
-      await run('ollama.exe', args, options);
+      await run(isMac ? '/usr/local/bin/ollama' : 'ollama.exe', args, options);
     }
     return true;
   } catch (error) {
-    if (error.code === 'ENOENT') throw new Error('No se encontró Ollama para Windows.');
+    if (error.code === 'ENOENT') throw new Error('No se encontró Ollama en el equipo docente.');
     const reason = error.stderr?.split(/[\r\n]+/).findLast(line => /^Error:/i.test(line.trim()));
     throw new Error(reason?.trim() || 'Ollama no pudo importar el archivo GGUF.');
   } finally {
@@ -77,7 +81,7 @@ async function createWindow() {
   contents.on('will-navigate', event => {
     if(event.url===origin+'/instalar-ollama'){
       event.preventDefault();
-      shell.openExternal('https://ollama.com/download/windows').catch(showError);
+      shell.openExternal(isMac?'https://ollama.com/download/mac':'https://ollama.com/download/windows').catch(showError);
       return;
     }
     if (new URL(event.url).origin !== origin) event.preventDefault();
@@ -141,6 +145,7 @@ if (!app.requestSingleInstanceLock()) {
   app.on('second-instance', () => teacherWindow?.focus());
   app.whenReady().then(async () => {
     Menu.setApplicationMenu(Menu.buildFromTemplate([
+      ...(isMac?[{role:'appMenu',label:'SIMTELE Docente'}]:[]),
       {label:'Aula',submenu:[
         {label:'Mostrar puesto docente',click:()=>teacherWindow?.focus()},
         {label:'Exportar copia del aula…',click:()=>exportClassroom().catch(showError)},
@@ -150,7 +155,7 @@ if (!app.requestSingleInstanceLock()) {
     ]));
     const folder = app.getPath('userData');
     mkdirSync(folder, { recursive: true });
-    server = start({ config: accounts, statePath: join(folder, 'entregas.json'), desktop: true, importGemma });
+    server = start({ config: accounts, statePath: join(folder, 'entregas.json'), desktop: true, importModel });
     server.listen(0, '127.0.0.1');
     await once(server, 'listening');
     origin = 'http://127.0.0.1:' + server.address().port;

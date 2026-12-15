@@ -43,9 +43,10 @@ function loginPage(error='') {
     +'<form method="post" action="/login"><label>Alias <input name="alias" autocomplete="username" required></label>'
     +'<label>Clave <input name="password" type="password" autocomplete="current-password" required></label><button>Entrar</button></form>');
 }
-function classroomLogin(error='') {
+function classroomLogin(error='', personal=false) {
   return page('Acceso del alumno', (error?'<p role="alert">'+esc(error)+'</p>':'')
-    +'<form method="post" action="/entrar-aula"><label>Código individual '
+    +(personal?'<script defer src="/aula-client.js"></script>':'')
+    +'<form method="post" action="/entrar-aula"'+(personal?' data-personal-access':'')+'><label>Código individual '
     +'<input name="code" required maxlength="32" autocomplete="off"></label><button>Entrar</button></form>');
 }
 function classroomPanel(session, cases, assignments, classroom) {
@@ -53,8 +54,8 @@ function classroomPanel(session, cases, assignments, classroom) {
   if (!classroom.addresses.length) return title+'<form method="post" action="/open-classroom">'
     +input('csrf',session.csrf)+'<button>Abrir aula en la red local</button></form>';
   const entries=assignments.filter(item=>item.codeHash&&!item.archivedAt).slice().reverse();
-  return title+'<p>Abre esta dirección en los equipos del alumnado y entrega a cada alumno su código.</p><ul>'
-    +classroom.addresses.map(address=>'<li><strong>'+esc(address)+'</strong></li>').join('')+'</ul>'
+  return title+'<script defer src="/aula-client.js"></script><p>Comparte el enlace personal o da al alumno la dirección del aula y su código.</p>'
+    +'<label>Dirección del aula <select id="classroom-address">'+options(classroom.addresses.map(address=>[address,address]))+'</select></label>'
     +'<form method="post" action="/prepare-classroom">'+input('csrf',session.csrf)
     +'<label>Caso para el aula <select name="scenario">'+exerciseOptions(cases,true)+'</select></label>'
     +'<label>Alumnos (un alias por línea) <textarea name="students" required maxlength="2440"></textarea></label>'
@@ -64,12 +65,12 @@ function classroomPanel(session, cases, assignments, classroom) {
     +'<label>Interlocutor de IA en texto <select name="aiModel">'+options([['','Desactivado'],...Object.entries(models)])+'</select></label>'
     +'<p>La IA en texto está disponible para un alumno en alarmas y agendas con diálogo de la persona usuaria por el terminal.</p>'
     +'<button>Generar códigos</button></form>'
-    +(entries.length?'<h3>Accesos del alumnado</h3><p><a href="/">Actualizar estado</a></p><table>'
+    +(entries.length?'<h3>Accesos del alumnado</h3><p><a href="/">Actualizar estado</a></p><p id="classroom-copy-status" role="status"></p><input id="classroom-link" aria-label="Enlace personal" readonly hidden><table id="classroom-access">'
       +'<thead><tr><th>Alumno</th><th>Caso</th><th>Estado</th><th>Código individual</th></tr></thead><tbody>'
       +entries.map(item=>'<tr><td>'+esc(item.studentLabel)+'</td><td>'+esc(cases.find(([key])=>key===item.scenario)?.[1].title)+'</td><td>'
         +(item.audio&&!item.submission?' <a href="/audio?id='+esc(item.id)+'">Abrir audio</a> ':'')
-        +(item.review?'Revisada':item.submission?'Entregada':item.enteredAt?'Ha entrado':'Por entrar')+'</td><td>'
-        +(classroom.codes.has(item.id)?'<code>'+esc(classroom.codes.get(item.id))+'</code>':
+        +'<span data-classroom-state="'+esc(item.id)+'">'+(item.review?'Revisada':item.submission?'Entregada':item.enteredAt?'Ha entrado':'Por entrar')+'</span> <a data-available-review href="/review?id='+esc(item.id)+'"'+(item.submission?'':' hidden')+'>Revisar entrega</a></td><td>'
+        +(classroom.codes.has(item.id)?'<code>'+esc(classroom.codes.get(item.id))+'</code> <button type="button" data-copy-code="'+esc(classroom.codes.get(item.id))+'">Copiar enlace personal</button>':
           '<form class="inline" method="post" action="/replace-code">'+input('csrf',session.csrf)+input('id',item.id)
           +'<button>Renovar código</button></form>')+'</td></tr>').join('')+'</tbody></table>':'')
     +'<form method="post" action="/close-classroom">'+input('csrf',session.csrf)+'<button>Cerrar aula</button></form>';
@@ -284,7 +285,7 @@ function teacherPage(session, students, cases, assignments, desktop = false, que
     +(index<last?pageLink(index+1,'Siguiente'):'')+'</nav>';
   const practice = desktop ? (groupView ? '' : classroomPanel(session,availableCases,assignments,classroom)) : assignExercise;
   return page(desktop?'SIMTELE Docente':'Puesto docente',navigation+practice
-    +'<h2>Entregas</h2><p><strong>'+pending+' por revisar</strong> · '+waiting+' sin entregar · '+reviewed+' revisadas</p>'+filters
+    +'<h2>Entregas</h2><p><strong id="classroom-pending">'+pending+' por revisar</strong> · <span id="classroom-waiting">'+waiting+' sin entregar</span> · <span id="classroom-reviewed">'+reviewed+' revisadas</span></p>'+filters
     +(groupView?practiceList(session,listing,cases,filter==='archivadas',base,confirmation):listing.map(item=>{
       const heading = esc((item.studentLabel||item.student)+' · '+cases[item.scenario].title);
       if(!item.submission) return '<article><strong>'+heading+'</strong><p>Pendiente de entrega</p></article>';
@@ -296,8 +297,8 @@ function teacherPage(session, students, cases, assignments, desktop = false, que
        +reviewForm(session,item,cases[item.scenario])+'</article></details>';
      }).join('')||'<p>No hay ejercicios en esta vista.</p>')+pagination);
 }
-function studentPage(session, cases, assignments, choicesFor, priorities) {
-  return page('Puesto del alumno',logout(session)+'<h2>Mis ejercicios</h2>'
+function studentPage(session, cases, assignments, choicesFor, priorities, direct=false) {
+  return page(direct?'Mi práctica':'Puesto del alumno',logout(session)+(direct?'':'<h2>Mis ejercicios</h2>')
     +(assignments.map(item=>{
       const scenario=cases[item.scenario],count=item.attempts?.length||0;
       const isFile=scenario.route==='Expediente';
@@ -368,18 +369,18 @@ function audioPage(session, assignment, scenario){
 }
 
 function aiModelsPage(session,statuses,canImport=false){
+  const platform=process.platform==='darwin'?'Mac':'Windows';
   return page('Modelos de IA local','<p><a href="/">Volver al aula</a></p>'
-    +'<p>Instala y abre <a href="/instalar-ollama">Ollama para Windows</a> en el equipo docente. Después descarga un modelo desde esta pantalla. La descarga necesita internet. Las conversaciones se ejecutan en el equipo docente.</p>'
-    +'<p>Los modelos ocupan varios GB. Si una descarga se interrumpe, puedes reintentar desde esta pantalla.</p>'
-    +'<p><a href="/ai-models">Actualizar estado</a></p>'
-    +statuses.map(({model,available,online,progress,running})=>'<section><h2>'+esc(models[model])+'</h2><p>'
+    +'<p>Instala y abre <a href="/instalar-ollama">Ollama para '+platform+'</a> en el equipo docente. Después descarga un modelo desde esta pantalla. La descarga necesita internet. Las conversaciones se ejecutan en el equipo docente.</p>'
+    +'<p>Los modelos ocupan varios GB. Si una descarga se interrumpe, puedes reintentarla o importar un archivo GGUF compatible con el modelo elegido.</p>'
+    +'<script defer src="/aula-client.js"></script>'
+    +statuses.map(({model,available,online,progress,running})=>'<section data-model-status><h2>'+esc(models[model])+'</h2><p>'
       +esc(available?'Instalado':progress||(!online?'Ollama no está abierto':'Pendiente de descarga'))+'</p>'
       +(!available&&online&&!running?'<form method="post" action="/ai-model">'+input('csrf',session.csrf)+input('model',model)
         +'<button>'+(progress?'Reintentar descarga de ':'Descargar ')+esc(models[model])+'</button></form>':'')
-      +(canImport&&model==='gemma4:e2b-it-qat'&&!available&&online&&!running
-        ?'<form method="post" action="/ai-import">'+input('csrf',session.csrf)
-          +'<button>Importar Gemma 4 E2B desde archivo</button></form>'
-          +'<p>Selecciona un GGUF de Gemma 4 E2B en un solo archivo.</p>':'')
+      +(canImport&&!available&&online&&!running
+        ?'<form method="post" action="/ai-import">'+input('csrf',session.csrf)+input('model',model)
+          +'<button>Importar '+esc(models[model])+' desde archivo</button></form>':'')
       +'</section>').join(''));
 }
 

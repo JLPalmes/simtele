@@ -52,7 +52,7 @@ function consoleResult(data, scenario) {
       ...(typeof realTime==='string' && !Number.isNaN(Date.parse(realTime)) ? {realTime} : {})})) };
 }
 
-const classroomPaths = new Set(['/', '/entrar-aula', '/logout', '/console', '/save-draft', '/submit-console', '/attempt', '/submit', '/audio', '/audio-signal', '/audio-client.js', '/turn-action', '/ai-practice', '/ai-action', '/ai-transcript']);
+const classroomPaths = new Set(['/', '/acceso', '/ejercicio', '/aula-client.js', '/entrar-aula', '/logout', '/console', '/save-draft', '/submit-console', '/attempt', '/submit', '/audio', '/audio-signal', '/audio-client.js', '/turn-action', '/ai-practice', '/ai-action', '/ai-transcript']);
 const privateAddress = address => /^(?:10\.|172\.(?:1[6-9]|2[0-9]|3[01])\.|192\.168\.)/.test(address || '');
 const hashCode = code => createHash('sha256').update(code).digest('hex');
 const codeAlphabet = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
@@ -69,7 +69,7 @@ function newClassroomCode(used) {
 
 const sessionLifetime = 8 * 60 * 60 * 1000;
 
-function start({ config, statePath, secureCookie = false, desktop = false, importGemma }) {
+function start({ config, statePath, secureCookie = false, desktop = false, importModel }) {
   const accounts = new Map(Object.entries(config));
   if (![...accounts.values()].some(account => account.role === 'docente') ||
       (!desktop && ![...accounts.values()].some(account => account.role === 'alumno'))) {
@@ -85,6 +85,7 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
   let assignments;
   let classroomServer;
   let openingClassroom;
+  let classroomPort=18786;
   const displayedCodes = new Map();
   const modelDownloads=new Map();
   let aiBusy=false;
@@ -108,13 +109,22 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
     if (!openingClassroom) {
       const listener = http.createServer((request, response)=>handle(request,response,true));
       openingClassroom = new Promise((resolve,reject)=>{
-        listener.once('error',reject);
-        listener.listen(0,'0.0.0.0',()=>{
-          listener.removeListener('error',reject);
+        function failed(error) {
+          if(error.code==='EADDRINUSE'&&classroomPort){
+            classroomPort=0;
+            listener.once('error',failed);
+            listener.listen(0,'0.0.0.0',ready);
+          }else reject(error);
+        }
+        function ready(){
+          classroomPort=listener.address().port;
+          listener.removeListener('error',failed);
           listener.on('error',err=>console.error(err.message));
           classroomServer=listener;
           resolve();
-        });
+        }
+        listener.once('error',failed);
+        listener.listen(classroomPort,'0.0.0.0',ready);
       }).finally(()=>{openingClassroom=null;});
     }
     await openingClassroom;
@@ -151,12 +161,13 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
   const audioAssignment = (id, session) => session && assignments.find(item => item.id===id && item.audio &&
     !item.archivedAt && !item.submission && (session.role==='docente' ? item.teacher===session.alias : item.student===session.alias));
 
-  function page(response, status, markup, consoleMode = false) {
+  function page(response, status, markup, consoleMode = false, client = false) {
     response.writeHead(status, {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'no-store',
+      'Referrer-Policy': 'no-referrer',
       'X-Content-Type-Options': 'nosniff',
-      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; " + (consoleMode ? "script-src 'self' 'unsafe-inline'; connect-src 'self'; " : "") + "form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
+      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; " + (consoleMode ? "script-src 'self' 'unsafe-inline'; connect-src 'self'; " : client ? "script-src 'self'; connect-src 'self'; " : "") + "form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
     });
     response.end(markup);
   }
@@ -194,10 +205,33 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
         if (!session) return page(response, 200, network?classroomLogin():loginPage());
         if (session.role === 'docente') {
           const students = [...accounts].filter(([, account]) => account.role === 'alumno').map(([alias]) => alias);
-          return page(response, 200, teacherPage(session, students, cases, assignments.filter(item => item.teacher === session.alias), desktop, url.searchParams, desktop?classroomView():null));
+          return page(response, 200, teacherPage(session, students, cases, assignments.filter(item => item.teacher === session.alias), desktop, url.searchParams, desktop?classroomView():null),false,desktop);
         }
         return page(response, 200, studentPage(session, cases, assignments.filter(item =>
           item.student === session.alias), choicesFor, priorities));
+      }
+      if (request.method==='GET' && network && path==='/acceso') {
+        return page(response,200,classroomLogin('',true),false,true);
+      }
+      if (request.method==='GET' && network && path==='/ejercicio') {
+        const assignment=session?.classroom && assignments.find(item=>
+          item.id===url.searchParams.get('id') && item.student===session.alias);
+        if(!assignment)return page(response,404,'<h1>Ejercicio no disponible</h1><a href="/">Volver</a>');
+        return page(response,200,studentPage(session,cases,[assignment],choicesFor,priorities,true));
+      }
+      if (request.method==='GET' && path==='/aula-client.js' && (network || (desktop && session?.role==='docente'))) {
+        response.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
+        return response.end(readFileSync(join(__dirname,'aula-client.js')));
+      }
+      if (request.method==='GET' && path==='/classroom-status' && desktop && session?.role==='docente') {
+        const entries=assignments.filter(item=>item.teacher===session.alias && !item.archivedAt);
+        const pending=entries.filter(item=>item.submission && !item.review).length;
+        const waiting=entries.filter(item=>!item.submission).length;
+        const reviewed=entries.length-pending-waiting;
+        response.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
+        return response.end(JSON.stringify({ pending, waiting, reviewed, entries:entries.filter(item=>item.codeHash).map(item=>({
+          id:item.id,state:item.review?'Revisada':item.submission?'Entregada':item.enteredAt?'Ha entrado':'Por entrar'
+        })) }));
       }
       if (request.method === 'GET' && path === '/audio-client.js' && session) {
         response.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
@@ -209,7 +243,7 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
           try{available=await ai.installed(model);}catch{online=false;}
           return {model,available,online,progress:modelDownloads.get(model)?.status,running:modelDownloads.get(model)?.running};
         }));
-        return page(response,200,aiModelsPage(session,statuses,Boolean(importGemma)));
+        return page(response,200,aiModelsPage(session,statuses,Boolean(importModel)),false,true);
       }
       if(request.method==='GET' && ['/ai-practice','/ai-transcript'].includes(path)){
         const item=aiAssignment(session,url.searchParams.get('id'));
@@ -233,6 +267,9 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
       if (request.method === 'GET' && path === '/console') {
         const id = url.searchParams.get('id');
         const assignment = session?.role === 'alumno' && assignments.find(item => item.id === id && item.student === session.alias);
+        if (assignment && session.classroom && (assignment.submission || assignment.archivedAt)) {
+          return redirect(response,null,'/ejercicio?id='+encodeURIComponent(id));
+        }
         if (!(assignment?.console||assignment?.aiModel) || assignment.submission || assignment.archivedAt) {
           return page(response, 404, '<h1>Ejercicio no disponible</h1><a href="/">Volver</a>');
         }
@@ -290,7 +327,10 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
         const id=randomBytes(32).toString('hex');
         sessions.set(id,{alias:assignment.student,role:'alumno',studentLabel:assignment.studentLabel,expires:now+sessionLifetime,
           csrf:randomBytes(32).toString('hex'),classroom:true});
-        return redirect(response,sessionCookie(id,sessionLifetime/1000));
+        const active=!assignment.submission&&!assignment.archivedAt;
+        const opensConsole=active&&(assignment.console||(assignment.aiModel&&assignment.aiDialogue?.phase!=='done'));
+        const destination=(opensConsole?'/console?id=':'/ejercicio?id=')+encodeURIComponent(assignment.id);
+        return redirect(response,sessionCookie(id,sessionLifetime/1000),destination);
       }
       if (path === '/login') {
         const alias = form.get('alias');
@@ -336,14 +376,15 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
         for (const [id,entry] of sessions) if(entry.classroom)sessions.delete(id);
         return redirect(response);
       }
-      if(desktop && !network && session.role==='docente' && path==='/ai-import' && importGemma){
-        const model='gemma4:e2b-it-qat';
+      if(desktop && !network && session.role==='docente' && path==='/ai-import' && importModel){
+        const model=form.get('model');
+        if(!ai.isModel(model))return page(response,400,'<h1>Modelo no disponible</h1>');
         if(!modelDownloads.get(model)?.running){
           const task={running:true,status:'Selecciona el archivo GGUF…'};
           modelDownloads.set(model,task);
           void Promise.resolve().then(async()=>{
             if(await ai.installed(model)){task.status='Instalado';return;}
-            const imported=await importGemma(()=>{task.status='Importando el archivo local…';});
+            const imported=await importModel(model,()=>{task.status='Importando el archivo local…';});
             task.status=imported?'Importación completa':undefined;
           }).catch(error=>{task.status='Importación interrumpida. '+error.message.slice(-350);})
             .finally(()=>{task.running=false;});

@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const { createHash, scryptSync } = require('node:crypto');
 const { mkdtempSync, readFileSync, rmSync, writeFileSync } = require('node:fs');
 const { once } = require('node:events');
+const { runInNewContext } = require('node:vm');
 const { networkInterfaces, tmpdir } = require('node:os');
 const { join } = require('node:path');
 const { start } = require('./server.cjs');
@@ -58,8 +59,10 @@ test('conserva los borradores cuando guardan 40 alumnos a la vez', async t => {
   assert.equal((await post(local + '/open-classroom', { csrf }, teacher)).status, 303);
   const address = (await get(local, teacher)).match(/http:\/\/\d+\.\d+\.\d+\.\d+:\d+/)[0];
   await Promise.all(pupils.map(async pupil => {
-    pupil.cookie = cookie(await post(address + '/entrar-aula', { code: pupil.code }));
-    const html = await get(address + '/console?id=' + pupil.id, pupil.cookie);
+    const access = await post(address + '/entrar-aula', { code: pupil.code });
+    assert.equal(access.headers.get('location'), '/console?id=' + pupil.id);
+    pupil.cookie = cookie(access);
+    const html = await get(address + access.headers.get('location'), pupil.cookie);
     pupil.csrf = JSON.parse(html.match(/id="aulaExercise">([^<]+)<\/script>/)[1]).csrf;
   }));
 
@@ -79,5 +82,47 @@ test('conserva los borradores cuando guardan 40 alumnos a la vez', async t => {
       assert.ok(saved[index].draft.state.notes.startsWith(pupils[index].label + ' '));
     }
     t.diagnostic(count + ' guardados de 100 kB: ' + Math.round(performance.now() - started) + ' ms en total');
+  }
+
+  const personal = await fetch(address + '/acceso');
+  assert.match(personal.headers.get('content-security-policy'), /script-src 'self'/);
+  assert.match(await personal.text(), /data-personal-access/);
+  const status = await (await fetch(local + '/classroom-status', {headers:{Cookie:teacher}})).json();
+  assert.equal(status.entries.filter(item=>item.state==='Ha entrado').length,40);
+  assert.equal((await fetch(address + '/classroom-status', {headers:{Cookie:pupils[0].cookie}})).status,404);
+
+  await post(local + '/close-classroom', {csrf}, teacher);
+  assert.equal((await post(local + '/open-classroom', {csrf}, teacher)).status,303);
+  const reopened = (await get(local, teacher)).match(/http:\/\/\d+\.\d+\.\d+\.\d+:\d+/)[0];
+  assert.equal(reopened,address);
+  for (const [index,pupil] of pupils.slice(0,2).entries()) {
+    let access;
+    if(index===0){
+      const field={value:''};
+      const login={
+        elements:{namedItem:()=>field},
+        requestSubmit:()=>{access=post(reopened+'/entrar-aula',{code:field.value});}
+      };
+      let cleared;
+      runInNewContext(readFileSync(join(__dirname,'aula-client.js'),'utf8'),{
+        document:{querySelector:()=>login,getElementById:()=>null,querySelectorAll:()=>[]},
+        location:{hash:'#codigo='+pupil.code,pathname:'/acceso'},
+        history:{replaceState:(_state,_title,path)=>{cleared=path;}},
+        URLSearchParams
+      });
+      assert.equal(cleared,'/acceso');
+    }else{
+      access=post(reopened+'/entrar-aula',{code:pupil.code.toLowerCase()});
+    }
+    access=await access;
+    const direct = access.headers.get('location');
+    assert.equal(direct,'/console?id='+pupil.id);
+    const session = cookie(access);
+    const html = await get(reopened+direct,session);
+    const exercise = JSON.parse(html.match(/id="aulaExercise">([^<]+)<\/script>/)[1]);
+    assert.equal(exercise.draft.revision,40);
+    assert.ok(exercise.draft.state.notes.startsWith(pupil.label+' '));
+    const other=pupils[1-index];
+    assert.equal((await fetch(reopened+'/console?id='+other.id,{headers:{Cookie:session}})).status,404);
   }
 });

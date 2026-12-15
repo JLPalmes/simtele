@@ -8,7 +8,9 @@ const { randomUUID } = require('node:crypto');
 function classroomAddress(value) {
   try {
     const url = new URL(value.trim().startsWith('http://') ? value.trim() : 'http://'+value.trim());
-    if (url.protocol==='http:' && url.port && url.pathname==='/' && !url.search && !url.hash &&
+    const classroom=url.pathname==='/' && !url.hash;
+    const personal=url.pathname==='/acceso' && /^#codigo=(?:[0-9A-F]{20}|[2-9A-HJKMNP-Z]{8})$/.test(url.hash);
+    if (url.protocol==='http:' && url.port && (classroom||personal) && !url.search &&
         !url.username && !url.password && /^(?:10\.|172\.(?:1[6-9]|2[0-9]|3[01])\.|192\.168\.)\d{1,3}\.\d{1,3}(?:\.\d{1,3})?$/.test(url.hostname) &&
         url.hostname.split('.').length===4) return url;
   } catch { /* The form will display a validation error. */ }
@@ -69,7 +71,7 @@ async function openStudent() {
       '<!doctype html><html lang="es"><meta charset="utf-8"><title>Acceso del alumno</title>'
       +'<style>body{background:#f1f5f8;color:#142536;font:1rem/1.5 system-ui;margin:3rem auto;max-width:38rem;padding:1rem}'
       +'input,button{font:inherit;padding:.45rem;margin:.5rem 0}label{display:block}</style>'
-      +'<h1>Entrar como alumno</h1><p>Escribe la dirección de aula que muestra el puesto docente.</p>'
+      +'<h1>Entrar como alumno</h1><p>Pega tu enlace personal o escribe la dirección del aula.</p>'
       +(error?'<p role="alert">'+error+'</p>':'')
       +'<form action="https://aula.invalid/entrar"><label>Dirección del aula <input name="address" placeholder="http://192.168.1.20:12345" required></label><button>Conectar al aula</button></form></html>'
     ));
@@ -88,7 +90,7 @@ async function openStudent() {
       if(window.isDestroyed()){ relay.close();return; }
       origin='http://127.0.0.1:'+relay.address().port;
       allowMicrophone(contents,origin);
-      return window.loadURL(origin);
+      return window.loadURL(origin+target.pathname+target.hash);
     }).catch(()=>{
       connecting=false;
       origin=null;

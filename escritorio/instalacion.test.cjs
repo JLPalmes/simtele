@@ -22,9 +22,9 @@ test('instalación, alarma en la consola, entrega, revisión y persistencia', { 
     async function openPractice(teacher, scenario, alias) {
       const open=teacher.getByRole('button',{name:'Abrir aula en la red local'});
       if(await open.count())await open.click();
-      const addressLine=teacher.getByText(/^http:\/\/(?:10\.|172\.|192\.168\.)/).first();
+      const addressLine=teacher.getByLabel('Dirección del aula');
       await addressLine.waitFor();
-      const address=await addressLine.textContent();
+      const address=await addressLine.inputValue();
       await teacher.getByLabel('Caso para el aula').selectOption(scenario);
       await teacher.getByLabel('Alumnos (un alias por línea)').fill(alias);
       await teacher.getByRole('button',{name:'Generar códigos'}).click();
@@ -38,7 +38,6 @@ test('instalación, alarma en la consola, entrega, revisión y persistencia', { 
       ]);
       await student.getByLabel('Código individual').fill(code);
       await student.getByRole('button',{name:'Entrar',exact:true}).click();
-      await student.getByRole('link',{name:'Abrir en la consola'}).click();
       return student;
     }
     const student=await openPractice(teacher,'ESC-8-03','Primera práctica');
@@ -232,9 +231,9 @@ test('un docente y dos alumnos en la dirección de red del aula', { timeout: 120
     app = await _electron.launch({ executablePath: process.env.SIMTELE_TEST_EXE, args: ['--user-data-dir=' + profile] });
     const teacher = await app.firstWindow();
     await teacher.getByRole('button', { name: 'Abrir aula en la red local' }).click();
-    const addressLine = teacher.getByText(/^http:\/\/(?:10\.|172\.|192\.168\.)/).first();
+    const addressLine = teacher.getByLabel('Dirección del aula');
     await addressLine.waitFor();
-    const address = await addressLine.textContent();
+    const address = await addressLine.inputValue();
     assert.equal(await teacher.locator('select[name="scenario"]').count(),1);
     assert.equal(await teacher.getByRole('heading',{name:'Asignar ejercicio',exact:true}).count(),0);
     assert.equal(await teacher.getByText('Prueba individual',{exact:true}).count(),0);
@@ -256,13 +255,12 @@ test('un docente y dos alumnos en la dirección de red del aula', { timeout: 120
       ]);
       await student.getByLabel('Código individual').fill(code);
       await student.getByRole('button',{name:'Entrar',exact:true}).click();
-      await student.getByRole('heading',{name:'Puesto del alumno'}).waitFor();
+      await student.waitForURL(/\/console\?id=/);
       return student;
     }
     const first = await connect('prueba-alumno-uno',codes[0].toLowerCase());
     let second = await connect('prueba-alumno-dos',codes[1]);
-    const links=await Promise.all([first,second].map(student=>
-      student.getByRole('link',{name:'Abrir en la consola'}).getAttribute('href')));
+    const links=[first,second].map(student=>new URL(student.url()).pathname+new URL(student.url()).search);
     assert.notEqual(links[0],links[1]);
     assert.equal((await first.request.get(address+links[1])).status(),404);
     assert.equal((await second.request.get(address+links[0])).status(),404);
@@ -271,7 +269,6 @@ test('un docente y dos alumnos en la dirección de red del aula', { timeout: 120
     assert.equal(await teacher.getByText('Ha entrado',{exact:true}).count(),2);
 
     async function assess(student,note) {
-      await student.getByRole('link',{name:'Abrir en la consola'}).click();
       await student.getByRole('button',{name:'Atender alarma',exact:true}).click();
       await student.getByRole('button',{name:'Valorar y clasificar alarma'}).click();
       await student.getByLabel('Prioridad valorada').selectOption('Alta');
@@ -283,7 +280,6 @@ test('un docente y dos alumnos en la dirección de red del aula', { timeout: 120
     await Promise.all([assess(first,'Observación privada uno'),assess(second,'Observación privada dos')]);
     await second.close();
     second=await connect('prueba-alumno-dos-reconectado',codes[1]);
-    await second.getByRole('link',{name:'Abrir en la consola'}).click();
     await second.getByText('Borrador recuperado del aula',{exact:true}).waitFor();
     await second.getByRole('button',{name:'Reevaluar alarma'}).click();
     assert.equal(await second.getByLabel('Observaciones de valoración').inputValue(),'Observación privada dos');
@@ -352,14 +348,14 @@ test('un docente y dos alumnos en la dirección de red del aula', { timeout: 120
     await practiceCard.getByRole('button',{name:'Confirmar borrado'}).click();
     await teacher.getByText('No hay prácticas en esta vista.',{exact:true}).waitFor();
     assert.deepEqual(JSON.parse(readFileSync(statePath,'utf8')).map(item=>item.id),[legacyId]);
-    await first.reload();
+    await first.goto(address);
     await first.getByRole('heading',{name:'Acceso del alumno'}).waitFor();
     await first.getByLabel('Código individual').fill(codes[0]);
     await first.getByRole('button',{name:'Entrar',exact:true}).click();
     await first.getByText('Código de alumno no válido.',{exact:true}).waitFor();
 
     const legacy=await connect('codigo-anterior',legacyCode);
-    await legacy.getByRole('link',{name:'Abrir en la consola'}).waitFor();
+    await legacy.waitForURL(/\/console\?id=/);
     await goToPractices();
     const legacyCard=teacher.locator('article').filter({hasText:'Alumno anterior'});
     await legacyCard.getByRole('button',{name:'Archivar práctica'}).click();
@@ -443,9 +439,9 @@ test('banco completo y recorridos de agenda, saliente y expediente en el aula', 
     app=await _electron.launch({executablePath:process.env.SIMTELE_TEST_EXE,args:['--user-data-dir='+profile]});
     const teacher=await app.firstWindow();
     await teacher.getByRole('button',{name:'Abrir aula en la red local'}).click();
-    const addressLine=teacher.getByText(/^http:\/\/(?:10\.|172\.|192\.168\.)/).first();
+    const addressLine=teacher.getByLabel('Dirección del aula');
     await addressLine.waitFor();
-    const address=await addressLine.textContent();
+    const address=await addressLine.inputValue();
     const classroom=teacher.locator('form[action="/prepare-classroom"] select[name="scenario"]');
     await classroom.waitFor();
     assert.equal(await classroom.locator('option').count(),105);
@@ -555,9 +551,9 @@ test('audio bidireccional de alarma y de agenda con reintento', {timeout: 150000
       args:['--user-data-dir='+profile,'--use-fake-device-for-media-stream']});
     const teacher=await app.firstWindow();
     await teacher.getByRole('button',{name:'Abrir aula en la red local'}).click();
-    const addressLine=teacher.getByText(/^http:\/\/(?:10\.|172\.|192\.168\.)/).first();
+    const addressLine=teacher.getByLabel('Dirección del aula');
     await addressLine.waitFor();
-    const address=await addressLine.textContent();
+    const address=await addressLine.inputValue();
 
     async function prepare(scenario, alias) {
       await teacher.getByLabel('Caso para el aula').selectOption(scenario);
@@ -610,7 +606,6 @@ test('audio bidireccional de alarma y de agenda con reintento', {timeout: 150000
     }
 
     const alarm=await prepare('ESC-1-02','Alumno alarma audio');
-    await alarm.getByRole('link',{name:'Abrir en la consola'}).click();
     assert.equal(await alarm.getByRole('button',{name:'Atender alarma',exact:true}).count(),0);
     await teacher.getByRole('button',{name:'Lanzar alarma'}).click();
     await alarm.getByRole('button',{name:'Atender alarma',exact:true}).click();
@@ -691,9 +686,9 @@ test('piloto de IA local: conversación entrante y agenda con reintento', {timeo
     assert.equal(await teacher.getByText('Instalado',{exact:true}).count(),2);
     await teacher.getByRole('link',{name:'Volver al aula'}).click();
     await teacher.getByRole('button',{name:'Abrir aula en la red local'}).click();
-    const addressLine=teacher.getByText(/^http:\/\/(?:10\.|172\.|192\.168\.)/).first();
+    const addressLine=teacher.getByLabel('Dirección del aula');
     await addressLine.waitFor();
-    const address=await addressLine.textContent();
+    const address=await addressLine.inputValue();
     async function prepare(scenario,model,alias){
       await teacher.getByLabel('Caso para el aula').selectOption(scenario);
       await teacher.getByLabel('Interlocutor de IA en texto').selectOption(model);
@@ -709,7 +704,7 @@ test('piloto de IA local: conversación entrante y agenda con reintento', {timeo
       ]);
       await student.getByLabel('Código individual').fill(code);
       await student.getByRole('button',{name:'Entrar',exact:true}).click();
-      await student.getByRole('link',{name:scenario==='ESC-1-02'?'Abrir en la consola':'Abrir agenda en el simulador'}).click();
+      await student.waitForURL(/\/console\?id=/);
       return student;
     }
     const alarm=await prepare('ESC-1-02','qwen3:4b','Piloto alarma');
