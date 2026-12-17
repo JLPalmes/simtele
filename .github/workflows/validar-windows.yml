@@ -1,5 +1,6 @@
 name: Compilar y probar SIMTELE Docente en Windows
 on:
+  workflow_call:
   push:
     branches: [simtele-docente-validacion, simtele-gemma4-e2b]
 permissions:

@@ -1,33 +1,111 @@
-name: Publicar SIMTELE 1.3.0
+name: Publicar SIMTELE Aula
 on:
   push:
-    branches: [main]
-    paths: [.github/workflows/publicar-version.yml]
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      solo_validar:
+        description: Compilar y probar sin publicar una release
+        type: boolean
+        default: false
 
 permissions:
-  actions: read
-  contents: write
+  contents: read
+
+concurrency:
+  group: publicar-version-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  publicar:
+  preparar:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
-      - name: Descargar los instaladores del mismo código probado en Windows
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Comprobar versión y publicación existente
+        id: version
         env:
           GH_TOKEN: ${{ github.token }}
+          SOLO_VALIDAR: ${{ inputs.solo_validar || false }}
+        shell: bash
         run: |
-          test "$(node -p 'require("./package.json").version')" = 1.3.0
-          run_id="$(gh run list --workflow validar-windows.yml --branch simtele-docente-validacion --commit "$GITHUB_SHA" --status success --json databaseId --jq '.[0].databaseId')"
-          test -n "$run_id"
-          gh run download "$run_id" --name SIMTELE-Docente-Windows-x64 --dir distribucion
-      - name: Publicar instaladores
-        env:
-          GH_TOKEN: ${{ github.token }}
+          set -euo pipefail
+          version="$(node -p 'require("./package.json").version')"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(node -p 'require("./package-lock.json").version')" = "$version"
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            test "$GITHUB_REF_NAME" = "v$version"
+          fi
+          if [[ "$SOLO_VALIDAR" != true ]]; then
+            # Un error de red o permisos también detiene el flujo.
+            gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name' > /tmp/releases.txt
+            if grep -Fxq "v$version" /tmp/releases.txt; then
+              echo "::error::La release v$version ya existe. Incrementa la versión o usa solo_validar."
+              exit 1
+            fi
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  validar:
+    needs: preparar
+    uses: ./.github/workflows/validar-windows.yml
+
+  publicar:
+    needs: [preparar, validar]
+    if: ${{ !inputs.solo_validar }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.preparar.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: SIMTELE-Docente-Windows-x64
+          path: distribucion
+      - name: Preparar los instaladores probados y sus sumas
+        shell: bash
         run: |
-          docente=distribucion/SIMTELE-Docente-1.3.0-Windows-x64.exe
-          alumno=distribucion/alumno/SIMTELE-Alumno-1.3.0-Windows-x64.exe
-          test -s "$docente"
-          test -s "$alumno"
-          gh release create v1.3.0 --target "$GITHUB_SHA" --prerelease --title "SIMTELE Aula 1.3.0" --notes "La IA local en texto se amplía a 76 casos de alarmas y agendas por terminal. SIMTELE conserva los resultados e intentos de agenda, y cada alarma simultánea con interlocutor tiene su propia conversación. En la portada del repositorio se mantiene la descarga de la práctica libre autónoma 1.2.2. GNU AGPL v3.0." "$docente" "$alumno" LICENSE
-          gh release view v1.3.0 --json tagName,isDraft,assets,url
+          set -euo pipefail
+          docente="SIMTELE-Docente-$VERSION-Windows-x64.exe"
+          alumno="alumno/SIMTELE-Alumno-$VERSION-Windows-x64.exe"
+          test -s "distribucion/$docente"
+          test -s "distribucion/$alumno"
+          (cd distribucion && sha256sum "$docente" "$alumno" > SHA256SUMS.txt)
+          cat > /tmp/notas-release.md <<NOTAS
+          Instaladores de SIMTELE Aula $VERSION para Windows x64: Docente y Alumno.
+
+          Compilados desde el commit $GITHUB_SHA y verificados mediante las pruebas automáticas y de instalación en Windows Server 2022 y Windows 11.
+          Validación: https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
+
+          Los modelos de IA se descargan por separado mediante Ollama.
+          GNU AGPL v3.0. Autor: Juan Luis Palmés Martín.
+          NOTAS
+      - name: Cargar los archivos y publicar la release completa
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --draft \
+            --title "SIMTELE Aula $VERSION" --notes-file /tmp/notas-release.md \
+            "distribucion/SIMTELE-Docente-$VERSION-Windows-x64.exe" \
+            "distribucion/alumno/SIMTELE-Alumno-$VERSION-Windows-x64.exe" \
+            distribucion/SHA256SUMS.txt LICENSE
+          gh release edit "v$VERSION" --draft=false --latest
+      - name: Verificar las descargas públicas
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p verificacion/alumno
+          base="https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION"
+          docente="SIMTELE-Docente-$VERSION-Windows-x64.exe"
+          alumno="SIMTELE-Alumno-$VERSION-Windows-x64.exe"
+          curl --fail --location --retry 5 --retry-all-errors "$base/$docente" -o "verificacion/$docente"
+          curl --fail --location --retry 5 --retry-all-errors "$base/$alumno" -o "verificacion/alumno/$alumno"
+          (cd verificacion && sha256sum -c ../distribucion/SHA256SUMS.txt)
+          gh release view "v$VERSION" --json tagName,isDraft,assets,url

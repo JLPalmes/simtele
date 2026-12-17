@@ -56,6 +56,7 @@ y usa **Aula → Restaurar copia del aula**. Antes de sustituir las prácticas
 se guarda una copia del estado anterior en la carpeta de datos.
 
 ## Documentación
+- [Publicación de versiones e instaladores](docs/publicar-version.md)
 - [Especificación funcional](docs/especificacion-funcional.md)
 - [Pantallas y navegación](docs/interfaz.md)
 - [Diseño de consola 0.5](docs/diseno-consola-0.5.md)
