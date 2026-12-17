@@ -9,8 +9,10 @@ function classroomAddress(value) {
   try {
     const url = new URL(value.trim().startsWith('http://') ? value.trim() : 'http://'+value.trim());
     const classroom=url.pathname==='/' && !url.hash;
-    const personal=url.pathname==='/acceso' && /^#codigo=(?:[0-9A-F]{20}|[2-9A-HJKMNP-Z]{8})$/.test(url.hash);
-    if (url.protocol==='http:' && url.port && (classroom||personal) && !url.search &&
+    const personal=url.pathname==='/acceso' && (
+      (!url.search && /^#codigo=(?:[0-9A-F]{20}|[2-9A-HJKMNP-Z]{8})$/.test(url.hash)) ||
+      (!url.hash && /^\?codigo=(?:[0-9A-F]{20}|[2-9A-HJKMNP-Z]{8})$/.test(url.search)));
+    if (url.protocol==='http:' && url.port && ((classroom && !url.search)||personal) &&
         !url.username && !url.password && /^(?:10\.|172\.(?:1[6-9]|2[0-9]|3[01])\.|192\.168\.)\d{1,3}\.\d{1,3}(?:\.\d{1,3})?$/.test(url.hostname) &&
         url.hostname.split('.').length===4) return url;
   } catch { /* The form will display a validation error. */ }
@@ -90,7 +92,7 @@ async function openStudent() {
       if(window.isDestroyed()){ relay.close();return; }
       origin='http://127.0.0.1:'+relay.address().port;
       allowMicrophone(contents,origin);
-      return window.loadURL(origin+target.pathname+target.hash);
+      return window.loadURL(origin+target.pathname+target.search+target.hash);
     }).catch(()=>{
       connecting=false;
       origin=null;

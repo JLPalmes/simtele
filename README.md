@@ -1,22 +1,24 @@
 # SIMTELE — Simulador docente de teleasistencia
 
 **Autor y responsable funcional:** Juan Luis Palmés Martín  
-**Puesto docente y puesto alumno:** 1.4.5 · **Práctica libre autónoma:** 1.2.2
+**Puesto docente y puesto alumno:** 1.4.6 · **Práctica libre autónoma:** 1.2.2
 
 SIMTELE es un simulador de teleasistencia para Formación Profesional. El puesto docente permite asignar casos, recibir entregas y revisar prácticas. El archivo de práctica libre permite al alumnado entrenar de forma autónoma.
+
+Los enlaces personales del aula permiten entrar directamente desde el navegador, sin escribir el código y sin depender de JavaScript para el acceso. Los enlaces anteriores siguen siendo compatibles.
 
 ## Descargar práctica libre autónoma
 
 [Descargar SIMTELE Práctica libre 1.2.2 (HTML)](https://github.com/JLPalmes/simtele/releases/download/v1.2.2/SIMTELE-Practica-libre-1.2.2.html). Guarda el archivo y ábrelo en el navegador. Funciona sin instalación y sin conexión.
 
-## Descargar SIMTELE Aula 1.4.5
+## Descargar SIMTELE Aula 1.4.6
 
 | Edición | Descarga | Uso |
 |---|---|---|
-| **Docente** | [Descargar SIMTELE Docente 1.4.5 para Windows x64](https://github.com/JLPalmes/simtele/releases/download/v1.4.5/SIMTELE-Docente-1.4.5-Windows-x64.exe) | Abre el aula, asigna prácticas y revisa las entregas. |
-| **Alumno** | [Descargar SIMTELE Alumno 1.4.5 para Windows x64](https://github.com/JLPalmes/simtele/releases/download/v1.4.5/SIMTELE-Alumno-1.4.5-Windows-x64.exe) | Accede al aula con la dirección y el código individual. |
+| **Docente** | [Descargar SIMTELE Docente 1.4.6 para Windows x64](https://github.com/JLPalmes/simtele/releases/download/v1.4.6/SIMTELE-Docente-1.4.6-Windows-x64.exe) | Abre el aula, asigna prácticas y revisa las entregas. |
+| **Alumno** | [Descargar SIMTELE Alumno 1.4.6 para Windows x64](https://github.com/JLPalmes/simtele/releases/download/v1.4.6/SIMTELE-Alumno-1.4.6-Windows-x64.exe) | Accede al aula con la dirección y el código individual. |
 
-[Consultar la publicación y las notas de la versión 1.4.5](https://github.com/JLPalmes/simtele/releases/tag/v1.4.5)
+[Consultar la publicación y las notas de la versión 1.4.6](https://github.com/JLPalmes/simtele/releases/tag/v1.4.6)
 
 El modo aula funciona en la red local y usa alias y expedientes ficticios. La conectividad y el audio deben comprobarse en la red del centro.
 

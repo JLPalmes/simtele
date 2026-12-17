@@ -245,6 +245,24 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
     return 'simtele=' + id + '; HttpOnly; SameSite=Strict; Path=/; Max-Age=' + seconds + (secureCookie ? '; Secure' : '');
   }
 
+  function enterClassroom(response, rawCode, token, now) {
+    const code = (rawCode || '').toUpperCase().replace(/[-\s]/g,'');
+    const digest = /^(?:[0-9A-F]{20}|[2-9A-HJKMNP-Z]{8})$/.test(code) ? hashCode(code) : '';
+    const assignment = digest && assignments.find(item=>item.codeHash===digest);
+    if (!assignment) return page(response, 401, classroomLogin('Código de alumno no válido.'));
+    if (!assignment.enteredAt) {
+      store(assignments.map(item=>item===assignment ? {...item,enteredAt:new Date().toISOString()} : item));
+    }
+    if (token) sessions.delete(token);
+    const id=randomBytes(32).toString('hex');
+    sessions.set(id,{alias:assignment.student,role:'alumno',studentLabel:assignment.studentLabel,expires:now+sessionLifetime,
+      csrf:randomBytes(32).toString('hex'),classroom:true});
+    const active=!assignment.submission&&!assignment.archivedAt;
+    const opensConsole=active&&(assignment.console||(assignment.aiModel&&assignment.aiDialogue?.phase!=='done'));
+    const destination=(opensConsole?'/console?id=':'/ejercicio?id=')+encodeURIComponent(assignment.id);
+    return redirect(response,sessionCookie(id,sessionLifetime/1000),destination);
+  }
+
   async function handle(request, response, network = false) {
     try {
       const token = request.headers.cookie?.match(/(?:^|;\s*)simtele=([a-f0-9]{64})(?:;|$)/)?.[1];
@@ -271,6 +289,9 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
           item.student === session.alias), choicesFor, priorities));
       }
       if (request.method==='GET' && network && path==='/acceso') {
+        if (url.searchParams.has('codigo')) {
+          return enterClassroom(response, url.searchParams.get('codigo'), token, now);
+        }
         return page(response,200,classroomLogin('',true),false,true);
       }
       if (request.method==='GET' && network && path==='/ejercicio') {
@@ -376,21 +397,7 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
       }
       const form = new URLSearchParams(Buffer.concat(chunks).toString('utf8'));
       if (network && path === '/entrar-aula') {
-        const code = (form.get('code') || '').toUpperCase().replace(/[-\s]/g,'');
-        const digest = /^(?:[0-9A-F]{20}|[2-9A-HJKMNP-Z]{8})$/.test(code) ? hashCode(code) : '';
-        const assignment = digest && assignments.find(item=>item.codeHash===digest);
-        if (!assignment) return page(response, 401, classroomLogin('Código de alumno no válido.'));
-        if (!assignment.enteredAt) {
-          store(assignments.map(item=>item===assignment ? {...item,enteredAt:new Date().toISOString()} : item));
-        }
-        if (token) sessions.delete(token);
-        const id=randomBytes(32).toString('hex');
-        sessions.set(id,{alias:assignment.student,role:'alumno',studentLabel:assignment.studentLabel,expires:now+sessionLifetime,
-          csrf:randomBytes(32).toString('hex'),classroom:true});
-        const active=!assignment.submission&&!assignment.archivedAt;
-        const opensConsole=active&&(assignment.console||(assignment.aiModel&&assignment.aiDialogue?.phase!=='done'));
-        const destination=(opensConsole?'/console?id=':'/ejercicio?id=')+encodeURIComponent(assignment.id);
-        return redirect(response,sessionCookie(id,sessionLifetime/1000),destination);
+        return enterClassroom(response, form.get('code'), token, now);
       }
       if (path === '/login') {
         const alias = form.get('alias');

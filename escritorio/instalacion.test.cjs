@@ -257,7 +257,7 @@ test('un docente y dos alumnos en la dirección de red del aula', { timeout: 120
     const personalLinks=new Map(copied.split('\n').map(line=>line.split(' — ')));
     assert.equal(personalLinks.size,2);
     for(const [index,name] of ['Alumno Uno','Alumno Dos'].entries()){
-      assert.equal(personalLinks.get(name),address+'/acceso#codigo='+codes[index]);
+      assert.equal(personalLinks.get(name),address+'/acceso?codigo='+codes[index]);
     }
     await teacher.getByText('2 enlaces personales copiados.',{exact:true}).waitFor();
 

@@ -17,7 +17,7 @@ if (classroom) {
   const feedback = document.getElementById('classroom-copy-status');
   function personalLink(code) {
     const link = new URL('/acceso', address.value);
-    link.hash = new URLSearchParams({codigo: code}).toString();
+    link.search = new URLSearchParams({codigo: code}).toString();
     return link.href;
   }
 
