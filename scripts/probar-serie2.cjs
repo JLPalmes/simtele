@@ -60,6 +60,7 @@ async function run(){
   assert.equal(await p.evaluate(()=>s.mode),scenario==='P2-0'?'Autónoma':'Guiada');
   return {p,url,msg,alias};
  })));
+ await require('./probar-supervision.cjs')({teacher,base,pages,click,address});
  await Promise.all(pages.map(async({p,msg,alias})=>{
   await p.waitForFunction(text=>!saving&&revision>0&&live().chat.some(pair=>pair[1]===text),msg);
   const entry=records().find(x=>x.studentLabel===alias);
@@ -161,7 +162,9 @@ async function run(){
    await p.waitForFunction(()=>live()?.incoming&&!dlg.open);
    assert.equal(await p.inputValue('#speech'),'Mensaje al terminal');
   }
-  await click(p,'Sesión');await click(p,'Finalizar y revisar');await click(p,'Terminar y evaluar');
+  if(alias==='AA'){await click(p,'Sesión');await click(p,'Finalizar y revisar');await click(p,'Terminar y evaluar')}
+  else await click(p,'Revisar y entregar');
+  assert.ok(await p.locator('#submission').evaluate(el=>el.getBoundingClientRect().right<=innerWidth));
   await click(p,'Entregar al docente');await p.getByText('Entregado',{exact:true}).waitFor();
   console.log(alias,'acceso, aislamiento, recuperación y entrega OK');
  }));
@@ -169,6 +172,7 @@ async function run(){
   assert.ok(!a.draft&&a.submission.puesto.assessment.skills.length);
   await teacher.goto(base+'/review?id='+a.id);
   assert.ok((await teacher.textContent('body')).includes('soy '+a.studentLabel+' de teleasistencia'));
+  assert.equal((await teacher.textContent('body')).includes('Anotación reservada'),a.studentLabel==='AA');
   const criteria=teacher.locator('select[name^=rubric-]');
   assert.equal(await criteria.count(),5);
   for(const field of await criteria.all())await field.selectOption('en-proceso');

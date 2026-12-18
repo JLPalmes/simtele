@@ -70,6 +70,7 @@ function classroomPanel(session, cases, assignments, classroom) {
       +'<p id="classroom-copy-status" role="status"></p><textarea id="classroom-link" aria-label="Enlaces personales" readonly hidden></textarea><table id="classroom-access">'
       +'<thead><tr><th>Alumno</th><th>Caso</th><th>Estado</th><th>Código individual</th></tr></thead><tbody>'
       +entries.map(item=>'<tr><td>'+esc(item.studentLabel)+'</td><td>'+esc(cases.find(([key])=>key===item.scenario)?.[1].title)+'</td><td>'
+        +(item.scenario.startsWith('P2-')&&!item.submission?'<a href="/supervision?id='+esc(item.id)+'">Observar</a> · ':'')
         +(item.audio&&!item.submission?' <a href="/audio?id='+esc(item.id)+'">Abrir audio</a> ':'')
         +'<span data-classroom-state="'+esc(item.id)+'">'+(item.review?'Revisada':item.submission?'Entregada':item.enteredAt?'Ha entrado':'Por entrar')+'</span> <a data-available-review href="/review?id='+esc(item.id)+'"'+(item.submission?'':' hidden')+'>Revisar entrega</a></td><td>'
         +(classroom.codes.has(item.id)?'<code>'+esc(classroom.codes.get(item.id))+'</code> <button type="button" data-copy-code="'+esc(classroom.codes.get(item.id))+'">Copiar enlace personal</button>':
@@ -191,7 +192,7 @@ function conversation(turns){
     '<li><strong>'+(turn.role==='user'?'Alumno · Teleoperador':'Persona usuaria')+'</strong><p>'+esc(turn.text)+'</p></li>').join('')+'</ol>';
 }
 function deliveryDetail(item,scenario){
-  return (item.submission.alarms?simultaneousDetail(item.submission):submissionDetail(item.submission,scenario,item.attempts))
+  return require('../puesto/supervision.cjs').review(item,esc)+(item.submission.alarms?simultaneousDetail(item.submission):submissionDetail(item.submission,scenario,item.attempts))
     +(item.aiModel?targets(item).map(target=>{
       const {turns}=stateFor(item,target);
       if(!turns.length)return '';
@@ -255,7 +256,7 @@ function teacherPage(session, students, cases, assignments, desktop = false, que
   const pending = current.length - waiting - reviewed;
   const availableCases = Object.entries(cases);
   const base = '/?';
-  const navigation = desktop ? '<nav aria-label="Puesto docente"><a href="/">Modo aula</a>'
+  const navigation = desktop ? '<nav aria-label="Puesto docente"><a href="/">Modo aula</a><a href="/supervision">Supervisión en directo</a>'
     +'<a href="/?estado=practicas">Gestionar prácticas</a>'
     +'<a href="/?estado=archivadas">Archivo de prácticas</a></nav>' : logout(session);
   const assignExercise = '<h2>Asignar ejercicio</h2><form method="post" action="/assign">'+input('csrf',session.csrf)
@@ -287,7 +288,15 @@ function teacherPage(session, students, cases, assignments, desktop = false, que
     +(index>1?pageLink(index-1,'Anterior'):'')+'<span>Página '+index+' de '+last+'</span>'
     +(index<last?pageLink(index+1,'Siguiente'):'')+'</nav>';
   const practice = desktop ? (groupView ? '' : classroomPanel(session,availableCases,assignments,classroom)) : assignExercise;
-  return page(desktop?'SIMTELE Docente':'Puesto docente',navigation+practice
+  return page(desktop?'SIMTELE Docente':'Puesto docente',(desktop?`<style>
+body{background:#f2f6fa;color:#16344d}main{max-width:1200px}h1{color:#103653}
+nav[aria-label="Puesto docente"]{display:flex;gap:6px;flex-wrap:wrap;background:#112f49;border-radius:9px;padding:8px}
+nav[aria-label="Puesto docente"] a{padding:9px 14px;color:white;text-decoration:none;border-radius:6px}
+nav[aria-label="Puesto docente"] a:is(:hover,:focus,:nth-child(2)){background:#006c68}
+form[action="/prepare-classroom"],article,details{background:white;border:1px solid #ccdbe6;border-radius:9px;padding:16px}
+#classroom-access{background:white}#classroom-access th{background:#e2eef6;color:#143654}#classroom-access tr:hover{background:#ecf8f6}
+button{border-radius:6px}input:focus,textarea:focus,select:focus{outline:3px solid #16857c}
+</style>`:'')+navigation+practice
     +'<h2>Entregas</h2><p><strong id="classroom-pending">'+pending+' por revisar</strong> · <span id="classroom-waiting">'+waiting+' sin entregar</span> · <span id="classroom-reviewed">'+reviewed+' revisadas</span></p>'+filters
     +(groupView?practiceList(session,listing,cases,filter==='archivadas',base,confirmation):listing.map(item=>{
       const heading = esc((item.studentLabel||item.student)+' · '+cases[item.scenario].title);

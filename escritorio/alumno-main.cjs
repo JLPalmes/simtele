@@ -3,8 +3,15 @@
 const { app, Menu, dialog } = require('electron');
 const { openStudent } = require('./alumno.cjs');
 
+const {join}=require('node:path');
+const {mkdirSync}=require('node:fs');
 const profile = app.commandLine.getSwitchValue('user-data-dir');
 if (profile) app.setPath('userData', profile);
+else if(app.getVersion().includes('-beta')){
+  const folder=join(app.getPath('appData'),'SIMTELE 2 Alumno Beta');
+  mkdirSync(folder,{recursive:true});
+  app.setPath('userData',folder);
+}
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();

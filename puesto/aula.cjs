@@ -13,8 +13,9 @@ for(const p of bank.profiles)add('P2-'+p.id,p.id+' · '+p.title,5,p.id);
 const literal=value=>JSON.stringify(value).replaceAll('<','\\u003c');
 function render(item,csrf){
   const {variant,profile}=cases[item.scenario];
-  const options={id:item.id,csrf,variant,profile,guided:item.guided,model:item.puestoModel,draft:item.draft};
+  const options={classroom:!!item.codeHash,id:item.id,csrf,variant,profile,guided:item.guided,model:item.puestoModel,draft:item.draft};
   return fs.readFileSync(path.join(__dirname,'index.html'),'utf8')
+    .replace('/*SEGUIMIENTO*/',()=>fs.readFileSync(path.join(__dirname,'seguimiento.js'),'utf8'))
     .replace('/*DATOS*/',()=>literal(options)).replace('/*BANCO*/',()=>literal(bank));
 }
 function readable(state){

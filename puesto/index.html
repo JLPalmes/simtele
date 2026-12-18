@@ -1,4 +1,4 @@
-<!doctype html><html lang="es-ES"><meta charset=utf-8><title>SIMTELE · Puesto 2.0.0</title>
+<!doctype html><html lang="es-ES"><meta charset=utf-8><title>SIMTELE · Puesto 2.1</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#d6e4ec;color:#153249;font:15px Arial,sans-serif;min-width:1120px}header,nav,h2,.line{display:flex;align-items:center;gap:7px}header{background:#e7f2f9;height:42px;padding-right:14px;font-size:16px}header strong{padding:9px 18px;font-size:21px;letter-spacing:1px;color:white;background:#123d60;margin-right:8px}small{font-size:14px;color:#435f72}nav{background:#123d60;color:white;padding:0 15px;height:36px;font-weight:bold;font-size:17px;justify-content:space-between}nav.in{background:#bc1429}nav.out{background:#193ba0}main{padding:10px;height:calc(100vh - 78px);min-height:624px;display:grid;grid-template-columns:repeat(100,1fr);grid-template-rows:var(--rowHeights,47fr 53fr);row-gap:10px}section{display:flex;flex-direction:column;background:white;min-width:0;min-height:0;box-shadow:0 0 0 1px #b7cbd9}section:nth-child(1){grid-column:1/var(--topSplit,40);margin-right:10px}section:nth-child(2){grid-column:var(--topSplit,40)/101}section:nth-child(3){grid-column:1/var(--bottomSplit,50);margin-right:10px}section:nth-child(4){grid-column:var(--bottomSplit,50)/101}section.full{position:fixed;inset:88px 10px 10px;z-index:2;margin:0}h2{font-size:16px;margin:0;background:#165783;color:white;padding:0 11px;min-height:30px}h2 button{background:transparent;color:white;border:0;padding:1px 5px;font-size:18px}h3{margin:4px 0 10px;font-size:17px}.body{padding:10px;display:flex;flex-direction:column;gap:8px;overflow:auto;flex:1}.line{flex-wrap:wrap}.end{margin-top:auto}.right{margin-left:auto}button{border:1px solid #adc4d4;background:white;border-radius:2px;cursor:pointer;color:#123d60;padding:6px 10px;font:bold 14px Arial;min-height:29px}button:hover{background:#d6eaff;color:#153249;box-shadow:inset 0 0 0 1px #165783}button:disabled{color:#71889a;background:#edf2f5;cursor:default;box-shadow:none}.go,.on,.danger{background:#00685e;color:white;border-color:transparent}.on{background:#165783}.danger{background:#bc1429}table{width:100%;border-collapse:collapse;font-size:inherit}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid #becfda}th{background:#d6e8f4;font-size:14px;color:#123d60}tr:nth-child(odd),.box{background:#f0f6fa}tr.ok,.ok{background:#dff4ee}tr.warn,.warn{background:#fff0cc}td button{padding:4px 8px}.box,.warn,.ok{padding:8px}p{margin:3px 0;line-height:1.4}label{display:block;color:#435f72;font-size:13px;font-weight:bold;flex:1}input,textarea,select{display:block;font:15px Arial;color:#153249;padding:6px;border:1px solid #abc2d3;width:100%;background:white;margin-top:3px}textarea{height:74px;resize:vertical}form{display:flex;flex-direction:column;gap:8px}#talk{flex-direction:row;gap:6px}#talk input{margin:0}#chat{overflow:auto;min-height:56px;flex:1}#chat div{display:flex;padding:7px;gap:8px;background:#dff4ee}#chat div.mine{background:#f0f6fa}#chat b{min-width:74px}dialog{border:1px solid #abc2d3;padding:0;width:580px;max-height:76vh;color:inherit;box-shadow:0 10px 50px #102e4344}dialog::backdrop{background:#0d2f492c}article{padding:16px;display:grid;gap:10px}pre{white-space:pre-wrap;font:15px/1.5 Arial;margin:0;overflow-wrap:anywhere}#notice{position:fixed;bottom:14px;background:#123d60;color:white;left:50%;transform:translateX(-50%);padding:11px 20px;box-shadow:0 4px 16px #1235;z-index:5}#notice:empty{display:none}.error{color:#ab1426;font-weight:bold}#file td{padding:5px 7px}#file .line{gap:4px}#file button{padding:5px 8px}.compact td{padding:3px 6px}
 @media(max-height:790px),(max-width:1300px){body{font-size:14px}.body{gap:6px;padding:8px}h3{margin:2px 0 4px}button{padding:5px 8px;font-size:13px}#file td,td,th{padding:5px}form{gap:6px}textarea{height:64px}#file button{padding:4px 7px}}
@@ -16,8 +16,10 @@ button.request:hover{background:#ffeeb7;color:#382500;box-shadow:inset 0 0 0 2px
 .requestRow.blocked{background:#ffeadc;border-color:#983900;color:#742e00}
 .requestRow .line{flex-wrap:wrap}
 dialog .requestRow{margin-bottom:8px}
+#submission{flex:none;white-space:nowrap;font-weight:bold}
+@media(max-width:1300px){header strong{font-size:16px;padding:10px 8px}header{font-size:14px;gap:4px}#tools button{padding-inline:5px}}
 </style>
-<header><strong>SIMTELE 2</strong><b id="post"></b><span id="requests" role="status" aria-live="polite" aria-atomic="true"></span><small class="right"><span id="saved">Aula · Datos ficticios</span></small><button onclick="menu()">Sesión</button><b id="clock"></b></header><nav></nav><main></main><dialog></dialog><div role="status" id="notice"></div>
+<header><strong>SIMTELE 2</strong><b id="post"></b><span id="requests" role="status" aria-live="polite" aria-atomic="true"></span><small class="right"><span id="saved">Aula · Datos ficticios</span></small><button onclick="menu()">Sesión</button><button id="clock" title="Reloj y ritmo de simulación" onclick="if(!s.finished)menu()"></button><button id="submission" class="go" onclick="s.finished?deliver():openReview()">Revisar y entregar</button></header><nav></nav><main></main><dialog></dialog><div role="status" id="notice"></div>
 <script>
 const $=q=>document.querySelector(q),esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const aula=/*DATOS*/
@@ -53,10 +55,17 @@ async function sync(deliver){
 async function deliver(){
  if(submitting||conflict)return
  submitting=true
+ $('#submission').disabled=true
+ $('#submission').textContent='Entregando…'
  try{
   while(saving)await new Promise(r=>setTimeout(r,80))
   await sync(true)
- }finally{submitting=false}
+ }finally{
+   submitting=false
+   $('#submission').disabled=conflict
+   $('#submission').textContent='Entregar al docente'
+   if(dirty||conflict)say('Entrega sin confirmar. Comprueba la conexión y el estado del ejercicio.')
+ }
 }
 window.addEventListener('beforeunload',event=>{
  if((dirty||saving)&&!submitting&&!conflict){event.preventDefault();event.returnValue=true}
@@ -230,7 +239,7 @@ let lastReal=performance.now()
 function trackReal(){
  const now=performance.now(),seconds=(now-lastReal)/1000
  lastReal=now
- if(s.paused||s.finished||document.hidden||writing||dlg.open&&dlg.querySelector('h2')?.textContent.startsWith('Sesión'))return
+ if(s.teacherPaused||s.paused||s.finished||document.hidden||writing||dlg.open&&dlg.querySelector('h2')?.textContent.startsWith('Sesión'))return
  const a=busy()
  if(a&&!a.automatic){const key=a.end?'reportReal':'talkReal';a[key]=(a[key]||0)+seconds}
 }
@@ -1639,6 +1648,12 @@ function menu(){
  pop('Sesión · '+s.mode,B('Distribución del puesto','layout()')+B('Consultar protocolos','protocols()')+box('Los datos se guardan en el puesto docente. '+(aula.model?'Conversación con IA local. ':'Conversación con guion. ')+''+(continuous()?'El reloj sigue durante los formularios.':'Los formularios pausan el reloj.')+' En Sesión y mientras responde el modelo siempre se detiene.')+L(B('Ver tiempos','times()')+(s.mode==='Autónoma'?B(continuous()?'Pausar en formularios':'Continuar en formularios','s.continuous=!continuous();done()'):''))+L(B('Avanzar reloj','dlg.close();jump()')+'Ritmo de simulación '+[1,3,6,15,30].map(x=>B(x+'×','s.speed='+x+';done()',s.speed===x?'on':'')).join(''))+L(B(s.paused?'Reanudar':'Pausar','s.paused=!s.paused;done()')+B('Descargar registro','download()'))+L(B('Finalizar y revisar','confirmEnd()')))
 }
 function download(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:'application/json'}));a.download='SIMTELE-turno.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function openReview(){
+ if(writing)return say('Espera a que termine la respuesta antes de revisar.')
+ if(!s.calls.some(a=>!a.automatic))return pop('Entrega de la práctica',box('Atiende una alarma o realiza una llamada de agenda antes de entregar el ejercicio.')+B('Volver a la práctica','dlg.close()'))
+ s.finished=true
+ done()
+}
 function confirmEnd(){if(writing||!s.calls.some(a=>!a.automatic))return say('Realiza una comunicación antes de finalizar.');pop('¿Terminar el turno?',box('Se detendrá la práctica para revisar las decisiones y el trabajo pendiente.')+B('Terminar y evaluar','s.finished=true;done()'))}
 function teacherReview(){
  const {flags,corrected,prevented,phases}=s.assessment
@@ -1697,8 +1712,9 @@ function review(){
  if(a.incoming&&!a.tech&&!a.eval&&a.person!=='UM-02')flags.push(a.code+' · Sin valoración')
  if(a.incoming&&fall(P(a.p))&&a.person!=='UM-02'&&!s.tasks.some(g=>g.p===a.p&&g.origin===a.code&&g.state!=='Cancelada'&&/seguimiento|regreso|evolucion/.test(norm(g.type+' '+g.goal))))flags.push(a.code+' · Revisar si procede agendar seguimiento')
  }
- $('nav').textContent='Turno finalizado · Revisión de la práctica'
- $('main').innerHTML=panel('review','Relevo','',box(countLabel(s.queue.length,'alarma en cola','alarmas en cola')+' · '+countLabel(s.tasks.filter(g=>g.due<=s.t&&['Pendiente','Aplazada','En curso'].includes(g.state)).length,'tarea de agenda vencida','tareas de agenda vencidas'))+'<pre>'+esc(pending.join('\n')||'Sin gestiones pendientes.')+'</pre>'+L(B('Evaluación docente','teacherReview()','on')+B('Tiempos','times()')+B('Revisión de agendas','semanticReview()')+B('Descargar registro','download()')+B('Entregar al docente','deliver()','go')+B('Volver al turno','s.finished=false;done()')))+panel('records','Registro de comunicaciones','',history())+panel('trace','Diario','', '<pre>'+esc(s.log.join('\n'))+'</pre>')+panel('resources','Recursos y custodia','',s.jobs.map(j=>box(esc(P(j.p).uid+' · '+j.kind+' · '+j.state+' · '+P(j.p).keys))).join('')||'Sin movilizaciones')
+ $('nav').className=''
+ $('nav').innerHTML='Sin entregar · '+(busy()?'Comunicación o informe pendiente. ':'')+'Revisa el ejercicio antes de enviarlo. '+B('Volver al turno','s.finished=false;done()')
+ $('main').innerHTML=panel('review','Relevo','',box(countLabel(s.queue.length,'alarma en cola','alarmas en cola')+' · '+countLabel(s.tasks.filter(g=>g.due<=s.t&&['Pendiente','Aplazada','En curso'].includes(g.state)).length,'tarea de agenda vencida','tareas de agenda vencidas'))+'<pre>'+esc(pending.join('\n')||'Sin gestiones pendientes.')+'</pre>'+L(B('Evaluación docente','teacherReview()','on')+B('Tiempos','times()')+B('Revisión de agendas','semanticReview()')+B('Descargar registro','download()')))+panel('records','Registro de comunicaciones','',history())+panel('trace','Diario','', '<pre>'+esc(s.log.join('\n'))+'</pre>')+panel('resources','Recursos y custodia','',s.jobs.map(j=>box(esc(P(j.p).uid+' · '+j.kind+' · '+j.state+' · '+P(j.p).keys))).join('')||'Sin movilizaciones')
 }
 const INCOMING_PROTOCOLS=[
  ['P02','Recepción de alarmas','Identificación, valoración inicial, clasificación y registro.'],
@@ -1764,10 +1780,13 @@ function help(){pop('Guía del puesto',box('Los puestos libres atienden la cola 
 function draw(){
  requestBanner()
  let a=live(),nav=$('nav'),p=a&&P(a.p),focus=document.activeElement?.id
- $('#clock').textContent=stamp(s.t)
- $('#post').textContent='04 · '+s.mode+(storage?'':' · Sin guardado')
+ $('#clock').textContent=stamp(s.t)+' · '+s.speed+'×'
+ $('#post').textContent='04 · '+s.mode+(aula.classroom?' · Supervisada':'')+(storage?'':' · Sin guardado')
  $('#tools').innerHTML=s.finished?'':(B('Guía','help()')+B('Protocolos','protocols()'))
  $('header>button').hidden=!!s.finished
+ $('#submission').textContent=s.finished?'Entregar al docente':'Revisar y entregar'
+ $('#submission').disabled=submitting||conflict
+ $('#clock').disabled=!!s.finished
  if(s.finished){$('#reference')?.remove();save();return review()}
  nav.className=a?.incoming?'in':a?'out':''
  nav.textContent=a?(a.tech?'GESTIÓN TÉCNICA':a.incoming?'CANAL ABIERTO':'LLAMADA SALIENTE')+' · '+a.source+' · '+p.uid+' · '+p.name+(a.other||a.contact!=null?' / '+a.person:'')+(a.returnTo!=null&&!s.calls[a.returnTo].end?' · Terminal abierto':a.contact==null&&!canCallContact()?' · Teléfono en uso':''):busy()?'PUESTO 04 · Informe pendiente · '+busy().code:'PUESTO 04 · '+(s.queue.length?(s.queue.length===1?'Alarma pendiente · 1':'Alarmas pendientes · '+s.queue.length):'Disponible')
@@ -1813,6 +1832,7 @@ function draw(){
 $('#clock').insertAdjacentHTML('beforebegin','<span id="tools"></span>')
 draw()
 setInterval(()=>{trackReal();const formActive=dlg.open&&continuous()&&!!dlg.querySelector('form,textarea')&&!live()?.ringing
- if(!s.finished&&!s.paused&&(!dlg.open||formActive)&&!writing&&!document.hidden){if(tick(s.speed)||s.t%60<s.speed)draw();else $('#clock').textContent=stamp(s.t)
+ if(!s.finished&&!s.paused&&!s.teacherPaused&&(!dlg.open||formActive)&&!writing&&!document.hidden){if(tick(s.speed)||s.t%60<s.speed)draw();else $('#clock').textContent=stamp(s.t)+' · '+s.speed+'×'
  if(formActive){let clock=dlg.querySelector('.appointment small');if(clock)clock.innerHTML=clock.innerHTML.replace(/^Hora del turno · [^&]+/,'Hora del turno · '+date(s.t,true)+' ')}}},1000)
+/*SEGUIMIENTO*/
 </script></body></html>

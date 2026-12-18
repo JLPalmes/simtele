@@ -1,0 +1,34 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {create}=require('../puesto/supervision.cjs');
+const item={id:'a',studentLabel:'AA',teacher:'docente',scenario:'P2-0',codeHash:'test'};
+const view=JSON.stringify({clock:'09:00',activity:'En comunicación'});
+const pulse=new URLSearchParams({view,seq:0,revision:0});
+test('Supervisión · solo puestos propios conectados y vigentes',t=>{
+  t.mock.timers.enable({apis:['Date'],now:1000});
+  const monitor=create();
+  const group=[item,{...item,id:'b',teacher:'otro'},{...item,id:'c',archivedAt:'ayer'},{...item,id:'d',submission:{}},{...item,id:'e'}];
+  for(const entry of group.slice(0,4))monitor.pulse(entry,pulse);
+  const pause=new URLSearchParams({action:'pause',id:'all'});
+  assert.equal(monitor.order(group,'docente',pause).count,1);
+  assert.equal(monitor.dashboard(group,'docente','b').detail,undefined);
+  t.mock.timers.tick(10000);
+  assert.equal(monitor.dashboard(group,'docente','a').rows.find(r=>r.id==='a').online,false);
+  assert.equal(monitor.order(group,'docente',pause),null);
+  monitor.pulse(item,pulse);
+  assert.equal(monitor.order(group,'docente',pause).count,1);
+});
+test('Supervisión · solo se confirma al guardar y se excluyen las observaciones privadas',()=>{
+  const monitor=create();
+  monitor.pulse(item,pulse);
+  const issue=(group,action,value)=>monitor.order(group,'docente',new URLSearchParams({id:'a',action,value})).next;
+  let group=issue([item],'note','Solo docente');
+  group=issue(group,'mark','');
+  group=issue(group,'message','Revisa el expediente');
+  assert.deepEqual(monitor.pulse(group[0],pulse),[{action:'message',seq:1,value:'Revisa el expediente'}]);
+  assert.equal(monitor.dashboard(group,'docente','a').rows[0].pending,true);
+  group[0].draft={revision:1,state:{teacherSeq:1}};
+  assert.equal(monitor.dashboard(group,'docente','a').rows[0].pending,false);
+  assert.deepEqual(monitor.pulse(group[0],new URLSearchParams({view,seq:1,revision:1})),[]);
+});

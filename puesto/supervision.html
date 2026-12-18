@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es-ES"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="csrf" content="CSRF_TOKEN"><title>Supervisión en directo · SIMTELE Docente</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui;color:#16344d;background:#eff4f8}
+header,section,.bar,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{background:#112f49;color:white;padding:16px 3%}header a{color:white;margin-right:22px}
+h1,h2,h3{margin:0;font-size:21px}h3{font-size:15px;color:#0c6968;margin-top:12px}
+#counts{margin-left:auto;font-variant-numeric:tabular-nums}main{margin:20px auto;padding:0 3%;max-width:1700px}
+section,article,.card{background:white;border:1px solid #d2dfe8;border-radius:10px;padding:14px;margin-bottom:12px}
+button,input,textarea,select{font:inherit;border:1px solid #b5c8d6;padding:7px 10px;border-radius:6px;color:inherit;background:white}
+button,select{cursor:pointer}button{font-weight:600}button:hover,button[aria-pressed=true],.primary{background:#006964;color:white}
+button:disabled,select:disabled{opacity:.55;cursor:default}main a{color:#005d91}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 325px;gap:16px}.card{padding:0;max-height:34vh;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px;text-align:left;border-bottom:1px solid #dee8ee;overflow-wrap:anywhere}th{position:sticky;top:0;background:#e2eef6}
+td:first-child{width:16%}td:nth-child(3){width:29%}tr.selected{background:#e5f6f4;box-shadow:inset 4px 0 #007873}
+small{display:block;color:#50657b;font-size:13px}.ok{color:#006964;font-weight:bold}.warn{background:#fff0cd;color:#864100;padding:4px 8px;border-radius:5px}
+.alert{background:#fee1dd;color:#952816;font-weight:650;padding:6px;border-radius:6px}#notice{min-height:25px}#error{background:#ffe5cf;color:#8f2f17}
+textarea{width:100%;resize:vertical;margin:5px 0}label{font-weight:600;display:block;margin-top:10px}
+pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 12px}nav{margin:12px 0;border-bottom:1px solid #cedce4;padding-bottom:10px}
+#summary{margin-top:5px}#history{max-height:250px;overflow:auto}#history p{overflow-wrap:anywhere}.bar strong{margin-right:auto}
+@media(max-width:980px){.grid{grid-template-columns:1fr}td,th{padding:6px}.card{max-height:42vh}}
+</style><script defer src="/supervision.js"></script></head>
+<body><header><a href="/">← Modo aula</a><h1>Supervisión en directo</h1><span id="counts">Conectando…</span></header>
+<main><div id="error" role="alert"></div>
+<section><strong>Grupo · puestos activos</strong><div class="bar" id="group"></div></section>
+<div class="bar"><strong>Turnos y perfiles de la serie 2</strong>
+<input type="search" id="search" placeholder="Buscar alumno" aria-label="Buscar alumno">
+<select id="filter" aria-label="Mostrar"><option value="">Todos los puestos</option><option value="online">En línea</option><option value="requests">Con requerimientos</option><option value="pending">Con orden pendiente</option></select></div>
+<div id="notice" role="status"></div>
+<div class="card"><table><thead><tr><th>Alumno</th><th>Conexión</th><th>Actividad · duración</th><th>Reloj</th><th>Recursos y requerimientos</th><th>Última orden</th></tr></thead><tbody></tbody></table></div>
+<p id="empty">Selecciona un alumno para seguir su intervención.</p>
+<div id="detail" hidden><div class="grid">
+<article><h2 id="name"></h2><div id="summary"></div>
+<nav aria-label="Actuación"><button>Comunicación</button><button>Expediente</button><button>Cola y agendas</button><button>Recursos</button><button>Informes</button><button>Cronología</button></nav>
+<div id="content"></div></article>
+<aside><article><h2 id="target"></h2><div id="orderStatus"></div><div class="bar" id="individual"></div>
+<small>Avanzar lleva al siguiente evento, hasta un minuto con comunicación o alarmas pendientes. Los grupos solo incluyen puestos conectados sin finalizar.</small>
+<label for="message">Indicación al alumno</label><textarea id="message" rows="2" maxlength="800"></textarea>
+<button class="primary" data-action="message">Enviar indicación</button></article>
+<article><strong>Cuaderno privado</strong><label for="note">Observación para la revisión</label><textarea id="note" rows="2" maxlength="800"></textarea>
+<div class="bar"><button data-action="note">Guardar</button><button data-action="mark">Marcar momento</button></div>
+<div id="history"></div></article></aside>
+</div></div></main></body></html>

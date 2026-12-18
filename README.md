@@ -1,39 +1,39 @@
 # SIMTELE — Simulador docente de teleasistencia
 
 **Autor y responsable funcional:** Juan Luis Palmés Martín  
-**Puesto docente y puesto alumno:** 2.0.1 · **Práctica libre autónoma:** 1.2.2
+**Puesto docente y puesto alumno:** 2.1.0 · **Práctica libre autónoma:** 1.2.2
 
 SIMTELE es un simulador de teleasistencia para Formación Profesional. El puesto docente permite asignar casos, recibir entregas y revisar prácticas. El archivo de práctica libre permite al alumnado entrenar de forma autónoma.
 
 Los enlaces personales del aula permiten entrar directamente desde el navegador, sin escribir el código y sin depender de JavaScript para el acceso. Los enlaces anteriores siguen siendo compatibles.
 
-## Descargar SIMTELE Aula 2.0.1
+## Descargar SIMTELE Aula 2.1.0
 
 | Edición | Windows x64 | macOS con Apple Silicon |
 |---|---|---|
-| **Docente** | [Descargar Docente (.exe)](https://github.com/JLPalmes/simtele/releases/download/v2.0.1/SIMTELE-Docente-2.0.1-Windows-x64.exe) | [Descargar Docente (.dmg)](https://github.com/JLPalmes/simtele/releases/download/v2.0.1/SIMTELE-Docente-2.0.1-macOS-arm64.dmg) |
-| **Alumno** | [Descargar Alumno (.exe)](https://github.com/JLPalmes/simtele/releases/download/v2.0.1/SIMTELE-Alumno-2.0.1-Windows-x64.exe) | [Descargar Alumno (.dmg)](https://github.com/JLPalmes/simtele/releases/download/v2.0.1/SIMTELE-Alumno-2.0.1-macOS-arm64.dmg) |
+| **Docente** | [Descargar Docente (.exe)](https://github.com/JLPalmes/simtele/releases/download/v2.1.0/SIMTELE-Docente-2.1.0-Windows-x64.exe) | [Descargar Docente (.dmg)](https://github.com/JLPalmes/simtele/releases/download/v2.1.0/SIMTELE-Docente-2.1.0-macOS-arm64.dmg) |
+| **Alumno** | [Descargar Alumno (.exe)](https://github.com/JLPalmes/simtele/releases/download/v2.1.0/SIMTELE-Alumno-2.1.0-Windows-x64.exe) | [Descargar Alumno (.dmg)](https://github.com/JLPalmes/simtele/releases/download/v2.1.0/SIMTELE-Alumno-2.1.0-macOS-arm64.dmg) |
 
 Instala **Docente** en el equipo que abre el aula y **Alumno** en los equipos del alumnado. También se puede acceder por navegador con el enlace personal. Para la interpretación con audio, utiliza la aplicación Alumno.
 
 En macOS, abre el DMG y arrastra la aplicación a **Aplicaciones**. Los instaladores para Mac requieren un chip de la familia M. Las aplicaciones llevan firma local y carecen de notarización de Apple. macOS puede bloquear la primera apertura.
 
-[Notas de la versión](https://github.com/JLPalmes/simtele/releases/tag/v2.0.1) · [Sumas SHA-256 de los cuatro instaladores](https://github.com/JLPalmes/simtele/releases/download/v2.0.1/SHA256SUMS.txt)
+[Notas de la versión](https://github.com/JLPalmes/simtele/releases/tag/v2.1.0) · [Sumas SHA-256 de los cuatro instaladores](https://github.com/JLPalmes/simtele/releases/download/v2.1.0/SHA256SUMS.txt)
 
-### Novedades de la 2.0.1
+### Novedades de la 2.1.0
 
-- Alterna entre el terminal y el teléfono durante una intervención. Cada vía conserva su conversación y su borrador.
-- Los mensajes enviados a recursos pasan al historial y dejan libre el campo de escritura.
-- La cabecera destaca las peticiones pendientes. Pulsa el aviso para atenderlas.
-- La apertura por Bomberos distingue la llegada al portal, la apertura de la vivienda y la entrada de la Unidad Móvil.
-- Los puestos Docente y Alumno incluyen menús en español en macOS.
-- Alumno carga el formulario de acceso desde la aplicación y permite corregir una dirección errónea sin reiniciar.
+- En **Supervisión en directo**, consulta la actividad de cada alumno, el tiempo de comunicación y los requerimientos pendientes. Selecciona un puesto para seguir conversaciones, expedientes, agendas, recursos e informes.
+- Pausa, reanuda, cambia el ritmo o avanza el reloj de un alumno o del grupo conectado. La tabla indica si cada orden se ha confirmado.
+- Envía indicaciones individuales. Las observaciones privadas y los momentos marcados quedan disponibles para la revisión docente.
+- El alumnado puede abrir los controles desde el reloj y acceder a **Revisar y entregar** en la cabecera.
+
+La supervisión se aplica a los turnos y perfiles de la serie 2. Durante la práctica, el docente puede ver los formularios en curso, incluso antes de guardarlos.
 
 El modo aula funciona en la red local y usa alias y expedientes ficticios. Comprueba la conectividad y el audio en la red del centro.
 
 ## Consola de la serie 2
 
-En **Modo aula**, abre el aula y selecciona un turno del puesto 2 o uno de los 71 perfiles individuales. Cada alumno recibe un enlace personal. El docente elige la modalidad guiada o autónoma. Los turnos permiten alternar alarmas y agendas, consultar expedientes y registrar actuaciones. Se guardan en el equipo docente. En **Sesión → Finalizar y revisar** se puede revisar el relevo y entregar el turno. Comprueba la confirmación de entrega antes de cerrar.
+En **Modo aula**, abre el aula y selecciona un turno del puesto 2 o uno de los 71 perfiles individuales. Cada alumno recibe un enlace personal. El docente elige la modalidad guiada o autónoma. Los turnos permiten alternar alarmas y agendas, consultar expedientes y registrar actuaciones. Se guardan en el equipo docente. Pulsa **Revisar y entregar** junto al reloj. Puedes **Volver al turno** para completar la práctica o pulsar **Entregar al docente** para enviarla. Comprueba la confirmación de entrega antes de cerrar.
 
 La conversación por texto incluye respuestas de guion. Para preguntas abiertas, selecciona un modelo instalado en Ollama en el puesto docente. La evaluación automática orienta la revisión de las conversaciones y la rúbrica queda a cargo del docente. Los ejercicios clásicos siguen disponibles, incluida la interpretación de voz en directo en los casos compatibles.
 

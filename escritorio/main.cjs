@@ -138,6 +138,11 @@ function showError(error) {
 
 const profile = app.commandLine.getSwitchValue('user-data-dir');
 if (profile) app.setPath('userData', profile);
+else if(app.getVersion().includes('-beta')){
+  const folder=join(app.getPath('appData'),'SIMTELE 2 Docente Beta');
+  mkdirSync(folder,{recursive:true});
+  app.setPath('userData',folder);
+}
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();

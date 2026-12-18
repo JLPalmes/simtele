@@ -82,6 +82,11 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
       throw new Error('Configuración de cuenta inválida.');
     }
   }
+  const monitor=require('../puesto/supervision.cjs').create();
+  function json(response,value){
+    response.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
+    response.end(JSON.stringify(value));
+  }
   const sessions = new Map();
   let assignments;
   let classroomServer;
@@ -305,6 +310,14 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
         response.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});
         return response.end(readFileSync(join(__dirname,'aula-client.js')));
       }
+      if(!network&&desktop&&session?.role==='docente'&&request.method==='GET'){
+        if(path==='/supervision')return page(response,200,readFileSync(join(__dirname,'../puesto/supervision.html'),'utf8').replace('CSRF_TOKEN',session.csrf),false,true);
+        if(path==='/supervision.js'){
+          response.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'no-store'});
+          return response.end(readFileSync(join(__dirname,'../puesto/supervision.js')));
+        }
+        if(path==='/supervision/status')return json(response,monitor.dashboard(assignments,session.alias,url.searchParams.get('id')));
+      }
       if (request.method==='GET' && path==='/classroom-status' && desktop && session?.role==='docente') {
         const entries=assignments.filter(item=>item.teacher===session.alias && !item.archivedAt);
         const pending=entries.filter(item=>item.submission && !item.review).length;
@@ -416,10 +429,20 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
       }
       if (!session) return page(response, 401, loginPage('Inicia sesión.'));
       if (form.get('csrf') !== session.csrf) return page(response, 403, '<h1>Solicitud no autorizada</h1>');
+      if(path==='/supervision/control'&&!network&&desktop&&session.role==='docente'){
+        const command=monitor.order(assignments,session.alias,form);
+        if(!command)return response.writeHead(409).end();
+        store(command.next);
+        return json(response,{count:command.count});
+      }
       if(path==='/puesto'&&session.role==='alumno'){
         const item=assignments.find(a=>a.id===form.get('id')&&a.student===session.alias);
         if(!item||!Object.hasOwn(puesto.cases,item.scenario)||item.submission||item.archivedAt)return response.writeHead(409).end();
         const action=form.get('action');
+        if(action==='pulse'){
+          const commands=monitor.pulse(item,form);
+          return commands?json(response,commands):response.writeHead(409).end();
+        }
         if(['/hablar','/interpretar','/evaluar'].includes(action)){
           const body=form.get('body');
           if(!item.puestoModel||!body||body.length>64000)return response.writeHead(400).end();
@@ -455,6 +478,7 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
       if (desktop && session.role==='docente' && path==='/close-classroom') {
         classroomServer?.close();
         classroomServer?.closeAllConnections();
+        monitor.clear();
         classroomServer=null;
         for (const [id,entry] of sessions) if(entry.classroom)sessions.delete(id);
         return redirect(response);
@@ -590,6 +614,7 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
         const {code,digest}=newClassroomCode(new Set(assignments.map(item=>item.codeHash)));
         store(assignments.map(item=>item===assignment?{...item,codeHash:digest}:item));
         for (const [id,entry] of sessions) if(entry.alias===assignment.student)sessions.delete(id);
+        monitor.forget(assignment.id);
         displayedCodes.set(assignment.id,code);
         return redirect(response);
       }
@@ -606,7 +631,7 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
           store(assignments.filter(item=>!selected.has(item)));
           const removed=new Set(group.map(item=>item.student));
           for (const [key,entry] of sessions) if(entry.classroom&&removed.has(entry.alias))sessions.delete(key);
-          for (const item of group) displayedCodes.delete(item.id);
+          for (const item of group){displayedCodes.delete(item.id);monitor.forget(item.id);}
         } else {
           const archivedAt=path==='/archive-practice'?new Date().toISOString():null;
           store(assignments.map(item=>selected.has(item)?{...item,archivedAt}:item));
@@ -778,6 +803,7 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
       const next=readBackup(file,cases);
       writeBackup(safetyFile,assignments,{flag:'wx'});
       store(next);
+      monitor.clear();
       displayedCodes.clear();
       for(const [id,session] of sessions)if(session.classroom)sessions.delete(id);
       signal.reset();
