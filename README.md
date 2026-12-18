@@ -1,11 +1,35 @@
 # SIMTELE — Simulador docente de teleasistencia
 
 **Autor y responsable funcional:** Juan Luis Palmés Martín  
-**Puesto docente y puesto alumno:** 2.0.0 · **Práctica libre autónoma:** 1.2.2
+**Puesto docente y puesto alumno:** 2.0.1 · **Práctica libre autónoma:** 1.2.2
 
 SIMTELE es un simulador de teleasistencia para Formación Profesional. El puesto docente permite asignar casos, recibir entregas y revisar prácticas. El archivo de práctica libre permite al alumnado entrenar de forma autónoma.
 
 Los enlaces personales del aula permiten entrar directamente desde el navegador, sin escribir el código y sin depender de JavaScript para el acceso. Los enlaces anteriores siguen siendo compatibles.
+
+## Descargar SIMTELE Aula 2.0.1
+
+| Edición | Windows x64 | macOS con Apple Silicon |
+|---|---|---|
+| **Docente** | [Descargar Docente (.exe)](https://github.com/JLPalmes/simtele/releases/download/v2.0.1/SIMTELE-Docente-2.0.1-Windows-x64.exe) | [Descargar Docente (.dmg)](https://github.com/JLPalmes/simtele/releases/download/v2.0.1/SIMTELE-Docente-2.0.1-macOS-arm64.dmg) |
+| **Alumno** | [Descargar Alumno (.exe)](https://github.com/JLPalmes/simtele/releases/download/v2.0.1/SIMTELE-Alumno-2.0.1-Windows-x64.exe) | [Descargar Alumno (.dmg)](https://github.com/JLPalmes/simtele/releases/download/v2.0.1/SIMTELE-Alumno-2.0.1-macOS-arm64.dmg) |
+
+Instala **Docente** en el equipo que abre el aula y **Alumno** en los equipos del alumnado. También se puede acceder por navegador con el enlace personal. Para la interpretación con audio, utiliza la aplicación Alumno.
+
+En macOS, abre el DMG y arrastra la aplicación a **Aplicaciones**. Los instaladores para Mac requieren un chip de la familia M. Las aplicaciones llevan firma local y carecen de notarización de Apple. macOS puede bloquear la primera apertura.
+
+[Notas de la versión](https://github.com/JLPalmes/simtele/releases/tag/v2.0.1) · [Sumas SHA-256 de los cuatro instaladores](https://github.com/JLPalmes/simtele/releases/download/v2.0.1/SHA256SUMS.txt)
+
+### Novedades de la 2.0.1
+
+- Alterna entre el terminal y el teléfono durante una intervención. Cada vía conserva su conversación y su borrador.
+- Los mensajes enviados a recursos pasan al historial y dejan libre el campo de escritura.
+- La cabecera destaca las peticiones pendientes. Pulsa el aviso para atenderlas.
+- La apertura por Bomberos distingue la llegada al portal, la apertura de la vivienda y la entrada de la Unidad Móvil.
+- Los puestos Docente y Alumno incluyen menús en español en macOS.
+- Alumno carga el formulario de acceso desde la aplicación y permite corregir una dirección errónea sin reiniciar.
+
+El modo aula funciona en la red local y usa alias y expedientes ficticios. Comprueba la conectividad y el audio en la red del centro.
 
 ## Consola de la serie 2
 
@@ -18,17 +42,6 @@ La serie 2 utiliza accesos y datos independientes. Conserva la [serie 1](https:/
 ## Descargar práctica libre autónoma
 
 [Descargar SIMTELE Práctica libre 1.2.2 (HTML)](https://github.com/JLPalmes/simtele/releases/download/v1.2.2/SIMTELE-Practica-libre-1.2.2.html). Guarda el archivo y ábrelo en el navegador. Funciona sin instalación y sin conexión.
-
-## Descargar SIMTELE Aula 2.0.0
-
-| Edición | Descarga | Uso |
-|---|---|---|
-| **Docente** | [Descargar SIMTELE Docente 2.0.0 para Windows x64](https://github.com/JLPalmes/simtele/releases/download/v2.0.0/SIMTELE-Docente-2.0.0-Windows-x64.exe) | Abre el aula, asigna prácticas y revisa las entregas. |
-| **Alumno** | [Descargar SIMTELE Alumno 2.0.0 para Windows x64](https://github.com/JLPalmes/simtele/releases/download/v2.0.0/SIMTELE-Alumno-2.0.0-Windows-x64.exe) | Accede al aula con la dirección y el código individual. |
-
-[Consultar la publicación y las notas de la versión 2.0.0](https://github.com/JLPalmes/simtele/releases/tag/v2.0.0)
-
-El modo aula funciona en la red local y usa alias y expedientes ficticios. La conectividad y el audio deben comprobarse en la red del centro.
 
 ## Licencia
 
@@ -103,7 +116,7 @@ se graba. SIMTELE conserva los intentos y la documentación del ejercicio.
 ## IA local en texto
 
 En **SIMTELE Docente → Modo aula → Preparar modelos de IA local**, abre
-la descarga oficial de Ollama para Windows, instálalo en el equipo docente
+la descarga oficial de Ollama para Windows o macOS, instálalo en el equipo docente
 y descarga Qwen3 4B o Gemma 3 4B desde SIMTELE. Los modelos ocupan
 aproximadamente 2,5 GB y 3,4 GB de disco, respectivamente. La descarga
 inicial necesita internet. El puesto del alumno sigue entrando por

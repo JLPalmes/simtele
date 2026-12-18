@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es-ES">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action https://aula.invalid">
+<title>Acceso del alumno</title>
+<style>
+  body{background:#f1f5f8;color:#142536;font:1rem/1.5 system-ui;margin:3rem auto;max-width:38rem;padding:1rem}
+  input,button{font:inherit;padding:.45rem;margin:.5rem 0}
+  label{display:block}
+  input{display:block;width:100%;box-sizing:border-box}
+  button{background:#15476e;color:white;border:0;border-radius:.25rem;cursor:pointer}
+  [role=alert]{display:none;color:#892719}
+  [role=alert]:target{display:block}
+</style>
+<main>
+  <h1>Entrar como alumno</h1>
+  <p>Pega tu enlace personal o escribe la dirección del aula.</p>
+  <p id="direccion" role="alert">Comprueba el enlace personal o introduce la dirección IPv4 del aula con su puerto.</p>
+  <p id="conexion" role="alert">No se pudo abrir la conexión al aula. Comprueba la dirección y vuelve a intentarlo.</p>
+  <form action="https://aula.invalid/entrar">
+    <label>Dirección del aula <input name="address" placeholder="http://192.168.1.20:12345" required autofocus></label>
+    <button>Conectar al aula</button>
+  </form>
+</main>
+</html>

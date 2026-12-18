@@ -1,6 +1,6 @@
 {
   "name": "simtele-docente",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "private": true,
   "description": "Simulador docente de teleasistencia",
   "author": "Juan Luis Palmés Martín",
@@ -8,6 +8,7 @@
   "scripts": {
     "start": "electron .",
     "test": "node --test aula/*.test.cjs && npm run test:interfaz",
+    "build:macos": "bash scripts/compilar-macos.sh",
     "build:windows": "electron-builder --win nsis --x64 --publish never",
     "build:windows:alumno": "electron-builder --config escritorio/alumno-build.cjs --win nsis --x64 --publish never",
     "test:interfaz": "node --test \"pruebas/*.cjs\""
@@ -18,6 +19,7 @@
     "files": [
       "LICENSE",
       "escritorio/main.cjs",
+      "escritorio/menu-mac.cjs",
       "aula/server.cjs",
       "aula/views.cjs",
       "aula/cases.json",

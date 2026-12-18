@@ -3,8 +3,21 @@
 *{box-sizing:border-box}body{margin:0;background:#d6e4ec;color:#153249;font:15px Arial,sans-serif;min-width:1120px}header,nav,h2,.line{display:flex;align-items:center;gap:7px}header{background:#e7f2f9;height:42px;padding-right:14px;font-size:16px}header strong{padding:9px 18px;font-size:21px;letter-spacing:1px;color:white;background:#123d60;margin-right:8px}small{font-size:14px;color:#435f72}nav{background:#123d60;color:white;padding:0 15px;height:36px;font-weight:bold;font-size:17px;justify-content:space-between}nav.in{background:#bc1429}nav.out{background:#193ba0}main{padding:10px;height:calc(100vh - 78px);min-height:624px;display:grid;grid-template-columns:repeat(100,1fr);grid-template-rows:var(--rowHeights,47fr 53fr);row-gap:10px}section{display:flex;flex-direction:column;background:white;min-width:0;min-height:0;box-shadow:0 0 0 1px #b7cbd9}section:nth-child(1){grid-column:1/var(--topSplit,40);margin-right:10px}section:nth-child(2){grid-column:var(--topSplit,40)/101}section:nth-child(3){grid-column:1/var(--bottomSplit,50);margin-right:10px}section:nth-child(4){grid-column:var(--bottomSplit,50)/101}section.full{position:fixed;inset:88px 10px 10px;z-index:2;margin:0}h2{font-size:16px;margin:0;background:#165783;color:white;padding:0 11px;min-height:30px}h2 button{background:transparent;color:white;border:0;padding:1px 5px;font-size:18px}h3{margin:4px 0 10px;font-size:17px}.body{padding:10px;display:flex;flex-direction:column;gap:8px;overflow:auto;flex:1}.line{flex-wrap:wrap}.end{margin-top:auto}.right{margin-left:auto}button{border:1px solid #adc4d4;background:white;border-radius:2px;cursor:pointer;color:#123d60;padding:6px 10px;font:bold 14px Arial;min-height:29px}button:hover{background:#d6eaff;color:#153249;box-shadow:inset 0 0 0 1px #165783}button:disabled{color:#71889a;background:#edf2f5;cursor:default;box-shadow:none}.go,.on,.danger{background:#00685e;color:white;border-color:transparent}.on{background:#165783}.danger{background:#bc1429}table{width:100%;border-collapse:collapse;font-size:inherit}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid #becfda}th{background:#d6e8f4;font-size:14px;color:#123d60}tr:nth-child(odd),.box{background:#f0f6fa}tr.ok,.ok{background:#dff4ee}tr.warn,.warn{background:#fff0cc}td button{padding:4px 8px}.box,.warn,.ok{padding:8px}p{margin:3px 0;line-height:1.4}label{display:block;color:#435f72;font-size:13px;font-weight:bold;flex:1}input,textarea,select{display:block;font:15px Arial;color:#153249;padding:6px;border:1px solid #abc2d3;width:100%;background:white;margin-top:3px}textarea{height:74px;resize:vertical}form{display:flex;flex-direction:column;gap:8px}#talk{flex-direction:row;gap:6px}#talk input{margin:0}#chat{overflow:auto;min-height:56px;flex:1}#chat div{display:flex;padding:7px;gap:8px;background:#dff4ee}#chat div.mine{background:#f0f6fa}#chat b{min-width:74px}dialog{border:1px solid #abc2d3;padding:0;width:580px;max-height:76vh;color:inherit;box-shadow:0 10px 50px #102e4344}dialog::backdrop{background:#0d2f492c}article{padding:16px;display:grid;gap:10px}pre{white-space:pre-wrap;font:15px/1.5 Arial;margin:0;overflow-wrap:anywhere}#notice{position:fixed;bottom:14px;background:#123d60;color:white;left:50%;transform:translateX(-50%);padding:11px 20px;box-shadow:0 4px 16px #1235;z-index:5}#notice:empty{display:none}.error{color:#ab1426;font-weight:bold}#file td{padding:5px 7px}#file .line{gap:4px}#file button{padding:5px 8px}.compact td{padding:3px 6px}
 @media(max-height:790px),(max-width:1300px){body{font-size:14px}.body{gap:6px;padding:8px}h3{margin:2px 0 4px}button{padding:5px 8px;font-size:13px}#file td,td,th{padding:5px}form{gap:6px}textarea{height:64px}#file button{padding:4px 7px}}
 .history{min-height:0;overflow:auto;flex:1}.history td{padding:3px 6px}.history button{padding:2px 6px;min-height:21px}.history th{position:sticky;top:0}#notice{pointer-events:none}@media(max-height:745px){#file td,#file th{padding:3px 6px}#file .body{gap:4px}} .history{max-height:100%}#work p{max-height:60px;overflow:auto}#chat span{overflow-wrap:anywhere}.scroll{overflow:auto;min-height:0;flex:1}th{position:sticky;top:0;z-index:1}.selected td{background:#d4ebfc}td button{white-space:nowrap}h2 span{font-size:13px}article{display:block}article>*{margin-bottom:8px}article form{margin-top:8px}dialog{width:660px}.summary td{padding:4px}small{line-height:1.35}.compact button{min-height:23px;padding:3px 6px}button:focus-visible{outline:3px solid orange} @media(max-width:1300px){td,th{font-size:13px}} #list tr:hover td{background:#e2f2fc}#list tr[aria-selected=true] td{background:#c9e8fc;color:#102f47;font-weight:600}#list tr[aria-selected=true] td:first-child{box-shadow:inset 4px 0 #08689e}#list td button{border:0;background:transparent;padding:1px 5px;color:inherit;box-shadow:none}#agenda .line,#work .line{gap:4px;flex-wrap:wrap}#agenda button,#work button{padding:4px 6px}.facts{display:flex;flex-wrap:wrap;gap:12px;padding:5px;background:#e8f4fa}#work .scroll{min-height:84px!important}#work .scroll>div{padding:2px 0}#notice{pointer-events:none}dialog article pre{white-space:pre-wrap}
-.appointment{display:grid;gap:6px;margin:8px 0}.appointment .line{flex-wrap:wrap}.appointment small{color:#34516b}.appointment input{width:100%}.others{background:#edf4fa;padding:5px 8px;color:#153a5b;overflow:auto;flex-shrink:0;max-height:135px}.others summary{cursor:pointer;font-weight:bold}.otherCase{margin-top:5px;background:white;padding:5px}.caseLog{line-height:1.28;overflow-wrap:anywhere}#work .caseLog{min-height:55px!important}#work .caseLog>b{display:block;color:#17567d;background:#edf5fa;padding:3px 4px}#work .caseLog>div{border-bottom:1px solid #e6edf2}#agenda #query{flex:1;min-width:100px}#chat>div{line-height:1.24}dialog select:disabled{opacity:1;color:#173b59}dialog .warnText{background:#fff3d4;padding:7px;color:#744000}#work .line.end{margin-top:auto}.objective{background:#e2f1fb;padding:5px 8px;max-height:62px;overflow:auto;border-left:3px solid #185581}#chat{flex:1;max-height:none;min-height:56px;overflow-y:auto}#chat>div{padding:3px 4px}#latest[hidden]{display:none}#latest{color:#15476b;border-color:#6292b1}#calls .line{flex-wrap:wrap;gap:4px}#agenda .compact td{padding:3px 4px}.caseLog{line-height:1.28}.warnText{white-space:pre-wrap}#review pre{overflow:auto;min-height:35px}dialog>h2{cursor:move;touch-action:none}dialog.sidecar[open]{width:min(1080px,96vw);display:grid;grid-template-columns:58% 42%;grid-template-rows:auto minmax(0,1fr);max-height:90vh}dialog.sidecar>h2{grid-column:1/-1}dialog.sidecar article,dialog.sidecar aside{overflow:auto;min-width:0}dialog aside{background:#edf5fa;padding:12px;border-left:1px solid #a9bac8}dialog aside>*{margin-bottom:8px}#agenda #list{min-height:88px}#agenda #list th{position:sticky;top:0;background:#d7e8f4;z-index:1}#agenda .body>.line:first-child{padding-bottom:4px;border-bottom:1px solid #bdd0df}#agenda .body>b{background:#e8f4fa;padding:4px;border-left:3px solid #24648c}#agenda #list td{padding:3px 4px}#agenda #list table{font-variant-numeric:tabular-nums}@media(max-width:800px){dialog.sidecar[open]{display:block;overflow:auto}}.pendingStrip{background:#ffefdc;border-left:4px solid #ac391c;color:#74210b;font-weight:bold;max-height:68px;overflow:auto;padding:2px 6px}.pendingStrip .line{margin:0}.pendingStrip button:disabled{opacity:1;color:#74210b}#tools{display:flex;gap:4px}#reference{position:fixed;right:12px;top:82px;width:365px;max-height:55vh;overflow:auto;resize:both;background:white;box-shadow:0 4px 16px #1235;border:1px solid #347198;z-index:20}#reference h2{cursor:move;touch-action:none;position:sticky;top:0}#reference article{padding:10px}#reference.folded{height:auto!important;resize:none}#reference.folded article{display:none}#reference li{margin:5px 0}</style>
-<header><strong>SIMTELE 2</strong><b id="post"></b><small class="right"><span id="saved">Aula · Datos ficticios</span></small><button onclick="menu()">Sesión</button><b id="clock"></b></header><nav></nav><main></main><dialog></dialog><div role="status" id="notice"></div>
+.appointment{display:grid;gap:6px;margin:8px 0}.appointment .line{flex-wrap:wrap}.appointment small{color:#34516b}.appointment input{width:100%}.others{background:#edf4fa;padding:5px 8px;color:#153a5b;overflow:auto;flex-shrink:0;max-height:135px}.others summary{cursor:pointer;font-weight:bold}.otherCase{margin-top:5px;background:white;padding:5px}.caseLog{line-height:1.28;overflow-wrap:anywhere}#work .caseLog{min-height:55px!important}#work .caseLog>b{display:block;color:#17567d;background:#edf5fa;padding:3px 4px}#work .caseLog>div{border-bottom:1px solid #e6edf2}#agenda #query{flex:1;min-width:100px}#chat>div{line-height:1.24}dialog select:disabled{opacity:1;color:#173b59}dialog .warnText{background:#fff3d4;padding:7px;color:#744000}#work .line.end{margin-top:auto}.objective{background:#e2f1fb;padding:5px 8px;max-height:62px;overflow:auto;border-left:3px solid #185581}#chat{flex:1;max-height:none;min-height:56px;overflow-y:auto}#chat>div{padding:3px 4px}#latest[hidden]{display:none}#latest{color:#15476b;border-color:#6292b1}#calls .line{flex-wrap:wrap;gap:4px}#agenda .compact td{padding:3px 4px}.caseLog{line-height:1.28}.warnText{white-space:pre-wrap}#review pre{overflow:auto;min-height:35px}dialog>h2{cursor:move;touch-action:none}dialog.sidecar[open]{width:min(1080px,96vw);display:grid;grid-template-columns:58% 42%;grid-template-rows:auto minmax(0,1fr);max-height:90vh}dialog.sidecar>h2{grid-column:1/-1}dialog.sidecar article,dialog.sidecar aside{overflow:auto;min-width:0}dialog aside{background:#edf5fa;padding:12px;border-left:1px solid #a9bac8}dialog aside>*{margin-bottom:8px}#agenda #list{min-height:88px}#agenda #list th{position:sticky;top:0;background:#d7e8f4;z-index:1}#agenda .body>.line:first-child{padding-bottom:4px;border-bottom:1px solid #bdd0df}#agenda .body>b{background:#e8f4fa;padding:4px;border-left:3px solid #24648c}#agenda #list td{padding:3px 4px}#agenda #list table{font-variant-numeric:tabular-nums}@media(max-width:800px){dialog.sidecar[open]{display:block;overflow:auto}}.pendingStrip{background:#ffefdc;border-left:4px solid #ac391c;color:#74210b;font-weight:bold;max-height:68px;overflow:auto;padding:2px 6px}.pendingStrip .line{margin:0}.pendingStrip button:disabled{opacity:1;color:#74210b}#tools{display:flex;gap:4px}#reference{position:fixed;right:12px;top:82px;width:365px;max-height:55vh;overflow:auto;resize:both;background:white;box-shadow:0 4px 16px #1235;border:1px solid #347198;z-index:20}#reference h2{cursor:move;touch-action:none;position:sticky;top:0}#reference article{padding:10px}#reference.folded{height:auto!important;resize:none}#reference.folded article{display:none}#reference li{margin:5px 0}
+#requests{min-width:0;max-width:38vw;flex:0 1 auto}
+#requests:empty{display:none}
+#requests button{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:34px}
+header .right{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header>strong,header>#post,header>#clock,header>#tools{flex-shrink:0;white-space:nowrap}
+.request{background:#ffdf84;color:#472e00;border:1px solid #a36900;font-weight:bold}
+.request.blocked{background:#983900;color:#fff;border-color:#712b00}
+button.request:hover{background:#ffeeb7;color:#382500;box-shadow:inset 0 0 0 2px #804300}
+.requestRow{background:#fff3ce;border-left:5px solid #b87300;padding:5px 7px;margin:3px 0;color:#583900}
+.requestRow.blocked{background:#ffeadc;border-color:#983900;color:#742e00}
+.requestRow .line{flex-wrap:wrap}
+dialog .requestRow{margin-bottom:8px}
+</style>
+<header><strong>SIMTELE 2</strong><b id="post"></b><span id="requests" role="status" aria-live="polite" aria-atomic="true"></span><small class="right"><span id="saved">Aula · Datos ficticios</span></small><button onclick="menu()">Sesión</button><b id="clock"></b></header><nav></nav><main></main><dialog></dialog><div role="status" id="notice"></div>
 <script>
 const $=q=>document.querySelector(q),esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const aula=/*DATOS*/
@@ -188,7 +201,7 @@ s=aula.draft?.state||fresh(aula.variant)
 s.people=s.people.map((x,i)=>x??JSON.parse(originals[i]))
 s.mode=aula.guided?'Guiada':'Autónoma'
 expandDirectory(s.people)
-const P=i=>s.people[i],task=()=>s.tasks[s.sel],live=()=>s.calls.find(a=>!a.end),ref=a=>a.parent??a.id,owner=()=>live()?.p??s.p
+const P=i=>s.people[i],task=()=>s.tasks[s.sel],live=()=>s.calls.find(a=>a.id===s.line&&!a.end)||s.calls.find(a=>!a.end),ref=a=>a.parent??a.id,owner=()=>live()?.p??s.p
 function log(p,text,a){let msg=stamp(s.t)+' · '+P(p).uid+' · '+text;s.log.push(msg);if(a)a.events.push(msg);save()}
 function flag(p,t){s.flags.push(stamp(s.t)+' · '+P(p).uid+' · '+t);save()}
 function news(p,text,a){log(p,text,a);if(a?.automatic||text.startsWith('Nueva alarma')||busy()&&busy().p!==p)return;s.news.unshift(P(p).uid+' · '+text);say(s.news[0])}
@@ -244,7 +257,7 @@ function caseSummary(a){
  status:pendingLabel(p),access:'Custodia de llaves · '+p.keys+' · Acceso autorizado · '+p.contacts.filter(h=>h.access==='Vivienda').map(h=>h.name).join(', ')}
 }
 function actionsClaim(a,text){
- const p=P(a.p),facts=evidenceFor(a,a.end??s.t).filter(x=>s.calls.find(c=>c.code===x.call)?.id<=a.id)
+ const p=P(a.p),facts=evidenceFor(a,a.end??s.t).filter(x=>s.calls.some(c=>c.code===x.call&&(c.id<=a.id||c.returnTo===a.id)))
  const clause=text.split(/[.;\n]/)
  for(const line of clause){
  if(/no (?:se |ha |consta|hay)|pendiente|por confirmar|sin confirmar|a la espera|todavia no|cuando llegue/.test(line))continue
@@ -289,7 +302,7 @@ function answer(seq,confirmed=false){
  else if(q.from)a.chat.push(['UM-02','Iniciamos el retorno al depósito. Se ha iniciado el traslado.'])
  else if(profileOf(a))a.chat.push(['Canal',profileOf(a).greeting])
  else if(q.p===1){a.person='Rosa';a.other=true;a.chat.push(['Canal','Soy Rosa, su mujer. Luis está aquí conmigo.'])}
- else if(q.p===3)a.chat.push(['Canal','[No se escucha respuesta.]'])
+ else if(q.p===3){a.silent=true;a.chat.push(['Canal','[No se escucha respuesta.]'])}
  else a.chat.push(['Canal','¿Sí? ¿Me oye?'])
  noteFact(a,'voz',a.chat[0][1]);s.input='';pick(q.p)
 }
@@ -303,7 +316,7 @@ function context(a){
 const stories=['Iba a la cocina y me he caído en el pasillo. Estoy en el suelo.','Luis ha pulsado sin querer. Estamos bien.','El pulsador da avisos de batería.','[Silencio.]','Estoy en la plaza Mayor, junto a la biblioteca. Me he desorientado.','Me he resbalado en el dormitorio y no consigo incorporarme.']
 function accessMissing(p){
  const open=s.jobs.filter(j=>j.p===p.id&&j.state!=='Finalizado')
- return [0,5].includes(p.id)&&!p.care&&!p.inside&&!p.family&&!p.accessExpected&&open.some(j=>['112','UM-02'].includes(j.kind))&&!open.some(j=>j.kind==='UM-02'&&j.take)
+ return [0,5].includes(p.id)&&!p.care&&!p.inside&&!p.family&&!p.accessExpected&&!open.some(j=>j.kind==='Bomberos')&&!p.openedByFire&&open.some(j=>['112','UM-02'].includes(j.kind))&&!open.some(j=>j.kind==='UM-02'&&j.take)
 }
 function assumed(p){
  if(accessMissing(p))return false
@@ -389,13 +402,13 @@ function answerHours(a,p,q){
  return state==='unknown'?'¿Podrían confirmar el horario con el servicio?':'¿Me confirma el día y la hora de la visita?'
 }
 function reportProblem(a,v){
- const k=known({chat:related(a).filter(x=>x.id<=a.id).flatMap(x=>x.chat)}),text=norm(v.motivo+' '+v.summary),p=P(a.p)
+ const k=known({chat:related(a).filter(x=>x.id<=a.id||x.returnTo===a.id).flatMap(x=>x.chat)}),text=norm(v.motivo+' '+v.summary),p=P(a.p)
 
  if(!a.spoken&&v.resultado==='Comunicación realizada')return 'No consta conversación.'
  if(v.resultado==='Atención presencial'&&!a.presenceAtEnd)return 'Falta constancia de llegada.'
  if(/caida|se ha caido|se cayo/.test(text)&&!k.fall&&!/posible|sospecha|sin confirmar|no se ha caido|descarta|sin caida/.test(text)&&!/detector/i.test(a.source))return 'No consta una caída comunicada ni una confirmación.'
  if((/accident|involuntari|sin querer|por error|error de pulsacion|falsa alarma/.test(text)||a.eval?.category==='Accidental')&&!k.accident)return 'No se ha confirmado el motivo de la pulsación.'
- if(/todo correcto|sin novedad|esta bien|sin problemas|sin consecuencias/.test(text)&&!k.safe&&!a.presenceAtEnd)return 'No hay confirmación de bienestar.'
+ if(/todo correcto|sin novedad|esta bien|sin problemas|sin consecuencias/.test(text)&&!k.safe&&!a.presenceAtEnd&&!evidenceFor(a,a.end).some(x=>x.kind==='bienestar'))return 'No hay confirmación de bienestar.'
  if(p.scenario==='consulta'&&(scheduleClaim(p,text)==='wrong'||!a.hoursOK&&v.resultado==='Comunicación realizada'))return 'El horario no está verificado con el expediente.'
  if(v.resultado==='Sin respuesta'&&a.spoken)return 'Hay respuesta registrada en el canal.'
  if(!profileOf(a)&&v.resultado==='Comunicación realizada'&&!a.disclosed&&!k.fall&&!k.accident&&!k.enquiry&&!a.presenceAtEnd&&a.p!==4)return 'Falta averiguar la demanda.'
@@ -600,9 +613,10 @@ function direct(a,v){
  if(!a.incoming&&/prueba|equipo|terminal/.test(q))return k===3?'Se corta el sonido y el terminal se reinicia continuamente.':'Le oigo bien y el terminal funciona.'
  if(/buenos dias|buenas tardes|hola/.test(q))return 'Buenos días, le escucho.'
 }
+const pendingReplies=new Set()
 async function send(e){
- e.preventDefault();let a=live(),v=$('#speech').value.trim(),token=epoch;if(!a||writing||!v)return
- trackReal();writing=true;s.input='';a.chat.push(['Puesto 04',v]);draw()
+ e.preventDefault();let a=live(),v=$('#speech').value.trim(),token=epoch;if(!a||pendingReplies.has(a.id)||!v)return
+ trackReal();pendingReplies.add(a.id);writing=true;s.input='';a.chat.push(['Puesto 04',v]);draw()
  try{
  let r=direct(a,v),g=s.tasks[a.task]
  const before=performance.now()
@@ -633,17 +647,24 @@ async function send(e){
  if(r.startsWith('['))a.silent=true;else a.spoken=true;if(!a.incoming&&P(a.p).home&&a.contact==null&&a.spoken)P(a.p).status='Regreso al domicilio confirmado'
  a.failed=false;a.chat.push([a.person,r]);noteFact(a,'voz',r);log(a.p,'Conversación · '+v+' / '+r,a)
  }catch{a.chat.push(['Canal','No se ha podido simular la respuesta. Revisa Ollama o reformula la pregunta.']);a.failed=true;say('Comprueba Ollama.')}
- finally{lastReal=performance.now();writing=false;save();draw();$('#speech')?.focus()}
+ finally{lastReal=performance.now();pendingReplies.delete(a.id);writing=!!pendingReplies.size;save();draw();if(live()===a&&!dlg.open)$('#speech')?.focus()}
 }
 function checkAccess(p){
- let jobs=s.jobs.filter(j=>j.p===p.id),u=jobs.find(j=>j.kind==='UM-02'),h=jobs.find(j=>j.kind==='112')
+ let jobs=s.jobs.filter(j=>j.p===p.id&&j.state!=='Finalizado'),u=jobs.find(j=>j.kind==='UM-02'),h=jobs.find(j=>j.kind==='112')
  if(!p.inside){
  let j=[u,h].find(j=>j?.state==='En portal')
- if(j&&(p.family||u?.state==='En portal'&&p.keys==='Con UM-02')){
+ if(j&&(p.openedByFire||p.family||u?.state==='En portal'&&p.keys==='Con UM-02')){
  if(!p.entering){later(90,'entry',j.id);p.entering=true}
  }else if(j)news(p.id,'Acceso a la vivienda pendiente. El portal no da acceso al piso.')
- }else if(h&&['En portal','En vivienda'].includes(h.state)&&!p.care){
+ }else{
+ if(u?.state==='En portal'){
+   u.state='En vivienda';noteFact(s.calls[u.call],'recurso','Entrada confirmada',u.kind)
+   news(p.id,'UM-02 confirma entrada en la vivienda',s.calls[u.call])
+   if(!p.care)later(1200,'release',u.id)
+ }
+ if(h&&['En portal','En vivienda'].includes(h.state)&&!p.care){
  h.state='Atención asumida';p.care=true;p.status='Atención sanitaria asumida';news(p.id,'Atención sanitaria presencial confirmada',s.calls[h.call]);later(900,'transport',h.id)
+ }
  }
 }
 function busy(){return live()||s.calls.find(a=>a.end&&!a.report)}
@@ -738,6 +759,14 @@ function fire(e){
  if(live()===a&&fall(p)){a.chat.push([a.person,'Me duele más al moverme. ¿Tardarán mucho?']);noteFact(a,'voz',a.chat.at(-1)[1]);a.changed=s.t}
  return
  }
+ if(e.type==='opening'&&j.kind==='Bomberos'){
+ if(j.state!=='En portal')return
+ j.state='Finalizado'
+ const message=p.inside||p.family?'Bomberos · Acceso ya disponible':'Bomberos · Apertura de la vivienda confirmada'
+ if(!p.inside&&!p.family)p.openedByFire=true
+ j.exchange.push(stamp(s.t)+' · '+message);noteFact(a,'acceso',message,j.kind)
+ news(p.id,message,a);checkAccess(p);return
+ }
  if(e.type==='accept'){
  j.confirmed=s.t
  j.state='En camino';p.status=j.kind+' en camino'
@@ -752,12 +781,18 @@ function fire(e){
  p.inside=true;p.care=true;p.status='Atención presencial en plaza Mayor';j.state='Finalizado';return news(j.p,'Contacto presencial confirmado en la plaza Mayor.',a)
  }
  if(norm(j.portal)!==norm(p.portal)){p.status='Revisar portal';j.state='Rectificar dirección';flag(j.p,'Portal incorrecto. Demora de acceso.');return news(j.p,j.kind+' solicita confirmar portal',a)}
- j.state='En portal';news(j.p,j.kind+' en portal '+j.portal,a);checkAccess(p)
+ j.state='En portal';news(j.p,j.kind+' en portal '+j.portal,a)
+ if(j.kind==='Bomberos'){
+   j.exchange.push(stamp(s.t)+' · Bomberos · En portal '+j.portal)
+   later(120,'opening',j.id)
+ }else checkAccess(p)
  }else if(e.type==='entry'){
+ p.entering=false
+ if(j.state!=='En portal'){checkAccess(p);return}
  noteFact(a,'recurso','Entrada confirmada',j.kind);p.status='Contacto presencial confirmado';p.inside=true;j.state='En vivienda';news(j.p,'Entrada y contacto presencial confirmados',a);checkAccess(p)
  if(j.kind==='UM-02'&&!p.care)later(1200,'release',j.id)
  }else if(e.type==='transport'){
- p.status='Traslado sanitario';p.transfer=true;p.inside=false;later(Math.max(3600,72000-s.t),'home',p.id)
+ p.status='Traslado sanitario';p.transfer=true;p.inside=false;p.openedByFire=false;later(Math.max(3600,72000-s.t),'home',p.id)
  let u=s.jobs.find(x=>x.p===j.p&&x.kind==='UM-02'&&x.state!=='Finalizado')
  j.state='Finalizado';if(u){u.state='Finalizado';enqueue(j.p,0,'Retorno UM-02','UM-02')}
  if(p.keys==='Con UM-02'){p.keys='En retorno';later(840,'return',j.id)}
@@ -783,19 +818,76 @@ function jump(t){
  const active=busy();if(active)active.skipped=(active.skipped||0)+jumpBy
  tick(jumpBy);draw()
 }
-const resourceNames={'112':'Emergencias · 112','UM-02':'Unidad Móvil · UM-02','Servicio técnico':'Servicio técnico','Supervisión':'Supervisión del turno'}
+function requestsOpening(text){
+ const q=norm(text)
+ const request=/solicit|necesit|envie|manden|avise|movili|podrian enviar|pido|preciso/.test(q)
+ return /bomber/.test(q)&&(request||/abrir|apertura|acceso|entrar|puerta|abr[ae]n/.test(q))&&
+ (!/[¿?]/.test(q)||request)&&
+ !/no (?:se )?(?:hace falta|necesit|solicit|avis|envi|movilic|llam|mand|precis)|sin bomber|cancel|descart|si fuera|en caso de/.test(q)
+}
+function requestFire(a,portal,msg){
+ if(P(a.p).openedByFire||s.jobs.some(j=>j.p===a.p&&j.kind==='Bomberos'&&j.state!=='Finalizado'))return
+ const id=s.jobs.length
+ const j={id,p:a.p,call:a.id,kind:'Bomberos',portal:portal.trim().toUpperCase(),state:'Solicitado',requested:s.t,acceptedRequest:s.t,msg,exchange:[stamp(s.t)+' · Puesto 04 · '+msg]}
+ s.jobs.push(j);later(60,'accept',id)
+ noteFact(a,'transmisión',msg,'Puesto 04 → Bomberos')
+ news(a.p,'112 · Solicitada apertura de vivienda a Bomberos',a)
+}
+const resourceNames={'112':'Emergencias · 112','UM-02':'Unidad Móvil · UM-02','Bomberos':'Bomberos · Apertura de vivienda','Servicio técnico':'Servicio técnico','Supervisión':'Supervisión del turno'}
+function resourceRequest(j){
+ if(j.state==='Finalizado'||s.calls[j.call]?.automatic)return null
+ const p=P(j.p)
+ if(j.question)return {blocked:true,label:'Aclaración',text:j.question}
+ if(j.state==='Rectificar dirección')return {blocked:true,label:'Ubicación',text:p.id===4?'Confirma la ubicación de la persona.':'Confirma el portal. El recurso no ha localizado la entrada.'}
+ if(j.state==='En portal'&&j.kind!=='Bomberos'&&!p.inside&&!p.entering&&!p.openedByFire&&!p.family&&!p.accessExpected&&
+   !s.jobs.some(x=>x.p===j.p&&['Solicitado','En camino','En portal','Retorno al depósito'].includes(x.state)&&(x.kind==='Bomberos'||x.kind==='UM-02'&&x.take))){
+   return {blocked:true,label:'Acceso',text:'En el portal. Falta gestionar el acceso a la vivienda.'}
+ }
+ if(j.delay&&!j.updated&&j.state==='En camino')return {label:'Demora',text:'Confirma si ha cambiado el estado de la persona.'}
+ return null
+}
+function pendingRequests(){
+ const items=[]
+ for(const j of s.jobs){
+   const req=resourceRequest(j)
+   if(req)items.push({...req,job:j.id,p:j.p,from:j.kind,action:'jobForm('+j.id+')'})
+ }
+ for(const i of s.issues){
+   if(i.reply&&!i.result&&!s.calls[i.call]?.automatic)items.push({issue:i.id,p:i.p,from:i.to,label:'Respuesta',text:i.reply,action:'resolve('+i.id+')'})
+ }
+ return items.sort((a,b)=>Number(!!b.blocked)-Number(!!a.blocked))
+}
+function requestBanner(){
+ const items=s.finished?[]:pendingRequests(),first=items[0],slot=$('#requests')
+ const label=first&&('⚠ '+first.from+' · '+P(first.p).uid+' · '+first.label+(items.length>1?' (+'+(items.length-1)+')':''))
+ const html=first?B(esc(label),'showRequests()','request'+(first.blocked?' blocked':'')):''
+ if(slot.dataset.view!==html){slot.innerHTML=html;slot.dataset.view=html}
+ slot.title=items.map(x=>x.from+' · '+P(x.p).uid+' · '+x.text).join('\n')
+}
+function showRequests(){
+ const items=pendingRequests()
+ if(!items.length||s.finished)return
+ if(items.length===1){
+   const entry=items[0]
+   return entry.job!=null?jobForm(entry.job):resolve(entry.issue)
+ }
+ pop('Requerimientos pendientes',items.map(x=>'<div class="requestRow'+(x.blocked?' blocked':'')+'">'+
+   L(B(esc(x.from+' · '+P(x.p).uid),x.action,'request'+(x.blocked?' blocked':''))+esc(P(x.p).name))+
+   esc(x.text)+'</div>').join(''))
+}
 function directory(i){
  let p=P(i)
- pop('Directorio · '+p.uid+' · '+esc(p.name),contactTable(p)+(busy()?box('La línea está ocupada. Finaliza la comunicación y el informe para llamar a un contacto.'):'')+T('Servicio|Disponibilidad|',Object.entries(resourceNames).map(([k,label])=>{
+ pop('Directorio · '+p.uid+' · '+esc(p.name),contactTable(p)+(busy()?box(canCallContact(i)?'El teléfono y el terminal son independientes. Puedes alternar entre ambos sin cerrar la alarma.':'El teléfono está ocupado. Finaliza la llamada telefónica para marcar otro número.'):'')+T('Servicio|Disponibilidad|',Object.entries(resourceNames).filter(([k])=>k!=='Bomberos'||i!==4).map(([k,label])=>{
  let used=s.jobs.find(j=>j.kind===k&&j.state!=='Finalizado'&&(k==='UM-02'||j.p===i))
+ if(k==='Bomberos'&&p.openedByFire)return [label,'Apertura confirmada','']
  return [label,used?P(used.p).uid+' · '+used.state:'Disponible',B('Solicitar',used?'':'jobForm(null,'+JSON.stringify(k)+')')]
  })))
 }
 function jobForm(id,initial=''){
  let j=s.jobs[id],a=j?s.calls[j.call]:busy()||s.calls[s.focus];if(!a)return
- let p=P(a.p)
+ let p=P(a.p),request=j&&resourceRequest(j)
  const options='<label>Recurso<select disabled name="kind"><option value="">Seleccionar…</option>'+Object.entries(resourceNames).map(([k,label])=>'<option value="'+k+'" '+(k===initial?'selected':'')+'>'+label+'</option>').join('')+'</select></label>'
- ask('Recurso · '+p.uid+' · '+esc(p.name),box('Domicilio registrado · '+esc(p.address))+(j?box(resourceNames[j.kind]+' · '+j.state)+(j.question?box(esc(j.question),'warnText'):'')+'<details><summary>Intercambio con el recurso</summary><pre>'+esc((j.exchange||[]).join('\n'))+'</pre></details>':options)+'<div id="route">'+F('portal',p.id===4?'Ubicación transmitida':'Portal transmitido',j?.portal||(p.id===4?'':p.portal))+'</div><div id="access">'+box('Custodia de llaves · '+(p.contract?'Contratada · '+p.keys:'No contratada'))+(p.contract?F('key','Acceso',j?.take?'Necesita acceso con llaves en custodia':'Sin solicitud de acceso',['Sin solicitud de acceso','Necesita acceso con llaves en custodia']):'')+'</div><div id="instructions">'+F('msg','Información que se transmite',j?.question?'':j?.msg||'',true)+'</div>','Transmitir',async v=>{
+ ask('Recurso · '+p.uid+' · '+esc(p.name),box('Domicilio registrado · '+esc(p.address))+(j?box(resourceNames[j.kind]+' · '+j.state)+(request?box('⚠ '+esc(request.text),'requestRow'+(request.blocked?' blocked':'')):'')+'<details open><summary>Intercambio con el recurso</summary><pre>'+esc((j.exchange||[]).join('\n'))+'</pre></details>':options)+'<div id="route">'+F('portal',p.id===4?'Ubicación transmitida':'Portal transmitido',j?.portal||(p.id===4?'':p.portal))+'</div><div id="access">'+box('Custodia de llaves · '+(p.contract?'Contratada · '+p.keys:'No contratada'))+(p.contract?F('key','Acceso',j?.take?'Necesita acceso con llaves en custodia':'Sin solicitud de acceso',['Sin solicitud de acceso','Necesita acceso con llaves en custodia']):'')+'</div><div id="instructions">'+F('msg','Información que se transmite','',true)+'</div>','Transmitir',async v=>{
  let kind=j?.kind||initial,take=v.key==='Necesita acceso con llaves en custodia'
  if(j?.state==='Finalizado')return 'El recurso ha finalizado su actuación. Cierra la ventana para consultar la actualización.';
  if(!j&&s.jobs.some(x=>x.p===a.p&&x.kind===kind&&x.state!=='Finalizado'))return 'Ya existe solicitud para esta unidad.'
@@ -804,6 +896,11 @@ function jobForm(id,initial=''){
  if(kind==='Servicio técnico')technical(a,v.msg)
  else{let req={id:s.jobs.length,p:a.p,call:a.id,kind,state:'Solicitado',requested:s.t,msg:v.msg};s.jobs.push(req);later(60,'ackSupervisor',req.id)}
  done();return
+ }
+ const opening=p.id!==4&&requestsOpening(v.msg)
+ const fireOnly=kind==='112'&&!j&&opening&&!/sanitar|ambulancia|medic|asistenc|respir|caida|dolor|herid/.test(norm(v.msg))
+ if(!j&&(kind==='Bomberos'||fireOnly)){
+   requestFire(a,v.portal,v.msg);done();return
  }
  if(j?.take&&!take)return 'UM-02 ya conoce la necesidad de acceso.';
  if(take&&kind!=='UM-02')return 'Comunica la necesidad de acceso a UM-02.'
@@ -830,7 +927,7 @@ function jobForm(id,initial=''){
  wait.querySelector('.error').textContent='El recurso está respondiendo…'
  trackReal();writing=true
  let model
- try{if((kind==='112'&&(!hasEvent||!hasState)&&v.msg.split(/\s+/).length>5)||(kind==='UM-02'&&!mission))model=await interpret(a,{tipo:'recurso',servicio:resourceNames[kind],ubicacion:p.id===4?v.portal:p.address+' · '+v.portal,intercambio:conversation})}finally{lastReal=performance.now();writing=false}
+ try{if((kind==='112'&&(!hasEvent||!hasState)&&v.msg.split(/\s+/).length>5)||(kind==='UM-02'&&!mission))model=await interpret(a,{tipo:'recurso',servicio:resourceNames[kind],ubicacion:p.id===4?v.portal:p.address+' · '+v.portal,intercambio:conversation})}finally{lastReal=performance.now();writing=!!pendingReplies.size}
  if(!wait.isConnected||!dlg.open)return 'Transmisión interrumpida.'
  wait.querySelector('.error').textContent=''
  if(kind==='112'&&j?.question&&/^(ok|si|vale|correcto|de acuerdo|no)[.! ]*$/.test(amended))clarification=j.question
@@ -843,6 +940,7 @@ function jobForm(id,initial=''){
  if(!j){j={id:s.jobs.length,p:a.p,call:a.id,kind,state:'Solicitado',take,requested:s.t,exchange:[]};s.jobs.push(j)}
  j.exchange=conversation
  if(kind==='112'&&conflict&&!j.conflict){j.conflict=true;flag(a.p,a.code+' · El mensaje al 112 niega la caída comunicada por la persona.')}
+ if(opening&&kind!=='Bomberos'&&!clarification)requestFire(a,v.portal,v.msg)
  if(clarification&&!j.confirmed){
  j.state='Requiere aclaración';j.asked=true;j.question=clarification;j.msg=v.msg;j.portal=v.portal
  j.exchange.push(stamp(s.t)+' · '+kind+' · '+clarification)
@@ -863,33 +961,63 @@ function jobForm(id,initial=''){
  if(take&&!j.take){j.take=true;s.events=s.events.filter(e=>!(e.id===id&&['arrival','accept'].includes(e.type)));j.state='Retorno al depósito';later(360,'accept',id)}
  else if(j.state==='Rectificar dirección'){j.state='En camino';later(180,'arrival',id)}
  j.portal=v.portal.trim().toUpperCase();j.msg=v.msg;log(a.p,kind+' · '+j.portal+' · '+v.msg+(v.key?' · '+v.key:''),a);done()
- },[a.id,id??'new',initial,j?.exchange?.length])
+ },[a.id,id??'new',initial,j?.exchange?.filter(x=>x.includes(' · Puesto 04 · ')).length])
  const formEl=dlg.querySelector('form')
  function adapt(){
  let k=j?.kind||initial
- for(const [selector,visible] of [['#route',k==='112'||k==='UM-02'],['#access',k==='UM-02']]){
+ for(const [selector,visible] of [['#route',k==='112'||k==='UM-02'||k==='Bomberos'],['#access',k==='UM-02']]){
  let group=$(selector);group.hidden=!visible;group.querySelectorAll('input,select').forEach(el=>el.disabled=!visible)
  }
- $('#instructions label').firstChild.textContent=k==='Supervisión'?'Consulta al supervisor':k==='Servicio técnico'?'Equipo y avería observada':'Ubicación, situación e instrucciones'
+ $('#instructions label').firstChild.textContent=k==='Supervisión'?'Consulta al supervisor':k==='Servicio técnico'?'Equipo y avería observada':j?'Nuevo mensaje al recurso':'Ubicación, situación e instrucciones'
  }
  formEl.elements.kind?.addEventListener('change',adapt);adapt()
 }
+function canCallContact(){
+ return !s.calls.some(a=>!a.end&&(a.contact!=null||a.person==='UM-02'))
+}
+function selectLine(id){
+ const next=s.calls[id],prior=live()
+ if(!next||next.end||next===prior)return
+ trackReal()
+ if(prior)prior.draftInput=s.input||''
+ s.line=id;s.p=next.p;tab=0;s.input=next.draftInput||''
+ done()
+}
+function lines(){
+ const active=s.calls.filter(a=>!a.end)
+ if(active.length<2)return ''
+ return L(active.map(a=>B((a.contact!=null?'Teléfono':'Terminal')+' · '+esc(a.person),'selectLine('+a.id+')',a===live()?'on':'')).join(''))
+}
 function contact(i,id){
  const p=P(i),h=p.contacts[id],a=live()
- if(busy())return say('Finaliza la comunicación y su informe antes de marcar.')
+ if(!canCallContact(i))return say('El teléfono está ocupado.')
  ask('Contacto · '+esc(h.name)+' · '+p.uid+' · '+esc(p.name),box(esc(h.phone+' · '+h.permit+' · Acceso '+h.access+' · Llaves '+h.has+' · '+h.hours))+F('purpose','Finalidad','',['Consulta de acceso','Aviso','Solicitar desplazamiento','Comprobar situación'])+F('msg','Mensaje','',true),'Marcar',v=>{
  if(h.access==='Solo portal'&&v.purpose!=='Consulta de acceso'&&v.purpose!=='Solicitar desplazamiento')return 'Autorización limitada al portal.'
+ if(!canCallContact(i)||live()!==a)return 'La comunicación ha cambiado. Vuelve al expediente.'
+ const link={contact:id}
+ if(a){
+   trackReal()
+   a.draftInput=s.input||''
+   link.returnTo=a.id
+   if(a.p===i){
+     link.familyCase=caseId(a)
+     log(i,'Llamada telefónica a '+h.name,a)
+   }
+ }
  const moving=v.purpose==='Solicitar desplazamiento'
  const can=h.access==='Vivienda'&&h.has==='Propias'
  let reply=moving?'Puedo acudir en cuarenta minutos. Acceso autorizado: '+h.access:v.purpose==='Consulta de acceso'?'Mi acceso autorizado es '+h.access+'. Llaves: '+h.has+'.':'Recibido el aviso.'
-
- if(i===3&&can&&v.purpose==='Comprobar situación'){reply='Estoy con José. Está bien, no le oía por el terminal.';p.confirmed=true;p.status='Bienestar confirmado por Daniel';log(i,p.status)}
  if(id===0&&p.contacts[0].hours==='16:00–20:00'&&(s.t%86400<57600||s.t%86400>=72000)){
- channel(i,v.purpose,h.name,{contact:id,ringing:true});later(60,'miss',live().id);done();return
+ channel(i,v.purpose,h.name,{...link,ringing:true});later(60,'miss',live().id);done();return
  }
  if(h.access!=='Solo portal'&&(v.purpose==='Aviso'||moving))notify(p)
  if(moving&&can){p.accessExpected=s.t+2400;p.arriving=h.name;p.travel='Disponibilidad confirmada';later(300,'depart',i);later(2400,'arrives',i)}
- channel(i,v.purpose,h.name,{contact:id})
+ channel(i,v.purpose,h.name,link)
+ if(i===3&&id===0&&can&&v.purpose==='Comprobar situación'){
+   reply='Estoy con José. Está bien, no le oía por el terminal.'
+   p.confirmed=true;p.status='Bienestar confirmado por '+h.name;noteFact(live(),'bienestar',reply,h.name);log(i,p.status,live())
+ }
+ live().spoken=true
  if(moving&&can){p.travelCall=live().id;later(2340,'door',i);noteFact(live(),'disponibilidad',reply,h.name)}
  live().chat.push(['Puesto 04',v.msg],[h.name,reply]);noteFact(live(),'voz',reply,h.name)
  done()
@@ -898,7 +1026,7 @@ function contact(i,id){
 function contacts(i=owner()){
  let p=P(i);pop('Contactos · '+p.uid,contactTable(p))
 }
-function contactTable(p){return T('Contacto|Autorización|Acceso al domicilio|Llaves|',p.contacts.map((h,i)=>[esc(h.name+' · '+h.role),esc(h.permit),esc(h.access),esc(h.has),B('Llamar',busy()?'':'contact('+p.id+','+i+')')]),'compact')}
+function contactTable(p){return T('Contacto|Autorización|Acceso al domicilio|Llaves|',p.contacts.map((h,i)=>[esc(h.name+' · '+h.role),esc(h.permit),esc(h.access),esc(h.has),B('Llamar',canCallContact(p.id)?'contact('+p.id+','+i+')':'')]),'compact')}
 function editContact(i){
  let p=P(s.p),h=p.contacts[i]||{}
  ask('Contacto · '+p.uid,L(F('name','Nombre',h.name)+F('role','Relación',h.role))+L(F('phone','Teléfono simulado',h.phone)+F('hours','Disponibilidad',h.hours))+F('permit','Autorización',h.permit)+L(F('access','Acceso',h.access,['Vivienda','Solo portal','Sin acceso'])+F('has','Llaves',h.has,['Propias','Solo portal','No']))+F('reason','Fuente y justificación'),'Guardar',v=>{
@@ -1240,24 +1368,30 @@ function recall(i){
 }
 function end(a,result){
  trackReal()
- a.presenceAtEnd=!!(P(a.p).inside||P(a.p).care||P(a.p).family);a.end=s.t;a.outcome=result;s.focus=a.id;s.input=''
+ const selected=a===live()
+ a.presenceAtEnd=!!(P(a.p).inside||P(a.p).care||P(a.p).family);a.end=s.t;a.outcome=result;s.focus=a.id
+ if(selected){
+   const next=live()
+   s.input=next?.draftInput||''
+   if(next){s.line=next.id;s.p=next.p;tab=0}
+ }
  if(a.task!=null){let g=s.tasks[a.task];s.pinned=g.id;s.sel=g.id;g.state='Pendiente';g.history.push(stamp(s.t)+' · '+a.code+' · '+result)}
- if(a.incoming&&!a.tech&&a.person!=='UM-02'&&!P(a.p).care&&!P(a.p).inside){
+ if(a.incoming&&!a.tech&&a.person!=='UM-02'&&!P(a.p).care&&!P(a.p).inside&&!P(a.p).confirmed){
  let p=P(a.p);p.status=a.eval?.reason||'Comunicación finalizada · '+result
  if(profileOf(a)?.priority==='Alta'||fall(p)||[3,4].includes(a.p)||!a.spoken||p.scenario==='consulta'&&!a.hoursOK){p.pending=a.id;p.status=(assumed(p)?'Recurso en camino · ':'Pendiente de actuación · ')+(a.eval?.reason||result)}
  }
  log(a.p,a.code+' · '+result,a)
 }
 function prepareClose(cut=false){
- const a=live();if(!a||writing)return
+ const a=live();if(!a||pendingReplies.has(a.id))return
  const g=s.tasks[a.task]
  const text=(incoming(a)&&(!a.spoken||!a.eval)?box((!a.spoken?'No consta diálogo. ':'')+(!a.eval?'Valoración pendiente. ':'')+'Cerrar el canal no resuelve la intervención.','warnText'):'')+box(esc(a.code+' · '+P(a.p).name+' · '+a.source))+(g?box('<b>Objetivo</b> · '+esc(a.goal||g.goal)):'')+
  '<details><summary>Revisar conversación y actuaciones</summary><pre>'+esc([...a.chat.map(x=>x.join(' · ')),...a.events.filter(x=>!x.includes('Conversación ·'))].join('\n'))+'</pre></details>'+
  '<label>Borrador de síntesis<textarea oninput="live().draftSummary=this.value;save()">'+esc(a.draftSummary)+'</textarea></label>'+
- '<p>La comunicación sigue abierta. Al confirmar se cerrará el canal y podrás completar el informe.</p>'
+ (lines()?box(a.contact!=null?'Solo se cerrará el teléfono. El terminal seguirá abierto.':'Solo se cerrará el terminal. La llamada telefónica seguirá activa.'):'<p>Al confirmar se cerrará la comunicación y podrás completar el informe.</p>')
  pop(cut?'Registrar corte':'Preparar cierre',text+L(B('Volver a la llamada','dlg.close()','on')+B(cut?'Confirmar corte':'Finalizar comunicación',cut?"finish('Corte')":"finish()",'danger')))
 }
-function finish(result){let a=live();if(!a||writing)return;end(a,a.attempt||(a.ringing?'Sin respuesta':result||(a.tech?'Aviso automático':'Fin de comunicación')));done();writeReport(a.id)}
+function finish(result){let a=live();if(!a||pendingReplies.has(a.id))return;end(a,a.attempt||(a.ringing?'Sin respuesta':result||(a.tech?'Aviso automático':'Fin de comunicación')));done();writeReport(a.id)}
 function writeReport(i){
  let a=s.calls[i],g=s.tasks[a.task],r=a.report||{},miss=a.outcome==='Sin respuesta'||a.silent&&!a.spoken
  const results=a.incoming?['Comunicación realizada','Sin respuesta','Interrumpida','Atención presencial','Fallo técnico','Derivada']:['Comunicación realizada','Sin respuesta','Rechazo de comunicación','Comunica','Atiende un tercero','Fallo técnico','Interrumpida']
@@ -1308,7 +1442,10 @@ function writeReport(i){
  if(v.resultado==='Atención presencial'&&!a.presenceAtEnd)flag(a.p,a.code+' · Se registró atención presencial sin constancia de llegada al finalizar la comunicación.')
  if(a.spoken&&['Sin respuesta','Comunica'].includes(v.resultado))flag(a.p,a.code+' · Contrastar informe y conversación')
  if(g)g.history.push(stamp(s.t)+' · '+a.code+' · '+v.resultado+' · '+v.summary);if(a.report)(a.previous??=[]).push(a.report)
- trackReal();if(g&&g.tries.at(-1)===a.id)s.awaitingDisposition=g.state==='Pendiente';a.registered??=s.t;a.report=v;log(a.p,a.code+' · Informe · '+Object.values(v).join(' · '));done()
+ trackReal();if(g&&g.tries.at(-1)===a.id)s.awaitingDisposition=g.state==='Pendiente';a.registered??=s.t;a.report=v;log(a.p,a.code+' · Informe · '+Object.values(v).join(' · '))
+ const original=s.calls[a.returnTo]
+ if(original&&original.p===a.p&&!a.previous)log(a.p,'Teléfono · '+a.code+' · '+a.person+' · '+v.resultado,original)
+ done()
  })}
 function history(id){return '<div class="history">'+T('Inicio|Ref.|Comunicación',s.calls.filter(a=>id==null?s.finished||!a.automatic:a.p===id).reverse().map(a=>[stamp(a.start),B(a.code,'report('+a.id+')'),esc(a.person)+' · '+(a.report?'Registrada':a.end?'Sin informe':'En curso')]),'compact')+'</div>'}
 function report(id){let a=s.calls[id];pop(intervention(a)+' · '+a.code+' / '+P(a.p).uid,box(esc(a.source)+' · '+stamp(a.start)+' – '+(a.end?time(a.end):'En curso'))+'<pre>'+esc([...(a.report?Object.values(a.report):[]),...a.events.filter(x=>!x.includes('Conversación ·'))].join('\n'))+'</pre>'+'<pre>'+esc(a.chat.map(r=>r.join(' · ')).join('\n'))+'</pre>'+(s.finished||a.automatic||a.tech?'':L(B('Expediente','pick('+a.p+')')+(a.end?B(a.report?'Rectificar informe':'Completar informe','writeReport('+id+')'):'')+B('Hoja de incidencias','sheet('+id+')'))))}
@@ -1373,7 +1510,7 @@ function resolve(i){
 }
 function calls(){
  let a=live(),html=''
- if(a)html=(a.task!=null?'<div class="objective"><b>Objetivo · </b>'+esc(a.goal||s.tasks[a.task].goal)+'</div>':'<b>'+a.code+' · '+esc(a.source)+' / '+P(a.p).uid+'</b>')+'<div id="chat">'+a.chat.map(([who,text])=>'<div class="'+(who==='Puesto 04'?'mine':'')+'"><b>'+esc(who)+'</b><span>'+esc(text)+'</span></div>').join('')+(writing?'…':'')+'</div>'+(!a.tech&&!a.ringing?'<form id="talk" onsubmit="send(event)"><input id="speech" placeholder="Hablar por el canal de simulación…" value="'+esc(s.input)+'" oninput="s.input=this.value;save()" autocomplete="off"><button class="on">Enviar</button></form>':'')+L((a.tech?B('Movilizar servicio técnico','dispatchTech()','go'):B('Preparar cierre','prepareClose()','on')+B('Registrar corte','prepareClose(true)')+'<button type="button" id="latest" hidden onclick="document.getElementById(\'chat\').scrollTop=999999">Ver último mensaje ↓</button>'))
+ if(a)html=lines()+(a.task!=null?'<div class="objective"><b>Objetivo · </b>'+esc(a.goal||s.tasks[a.task].goal)+'</div>':'<b>'+a.code+' · '+esc(a.source)+' / '+P(a.p).uid+'</b>')+'<div id="chat">'+a.chat.map(([who,text])=>'<div class="'+(who==='Puesto 04'?'mine':'')+'"><b>'+esc(who)+'</b><span>'+esc(text)+'</span></div>').join('')+(pendingReplies.has(a.id)?'…':'')+'</div>'+(!a.tech&&!a.ringing?'<form id="talk" onsubmit="send(event)"><input id="speech" placeholder="Hablar por el canal de simulación…" value="'+esc(s.input)+'" oninput="s.input=this.value;save()" autocomplete="off"><button class="on">Enviar</button></form>':'')+L((a.tech?B('Movilizar servicio técnico','dispatchTech()','go'):B('Preparar cierre','prepareClose()','on')+B('Registrar corte','prepareClose(true)')+'<button type="button" id="latest" hidden onclick="document.getElementById(\'chat\').scrollTop=999999">Ver último mensaje ↓</button>'))
  else if(busy())html=box(busy().code+' · Comunicación finalizada')+B('Continuar informe','writeReport('+busy().id+')','on')+'<pre>'+esc(busy().chat.map(row=>row.join(' · ')).join('\n'))+'</pre>'
  else if(s.resumed!=null&&s.focus===s.resumed)html='<div class="scroll">'+snapshot(s.calls[s.focus])+'</div>'
  else html=s.queue.length?'<div class="scroll">'+queueTable()+'</div>':history()+L(B('Llamar a contacto',busy()||s.p==null?'':'contacts()')+B('Llamar al domicilio',busy()||s.p==null?'':"channel(s.p,'Saliente',P(s.p).name)"))
@@ -1421,7 +1558,11 @@ function work(){
  if(a.tech)body+=box('Batería baja de la UCR · '+(a.report?'Orden registrada':'Autotest registrado automáticamente'))
  }else body+='<b>Inicio de turno · Puesto 04</b>'
  const relevant=jobs.filter(j=>j.p===p)
- const resourceRow=j=>L(B(resourceNames[j.kind]||j.kind,['Servicio técnico','Supervisión'].includes(j.kind)?'report('+j.call+')':'jobForm('+j.id+')')+esc(j.state+(j.delay&&!j.updated?' · Demora, actualizar estado':'')))
+ const resourceRow=j=>{
+   const req=resourceRequest(j)
+   const button=B(resourceNames[j.kind]||j.kind,['Servicio técnico','Supervisión'].includes(j.kind)?'report('+j.call+')':'jobForm('+j.id+')')
+   return req?box(L(button+'<strong>⚠ '+esc(req.label)+'</strong>')+esc(req.text),'requestRow'+(req.blocked?' blocked':'')):L(button+esc(j.state))
+ }
  const others=new Set([...missing.filter(x=>x.p!==p).map(x=>x.p),...cases.filter(x=>x.id!==p).map(x=>x.id),...jobs.filter(j=>j.p!==p).map(j=>j.p)])
  const pendingFor=id=>{
    const user=P(id),alerts=missing.filter(x=>x.p===id)
@@ -1445,10 +1586,10 @@ function work(){
 function resumeEval(id){assess(id)}
 function scheduleFor(){plan(false,true)}
 function channel(i,source,person,extra={}){
- if(busy())return say('Termina la gestión actual.')
+ if(extra.contact==null?busy():!canCallContact())return say('Termina la gestión actual.')
  if(extra.task!=null&&s.queue.length)return say('Hay alarmas en cola.')
  if(extra.contact==null&&s.queue.some(q=>q.rank===1))flag(i,'Saliente con alarmas prioritarias en espera. Revisar justificación.')
- $('#notice').textContent='';let a=newCall(i,source,person,{...extra,familyCase:extra.task==null?P(i).incident:undefined});if(P(i).incident!=null)a.link=P(i).incident
+ $('#notice').textContent='';let a=newCall(i,source,person,{...extra,familyCase:extra.familyCase??(extra.task==null?P(i).incident:undefined)});s.line=a.id;if(P(i).incident!=null)a.link=P(i).incident
  if(extra.task!=null){
  let g=s.tasks[extra.task];s.pinned=g.id;a.goal=g.goal;g.tries.push(a.id);g.state='En curso'
  if(g.profile&&extra.contact==null){
@@ -1621,6 +1762,7 @@ function protocols(){
 }
 function help(){pop('Guía del puesto',box('Los puestos libres atienden la cola compartida. Compara origen y espera. Al atender se abre el expediente del terminal. Consulta avisos, acceso y custodia.')+box('Trabaja una comunicación cada vez. Valora la demanda y moviliza los recursos necesarios. Comunica a la Unidad Móvil si hace falta acceso. La unidad gestiona las llaves. Para batería baja moviliza al servicio técnico.')+box('Termina el informe antes de otra llamada. Las actuaciones pendientes permanecen en Intervención. Si necesitas comprobar el bienestar, consulta los contactos del expediente. Los seguimientos se programan en Agenda. La falta de respuesta deja el intento pendiente.')+box('En Sesión puedes ajustar el reloj y revisar el turno al terminar.'))}
 function draw(){
+ requestBanner()
  let a=live(),nav=$('nav'),p=a&&P(a.p),focus=document.activeElement?.id
  $('#clock').textContent=stamp(s.t)
  $('#post').textContent='04 · '+s.mode+(storage?'':' · Sin guardado')
@@ -1628,7 +1770,7 @@ function draw(){
  $('header>button').hidden=!!s.finished
  if(s.finished){$('#reference')?.remove();save();return review()}
  nav.className=a?.incoming?'in':a?'out':''
- nav.textContent=a?(a.tech?'GESTIÓN TÉCNICA':a.incoming?'CANAL ABIERTO':'LLAMADA SALIENTE')+' · '+a.source+' · '+p.uid+' · '+p.name+(a.other||a.contact!=null?' / Habla '+a.person:''):busy()?'PUESTO 04 · Informe pendiente · '+busy().code:'PUESTO 04 · '+(s.queue.length?(s.queue.length===1?'Alarma pendiente · 1':'Alarmas pendientes · '+s.queue.length):'Disponible')
+ nav.textContent=a?(a.tech?'GESTIÓN TÉCNICA':a.incoming?'CANAL ABIERTO':'LLAMADA SALIENTE')+' · '+a.source+' · '+p.uid+' · '+p.name+(a.other||a.contact!=null?' / '+a.person:'')+(a.returnTo!=null&&!s.calls[a.returnTo].end?' · Terminal abierto':a.contact==null&&!canCallContact()?' · Teléfono en uso':''):busy()?'PUESTO 04 · Informe pendiente · '+busy().code:'PUESTO 04 · '+(s.queue.length?(s.queue.length===1?'Alarma pendiente · 1':'Alarmas pendientes · '+s.queue.length):'Disponible')
  if(s.paused){$('#tools').innerHTML='';save();$('main').innerHTML=B('Reanudar turno','s.paused=false;draw()');return}
  const priorChat=$('#chat')
  const reading=priorChat&&priorChat.scrollHeight-priorChat.clientHeight-priorChat.scrollTop>8

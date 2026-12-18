@@ -3,6 +3,7 @@
 const { app, BrowserWindow } = require('electron');
 const { createServer, request } = require('node:http');
 const { once } = require('node:events');
+const { join } = require('node:path');
 const { randomUUID } = require('node:crypto');
 
 function classroomAddress(value) {
@@ -62,21 +63,22 @@ function allowMicrophone(contents, origin) {
 
 async function openStudent() {
   const partition='simtele-alumno-'+randomUUID();
-  const window=new BrowserWindow({title:'SIMTELE Alumno '+app.getVersion(),width:1200,height:850,
+  const window=new BrowserWindow({title:'SIMTELE Alumno '+app.getVersion(),width:1200,height:850,show:false,
     webPreferences:{partition,sandbox:true}});
   window.on('page-title-updated', event => event.preventDefault());
   const contents=window.webContents;
   let relay, origin, connecting=false;
   contents.setWindowOpenHandler(()=>({action:'deny'}));
-  async function launcher(error='') {
-    await window.loadURL('data:text/html;charset=utf-8,'+encodeURIComponent(
-      '<!doctype html><html lang="es"><meta charset="utf-8"><title>Acceso del alumno</title>'
-      +'<style>body{background:#f1f5f8;color:#142536;font:1rem/1.5 system-ui;margin:3rem auto;max-width:38rem;padding:1rem}'
-      +'input,button{font:inherit;padding:.45rem;margin:.5rem 0}label{display:block}</style>'
-      +'<h1>Entrar como alumno</h1><p>Pega tu enlace personal o escribe la dirección del aula.</p>'
-      +(error?'<p role="alert">'+error+'</p>':'')
-      +'<form action="https://aula.invalid/entrar"><label>Dirección del aula <input name="address" placeholder="http://192.168.1.20:12345" required></label><button>Conectar al aula</button></form></html>'
-    ));
+  let closing=false;
+  window.on('close',()=>{closing=true;});
+  async function launcher(hash='') {
+    if(closing||window.isDestroyed())return;
+    try{
+      await window.loadFile(join(__dirname,'acceso-alumno.html'),{hash});
+      if(!closing&&!window.isDestroyed())window.show();
+    }catch(error){
+      if(!closing&&!window.isDestroyed())throw error;
+    }
   }
   contents.on('will-navigate',event=>{
     const url=new URL(event.url);
@@ -84,7 +86,7 @@ async function openStudent() {
     event.preventDefault();
     if (url.origin!=='https://aula.invalid' || url.pathname!=='/entrar' || connecting || origin) return;
     const target=classroomAddress(url.searchParams.get('address')||'');
-    if (!target) { launcher('Introduce una dirección IPv4 de red local con su puerto.').catch(()=>{}); return; }
+    if (!target) { launcher('direccion').catch(()=>{}); return; }
     connecting=true;
     relay=localRelay(target);
     relay.listen(0,'127.0.0.1');
@@ -97,7 +99,7 @@ async function openStudent() {
       connecting=false;
       origin=null;
       relay.close();
-      if(!window.isDestroyed())launcher('No se pudo abrir la conexión al aula.').catch(()=>{});
+      if(!window.isDestroyed())launcher('conexion').catch(()=>{});
     });
   });
   contents.on('will-redirect',event=>{

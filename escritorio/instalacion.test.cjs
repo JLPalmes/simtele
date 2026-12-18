@@ -797,6 +797,11 @@ test('Serie 2 · acceso personal, diálogo y entrega desde los dos instaladores'
     const code=await row.locator('code').textContent();
     client=await _electron.launch({executablePath:process.env.SIMTELE_TEST_STUDENT_EXE,args:['--user-data-dir='+join(root,'alumno')]});
     const student=await client.firstWindow();
+    await student.getByRole('heading',{name:'Entrar como alumno'}).waitFor();
+    assert.equal(new URL(student.url()).protocol,'file:');
+    await student.getByLabel('Dirección del aula').fill('dirección incompleta');
+    await click(student,'Conectar al aula');
+    await student.getByRole('alert').waitFor();
     await student.getByLabel('Dirección del aula').fill(address+'/acceso?codigo='+code);
     await click(student,'Conectar al aula');
     await click(student,'Atender');

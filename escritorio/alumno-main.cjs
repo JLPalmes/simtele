@@ -12,10 +12,13 @@ if (!app.requestSingleInstanceLock()) {
   let studentWindow;
   app.on('second-instance', () => studentWindow?.focus());
   app.whenReady().then(async () => {
-    Menu.setApplicationMenu(null);
+    Menu.setApplicationMenu(process.platform==='darwin'
+      ? Menu.buildFromTemplate(require('./menu-mac.cjs').menuMac('SIMTELE 2 Alumno'))
+      : null);
     studentWindow = await openStudent();
   }).catch(error => {
-    dialog.showErrorBox('SIMTELE Alumno', error.message);
+    console.error(error.code || 'Error de inicio');
+    dialog.showErrorBox('SIMTELE Alumno', 'No se pudo abrir la pantalla de acceso. Cierra la aplicación y vuelve a abrirla. Si el problema continúa, reinstala SIMTELE Alumno.');
     app.quit();
   });
   app.on('window-all-closed', () => app.quit());

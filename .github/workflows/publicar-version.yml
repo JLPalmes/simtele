@@ -54,8 +54,25 @@ jobs:
     needs: preparar
     uses: ./.github/workflows/validar-windows.yml
 
+  macos:
+    needs: preparar
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run build:macos
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SIMTELE-macOS-arm64
+          path: dist/macOS/*.dmg
+          if-no-files-found: error
+
   publicar:
-    needs: [preparar, validar]
+    needs: [preparar, validar, macos]
     if: ${{ !inputs.solo_validar }}
     runs-on: ubuntu-latest
     permissions:
@@ -69,43 +86,49 @@ jobs:
         with:
           name: SIMTELE-Docente-Windows-x64
           path: distribucion
+      - uses: actions/download-artifact@v4
+        with:
+          name: SIMTELE-macOS-arm64
+          path: distribucion
       - name: Preparar los instaladores probados y sus sumas
         shell: bash
         run: |
           set -euo pipefail
-          docente="SIMTELE-Docente-$VERSION-Windows-x64.exe"
-          alumno="alumno/SIMTELE-Alumno-$VERSION-Windows-x64.exe"
-          test -s "distribucion/$docente"
-          test -s "distribucion/$alumno"
-          (cd distribucion && sha256sum "$docente" "$alumno" > SHA256SUMS.txt)
+          cd distribucion
+          mv alumno/SIMTELE-Alumno-"$VERSION"-Windows-x64.exe .
+          for edition in Docente Alumno; do
+            test -s "SIMTELE-$edition-$VERSION-Windows-x64.exe"
+            test -s "SIMTELE-$edition-$VERSION-macOS-arm64.dmg"
+          done
+          sha256sum SIMTELE-{Docente,Alumno}-"$VERSION"-{Windows-x64.exe,macOS-arm64.dmg} > SHA256SUMS.txt
           cat > /tmp/notas-release.md <<NOTAS
-          Instaladores de SIMTELE Aula $VERSION para Windows x64: Docente y Alumno.
+          SIMTELE Aula $VERSION incluye Docente y Alumno para Windows x64 y macOS con Apple Silicon.
 
-          Compilados desde el commit $GITHUB_SHA y verificados mediante las pruebas automáticas y de instalación en Windows Server 2022 y Windows 11.
-          Validación: https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
+          En macOS, abre la imagen DMG y arrastra la aplicación a Aplicaciones. Las aplicaciones llevan firma local y no están notarizadas por Apple.
+
+          Compilación y comprobaciones del commit $GITHUB_SHA en https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
 
           Los modelos de IA se descargan por separado mediante Ollama.
           GNU AGPL v3.0. Autor: Juan Luis Palmés Martín.
           NOTAS
-      - name: Cargar los archivos y publicar la release completa
+      - name: Cargar los cuatro instaladores y publicar
         shell: bash
         run: |
           set -euo pipefail
           gh release create "v$VERSION" --target "$GITHUB_SHA" --draft \
             --title "SIMTELE Aula $VERSION" --notes-file /tmp/notas-release.md \
-            "distribucion/SIMTELE-Docente-$VERSION-Windows-x64.exe" \
-            "distribucion/alumno/SIMTELE-Alumno-$VERSION-Windows-x64.exe" \
+            distribucion/SIMTELE-{Docente,Alumno}-"$VERSION"-{Windows-x64.exe,macOS-arm64.dmg} \
             distribucion/SHA256SUMS.txt LICENSE
           gh release edit "v$VERSION" --draft=false --latest
       - name: Verificar las descargas públicas
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p verificacion/alumno
+          mkdir verificacion
+          cd verificacion
           base="https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION"
-          docente="SIMTELE-Docente-$VERSION-Windows-x64.exe"
-          alumno="SIMTELE-Alumno-$VERSION-Windows-x64.exe"
-          curl --fail --location --retry 5 --retry-all-errors "$base/$docente" -o "verificacion/$docente"
-          curl --fail --location --retry 5 --retry-all-errors "$base/$alumno" -o "verificacion/alumno/$alumno"
-          (cd verificacion && sha256sum -c ../distribucion/SHA256SUMS.txt)
-          gh release view "v$VERSION" --json tagName,isDraft,assets,url
+          for file in SHA256SUMS.txt SIMTELE-{Docente,Alumno}-"$VERSION"-{Windows-x64.exe,macOS-arm64.dmg}; do
+            curl --fail --location --retry 5 --retry-all-errors "$base/$file" -o "$file"
+          done
+          cmp SHA256SUMS.txt ../distribucion/SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt

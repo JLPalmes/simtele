@@ -24,7 +24,7 @@ const accounts = { docente: { role:'docente', salt, hash:scryptSync(password,sal
 
 async function importModel(model, onStart) {
   const { canceled, filePaths } = await dialog.showOpenDialog(teacherWindow, {
-    title: 'Seleccionar ' + models[model] + ' en formato GGUF',
+    buttonLabel:'Seleccionar',title: 'Seleccionar ' + models[model] + ' en formato GGUF',
     properties: ['openFile'],
     filters: [{ name: 'Modelo GGUF de archivo único', extensions: ['gguf'] }]
   });
@@ -108,14 +108,14 @@ const backupFilters=[{name:'Copia de SIMTELE',extensions:['json']}];
 
 async function exportClassroom(){
   const {canceled,filePath}=await dialog.showSaveDialog(teacherWindow,{
-    title:'Exportar copia del aula',defaultPath:'SIMTELE-Aula.json',filters:backupFilters
+    buttonLabel:'Guardar',title:'Exportar copia del aula',defaultPath:'SIMTELE-Aula.json',filters:backupFilters
   });
   if(!canceled&&filePath)server.exportBackup(filePath);
 }
 
 async function restoreClassroom(){
   const {canceled,filePaths}=await dialog.showOpenDialog(teacherWindow,{
-    title:'Restaurar copia del aula',properties:['openFile'],filters:backupFilters
+    buttonLabel:'Abrir',title:'Restaurar copia del aula',properties:['openFile'],filters:backupFilters
   });
   if(canceled||!filePaths[0])return;
   const file=filePaths[0];
@@ -129,7 +129,7 @@ async function restoreClassroom(){
   const safety=join(app.getPath('userData'),'SIMTELE-Antes-de-restaurar-'+randomBytes(8).toString('hex')+'.json');
   server.restoreBackup(file,safety);
   await teacherWindow.loadURL(origin);
-  await dialog.showMessageBox(teacherWindow,{type:'info',message:'Copia restaurada',detail:'Copia anterior: '+safety});
+  await dialog.showMessageBox(teacherWindow,{type:'info',buttons:['Aceptar'],message:'Copia restaurada',detail:'Copia anterior: '+safety});
 }
 
 function showError(error) {
@@ -144,15 +144,14 @@ if (!app.requestSingleInstanceLock()) {
 } else {
   app.on('second-instance', () => teacherWindow?.focus());
   app.whenReady().then(async () => {
-    Menu.setApplicationMenu(Menu.buildFromTemplate([
-      ...(isMac?[{role:'appMenu',label:'SIMTELE Docente'}]:[]),
-      {label:'Aula',submenu:[
-        {label:'Mostrar puesto docente',click:()=>teacherWindow?.focus()},
-        {label:'Exportar copia del aula…',click:()=>exportClassroom().catch(showError)},
-        {label:'Restaurar copia del aula…',click:()=>restoreClassroom().catch(showError)},
-        {type:'separator'},{label:'Salir',role:'quit'}
-      ]}
-    ]));
+    const aula = {label:'Aula',submenu:[
+      {label:'Mostrar puesto docente',click:()=>teacherWindow?.focus()},
+      {label:'Exportar copia del aula…',click:()=>exportClassroom().catch(showError)},
+      {label:'Restaurar copia del aula…',click:()=>restoreClassroom().catch(showError)}
+    ]};
+    if (!isMac) aula.submenu.push({type:'separator'},{label:'Salir',role:'quit'});
+    const template = isMac ? require('./menu-mac.cjs').menuMac('SIMTELE 2 Docente',[aula]) : [aula];
+    Menu.setApplicationMenu(Menu.buildFromTemplate(template));
     const folder = app.getPath('userData');
     mkdirSync(folder, { recursive: true });
     server = start({ config: accounts, statePath: join(folder, 'entregas.json'), desktop: true, importModel });
