@@ -17,6 +17,16 @@ function render(item,csrf){
   return fs.readFileSync(path.join(__dirname,'index.html'),'utf8')
     .replace('/*DATOS*/',()=>literal(options)).replace('/*BANCO*/',()=>literal(bank));
 }
+function readable(state){
+  const array=(xs,check)=>Array.isArray(xs)&&xs.every(check);
+  const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+  const text=x=>typeof x==='string';
+  return object(state)&&object(state.assessment)&&
+    array(state.assessment.skills,object)&&
+    ['flags','prevented','corrected'].every(k=>array(state.assessment[k],text))&&
+    array(state.log,text)&&array(state.tasks,object)&&array(state.jobs,object)&&
+    array(state.calls,a=>object(a)&&array(a.chat,pair=>Array.isArray(pair)&&pair.length===2&&pair.every(text)));
+}
 function update(item,form){
   const revision=Number(form.get('revision'));
   if(revision!==(item.draft?.revision||0)+1)return null;
@@ -28,17 +38,19 @@ function update(item,form){
       !['calls','people','log','tasks','jobs','issues','queue'].every(k=>Array.isArray(state[k])))return null;
   if(form.get('action')==='draft')return {...item,draft:{format:'puesto2',revision,state}};
   if(form.get('action')!=='submit'||!state.finished||!state.calls.some(a=>a&&!a.automatic)||
-      !Array.isArray(state.assessment?.skills))return null;
+      !readable(state))return null;
   const {draft,...record}=item;
   return {...record,submission:{result:'Turno entregado',submittedAt:new Date().toISOString(),
     note:state.mode+' · '+state.calls.length+' comunicaciones',puesto:state}};
 }
 function detail(state,esc){
+  if(!readable(state))return '<p>El registro no se puede interpretar.</p>';
   const list=xs=>'<ul>'+xs.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
   const {skills,flags,prevented,corrected}=state.assessment;
   return '<h4>Revisión del puesto 2</h4><p>'+esc(state.mode)+' · Evidencias aportadas por la consola del alumno</p>'+
     '<details><summary>Competencias</summary>'+list(skills.map(r=>[r.id,r.area,r.state,r.description].join(' · ')))+'</details>'+
     '<details><summary>Decisiones, intentos y rectificaciones</summary>'+list([...flags,...prevented,...corrected])+'</details>'+
+    '<details><summary>Relevo y gestiones pendientes</summary>'+list(Array.isArray(state.handover)?state.handover:[])+'</details>'+
     state.calls.map(a=>'<details><summary>'+esc([a.code,a.source,a.person].join(' · '))+'</summary>'+
       list(a.chat.map(pair=>pair.join(' · ')))+'<pre>'+esc([a.eval?.category,a.eval?.priority,a.eval?.reason,a.eval?.notes,
         a.report?.motivo,a.report?.resultado,a.report?.summary].filter(Boolean).join('\n'))+'</pre></details>').join('')+

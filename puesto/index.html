@@ -29,7 +29,7 @@ async function sync(deliver){
  saving=true;dirty=false
  statusText(deliver?'Entregando…':'Guardando…')
  try{
-  const result=await post(deliver?'submit':'draft',{revision:revision+1,state:JSON.stringify(s)},AbortSignal.timeout(15000))
+  const result=await post(deliver?'submit':'draft',{revision:revision+1,state:serializeClassroomState()},AbortSignal.timeout(15000))
   if(result.status===409){conflict=true;statusText('Reabre el enlace · Revisión distinta o sesión cerrada');return}
   if(!result.ok)throw Error()
   revision++;statusText('Guardado en Aula')
@@ -178,7 +178,14 @@ function fresh(variant=0){
  return {variant,speed:6,team:[],people,tasks,t:36726,p:null,sel:0,log:[],events:[],queue:[],calls:[],jobs:[],issues:[],flags:[],seq:0,filter:'Todas',query:'',mode:'Autónoma',news:[],notes:[],delayed:[]}
 }
 let s=fresh(),timer,storage=true,expanded='',tab=0,cb,modalFn,writing=false,epoch=0
+// El catálogo común se reconstruye al recuperar la práctica. Solo viajan las fichas modificadas.
+const originals=s.people.map(x=>JSON.stringify(x))
+function serializeClassroomState(){
+ const people=s.people.map((x,i)=>i>=12&&JSON.stringify(x)===originals[i]?null:x)
+ return JSON.stringify({...s,people})
+}
 s=aula.draft?.state||fresh(aula.variant)
+s.people=s.people.map((x,i)=>x??JSON.parse(originals[i]))
 s.mode=aula.guided?'Guiada':'Autónoma'
 expandDirectory(s.people)
 const P=i=>s.people[i],task=()=>s.tasks[s.sel],live=()=>s.calls.find(a=>!a.end),ref=a=>a.parent??a.id,owner=()=>live()?.p??s.p

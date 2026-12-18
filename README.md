@@ -45,9 +45,9 @@ Copyright © 2026 Juan Luis Palmés Martín. SIMTELE se distribuye bajo la **GNU
 
 ## Puesto docente
 
-El catálogo del aula contiene 105 casos, incluidos ejercicios de alarmas simultáneas y una pregunta de protocolo de selección única, separada de la valoración general. Las tandas se pueden archivar, restaurar y borrar con confirmación. El [piloto de examen con puestos separados](docs/piloto-aula.md) describe la evolución del modo aula.
+El catálogo del aula ofrece cinco turnos de la serie 2, 71 perfiles individuales y 105 ejercicios clásicos. Estos últimos incluyen ejercicios de alarmas simultáneas y una pregunta de protocolo de selección única, separada de la valoración general. Las tandas se pueden archivar, restaurar y borrar con confirmación. El [piloto de examen con puestos separados](docs/piloto-aula.md) describe la evolución del modo aula.
 
-### Práctica de turno y revisión
+### Práctica de turno clásica y revisión
 
 Selecciona **Turno · agendas, alarma y relevo** en el banco del aula. El
 alumno organiza las llamadas, documenta una alarma sobrevenida, aplaza

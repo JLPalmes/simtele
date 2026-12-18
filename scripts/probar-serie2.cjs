@@ -68,6 +68,15 @@ async function run(){
   assert.ok(!a.draft&&a.submission.puesto.assessment.skills.length);
   await teacher.goto(base+'/review?id='+a.id);
   assert.ok((await teacher.textContent('body')).includes('soy '+a.studentLabel+' de teleasistencia'));
+  const criteria=teacher.locator('select[name^=rubric-]');
+  assert.equal(await criteria.count(),5);
+  for(const field of await criteria.all())await field.selectOption('en-proceso');
+  const comment='Revisar el registro de '+a.studentLabel;
+  await teacher.fill('[name=feedback]',comment);
+  await click(teacher,'Finalizar revisión');
+  const {p}=pages.find(entry=>entry.alias===a.studentLabel);
+  await p.reload();
+  await p.getByText(comment,{exact:true}).waitFor();
  }
  assert.deepEqual(errors,[]);
  console.log('5 entregas revisadas');
