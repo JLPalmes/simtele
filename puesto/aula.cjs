@@ -1,0 +1,48 @@
+'use strict';
+const fs=require('node:fs');
+const path=require('node:path');
+const bank=require('./banco.json');
+const responder=require('./dialogo.cjs');
+const variants=['A','B','C','variable','D'];
+const cases={};
+function add(key,title,variant,profile=null){
+  cases[key]={title,route:'Puesto',variant,profile,objective:'Atender, documentar y dar continuidad a la intervención.'};
+}
+variants.forEach((v,i)=>add('P2-'+i,'Puesto 2 · Turno '+v,i));
+for(const p of bank.profiles)add('P2-'+p.id,p.id+' · '+p.title,5,p.id);
+const literal=value=>JSON.stringify(value).replaceAll('<','\\u003c');
+function render(item,csrf){
+  const {variant,profile}=cases[item.scenario];
+  const options={id:item.id,csrf,variant,profile,guided:item.guided,model:item.puestoModel,draft:item.draft};
+  return fs.readFileSync(path.join(__dirname,'index.html'),'utf8')
+    .replace('/*DATOS*/',()=>literal(options)).replace('/*BANCO*/',()=>literal(bank));
+}
+function update(item,form){
+  const revision=Number(form.get('revision'));
+  if(revision!==(item.draft?.revision||0)+1)return null;
+  let state;
+  try {state=JSON.parse(form.get('state'));}catch{return null;}
+  const scenario=cases[item.scenario];
+  if(!state||state.variant!==scenario.variant||(state.bankId||null)!==scenario.profile||
+      state.mode!==(item.guided?'Guiada':'Autónoma')||
+      !['calls','people','log','tasks','jobs','issues','queue'].every(k=>Array.isArray(state[k])))return null;
+  if(form.get('action')==='draft')return {...item,draft:{format:'puesto2',revision,state}};
+  if(form.get('action')!=='submit'||!state.finished||!state.calls.some(a=>a&&!a.automatic)||
+      !Array.isArray(state.assessment?.skills))return null;
+  const {draft,...record}=item;
+  return {...record,submission:{result:'Turno entregado',submittedAt:new Date().toISOString(),
+    note:state.mode+' · '+state.calls.length+' comunicaciones',puesto:state}};
+}
+function detail(state,esc){
+  const list=xs=>'<ul>'+xs.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+  const {skills,flags,prevented,corrected}=state.assessment;
+  return '<h4>Revisión del puesto 2</h4><p>'+esc(state.mode)+' · Evidencias aportadas por la consola del alumno</p>'+
+    '<details><summary>Competencias</summary>'+list(skills.map(r=>[r.id,r.area,r.state,r.description].join(' · ')))+'</details>'+
+    '<details><summary>Decisiones, intentos y rectificaciones</summary>'+list([...flags,...prevented,...corrected])+'</details>'+
+    state.calls.map(a=>'<details><summary>'+esc([a.code,a.source,a.person].join(' · '))+'</summary>'+
+      list(a.chat.map(pair=>pair.join(' · ')))+'<pre>'+esc([a.eval?.category,a.eval?.priority,a.eval?.reason,a.eval?.notes,
+        a.report?.motivo,a.report?.resultado,a.report?.summary].filter(Boolean).join('\n'))+'</pre></details>').join('')+
+    '<details><summary>Agendas, recursos y diario</summary>'+list(state.tasks.map(g=>[g.type,g.goal,g.state].join(' · ')))+
+    list(state.jobs.map(j=>j.kind+' · '+j.state))+list(state.log)+'</details>';
+}
+module.exports={cases,render,update,detail,responder};

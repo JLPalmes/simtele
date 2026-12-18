@@ -29,7 +29,7 @@ function options(values) {
   return values.map(([value, name])=>'<option value="'+esc(value)+'">'+esc(name)+'</option>').join('');
 }
 function exerciseOptions(cases,markAI=false) {
-  return [['Entrante','Alarmas entrantes'],['Agenda','Agenda'],['Saliente','Llamadas salientes'],['Expediente','Expediente'],['Turno','Práctica de turno']]
+  return [['Puesto','Serie 2 · Turnos y banco de conversaciones'],['Entrante','Alarmas entrantes'],['Agenda','Agenda'],['Saliente','Llamadas salientes'],['Expediente','Expediente'],['Turno','Práctica de turno']]
     .map(([route,label])=>'<optgroup label="'+label+'">'
       +options(cases.filter(([,item])=>item.route===route).map(([id,item])=>
         [id,item.title+(markAI&&targets({scenario:id}).length?' · IA por terminal':'')]))+'</optgroup>').join('');
@@ -63,7 +63,7 @@ function classroomPanel(session, cases, assignments, classroom) {
     +'<label><input type="checkbox" name="audio" value="yes"> Interpretación en directo con audio</label>'
     +'<p>Para el audio, el alumnado abre SIMTELE Alumno. Tu equipo y el suyo deben compartir la red local.</p>'
     +'<label>Interlocutor de IA en texto <select name="aiModel">'+options([['','Desactivado'],...Object.entries(models)])+'</select></label>'
-    +'<p>La IA en texto está disponible en alarmas y agendas con diálogo de la persona usuaria por el terminal.</p>'
+    +'<p>El puesto 2 admite guion o IA local para preguntas abiertas. Para audio en directo, selecciona una alarma o agenda clásica compatible.</p>'
     +'<button>Generar códigos</button></form>'
     +(entries.length?'<h3>Accesos del alumnado</h3><p><a href="/">Actualizar estado</a></p>'
       +(entries.some(item=>classroom.codes.has(item.id))?'<button type="button" id="classroom-copy-all">Copiar todos los enlaces</button>':'')
@@ -156,6 +156,7 @@ function shiftPanel(session,item){
 }
 const activationOrigin = {pulsador:'Pulsador de colgante o muñeca',sobremesa:'Terminal fijo',tecnico:'Aviso técnico automático'};
 function submissionDetail(submission, scenario, attempts) {
+  if(submission.puesto)return require('../puesto/aula.cjs').detail(submission.puesto,esc);
   if(submission.shift)return '<h4>Registro del turno validado por el sistema</h4>'+shiftEvents(submission.shift.events)
     +'<h4>Informe del alumno</h4><pre>'+esc(submission.note)+'</pre>';
 
@@ -319,7 +320,7 @@ function studentPage(session, cases, assignments, choicesFor, priorities, direct
          +'<label>Actuación sustitutiva (si corresponde) <input name="replacement" maxlength="300"></label></fieldset>'
         : '';
       const hidden=input('csrf',session.csrf)+input('id',item.id)+input('attemptCount',count);
-      return '<article><h3>'+esc(titlePrefix+(item.aiModel&&isIncoming&&!item.submission?'Alarmas de teleasistencia':scenario.title))+'</h3>'
+      return '<article><h3>'+esc(titlePrefix+(scenario.route==='Puesto'&&!item.submission?'Puesto de teleasistencia':item.aiModel&&isIncoming&&!item.submission?'Alarmas de teleasistencia':scenario.title))+'</h3>'
        +(guidance&&(!item.console||item.submission)?'<details style="background:#fff6dd;color:#362500;border-left:4px solid #aa7600;padding:.5rem 1rem">'
         +'<summary>Ayuda de aprendizaje</summary><p>Estas orientaciones son propias de la práctica. En el puesto de trabajo tendrás los avisos del sistema y los protocolos del servicio.</p><p>'+esc(scenario.objective)+'</p></details>':'')
        +(scenario.recipient?'<p>Destinatario: '+esc(scenario.recipient)+'</p>':'')

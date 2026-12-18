@@ -7,7 +7,8 @@ const { networkInterfaces } = require('node:os');
 const { readFileSync, writeFileSync, renameSync } = require('node:fs');
 const { classroomLogin, loginPage, teacherPage, studentPage, practiceId, reviewPage, audioPage, audioPanel, aiPage, aiModelsPage } = require('./views.cjs');
 
-const cases = require('./cases.json');
+const puesto=require('../puesto/aula.cjs');
+const cases = {...require('./cases.json'),...puesto.cases};
 const { readRubric } = require('./evaluation.cjs');
 const {readBackup,writeBackup}=require('./backup.cjs');
 const { shiftAction } = require('./turno.cjs');
@@ -52,7 +53,7 @@ function consoleResult(data, scenario) {
       ...(typeof realTime==='string' && !Number.isNaN(Date.parse(realTime)) ? {realTime} : {})})) };
 }
 
-const classroomPaths = new Set(['/', '/acceso', '/ejercicio', '/aula-client.js', '/entrar-aula', '/logout', '/console', '/save-draft', '/submit-console', '/attempt', '/submit', '/audio', '/audio-signal', '/audio-client.js', '/turn-action', '/ai-practice', '/ai-action', '/ai-transcript']);
+const classroomPaths = new Set(['/puesto','/', '/acceso', '/ejercicio', '/aula-client.js', '/entrar-aula', '/logout', '/console', '/save-draft', '/submit-console', '/attempt', '/submit', '/audio', '/audio-signal', '/audio-client.js', '/turn-action', '/ai-practice', '/ai-action', '/ai-transcript']);
 const privateAddress = address => /^(?:10\.|172\.(?:1[6-9]|2[0-9]|3[01])\.|192\.168\.)/.test(address || '');
 const hashCode = code => createHash('sha256').update(code).digest('hex');
 const codeAlphabet = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
@@ -354,6 +355,7 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
         if (!(assignment?.console||assignment?.aiModel) || assignment.submission || assignment.archivedAt) {
           return page(response, 404, '<h1>Ejercicio no disponible</h1><a href="/">Volver</a>');
         }
+        if(Object.hasOwn(puesto.cases,assignment.scenario))return page(response,200,puesto.render(assignment,session.csrf),true);
         const scenario = cases[assignment.scenario];
         const targets=assignment.aiModel?ai.targets(assignment):[];
         const active=targets.find(target=>ai.stateFor(assignment,target).phase==='talking');
@@ -392,7 +394,7 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
       const chunks = [];
       for await (const chunk of request) {
         size += chunk.length;
-        if (size > (path === '/save-draft' ? 600000 : path === '/submit-console' ? 200000 : path === '/review' ? 48000 : path === '/audio-signal' ? 35000 : 16000)) return page(response, 413, '<h1>Formulario demasiado largo</h1>');
+        if (size > (path==='/puesto'?3500000:path === '/save-draft' ? 600000 : path === '/submit-console' ? 200000 : path === '/review' ? 48000 : path === '/audio-signal' ? 35000 : 16000)) return page(response, 413, '<h1>Formulario demasiado largo</h1>');
         chunks.push(chunk);
       }
       const form = new URLSearchParams(Buffer.concat(chunks).toString('utf8'));
@@ -414,6 +416,20 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
       }
       if (!session) return page(response, 401, loginPage('Inicia sesión.'));
       if (form.get('csrf') !== session.csrf) return page(response, 403, '<h1>Solicitud no autorizada</h1>');
+      if(path==='/puesto'&&session.role==='alumno'){
+        const item=assignments.find(a=>a.id===form.get('id')&&a.student===session.alias);
+        if(!item||!Object.hasOwn(puesto.cases,item.scenario)||item.submission||item.archivedAt)return response.writeHead(409).end();
+        const action=form.get('action');
+        if(['/hablar','/interpretar','/evaluar'].includes(action)){
+          const body=form.get('body');
+          if(!item.puestoModel||!body||body.length>64000)return response.writeHead(400).end();
+          return puesto.responder(action,body,item.puestoModel,response);
+        }
+        const updated=puesto.update(item,form);
+        if(!updated)return response.writeHead(409).end();
+        store(assignments.map(a=>a===item?updated:a));
+        return response.writeHead(204).end();
+      }
       if (path === '/audio-signal') {
         const {status,body}=signal(session,form);
         if(body && session.role==='docente'){
@@ -538,7 +554,10 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
       if (desktop && session.role==='docente' && path==='/prepare-classroom') {
         const scenario=form.get('scenario');
         const audio=form.get('audio')==='yes';
-        const aiModel=form.get('aiModel')||'';
+        const puesto2=Object.hasOwn(puesto.cases,scenario);
+        const model=form.get('aiModel')||'';
+        if(model&&!ai.isModel(model))return response.writeHead(400).end();
+        const aiModel=puesto2?'':model;
         const selected=Object.hasOwn(cases,scenario) ? cases[scenario] : null;
         if(audio && (!selected || !['Agenda','Entrante'].includes(selected.route) || selected.alarms?.length || selected.origin==='tecnico')){
           return page(response,400,'<h1>Elige una agenda o una alarma con interlocutor para el audio</h1><a href="/">Volver</a>');
@@ -559,7 +578,7 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
           const id=randomBytes(16).toString('hex');
           const {code,digest}=newClassroomCode(used);
           return {code,assignment:{id, practiceId:group, student:'aula-'+id, studentLabel, scenario,
-            console:cases[scenario].route==='Entrante',audio,...(aiModel?{aiModel}:{}),guided:form.get('guided')==='yes',codeHash:digest,teacher:session.alias,assignedAt}};
+            console:puesto2||cases[scenario].route==='Entrante',...(puesto2&&model?{puestoModel:model}:{}),audio,...(aiModel?{aiModel}:{}),guided:form.get('guided')==='yes',codeHash:digest,teacher:session.alias,assignedAt}};
         });
         store([...assignments,...entries.map(({assignment})=>assignment)]);
         for (const {code,assignment} of entries) displayedCodes.set(assignment.id,code);
@@ -597,7 +616,7 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
       }
       if (network && session.classroom && path==='/save-draft') {
         const assignment=assignments.find(item=>item.id===form.get('id')&&item.student===session.alias);
-        if (!assignment?.console || assignment.submission || assignment.archivedAt) return page(response,409,'<h1>Ejercicio no disponible</h1>');
+        if (Object.hasOwn(puesto.cases,assignment?.scenario)||!assignment?.console || assignment.submission || assignment.archivedAt) return page(response,409,'<h1>Ejercicio no disponible</h1>');
         let draft;
         try { draft=JSON.parse(form.get('draft')); } catch { /* Invalid drafts are rejected below. */ }
         if (draft?.format!=='simtele-prototipo' || !Number.isSafeInteger(draft.revision) || draft.revision<1 ||
@@ -614,7 +633,7 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
         if (accounts.get(student)?.role !== 'alumno' || !Object.hasOwn(cases, scenario)) {
           return page(response, 400, '<h1>Alumno o caso desconocido</h1><a href="/">Volver</a>');
         }
-        store([...assignments, { id: randomBytes(16).toString('hex'), student, scenario, console: cases[scenario].route === 'Entrante', teacher: session.alias, assignedAt: new Date().toISOString() }]);
+        store([...assignments, { id: randomBytes(16).toString('hex'), student, scenario, console: ['Puesto','Entrante'].includes(cases[scenario].route), teacher: session.alias, assignedAt: new Date().toISOString() }]);
         return redirect(response);
       }
       if (path === '/review' && session.role === 'docente') {
@@ -639,7 +658,7 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
       }
       if (path === '/submit-console' && session.role === 'alumno') {
         const assignment = assignments.find(item => item.id === form.get('id') && item.student === session.alias);
-        if (!assignment?.console || (assignment.aiModel&&ai.targets(assignment).some(target=>ai.stateFor(assignment,target).phase!=='done'))) return page(response, 404, '<h1>Ejercicio no disponible</h1>');
+        if (Object.hasOwn(puesto.cases,assignment?.scenario)||!assignment?.console || (assignment.aiModel&&ai.targets(assignment).some(target=>ai.stateFor(assignment,target).phase!=='done'))) return page(response, 404, '<h1>Ejercicio no disponible</h1>');
         if (assignment.archivedAt) return page(response,409,'<h1>Práctica archivada</h1>');
         if (assignment.submission) return page(response, 409, '<h1>Ejercicio ya entregado</h1>');
         const scenario = cases[assignment.scenario];

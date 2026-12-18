@@ -26,7 +26,7 @@ jobs:
             $installer = Get-ChildItem "$directory/SIMTELE-$edition-*-Windows-x64.exe"
             $process = Start-Process -FilePath $installer.FullName -ArgumentList '/S' -Wait -PassThru
             if ($process.ExitCode -ne 0) { throw "Instalación fallida de ${edition}: $($process.ExitCode)" }
-            $shortcut = Join-Path ([Environment]::GetFolderPath('Desktop')) "SIMTELE $edition.lnk"
+            $shortcut = Join-Path ([Environment]::GetFolderPath('Desktop')) "SIMTELE 2 $edition.lnk"
             if (!(Test-Path $shortcut)) { throw "Falta el acceso directo de $edition" }
             $target = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut).TargetPath
             if (!(Test-Path $target)) { throw "Acceso directo inválido de $edition" }
@@ -63,7 +63,7 @@ jobs:
             $installer = Get-ChildItem "$directory/SIMTELE-$edition-*-Windows-x64.exe"
             $process = Start-Process -FilePath $installer.FullName -ArgumentList '/S' -Wait -PassThru
             if ($process.ExitCode -ne 0) { throw "Instalación fallida de ${edition}: $($process.ExitCode)" }
-            $shortcut = Join-Path ([Environment]::GetFolderPath('Desktop')) "SIMTELE $edition.lnk"
+            $shortcut = Join-Path ([Environment]::GetFolderPath('Desktop')) "SIMTELE 2 $edition.lnk"
             if (!(Test-Path $shortcut)) { throw "Falta el acceso directo de $edition" }
             $target = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut).TargetPath
             if (!(Test-Path $target)) { throw "Acceso directo inválido de $edition" }

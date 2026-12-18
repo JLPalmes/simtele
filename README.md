@@ -1,24 +1,32 @@
 # SIMTELE — Simulador docente de teleasistencia
 
 **Autor y responsable funcional:** Juan Luis Palmés Martín  
-**Puesto docente y puesto alumno:** 1.4.6 · **Práctica libre autónoma:** 1.2.2
+**Puesto docente y puesto alumno:** 2.0.0 · **Práctica libre autónoma:** 1.2.2
 
 SIMTELE es un simulador de teleasistencia para Formación Profesional. El puesto docente permite asignar casos, recibir entregas y revisar prácticas. El archivo de práctica libre permite al alumnado entrenar de forma autónoma.
 
 Los enlaces personales del aula permiten entrar directamente desde el navegador, sin escribir el código y sin depender de JavaScript para el acceso. Los enlaces anteriores siguen siendo compatibles.
 
+## Consola de la serie 2
+
+En **Modo aula**, abre el aula y selecciona un turno del puesto 2 o uno de los 71 perfiles individuales. Cada alumno recibe un enlace personal. El docente elige la modalidad guiada o autónoma. Los turnos permiten alternar alarmas y agendas, consultar expedientes y registrar actuaciones. Se guardan en el equipo docente. En **Sesión → Finalizar y revisar** se puede revisar el relevo y entregar el turno. Comprueba la confirmación de entrega antes de cerrar.
+
+La conversación por texto incluye respuestas de guion. Para preguntas abiertas, selecciona un modelo instalado en Ollama en el puesto docente. La evaluación automática orienta la revisión de las conversaciones y la rúbrica queda a cargo del docente. Los ejercicios clásicos siguen disponibles, incluida la interpretación de voz en directo en los casos compatibles.
+
+La serie 2 utiliza accesos y datos independientes. Conserva la [serie 1](https://github.com/JLPalmes/simtele/tree/serie-1) y sus [instaladores 1.4.6](https://github.com/JLPalmes/simtele/releases/tag/v1.4.6). Para trasladar las prácticas anteriores, exporta una copia desde la serie 1 antes de restaurarla en una instalación vacía de la serie 2.
+
 ## Descargar práctica libre autónoma
 
 [Descargar SIMTELE Práctica libre 1.2.2 (HTML)](https://github.com/JLPalmes/simtele/releases/download/v1.2.2/SIMTELE-Practica-libre-1.2.2.html). Guarda el archivo y ábrelo en el navegador. Funciona sin instalación y sin conexión.
 
-## Descargar SIMTELE Aula 1.4.6
+## Descargar SIMTELE Aula 2.0.0
 
 | Edición | Descarga | Uso |
 |---|---|---|
-| **Docente** | [Descargar SIMTELE Docente 1.4.6 para Windows x64](https://github.com/JLPalmes/simtele/releases/download/v1.4.6/SIMTELE-Docente-1.4.6-Windows-x64.exe) | Abre el aula, asigna prácticas y revisa las entregas. |
-| **Alumno** | [Descargar SIMTELE Alumno 1.4.6 para Windows x64](https://github.com/JLPalmes/simtele/releases/download/v1.4.6/SIMTELE-Alumno-1.4.6-Windows-x64.exe) | Accede al aula con la dirección y el código individual. |
+| **Docente** | [Descargar SIMTELE Docente 2.0.0 para Windows x64](https://github.com/JLPalmes/simtele/releases/download/v2.0.0/SIMTELE-Docente-2.0.0-Windows-x64.exe) | Abre el aula, asigna prácticas y revisa las entregas. |
+| **Alumno** | [Descargar SIMTELE Alumno 2.0.0 para Windows x64](https://github.com/JLPalmes/simtele/releases/download/v2.0.0/SIMTELE-Alumno-2.0.0-Windows-x64.exe) | Accede al aula con la dirección y el código individual. |
 
-[Consultar la publicación y las notas de la versión 1.4.6](https://github.com/JLPalmes/simtele/releases/tag/v1.4.6)
+[Consultar la publicación y las notas de la versión 2.0.0](https://github.com/JLPalmes/simtele/releases/tag/v2.0.0)
 
 El modo aula funciona en la red local y usa alias y expedientes ficticios. La conectividad y el audio deben comprobarse en la red del centro.
 

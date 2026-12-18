@@ -462,7 +462,7 @@ test('banco completo y recorridos de agenda, saliente y expediente en el aula', 
     const address=await addressLine.inputValue();
     const classroom=teacher.locator('form[action="/prepare-classroom"] select[name="scenario"]');
     await classroom.waitFor();
-    assert.equal(await classroom.locator('option').count(),105);
+    assert.equal(await classroom.locator('option').count(),181);
     const students=[];
     for(const exercise of exercises){
       await classroom.selectOption(exercise.id);
@@ -591,7 +591,7 @@ test('audio bidireccional de alarma y de agenda con reintento', {timeout: 150000
         return [app.getName(), Menu.getApplicationMenu()===null,
           fs.existsSync(join(app.getAppPath(),'aula/server.cjs')),
           fs.existsSync(join(app.getAppPath(),'escritorio/main.cjs'))];
-      }),['SIMTELE Alumno',true,false,false]);
+      }),['SIMTELE 2 Alumno',true,false,false]);
       await student.getByLabel('Dirección del aula').fill(address);
       await student.getByRole('button',{name:'Conectar al aula'}).click();
       await student.getByLabel('Código individual').fill(code);
@@ -778,5 +778,42 @@ test('piloto de IA local: conversación entrante y agenda con reintento', {timeo
     ollama.closeAllConnections();
     ollama.close();
     rmSync(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200});
+  }
+});
+
+test('Serie 2 · acceso personal, diálogo y entrega desde los dos instaladores', {timeout:90000},async()=>{
+  const root=mkdtempSync(join(tmpdir(),'simtele2-'));
+  let app,client;
+  try{
+    app=await _electron.launch({executablePath:process.env.SIMTELE_TEST_EXE,args:['--user-data-dir='+join(root,'docente')]});
+    const teacher=await app.firstWindow();
+    const click=(p,name)=>p.getByRole('button',{name,exact:true}).first().click();
+    await click(teacher,'Abrir aula en la red local');
+    const address=await teacher.locator('#classroom-address').inputValue();
+    await teacher.selectOption('[name=scenario]','P2-0');
+    await teacher.fill('[name=students]','Operador de prueba');
+    await click(teacher,'Generar códigos');
+    const row=teacher.getByRole('row').filter({hasText:'Operador de prueba'});
+    const code=await row.locator('code').textContent();
+    client=await _electron.launch({executablePath:process.env.SIMTELE_TEST_STUDENT_EXE,args:['--user-data-dir='+join(root,'alumno')]});
+    const student=await client.firstWindow();
+    await student.getByLabel('Dirección del aula').fill(address+'/acceso?codigo='+code);
+    await click(student,'Conectar al aula');
+    await click(student,'Atender');
+    await student.fill('#speech','¿Qué ha pasado?');
+    await click(student,'Enviar');
+    await student.locator('#chat').getByText(/en el suelo/).first().waitFor();
+    await click(student,'Sesión');
+    await click(student,'Finalizar y revisar');
+    await click(student,'Terminar y evaluar');
+    await click(student,'Entregar al docente');
+    await student.getByText('Entregado',{exact:true}).waitFor();
+    await teacher.reload();
+    await row.getByRole('link',{name:'Revisar entrega'}).click();
+    await teacher.getByText('Revisión del puesto 2',{exact:true}).waitFor();
+    assert.match(await teacher.textContent('body'),/en el suelo/);
+  }finally{
+    await client?.close();await app?.close();
+    rmSync(root,{recursive:true,force:true,maxRetries:5,retryDelay:200});
   }
 });

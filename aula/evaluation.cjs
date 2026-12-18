@@ -23,6 +23,7 @@ function criteriaFor(scenario) {
     Agenda:['comunicacion','agenda','continuidad'],
     Saliente:['comunicacion','saliente','continuidad'],
     Expediente:['expediente','continuidad'],
+    Puesto:['comunicacion','alarma','agenda','turno','continuidad'],
     Turno:['turno','continuidad']
   }[route];
   return keys.map(key=>[key,indicators[key][0],scenario.rubricEvidence?.[key]||indicators[key][1]]);

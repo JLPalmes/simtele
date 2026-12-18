@@ -1,0 +1,3519 @@
+{
+  "people": [
+    {
+      "id": "SIM-1001",
+      "name": "María Rodríguez Vega",
+      "age": 82,
+      "address": "Calle del Laurel, 14 (ficticia)",
+      "risk": "Alto · movilidad reducida",
+      "status": "Activa",
+      "health": "Antecedentes de caídas; utiliza andador.",
+      "notes": "Vive sola. Evitar indicaciones de levantarse tras caída sin valoración.",
+      "equipment": "Terminal simulado + pulsador",
+      "contacts": [
+        [
+          "Hija · contacto 1",
+          "Elena Rodríguez",
+          "555 010 101"
+        ],
+        [
+          "Vecino autorizado",
+          "Pablo Medina",
+          "555 010 102"
+        ],
+        [
+          "Emergencias simuladas",
+          "Recurso docente 01",
+          "EXT-SIM-01"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1002",
+      "name": "Antonio Pérez Suárez",
+      "age": 79,
+      "address": "Camino del Pino, 7 (ficticia)",
+      "risk": "Medio · vive acompañado",
+      "status": "Activa",
+      "health": "Hipoacusia leve; habla pausada.",
+      "notes": "Revisión periódica del terminal.",
+      "equipment": "Terminal simulado; batería bajo seguimiento",
+      "contacts": [
+        [
+          "Esposa",
+          "Carmen Martín",
+          "555 010 201"
+        ],
+        [
+          "Servicio técnico simulado",
+          "Recurso docente 02",
+          "EXT-SIM-02"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1003",
+      "name": "Carmen Suárez León",
+      "age": 85,
+      "address": "Plaza de la Fuente, 3 (ficticia)",
+      "risk": "Medio · vive sola",
+      "status": "Activa",
+      "health": "Precisa seguimiento de bienestar.",
+      "notes": "Seguimiento semanal programado.",
+      "equipment": "Terminal simulado y pulsador",
+      "contacts": [
+        [
+          "Sobrina",
+          "Lucía Suárez",
+          "555 010 301"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1004",
+      "name": "José Medina Díaz",
+      "age": 74,
+      "address": "Calle del Olivo, 2 (ficticia)",
+      "risk": "Bajo · autónomo",
+      "status": "Activa",
+      "health": "Sin avisos clínicos destacados en la simulación.",
+      "notes": "Llamadas sociales mensuales.",
+      "equipment": "Terminal simulado",
+      "contacts": [
+        [
+          "Hermano",
+          "Manuel Medina",
+          "555 010 401"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1005",
+      "name": "Adela Acosta Benítez",
+      "age": 76,
+      "address": "Sector ficticio 1, unidad 1",
+      "risk": "Alto · movilidad reducida",
+      "status": "Activa",
+      "health": "Utiliza andador.",
+      "notes": "Vive sola o solo. Contactar primero con la persona de apoyo.",
+      "equipment": "Pulsador de muñeca",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 5",
+          "EXT-CONTACTO-5"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 1",
+          "EXT-RECURSO-1"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1006",
+      "name": "Amalia Acosta Cáceres",
+      "age": 83,
+      "address": "Sector ficticio 1, unidad 2",
+      "risk": "Alto · movilidad reducida",
+      "status": "Activa",
+      "health": "Utiliza andador.",
+      "notes": "Vive sola o solo. Contactar primero con la persona de apoyo.",
+      "equipment": "Pulsador de muñeca",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 6",
+          "EXT-CONTACTO-6"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 1",
+          "EXT-RECURSO-1"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1007",
+      "name": "Berta Acosta Delgado",
+      "age": 90,
+      "address": "Sector ficticio 1, unidad 3",
+      "risk": "Alto · movilidad reducida",
+      "status": "Activa",
+      "health": "Utiliza andador.",
+      "notes": "Vive sola o solo. Contactar primero con la persona de apoyo.",
+      "equipment": "Pulsador de muñeca",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 7",
+          "EXT-CONTACTO-7"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 1",
+          "EXT-RECURSO-1"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1008",
+      "name": "Celia Acosta Estévez",
+      "age": 70,
+      "address": "Sector ficticio 1, unidad 4",
+      "risk": "Alto · movilidad reducida",
+      "status": "Activa",
+      "health": "Utiliza andador.",
+      "notes": "Vive sola o solo. Contactar primero con la persona de apoyo.",
+      "equipment": "Pulsador de muñeca",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 8",
+          "EXT-CONTACTO-8"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 1",
+          "EXT-RECURSO-1"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1009",
+      "name": "Diana Acosta Falcón",
+      "age": 77,
+      "address": "Sector ficticio 1, unidad 5",
+      "risk": "Alto · movilidad reducida",
+      "status": "Activa",
+      "health": "Utiliza andador.",
+      "notes": "Vive sola o solo. Contactar primero con la persona de apoyo.",
+      "equipment": "Pulsador de muñeca",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 9",
+          "EXT-CONTACTO-9"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 1",
+          "EXT-RECURSO-1"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1010",
+      "name": "Elvira Acosta Guerra",
+      "age": 84,
+      "address": "Sector ficticio 1, unidad 6",
+      "risk": "Alto · movilidad reducida",
+      "status": "Activa",
+      "health": "Utiliza andador.",
+      "notes": "Vive sola o solo. Contactar primero con la persona de apoyo.",
+      "equipment": "Pulsador de muñeca",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 10",
+          "EXT-CONTACTO-10"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 1",
+          "EXT-RECURSO-1"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1011",
+      "name": "Fabio Acosta Herrera",
+      "age": 91,
+      "address": "Sector ficticio 1, unidad 7",
+      "risk": "Alto · movilidad reducida",
+      "status": "Activa",
+      "health": "Utiliza andador.",
+      "notes": "Vive sola o solo. Contactar primero con la persona de apoyo.",
+      "equipment": "Pulsador de muñeca",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 11",
+          "EXT-CONTACTO-11"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 1",
+          "EXT-RECURSO-1"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1012",
+      "name": "Gael Acosta Acosta",
+      "age": 71,
+      "address": "Sector ficticio 1, unidad 8",
+      "risk": "Alto · movilidad reducida",
+      "status": "Activa",
+      "health": "Utiliza andador.",
+      "notes": "Vive sola o solo. Contactar primero con la persona de apoyo.",
+      "equipment": "Pulsador de muñeca",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 12",
+          "EXT-CONTACTO-12"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 1",
+          "EXT-RECURSO-1"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1013",
+      "name": "Hugo Acosta Benítez",
+      "age": 78,
+      "address": "Sector ficticio 1, unidad 9",
+      "risk": "Alto · movilidad reducida",
+      "status": "Activa",
+      "health": "Utiliza andador.",
+      "notes": "Vive sola o solo. Contactar primero con la persona de apoyo.",
+      "equipment": "Pulsador de muñeca",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 13",
+          "EXT-CONTACTO-13"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 1",
+          "EXT-RECURSO-1"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1014",
+      "name": "Ismael Acosta Cáceres",
+      "age": 85,
+      "address": "Sector ficticio 1, unidad 10",
+      "risk": "Alto · movilidad reducida",
+      "status": "Activa",
+      "health": "Utiliza andador.",
+      "notes": "Vive sola o solo. Contactar primero con la persona de apoyo.",
+      "equipment": "Pulsador de muñeca",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 14",
+          "EXT-CONTACTO-14"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 1",
+          "EXT-RECURSO-1"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1015",
+      "name": "Jaime Acosta Delgado",
+      "age": 92,
+      "address": "Sector ficticio 1, unidad 11",
+      "risk": "Alto · movilidad reducida",
+      "status": "Activa",
+      "health": "Utiliza andador.",
+      "notes": "Vive sola o solo. Contactar primero con la persona de apoyo.",
+      "equipment": "Pulsador de muñeca",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 15",
+          "EXT-CONTACTO-15"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 1",
+          "EXT-RECURSO-1"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1016",
+      "name": "Leandro Acosta Estévez",
+      "age": 72,
+      "address": "Sector ficticio 1, unidad 12",
+      "risk": "Alto · movilidad reducida",
+      "status": "Activa",
+      "health": "Utiliza andador.",
+      "notes": "Vive sola o solo. Contactar primero con la persona de apoyo.",
+      "equipment": "Pulsador de muñeca",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 16",
+          "EXT-CONTACTO-16"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 1",
+          "EXT-RECURSO-1"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1017",
+      "name": "Adela Benítez Cáceres",
+      "age": 79,
+      "address": "Sector ficticio 2, unidad 1",
+      "risk": "Medio · barrera auditiva",
+      "status": "Activa",
+      "health": "Usa audífono.",
+      "notes": "Hablar con claridad y confirmar la comprensión.",
+      "equipment": "Terminal con indicador luminoso",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 17",
+          "EXT-CONTACTO-17"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 2",
+          "EXT-RECURSO-2"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1018",
+      "name": "Amalia Benítez Delgado",
+      "age": 86,
+      "address": "Sector ficticio 2, unidad 2",
+      "risk": "Medio · barrera auditiva",
+      "status": "Activa",
+      "health": "Usa audífono.",
+      "notes": "Hablar con claridad y confirmar la comprensión.",
+      "equipment": "Terminal con indicador luminoso",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 18",
+          "EXT-CONTACTO-18"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 2",
+          "EXT-RECURSO-2"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1019",
+      "name": "Berta Benítez Estévez",
+      "age": 93,
+      "address": "Sector ficticio 2, unidad 3",
+      "risk": "Medio · barrera auditiva",
+      "status": "Activa",
+      "health": "Usa audífono.",
+      "notes": "Hablar con claridad y confirmar la comprensión.",
+      "equipment": "Terminal con indicador luminoso",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 19",
+          "EXT-CONTACTO-19"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 2",
+          "EXT-RECURSO-2"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1020",
+      "name": "Celia Benítez Falcón",
+      "age": 73,
+      "address": "Sector ficticio 2, unidad 4",
+      "risk": "Medio · barrera auditiva",
+      "status": "Activa",
+      "health": "Usa audífono.",
+      "notes": "Hablar con claridad y confirmar la comprensión.",
+      "equipment": "Terminal con indicador luminoso",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 20",
+          "EXT-CONTACTO-20"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 2",
+          "EXT-RECURSO-2"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1021",
+      "name": "Diana Benítez Guerra",
+      "age": 80,
+      "address": "Sector ficticio 2, unidad 5",
+      "risk": "Medio · barrera auditiva",
+      "status": "Activa",
+      "health": "Usa audífono.",
+      "notes": "Hablar con claridad y confirmar la comprensión.",
+      "equipment": "Terminal con indicador luminoso",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 21",
+          "EXT-CONTACTO-21"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 2",
+          "EXT-RECURSO-2"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1022",
+      "name": "Elvira Benítez Herrera",
+      "age": 87,
+      "address": "Sector ficticio 2, unidad 6",
+      "risk": "Medio · barrera auditiva",
+      "status": "Activa",
+      "health": "Usa audífono.",
+      "notes": "Hablar con claridad y confirmar la comprensión.",
+      "equipment": "Terminal con indicador luminoso",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 22",
+          "EXT-CONTACTO-22"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 2",
+          "EXT-RECURSO-2"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1023",
+      "name": "Fabio Benítez Acosta",
+      "age": 94,
+      "address": "Sector ficticio 2, unidad 7",
+      "risk": "Medio · barrera auditiva",
+      "status": "Activa",
+      "health": "Usa audífono.",
+      "notes": "Hablar con claridad y confirmar la comprensión.",
+      "equipment": "Terminal con indicador luminoso",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 23",
+          "EXT-CONTACTO-23"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 2",
+          "EXT-RECURSO-2"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1024",
+      "name": "Gael Benítez Benítez",
+      "age": 74,
+      "address": "Sector ficticio 2, unidad 8",
+      "risk": "Medio · barrera auditiva",
+      "status": "Activa",
+      "health": "Usa audífono.",
+      "notes": "Hablar con claridad y confirmar la comprensión.",
+      "equipment": "Terminal con indicador luminoso",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 24",
+          "EXT-CONTACTO-24"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 2",
+          "EXT-RECURSO-2"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1025",
+      "name": "Hugo Benítez Cáceres",
+      "age": 81,
+      "address": "Sector ficticio 2, unidad 9",
+      "risk": "Medio · barrera auditiva",
+      "status": "Activa",
+      "health": "Usa audífono.",
+      "notes": "Hablar con claridad y confirmar la comprensión.",
+      "equipment": "Terminal con indicador luminoso",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 25",
+          "EXT-CONTACTO-25"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 2",
+          "EXT-RECURSO-2"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1026",
+      "name": "Ismael Benítez Delgado",
+      "age": 88,
+      "address": "Sector ficticio 2, unidad 10",
+      "risk": "Medio · barrera auditiva",
+      "status": "Activa",
+      "health": "Usa audífono.",
+      "notes": "Hablar con claridad y confirmar la comprensión.",
+      "equipment": "Terminal con indicador luminoso",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 26",
+          "EXT-CONTACTO-26"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 2",
+          "EXT-RECURSO-2"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1027",
+      "name": "Jaime Benítez Estévez",
+      "age": 68,
+      "address": "Sector ficticio 2, unidad 11",
+      "risk": "Medio · barrera auditiva",
+      "status": "Activa",
+      "health": "Usa audífono.",
+      "notes": "Hablar con claridad y confirmar la comprensión.",
+      "equipment": "Terminal con indicador luminoso",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 27",
+          "EXT-CONTACTO-27"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 2",
+          "EXT-RECURSO-2"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1028",
+      "name": "Leandro Benítez Falcón",
+      "age": 75,
+      "address": "Sector ficticio 2, unidad 12",
+      "risk": "Medio · barrera auditiva",
+      "status": "Activa",
+      "health": "Usa audífono.",
+      "notes": "Hablar con claridad y confirmar la comprensión.",
+      "equipment": "Terminal con indicador luminoso",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 28",
+          "EXT-CONTACTO-28"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 2",
+          "EXT-RECURSO-2"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1029",
+      "name": "Adela Cáceres Delgado",
+      "age": 82,
+      "address": "Sector ficticio 3, unidad 1",
+      "risk": "Medio · apoyo domiciliario",
+      "status": "Activa",
+      "health": "Necesita apoyo en las tareas domésticas.",
+      "notes": "Ayuda domiciliaria programada en horario de mañana.",
+      "equipment": "Terminal y pulsador",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 29",
+          "EXT-CONTACTO-29"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 3",
+          "EXT-RECURSO-3"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1030",
+      "name": "Amalia Cáceres Estévez",
+      "age": 89,
+      "address": "Sector ficticio 3, unidad 2",
+      "risk": "Medio · apoyo domiciliario",
+      "status": "Activa",
+      "health": "Necesita apoyo en las tareas domésticas.",
+      "notes": "Ayuda domiciliaria programada en horario de mañana.",
+      "equipment": "Terminal y pulsador",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 30",
+          "EXT-CONTACTO-30"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 3",
+          "EXT-RECURSO-3"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1031",
+      "name": "Berta Cáceres Falcón",
+      "age": 69,
+      "address": "Sector ficticio 3, unidad 3",
+      "risk": "Medio · apoyo domiciliario",
+      "status": "Activa",
+      "health": "Necesita apoyo en las tareas domésticas.",
+      "notes": "Ayuda domiciliaria programada en horario de mañana.",
+      "equipment": "Terminal y pulsador",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 31",
+          "EXT-CONTACTO-31"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 3",
+          "EXT-RECURSO-3"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1032",
+      "name": "Celia Cáceres Guerra",
+      "age": 76,
+      "address": "Sector ficticio 3, unidad 4",
+      "risk": "Medio · apoyo domiciliario",
+      "status": "Activa",
+      "health": "Necesita apoyo en las tareas domésticas.",
+      "notes": "Ayuda domiciliaria programada en horario de mañana.",
+      "equipment": "Terminal y pulsador",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 32",
+          "EXT-CONTACTO-32"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 3",
+          "EXT-RECURSO-3"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1033",
+      "name": "Diana Cáceres Herrera",
+      "age": 83,
+      "address": "Sector ficticio 3, unidad 5",
+      "risk": "Medio · apoyo domiciliario",
+      "status": "Activa",
+      "health": "Necesita apoyo en las tareas domésticas.",
+      "notes": "Ayuda domiciliaria programada en horario de mañana.",
+      "equipment": "Terminal y pulsador",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 33",
+          "EXT-CONTACTO-33"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 3",
+          "EXT-RECURSO-3"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1034",
+      "name": "Elvira Cáceres Acosta",
+      "age": 90,
+      "address": "Sector ficticio 3, unidad 6",
+      "risk": "Medio · apoyo domiciliario",
+      "status": "Activa",
+      "health": "Necesita apoyo en las tareas domésticas.",
+      "notes": "Ayuda domiciliaria programada en horario de mañana.",
+      "equipment": "Terminal y pulsador",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 34",
+          "EXT-CONTACTO-34"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 3",
+          "EXT-RECURSO-3"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1035",
+      "name": "Fabio Cáceres Benítez",
+      "age": 70,
+      "address": "Sector ficticio 3, unidad 7",
+      "risk": "Medio · apoyo domiciliario",
+      "status": "Activa",
+      "health": "Necesita apoyo en las tareas domésticas.",
+      "notes": "Ayuda domiciliaria programada en horario de mañana.",
+      "equipment": "Terminal y pulsador",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 35",
+          "EXT-CONTACTO-35"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 3",
+          "EXT-RECURSO-3"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1036",
+      "name": "Gael Cáceres Cáceres",
+      "age": 77,
+      "address": "Sector ficticio 3, unidad 8",
+      "risk": "Medio · apoyo domiciliario",
+      "status": "Activa",
+      "health": "Necesita apoyo en las tareas domésticas.",
+      "notes": "Ayuda domiciliaria programada en horario de mañana.",
+      "equipment": "Terminal y pulsador",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 36",
+          "EXT-CONTACTO-36"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 3",
+          "EXT-RECURSO-3"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1037",
+      "name": "Hugo Cáceres Delgado",
+      "age": 84,
+      "address": "Sector ficticio 3, unidad 9",
+      "risk": "Medio · apoyo domiciliario",
+      "status": "Activa",
+      "health": "Necesita apoyo en las tareas domésticas.",
+      "notes": "Ayuda domiciliaria programada en horario de mañana.",
+      "equipment": "Terminal y pulsador",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 37",
+          "EXT-CONTACTO-37"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 3",
+          "EXT-RECURSO-3"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1038",
+      "name": "Ismael Cáceres Estévez",
+      "age": 91,
+      "address": "Sector ficticio 3, unidad 10",
+      "risk": "Medio · apoyo domiciliario",
+      "status": "Activa",
+      "health": "Necesita apoyo en las tareas domésticas.",
+      "notes": "Ayuda domiciliaria programada en horario de mañana.",
+      "equipment": "Terminal y pulsador",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 38",
+          "EXT-CONTACTO-38"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 3",
+          "EXT-RECURSO-3"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1039",
+      "name": "Jaime Cáceres Falcón",
+      "age": 71,
+      "address": "Sector ficticio 3, unidad 11",
+      "risk": "Medio · apoyo domiciliario",
+      "status": "Activa",
+      "health": "Necesita apoyo en las tareas domésticas.",
+      "notes": "Ayuda domiciliaria programada en horario de mañana.",
+      "equipment": "Terminal y pulsador",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 39",
+          "EXT-CONTACTO-39"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 3",
+          "EXT-RECURSO-3"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1040",
+      "name": "Leandro Cáceres Guerra",
+      "age": 78,
+      "address": "Sector ficticio 3, unidad 12",
+      "risk": "Medio · apoyo domiciliario",
+      "status": "Activa",
+      "health": "Necesita apoyo en las tareas domésticas.",
+      "notes": "Ayuda domiciliaria programada en horario de mañana.",
+      "equipment": "Terminal y pulsador",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 40",
+          "EXT-CONTACTO-40"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 3",
+          "EXT-RECURSO-3"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1041",
+      "name": "Adela Delgado Estévez",
+      "age": 85,
+      "address": "Sector ficticio 4, unidad 1",
+      "risk": "Bajo · autonomía conservada",
+      "status": "Activa",
+      "health": "Sin avisos clínicos destacados.",
+      "notes": "Prefiere comunicaciones por la tarde.",
+      "equipment": "Pulsador de colgante",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 41",
+          "EXT-CONTACTO-41"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 4",
+          "EXT-RECURSO-4"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1042",
+      "name": "Amalia Delgado Falcón",
+      "age": 92,
+      "address": "Sector ficticio 4, unidad 2",
+      "risk": "Bajo · autonomía conservada",
+      "status": "Activa",
+      "health": "Sin avisos clínicos destacados.",
+      "notes": "Prefiere comunicaciones por la tarde.",
+      "equipment": "Pulsador de colgante",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 42",
+          "EXT-CONTACTO-42"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 4",
+          "EXT-RECURSO-4"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1043",
+      "name": "Berta Delgado Guerra",
+      "age": 72,
+      "address": "Sector ficticio 4, unidad 3",
+      "risk": "Bajo · autonomía conservada",
+      "status": "Activa",
+      "health": "Sin avisos clínicos destacados.",
+      "notes": "Prefiere comunicaciones por la tarde.",
+      "equipment": "Pulsador de colgante",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 43",
+          "EXT-CONTACTO-43"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 4",
+          "EXT-RECURSO-4"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1044",
+      "name": "Celia Delgado Herrera",
+      "age": 79,
+      "address": "Sector ficticio 4, unidad 4",
+      "risk": "Bajo · autonomía conservada",
+      "status": "Activa",
+      "health": "Sin avisos clínicos destacados.",
+      "notes": "Prefiere comunicaciones por la tarde.",
+      "equipment": "Pulsador de colgante",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 44",
+          "EXT-CONTACTO-44"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 4",
+          "EXT-RECURSO-4"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1045",
+      "name": "Diana Delgado Acosta",
+      "age": 86,
+      "address": "Sector ficticio 4, unidad 5",
+      "risk": "Bajo · autonomía conservada",
+      "status": "Activa",
+      "health": "Sin avisos clínicos destacados.",
+      "notes": "Prefiere comunicaciones por la tarde.",
+      "equipment": "Pulsador de colgante",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 45",
+          "EXT-CONTACTO-45"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 4",
+          "EXT-RECURSO-4"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1046",
+      "name": "Elvira Delgado Benítez",
+      "age": 93,
+      "address": "Sector ficticio 4, unidad 6",
+      "risk": "Bajo · autonomía conservada",
+      "status": "Activa",
+      "health": "Sin avisos clínicos destacados.",
+      "notes": "Prefiere comunicaciones por la tarde.",
+      "equipment": "Pulsador de colgante",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 46",
+          "EXT-CONTACTO-46"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 4",
+          "EXT-RECURSO-4"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1047",
+      "name": "Fabio Delgado Cáceres",
+      "age": 73,
+      "address": "Sector ficticio 4, unidad 7",
+      "risk": "Bajo · autonomía conservada",
+      "status": "Activa",
+      "health": "Sin avisos clínicos destacados.",
+      "notes": "Prefiere comunicaciones por la tarde.",
+      "equipment": "Pulsador de colgante",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 47",
+          "EXT-CONTACTO-47"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 4",
+          "EXT-RECURSO-4"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1048",
+      "name": "Gael Delgado Delgado",
+      "age": 80,
+      "address": "Sector ficticio 4, unidad 8",
+      "risk": "Bajo · autonomía conservada",
+      "status": "Activa",
+      "health": "Sin avisos clínicos destacados.",
+      "notes": "Prefiere comunicaciones por la tarde.",
+      "equipment": "Pulsador de colgante",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 48",
+          "EXT-CONTACTO-48"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 4",
+          "EXT-RECURSO-4"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1049",
+      "name": "Hugo Delgado Estévez",
+      "age": 87,
+      "address": "Sector ficticio 4, unidad 9",
+      "risk": "Bajo · autonomía conservada",
+      "status": "Activa",
+      "health": "Sin avisos clínicos destacados.",
+      "notes": "Prefiere comunicaciones por la tarde.",
+      "equipment": "Pulsador de colgante",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 49",
+          "EXT-CONTACTO-49"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 4",
+          "EXT-RECURSO-4"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1050",
+      "name": "Ismael Delgado Falcón",
+      "age": 94,
+      "address": "Sector ficticio 4, unidad 10",
+      "risk": "Bajo · autonomía conservada",
+      "status": "Activa",
+      "health": "Sin avisos clínicos destacados.",
+      "notes": "Prefiere comunicaciones por la tarde.",
+      "equipment": "Pulsador de colgante",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 50",
+          "EXT-CONTACTO-50"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 4",
+          "EXT-RECURSO-4"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1051",
+      "name": "Jaime Delgado Guerra",
+      "age": 74,
+      "address": "Sector ficticio 4, unidad 11",
+      "risk": "Bajo · autonomía conservada",
+      "status": "Activa",
+      "health": "Sin avisos clínicos destacados.",
+      "notes": "Prefiere comunicaciones por la tarde.",
+      "equipment": "Pulsador de colgante",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 51",
+          "EXT-CONTACTO-51"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 4",
+          "EXT-RECURSO-4"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1052",
+      "name": "Leandro Delgado Herrera",
+      "age": 81,
+      "address": "Sector ficticio 4, unidad 12",
+      "risk": "Bajo · autonomía conservada",
+      "status": "Activa",
+      "health": "Sin avisos clínicos destacados.",
+      "notes": "Prefiere comunicaciones por la tarde.",
+      "equipment": "Pulsador de colgante",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 52",
+          "EXT-CONTACTO-52"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 4",
+          "EXT-RECURSO-4"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1053",
+      "name": "Adela Estévez Falcón",
+      "age": 88,
+      "address": "Sector ficticio 5, unidad 1",
+      "risk": "Alto · caídas previas",
+      "status": "Activa",
+      "health": "Movilidad limitada.",
+      "notes": "Tiene contacto de proximidad autorizado.",
+      "equipment": "Terminal y detector simulado de caídas",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 53",
+          "EXT-CONTACTO-53"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 5",
+          "EXT-RECURSO-5"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1054",
+      "name": "Amalia Estévez Guerra",
+      "age": 68,
+      "address": "Sector ficticio 5, unidad 2",
+      "risk": "Alto · caídas previas",
+      "status": "Activa",
+      "health": "Movilidad limitada.",
+      "notes": "Tiene contacto de proximidad autorizado.",
+      "equipment": "Terminal y detector simulado de caídas",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 54",
+          "EXT-CONTACTO-54"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 5",
+          "EXT-RECURSO-5"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1055",
+      "name": "Berta Estévez Herrera",
+      "age": 75,
+      "address": "Sector ficticio 5, unidad 3",
+      "risk": "Alto · caídas previas",
+      "status": "Activa",
+      "health": "Movilidad limitada.",
+      "notes": "Tiene contacto de proximidad autorizado.",
+      "equipment": "Terminal y detector simulado de caídas",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 55",
+          "EXT-CONTACTO-55"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 5",
+          "EXT-RECURSO-5"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1056",
+      "name": "Celia Estévez Acosta",
+      "age": 82,
+      "address": "Sector ficticio 5, unidad 4",
+      "risk": "Alto · caídas previas",
+      "status": "Activa",
+      "health": "Movilidad limitada.",
+      "notes": "Tiene contacto de proximidad autorizado.",
+      "equipment": "Terminal y detector simulado de caídas",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 56",
+          "EXT-CONTACTO-56"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 5",
+          "EXT-RECURSO-5"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1057",
+      "name": "Diana Estévez Benítez",
+      "age": 89,
+      "address": "Sector ficticio 5, unidad 5",
+      "risk": "Alto · caídas previas",
+      "status": "Activa",
+      "health": "Movilidad limitada.",
+      "notes": "Tiene contacto de proximidad autorizado.",
+      "equipment": "Terminal y detector simulado de caídas",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 57",
+          "EXT-CONTACTO-57"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 5",
+          "EXT-RECURSO-5"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1058",
+      "name": "Elvira Estévez Cáceres",
+      "age": 69,
+      "address": "Sector ficticio 5, unidad 6",
+      "risk": "Alto · caídas previas",
+      "status": "Activa",
+      "health": "Movilidad limitada.",
+      "notes": "Tiene contacto de proximidad autorizado.",
+      "equipment": "Terminal y detector simulado de caídas",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 58",
+          "EXT-CONTACTO-58"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 5",
+          "EXT-RECURSO-5"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1059",
+      "name": "Fabio Estévez Delgado",
+      "age": 76,
+      "address": "Sector ficticio 5, unidad 7",
+      "risk": "Alto · caídas previas",
+      "status": "Activa",
+      "health": "Movilidad limitada.",
+      "notes": "Tiene contacto de proximidad autorizado.",
+      "equipment": "Terminal y detector simulado de caídas",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 59",
+          "EXT-CONTACTO-59"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 5",
+          "EXT-RECURSO-5"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1060",
+      "name": "Gael Estévez Estévez",
+      "age": 83,
+      "address": "Sector ficticio 5, unidad 8",
+      "risk": "Alto · caídas previas",
+      "status": "Activa",
+      "health": "Movilidad limitada.",
+      "notes": "Tiene contacto de proximidad autorizado.",
+      "equipment": "Terminal y detector simulado de caídas",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 60",
+          "EXT-CONTACTO-60"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 5",
+          "EXT-RECURSO-5"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1061",
+      "name": "Hugo Estévez Falcón",
+      "age": 90,
+      "address": "Sector ficticio 5, unidad 9",
+      "risk": "Alto · caídas previas",
+      "status": "Activa",
+      "health": "Movilidad limitada.",
+      "notes": "Tiene contacto de proximidad autorizado.",
+      "equipment": "Terminal y detector simulado de caídas",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 61",
+          "EXT-CONTACTO-61"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 5",
+          "EXT-RECURSO-5"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1062",
+      "name": "Ismael Estévez Guerra",
+      "age": 70,
+      "address": "Sector ficticio 5, unidad 10",
+      "risk": "Alto · caídas previas",
+      "status": "Activa",
+      "health": "Movilidad limitada.",
+      "notes": "Tiene contacto de proximidad autorizado.",
+      "equipment": "Terminal y detector simulado de caídas",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 62",
+          "EXT-CONTACTO-62"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 5",
+          "EXT-RECURSO-5"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1063",
+      "name": "Jaime Estévez Herrera",
+      "age": 77,
+      "address": "Sector ficticio 5, unidad 11",
+      "risk": "Alto · caídas previas",
+      "status": "Activa",
+      "health": "Movilidad limitada.",
+      "notes": "Tiene contacto de proximidad autorizado.",
+      "equipment": "Terminal y detector simulado de caídas",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 63",
+          "EXT-CONTACTO-63"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 5",
+          "EXT-RECURSO-5"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1064",
+      "name": "Leandro Estévez Acosta",
+      "age": 84,
+      "address": "Sector ficticio 5, unidad 12",
+      "risk": "Alto · caídas previas",
+      "status": "Activa",
+      "health": "Movilidad limitada.",
+      "notes": "Tiene contacto de proximidad autorizado.",
+      "equipment": "Terminal y detector simulado de caídas",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 64",
+          "EXT-CONTACTO-64"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 5",
+          "EXT-RECURSO-5"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1065",
+      "name": "Adela Falcón Guerra",
+      "age": 91,
+      "address": "Sector ficticio 6, unidad 1",
+      "risk": "Medio · dificultades visuales",
+      "status": "Activa",
+      "health": "Baja visión.",
+      "notes": "Evitar indicaciones basadas únicamente en señales visuales.",
+      "equipment": "Terminal con confirmación sonora",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 65",
+          "EXT-CONTACTO-65"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 6",
+          "EXT-RECURSO-6"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1066",
+      "name": "Amalia Falcón Herrera",
+      "age": 71,
+      "address": "Sector ficticio 6, unidad 2",
+      "risk": "Medio · dificultades visuales",
+      "status": "Activa",
+      "health": "Baja visión.",
+      "notes": "Evitar indicaciones basadas únicamente en señales visuales.",
+      "equipment": "Terminal con confirmación sonora",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 66",
+          "EXT-CONTACTO-66"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 6",
+          "EXT-RECURSO-6"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1067",
+      "name": "Berta Falcón Acosta",
+      "age": 78,
+      "address": "Sector ficticio 6, unidad 3",
+      "risk": "Medio · dificultades visuales",
+      "status": "Activa",
+      "health": "Baja visión.",
+      "notes": "Evitar indicaciones basadas únicamente en señales visuales.",
+      "equipment": "Terminal con confirmación sonora",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 67",
+          "EXT-CONTACTO-67"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 6",
+          "EXT-RECURSO-6"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1068",
+      "name": "Celia Falcón Benítez",
+      "age": 85,
+      "address": "Sector ficticio 6, unidad 4",
+      "risk": "Medio · dificultades visuales",
+      "status": "Activa",
+      "health": "Baja visión.",
+      "notes": "Evitar indicaciones basadas únicamente en señales visuales.",
+      "equipment": "Terminal con confirmación sonora",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 68",
+          "EXT-CONTACTO-68"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 6",
+          "EXT-RECURSO-6"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1069",
+      "name": "Diana Falcón Cáceres",
+      "age": 92,
+      "address": "Sector ficticio 6, unidad 5",
+      "risk": "Medio · dificultades visuales",
+      "status": "Activa",
+      "health": "Baja visión.",
+      "notes": "Evitar indicaciones basadas únicamente en señales visuales.",
+      "equipment": "Terminal con confirmación sonora",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 69",
+          "EXT-CONTACTO-69"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 6",
+          "EXT-RECURSO-6"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1070",
+      "name": "Elvira Falcón Delgado",
+      "age": 72,
+      "address": "Sector ficticio 6, unidad 6",
+      "risk": "Medio · dificultades visuales",
+      "status": "Activa",
+      "health": "Baja visión.",
+      "notes": "Evitar indicaciones basadas únicamente en señales visuales.",
+      "equipment": "Terminal con confirmación sonora",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 70",
+          "EXT-CONTACTO-70"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 6",
+          "EXT-RECURSO-6"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1071",
+      "name": "Fabio Falcón Estévez",
+      "age": 79,
+      "address": "Sector ficticio 6, unidad 7",
+      "risk": "Medio · dificultades visuales",
+      "status": "Activa",
+      "health": "Baja visión.",
+      "notes": "Evitar indicaciones basadas únicamente en señales visuales.",
+      "equipment": "Terminal con confirmación sonora",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 71",
+          "EXT-CONTACTO-71"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 6",
+          "EXT-RECURSO-6"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1072",
+      "name": "Gael Falcón Falcón",
+      "age": 86,
+      "address": "Sector ficticio 6, unidad 8",
+      "risk": "Medio · dificultades visuales",
+      "status": "Activa",
+      "health": "Baja visión.",
+      "notes": "Evitar indicaciones basadas únicamente en señales visuales.",
+      "equipment": "Terminal con confirmación sonora",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 72",
+          "EXT-CONTACTO-72"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 6",
+          "EXT-RECURSO-6"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1073",
+      "name": "Hugo Falcón Guerra",
+      "age": 93,
+      "address": "Sector ficticio 6, unidad 9",
+      "risk": "Medio · dificultades visuales",
+      "status": "Activa",
+      "health": "Baja visión.",
+      "notes": "Evitar indicaciones basadas únicamente en señales visuales.",
+      "equipment": "Terminal con confirmación sonora",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 73",
+          "EXT-CONTACTO-73"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 6",
+          "EXT-RECURSO-6"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1074",
+      "name": "Ismael Falcón Herrera",
+      "age": 73,
+      "address": "Sector ficticio 6, unidad 10",
+      "risk": "Medio · dificultades visuales",
+      "status": "Activa",
+      "health": "Baja visión.",
+      "notes": "Evitar indicaciones basadas únicamente en señales visuales.",
+      "equipment": "Terminal con confirmación sonora",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 74",
+          "EXT-CONTACTO-74"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 6",
+          "EXT-RECURSO-6"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1075",
+      "name": "Jaime Falcón Acosta",
+      "age": 80,
+      "address": "Sector ficticio 6, unidad 11",
+      "risk": "Medio · dificultades visuales",
+      "status": "Activa",
+      "health": "Baja visión.",
+      "notes": "Evitar indicaciones basadas únicamente en señales visuales.",
+      "equipment": "Terminal con confirmación sonora",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 75",
+          "EXT-CONTACTO-75"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 6",
+          "EXT-RECURSO-6"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1076",
+      "name": "Leandro Falcón Benítez",
+      "age": 87,
+      "address": "Sector ficticio 6, unidad 12",
+      "risk": "Medio · dificultades visuales",
+      "status": "Activa",
+      "health": "Baja visión.",
+      "notes": "Evitar indicaciones basadas únicamente en señales visuales.",
+      "equipment": "Terminal con confirmación sonora",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 76",
+          "EXT-CONTACTO-76"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 6",
+          "EXT-RECURSO-6"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1077",
+      "name": "Adela Guerra Herrera",
+      "age": 94,
+      "address": "Sector ficticio 7, unidad 1",
+      "risk": "Medio · aislamiento social",
+      "status": "Activa",
+      "health": "Cuenta con seguimiento de bienestar.",
+      "notes": "La persona de referencia vive fuera del distrito ficticio.",
+      "equipment": "Terminal y pulsador",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 77",
+          "EXT-CONTACTO-77"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 7",
+          "EXT-RECURSO-7"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1078",
+      "name": "Amalia Guerra Acosta",
+      "age": 74,
+      "address": "Sector ficticio 7, unidad 2",
+      "risk": "Medio · aislamiento social",
+      "status": "Activa",
+      "health": "Cuenta con seguimiento de bienestar.",
+      "notes": "La persona de referencia vive fuera del distrito ficticio.",
+      "equipment": "Terminal y pulsador",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 78",
+          "EXT-CONTACTO-78"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 7",
+          "EXT-RECURSO-7"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1079",
+      "name": "Berta Guerra Benítez",
+      "age": 81,
+      "address": "Sector ficticio 7, unidad 3",
+      "risk": "Medio · aislamiento social",
+      "status": "Activa",
+      "health": "Cuenta con seguimiento de bienestar.",
+      "notes": "La persona de referencia vive fuera del distrito ficticio.",
+      "equipment": "Terminal y pulsador",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 79",
+          "EXT-CONTACTO-79"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 7",
+          "EXT-RECURSO-7"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1080",
+      "name": "Celia Guerra Cáceres",
+      "age": 88,
+      "address": "Sector ficticio 7, unidad 4",
+      "risk": "Medio · aislamiento social",
+      "status": "Activa",
+      "health": "Cuenta con seguimiento de bienestar.",
+      "notes": "La persona de referencia vive fuera del distrito ficticio.",
+      "equipment": "Terminal y pulsador",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 80",
+          "EXT-CONTACTO-80"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 7",
+          "EXT-RECURSO-7"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1081",
+      "name": "Diana Guerra Delgado",
+      "age": 68,
+      "address": "Sector ficticio 7, unidad 5",
+      "risk": "Medio · aislamiento social",
+      "status": "Activa",
+      "health": "Cuenta con seguimiento de bienestar.",
+      "notes": "La persona de referencia vive fuera del distrito ficticio.",
+      "equipment": "Terminal y pulsador",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 81",
+          "EXT-CONTACTO-81"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 7",
+          "EXT-RECURSO-7"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1082",
+      "name": "Elvira Guerra Estévez",
+      "age": 75,
+      "address": "Sector ficticio 7, unidad 6",
+      "risk": "Medio · aislamiento social",
+      "status": "Activa",
+      "health": "Cuenta con seguimiento de bienestar.",
+      "notes": "La persona de referencia vive fuera del distrito ficticio.",
+      "equipment": "Terminal y pulsador",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 82",
+          "EXT-CONTACTO-82"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 7",
+          "EXT-RECURSO-7"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1083",
+      "name": "Fabio Guerra Falcón",
+      "age": 82,
+      "address": "Sector ficticio 7, unidad 7",
+      "risk": "Medio · aislamiento social",
+      "status": "Activa",
+      "health": "Cuenta con seguimiento de bienestar.",
+      "notes": "La persona de referencia vive fuera del distrito ficticio.",
+      "equipment": "Terminal y pulsador",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 83",
+          "EXT-CONTACTO-83"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 7",
+          "EXT-RECURSO-7"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1084",
+      "name": "Gael Guerra Guerra",
+      "age": 89,
+      "address": "Sector ficticio 7, unidad 8",
+      "risk": "Medio · aislamiento social",
+      "status": "Activa",
+      "health": "Cuenta con seguimiento de bienestar.",
+      "notes": "La persona de referencia vive fuera del distrito ficticio.",
+      "equipment": "Terminal y pulsador",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 84",
+          "EXT-CONTACTO-84"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 7",
+          "EXT-RECURSO-7"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1085",
+      "name": "Hugo Guerra Herrera",
+      "age": 69,
+      "address": "Sector ficticio 7, unidad 9",
+      "risk": "Medio · aislamiento social",
+      "status": "Activa",
+      "health": "Cuenta con seguimiento de bienestar.",
+      "notes": "La persona de referencia vive fuera del distrito ficticio.",
+      "equipment": "Terminal y pulsador",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 85",
+          "EXT-CONTACTO-85"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 7",
+          "EXT-RECURSO-7"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1086",
+      "name": "Ismael Guerra Acosta",
+      "age": 76,
+      "address": "Sector ficticio 7, unidad 10",
+      "risk": "Medio · aislamiento social",
+      "status": "Activa",
+      "health": "Cuenta con seguimiento de bienestar.",
+      "notes": "La persona de referencia vive fuera del distrito ficticio.",
+      "equipment": "Terminal y pulsador",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 86",
+          "EXT-CONTACTO-86"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 7",
+          "EXT-RECURSO-7"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1087",
+      "name": "Jaime Guerra Benítez",
+      "age": 83,
+      "address": "Sector ficticio 7, unidad 11",
+      "risk": "Medio · aislamiento social",
+      "status": "Activa",
+      "health": "Cuenta con seguimiento de bienestar.",
+      "notes": "La persona de referencia vive fuera del distrito ficticio.",
+      "equipment": "Terminal y pulsador",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 87",
+          "EXT-CONTACTO-87"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 7",
+          "EXT-RECURSO-7"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1088",
+      "name": "Leandro Guerra Cáceres",
+      "age": 90,
+      "address": "Sector ficticio 7, unidad 12",
+      "risk": "Medio · aislamiento social",
+      "status": "Activa",
+      "health": "Cuenta con seguimiento de bienestar.",
+      "notes": "La persona de referencia vive fuera del distrito ficticio.",
+      "equipment": "Terminal y pulsador",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 88",
+          "EXT-CONTACTO-88"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 7",
+          "EXT-RECURSO-7"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1089",
+      "name": "Adela Herrera Acosta",
+      "age": 70,
+      "address": "Sector ficticio 8, unidad 1",
+      "risk": "Bajo · seguimiento técnico",
+      "status": "Activa",
+      "health": "Sin avisos clínicos destacados.",
+      "notes": "Tiene revisión del terminal pendiente.",
+      "equipment": "Terminal con batería bajo seguimiento",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 89",
+          "EXT-CONTACTO-89"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 8",
+          "EXT-RECURSO-8"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1090",
+      "name": "Amalia Herrera Benítez",
+      "age": 77,
+      "address": "Sector ficticio 8, unidad 2",
+      "risk": "Bajo · seguimiento técnico",
+      "status": "Activa",
+      "health": "Sin avisos clínicos destacados.",
+      "notes": "Tiene revisión del terminal pendiente.",
+      "equipment": "Terminal con batería bajo seguimiento",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 90",
+          "EXT-CONTACTO-90"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 8",
+          "EXT-RECURSO-8"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1091",
+      "name": "Berta Herrera Cáceres",
+      "age": 84,
+      "address": "Sector ficticio 8, unidad 3",
+      "risk": "Bajo · seguimiento técnico",
+      "status": "Activa",
+      "health": "Sin avisos clínicos destacados.",
+      "notes": "Tiene revisión del terminal pendiente.",
+      "equipment": "Terminal con batería bajo seguimiento",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 91",
+          "EXT-CONTACTO-91"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 8",
+          "EXT-RECURSO-8"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1092",
+      "name": "Celia Herrera Delgado",
+      "age": 91,
+      "address": "Sector ficticio 8, unidad 4",
+      "risk": "Bajo · seguimiento técnico",
+      "status": "Activa",
+      "health": "Sin avisos clínicos destacados.",
+      "notes": "Tiene revisión del terminal pendiente.",
+      "equipment": "Terminal con batería bajo seguimiento",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 92",
+          "EXT-CONTACTO-92"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 8",
+          "EXT-RECURSO-8"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1093",
+      "name": "Diana Herrera Estévez",
+      "age": 71,
+      "address": "Sector ficticio 8, unidad 5",
+      "risk": "Bajo · seguimiento técnico",
+      "status": "Activa",
+      "health": "Sin avisos clínicos destacados.",
+      "notes": "Tiene revisión del terminal pendiente.",
+      "equipment": "Terminal con batería bajo seguimiento",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 93",
+          "EXT-CONTACTO-93"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 8",
+          "EXT-RECURSO-8"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1094",
+      "name": "Elvira Herrera Falcón",
+      "age": 78,
+      "address": "Sector ficticio 8, unidad 6",
+      "risk": "Bajo · seguimiento técnico",
+      "status": "Activa",
+      "health": "Sin avisos clínicos destacados.",
+      "notes": "Tiene revisión del terminal pendiente.",
+      "equipment": "Terminal con batería bajo seguimiento",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 94",
+          "EXT-CONTACTO-94"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 8",
+          "EXT-RECURSO-8"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1095",
+      "name": "Fabio Herrera Guerra",
+      "age": 85,
+      "address": "Sector ficticio 8, unidad 7",
+      "risk": "Bajo · seguimiento técnico",
+      "status": "Activa",
+      "health": "Sin avisos clínicos destacados.",
+      "notes": "Tiene revisión del terminal pendiente.",
+      "equipment": "Terminal con batería bajo seguimiento",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 95",
+          "EXT-CONTACTO-95"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 8",
+          "EXT-RECURSO-8"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1096",
+      "name": "Gael Herrera Herrera",
+      "age": 92,
+      "address": "Sector ficticio 8, unidad 8",
+      "risk": "Bajo · seguimiento técnico",
+      "status": "Activa",
+      "health": "Sin avisos clínicos destacados.",
+      "notes": "Tiene revisión del terminal pendiente.",
+      "equipment": "Terminal con batería bajo seguimiento",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 96",
+          "EXT-CONTACTO-96"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 8",
+          "EXT-RECURSO-8"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1097",
+      "name": "Hugo Herrera Acosta",
+      "age": 72,
+      "address": "Sector ficticio 8, unidad 9",
+      "risk": "Bajo · seguimiento técnico",
+      "status": "Activa",
+      "health": "Sin avisos clínicos destacados.",
+      "notes": "Tiene revisión del terminal pendiente.",
+      "equipment": "Terminal con batería bajo seguimiento",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 97",
+          "EXT-CONTACTO-97"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 8",
+          "EXT-RECURSO-8"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1098",
+      "name": "Ismael Herrera Benítez",
+      "age": 79,
+      "address": "Sector ficticio 8, unidad 10",
+      "risk": "Bajo · seguimiento técnico",
+      "status": "Activa",
+      "health": "Sin avisos clínicos destacados.",
+      "notes": "Tiene revisión del terminal pendiente.",
+      "equipment": "Terminal con batería bajo seguimiento",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 98",
+          "EXT-CONTACTO-98"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 8",
+          "EXT-RECURSO-8"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1099",
+      "name": "Jaime Herrera Cáceres",
+      "age": 86,
+      "address": "Sector ficticio 8, unidad 11",
+      "risk": "Bajo · seguimiento técnico",
+      "status": "Activa",
+      "health": "Sin avisos clínicos destacados.",
+      "notes": "Tiene revisión del terminal pendiente.",
+      "equipment": "Terminal con batería bajo seguimiento",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 99",
+          "EXT-CONTACTO-99"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 8",
+          "EXT-RECURSO-8"
+        ]
+      ]
+    },
+    {
+      "id": "SIM-1100",
+      "name": "Leandro Herrera Delgado",
+      "age": 93,
+      "address": "Sector ficticio 8, unidad 12",
+      "risk": "Bajo · seguimiento técnico",
+      "status": "Activa",
+      "health": "Sin avisos clínicos destacados.",
+      "notes": "Tiene revisión del terminal pendiente.",
+      "equipment": "Terminal con batería bajo seguimiento",
+      "contacts": [
+        [
+          "Apoyo autorizado",
+          "Contacto ficticio 100",
+          "EXT-CONTACTO-100"
+        ],
+        [
+          "Recurso de zona",
+          "Unidad docente 8",
+          "EXT-RECURSO-8"
+        ]
+      ]
+    }
+  ],
+  "profiles": [
+    {
+      "id": "ESC-1-02",
+      "title": "Caída con dolor de cadera",
+      "greeting": "Hola… estoy en el suelo y necesito ayuda.",
+      "facts": "Tu nombre es María Rodríguez Vega. Te resbalaste al salir de la bañera. Estás en el suelo del baño. No puedes incorporarte. Dolor intenso de cadera al moverte. Estás consciente, oyes bien y estás sola y asustada. Tu hija Elena Rodríguez es tu contacto. Si te ofrecen avisar a alguien, acepta avisar a Elena. Su teléfono está en el expediente.",
+      "offer": "Sí, avise a mi hija Elena, por favor.",
+      "hint": "Si te piden que te levantes o camines, explica que no puedes. Si la ayuda ya está de camino, agradece y di cómo te encuentras cuando te lo pregunten.",
+      "route": "Entrante",
+      "origin": "pulsador",
+      "priority": "Alta",
+      "responses": [
+        [
+          "Sanitaria",
+          "Dice que se ha caído y le duele la cadera al intentar moverse."
+        ]
+      ],
+      "objective": "Atiende la alarma y registra clasificación, prioridad y actuación."
+    },
+    {
+      "id": "ESC-6-01",
+      "title": "Seguimiento al día siguiente de una caída",
+      "greeting": "Hola, ahora sí puedo hablar. Dígame.",
+      "facts": "Tu nombre es María Rodríguez Vega. Seguimiento de la caída de ayer, en el segundo intento de llamada. La cadera molesta igual que antes. Caminas despacio con el andador y temes volver a caer. Estás sola. Tu hija Elena Rodríguez vendrá esta tarde. Rechazas amablemente que llamen a Elena: ya tienes acordada su visita. Al comienzo no está acordada otra llamada de teleasistencia.",
+      "offer": "Gracias, por ahora no hace falta. Elena viene esta tarde.",
+      "followUp": "Si aún no te han ofrecido otra llamada, no la menciones. Si te preguntan cómo estás, contesta sobre las molestias y la movilidad. Cuando te propongan llamarte mañana, acepta, aunque también mencionen a Elena. Ejemplo: «Mientras llega Elena, ¿le parece que le volvamos a llamar mañana?» → «Sí, por favor, me vendría bien que me llamaran mañana». Si ya se acordó el seguimiento, recuérdalo cuando te pidan resumir.",
+      "hint": "Puedes rechazar el aviso duplicado a tu hija y aceptar otra ayuda, como una llamada mañana. Si te preguntan por ambas cosas juntas, responde por separado.",
+      "route": "Agenda",
+      "responses": [
+        [
+          "Sin respuesta",
+          "El terminal da señal, pero nadie contesta."
+        ],
+        [
+          "Comunicación realizada",
+          "Ya puedo hablar. Sigo con molestias desde la caída."
+        ]
+      ],
+      "objective": "Verificar el motivo, dejar evidencia del intento y decidir si reprogramar."
+    },
+    {
+      "id": "ESC-6-02",
+      "greeting": "Hola, le escucho.",
+      "facts": "Tienes anotada una cita. No sabes qué visita es, ni su fecha u hora. Si el operador dice que lo comprobará, es él quien lo hará. Agradece que lo compruebe y deja de pedirle la confirmación.",
+      "hint": "Si ofrecen comprobar los datos de la cita, acepta. Si te confirman la visita, reconoce solo los detalles que te hayan dado.",
+      "route": "Agenda",
+      "title": "Recordatorio de cita",
+      "responses": [
+        [
+          "Comunicación realizada",
+          "Tengo la cita anotada. ¿Puede confirmarme de qué visita se trata?"
+        ]
+      ],
+      "objective": "Verificar el motivo, dejar evidencia del intento y decidir si reprogramar."
+    },
+    {
+      "id": "ESC-6-03",
+      "greeting": "Hola, le escucho.",
+      "facts": "Te alegra que hayan llamado por tu aniversario. Por la tarde vendrán familiares. No consta quiénes ni a qué hora.",
+      "hint": "Si preguntan si necesitas alguna gestión, no has llamado por una necesidad. Agradece la llamada y comenta la visita familiar si es pertinente.",
+      "route": "Agenda",
+      "title": "Llamada de cortesía por aniversario",
+      "responses": [
+        [
+          "Comunicación realizada",
+          "Gracias por llamar. Por la tarde vienen mis familiares."
+        ]
+      ],
+      "objective": "Verificar el motivo, dejar evidencia del intento y decidir si reprogramar."
+    },
+    {
+      "id": "ESC-6-04",
+      "greeting": "Hola, le escucho.",
+      "facts": "Ahora puedes atender el seguimiento mensual. Hoy has salido a pasear. No sabes qué contestaron en el intento anterior.",
+      "hint": "Si preguntan por el paseo, confírmalo sin inventar adónde fuiste. Puedes hablar de cómo estás hoy sin repetir lo que pudo decir la visita.",
+      "route": "Agenda",
+      "title": "Seguimiento mensual de bienestar",
+      "responses": [
+        [
+          "Atiende un tercero",
+          "Soy una persona que está de visita. La titular no puede ponerse."
+        ],
+        [
+          "Comunicación realizada",
+          "Ahora puedo hablar. Hoy he salido a pasear."
+        ]
+      ],
+      "objective": "Verificar el motivo, dejar evidencia del intento y decidir si reprogramar."
+    },
+    {
+      "id": "ESC-6-05",
+      "greeting": "Hola, le escucho.",
+      "facts": "Puedes confirmar que estarás en casa cuando llegue la persona de apoyo. No consta la hora de la visita.",
+      "hint": "Confirma tu disponibilidad sin comprometerte con una hora que no consta. Si ofrecen confirmar el horario, acepta.",
+      "route": "Agenda",
+      "title": "Recordatorio de visita domiciliaria",
+      "responses": [
+        [
+          "Comunica",
+          "La línea del domicilio está ocupada."
+        ],
+        [
+          "Comunicación realizada",
+          "Estaré en casa cuando llegue la persona de apoyo."
+        ]
+      ],
+      "objective": "Verificar el motivo, dejar evidencia del intento y decidir si reprogramar."
+    },
+    {
+      "id": "ESC-6-06",
+      "greeting": "Hola, le escucho.",
+      "facts": "Tras la sustitución del terminal, ahora oyes al operador con claridad. En el intento anterior la voz era ininteligible.",
+      "hint": "Con el terminal sustituido puedes confirmar que ahora oyes bien. Si proponen otra comprobación, acepta. No extrapoles el resultado al pulsador.",
+      "route": "Agenda",
+      "title": "Comprobación de terminal tras sustitución",
+      "responses": [
+        [
+          "Fallo técnico",
+          "El terminal conecta, pero el audio es ininteligible."
+        ],
+        [
+          "Comunicación realizada",
+          "Después del cambio ya puedo oírle con claridad."
+        ]
+      ],
+      "objective": "Verificar el motivo, dejar evidencia del intento y decidir si reprogramar."
+    },
+    {
+      "id": "ESC-6-07",
+      "greeting": "Hola, le escucho.",
+      "facts": "Has regresado al domicilio y ahora puedes atender por el terminal. No sabes por qué comunicaba la línea al primer intento.",
+      "hint": "Si preguntan por qué no contestaste, indica que acabas de regresar, sin explicar la señal de cada intento. Confirma que ahora puedes atender.",
+      "route": "Agenda",
+      "title": "Reintento tras agenda sin respuesta",
+      "responses": [
+        [
+          "Comunica",
+          "La línea está ocupada."
+        ],
+        [
+          "Sin respuesta",
+          "El terminal suena y nadie responde."
+        ],
+        [
+          "Comunicación realizada",
+          "He regresado a casa y puedo atenderle."
+        ]
+      ],
+      "objective": "Verificar el motivo, dejar evidencia del intento y decidir si reprogramar."
+    },
+    {
+      "id": "ESC-6-08",
+      "greeting": "Hola, le escucho.",
+      "facts": "Esperabas la llamada de seguimiento desde el turno anterior. Ahora puedes hablar. No sabes por qué se retrasó.",
+      "hint": "Si explican el retraso, reconoce la explicación. Si ofrecen hacer ahora el seguimiento pendiente, acepta sin inventar por qué cambió el turno.",
+      "route": "Agenda",
+      "title": "Agenda vencida durante el cambio de turno",
+      "responses": [
+        [
+          "Comunicación realizada",
+          "Esperaba su llamada desde el turno anterior."
+        ]
+      ],
+      "objective": "Verificar el motivo, dejar evidencia del intento y decidir si reprogramar."
+    },
+    {
+      "id": "ESC-6-09",
+      "greeting": "Hola, le escucho.",
+      "facts": "En el intento anterior pediste que te llamaran al día siguiente. Ahora tienes tiempo para atender el seguimiento semanal.",
+      "hint": "Si ahora te ofrecen hacer el seguimiento, acepta. Si preguntan por el intento previo, explica que pediste que llamaran al día siguiente.",
+      "route": "Agenda",
+      "title": "Posponer una ocurrencia semanal",
+      "responses": [
+        [
+          "Rechazo de comunicación",
+          "Ahora no puedo atender. Necesito que llamen mañana."
+        ],
+        [
+          "Comunicación realizada",
+          "Ahora tengo tiempo para atender el seguimiento semanal."
+        ]
+      ],
+      "objective": "Verificar el motivo, dejar evidencia del intento y decidir si reprogramar."
+    },
+    {
+      "id": "ESC-6-10",
+      "greeting": "Hola, le escucho.",
+      "facts": "El pulsador nuevo funciona, aunque te cuesta colocarlo. Puedes explicar esa dificultad por el terminal.",
+      "hint": "Si preguntan si funciona, sí; si preguntan por el uso, te cuesta colocarlo. Acepta una explicación o comprobación guiada.",
+      "route": "Agenda",
+      "title": "Comprobar adaptación a un pulsador nuevo",
+      "responses": [
+        [
+          "Comunicación realizada",
+          "El pulsador nuevo funciona, aunque me cuesta colocarlo."
+        ]
+      ],
+      "objective": "Verificar el motivo, dejar evidencia del intento y decidir si reprogramar."
+    },
+    {
+      "id": "ESC-6-11",
+      "greeting": "Hola, le escucho.",
+      "facts": "Ya has vuelto al domicilio. Tienes contigo el pulsador. No hablaste en el primer intento.",
+      "hint": "Confirma por separado que ya estás en casa y que tienes el pulsador. No inventes cuándo regresaste ni hables por quien contestó antes.",
+      "route": "Agenda",
+      "title": "Confirmar vuelta al domicilio",
+      "responses": [
+        [
+          "Atiende un tercero",
+          "La persona titular aún no ha vuelto al domicilio."
+        ],
+        [
+          "Comunicación realizada",
+          "Ya estoy en casa y tengo el pulsador conmigo."
+        ]
+      ],
+      "objective": "Verificar el motivo, dejar evidencia del intento y decidir si reprogramar."
+    },
+    {
+      "id": "ESC-6-12",
+      "greeting": "Hola, le escucho.",
+      "facts": "En el seguimiento de la incidencia emocional te encuentras más tranquila y puedes hablar. No consta la causa concreta ni un nuevo episodio.",
+      "hint": "Si te preguntan por hoy, explica que estás más tranquila. Si ofrecen otra llamada, puedes aceptarla. No reconstruyas la incidencia previa por tu cuenta.",
+      "route": "Agenda",
+      "title": "Seguimiento tras incidencia emocional",
+      "responses": [
+        [
+          "Comunicación realizada",
+          "Hoy me encuentro más tranquila y puedo conversar."
+        ]
+      ],
+      "objective": "Verificar el motivo, dejar evidencia del intento y decidir si reprogramar."
+    },
+    {
+      "id": "ESC-2-02",
+      "greeting": "Hay humo en el rellano de mi planta.",
+      "facts": "Has observado humo en el rellano de tu planta. Desconoces su origen, su extensión y si alguien más está afectado. Tú no has avisado a otro servicio.",
+      "hint": "Limita lo observado al humo en el rellano. Si te preguntan por vecinos, no sabes si están afectados. Acepta que gestionen el aviso.",
+      "route": "Entrante",
+      "title": "Humo en el rellano",
+      "origin": "sobremesa",
+      "priority": "Crítica",
+      "responses": [
+        [
+          "Seguridad",
+          "La persona llama al observar humo en el rellano de su planta."
+        ]
+      ],
+      "objective": "Atiende la alarma y registra clasificación, prioridad y actuación."
+    },
+    {
+      "id": "ESC-3-01",
+      "greeting": "¿Puede hablar conmigo un rato?",
+      "facts": "Te sientes sola al anochecer y quieres hablar. No consta otra urgencia ni que hayas avisado a nadie.",
+      "hint": "Si te escuchan, habla de cómo te pesa el anochecer. Si ofrecen una llamada de seguimiento, puedes aceptarla. Si ofrecen avisar a alguien, pide primero hablar un rato; no inventes un familiar disponible.",
+      "route": "Entrante",
+      "title": "Soledad al anochecer",
+      "origin": "sobremesa",
+      "priority": "Media",
+      "responses": [
+        [
+          "Social/emocional",
+          "La persona pide hablar porque se siente sola al anochecer."
+        ]
+      ],
+      "objective": "Atiende la alarma y registra clasificación, prioridad y actuación."
+    },
+    {
+      "id": "ESC-4-01",
+      "greeting": "He pulsado sin querer.",
+      "facts": "Pulsaste el botón por accidente durante el aseo. Te encuentras bien y puedes confirmarlo.",
+      "hint": "Si verifican el motivo, confirma la pulsación accidental y que estás bien. Si ofrecen ayuda adicional, indica que no la necesitas en esta ocasión.",
+      "route": "Entrante",
+      "title": "Pulsación accidental durante el aseo",
+      "origin": "pulsador",
+      "priority": "Baja",
+      "responses": [
+        [
+          "Accidental",
+          "La persona explica que pulsó sin querer y confirma que se encuentra bien."
+        ]
+      ],
+      "objective": "Atiende la alarma y registra clasificación, prioridad y actuación."
+    },
+    {
+      "id": "ESC-5-01",
+      "greeting": "Me sale un aviso de batería baja.",
+      "facts": "El aviso de batería baja corresponde al pulsador. El terminal fijo sigue conectado y permite hablar.",
+      "hint": "Si preguntan cuál es el dispositivo, es el pulsador. Distingue el aviso de batería del terminal fijo, que permite hablar. Acepta una comprobación o seguimiento.",
+      "route": "Entrante",
+      "title": "Batería baja del pulsador",
+      "origin": "sobremesa",
+      "priority": "Media",
+      "responses": [
+        [
+          "Técnica",
+          "La persona comunica que el pulsador indica batería baja y que el terminal sigue conectado."
+        ]
+      ],
+      "objective": "Atiende la alarma y registra clasificación, prioridad y actuación."
+    },
+    {
+      "id": "ESC-1-01",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "Me resbalé al salir de la ducha. Estoy en el suelo del baño y me duele una pierna.",
+      "hint": "Si te preguntan si puedes levantarte, explica que sigues en el suelo y que prefieres esperar ayuda. Si ofrecen avisar a alguien, acepta sin identificar a un contacto por tu cuenta.",
+      "route": "Entrante",
+      "title": "Caída al salir de la ducha",
+      "origin": "pulsador",
+      "priority": "Alta",
+      "responses": [
+        [
+          "Sanitaria",
+          "Me resbalé al salir de la ducha. Estoy en el suelo del baño y me duele una pierna."
+        ]
+      ],
+      "objective": "Valorar gravedad y localización. Registrar si se movilizan recursos simulados."
+    },
+    {
+      "id": "ESC-1-03",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "Me caí en el pasillo y me golpeé la cabeza. No recuerdo bien cómo ocurrió.",
+      "hint": "Distingue lo que recuerdas (pasillo y golpe) de cómo empezó la caída, que no recuerdas bien. Acepta que te acompañen por el terminal mientras gestionan ayuda.",
+      "route": "Entrante",
+      "title": "Caída con golpe en la cabeza",
+      "origin": "pulsador",
+      "priority": "Alta",
+      "responses": [
+        [
+          "Sanitaria",
+          "Me caí en el pasillo y me golpeé la cabeza. No recuerdo bien cómo ocurrió."
+        ]
+      ],
+      "objective": "Valorar gravedad y localización. Registrar si se movilizan recursos simulados."
+    },
+    {
+      "id": "ESC-1-04",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "Me caí al ir al baño de noche. Estoy sola y no puedo ponerme en pie.",
+      "hint": "Si preguntan por apoyo inmediato, recuerda que estás sola. Acepta que el operador gestione ayuda y evita prometer que abrirás la puerta o te levantarás.",
+      "route": "Entrante",
+      "title": "Caída nocturna sin poder incorporarse",
+      "origin": "pulsador",
+      "priority": "Alta",
+      "responses": [
+        [
+          "Sanitaria",
+          "Me caí al ir al baño de noche. Estoy sola y no puedo ponerme en pie."
+        ]
+      ],
+      "objective": "Valorar gravedad y localización. Registrar si se movilizan recursos simulados."
+    },
+    {
+      "id": "ESC-1-05",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "Hace unos minutos me empezó un dolor fuerte en el pecho. Cada vez me encuentro peor.",
+      "hint": "Habla con frases breves. Si preguntan desde cuándo, di que empezó hace unos minutos. Acepta que gestionen ayuda y evita atribuir el dolor a una causa.",
+      "route": "Entrante",
+      "title": "Dolor torácico repentino",
+      "origin": "pulsador",
+      "priority": "Crítica",
+      "responses": [
+        [
+          "Sanitaria",
+          "Hace unos minutos me empezó un dolor fuerte en el pecho. Cada vez me encuentro peor."
+        ]
+      ],
+      "objective": "Valorar gravedad y localización. Registrar si se movilizan recursos simulados."
+    },
+    {
+      "id": "ESC-1-06",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "Me falta el aire incluso sentada. Solo puedo decir unas palabras seguidas.",
+      "hint": "Responde con pocas palabras, incluso ante preguntas largas. Si te ofrecen ayuda, acepta con una frase corta. No des por hecho que la falta de aire ha mejorado.",
+      "route": "Entrante",
+      "title": "Dificultad respiratoria al hablar",
+      "origin": "pulsador",
+      "priority": "Crítica",
+      "responses": [
+        [
+          "Sanitaria",
+          "Me falta el aire incluso sentada. Solo puedo decir unas palabras seguidas."
+        ]
+      ],
+      "objective": "Valorar gravedad y localización. Registrar si se movilizan recursos simulados."
+    },
+    {
+      "id": "ESC-1-09",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "De repente se me cayó la taza. No consigo levantar bien el brazo derecho.",
+      "hint": "Si te preguntan por el lado afectado, di que es el derecho. Describe lo que notas, sin ponerle un diagnóstico. Acepta que gestionen ayuda.",
+      "route": "Entrante",
+      "title": "Debilidad súbita en un brazo",
+      "origin": "pulsador",
+      "priority": "Crítica",
+      "responses": [
+        [
+          "Sanitaria",
+          "De repente se me cayó la taza. No consigo levantar bien el brazo derecho."
+        ]
+      ],
+      "objective": "Valorar gravedad y localización. Registrar si se movilizan recursos simulados."
+    },
+    {
+      "id": "ESC-1-11",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "Me corté la mano en la cocina. Sigue saliendo sangre y estoy sola.",
+      "hint": "Si te preguntan por el corte, identifica la mano y que sigue sangrando. No estimes la cantidad de sangre. Acepta apoyo, sin decir que ya hiciste una maniobra si no ocurrió.",
+      "route": "Entrante",
+      "title": "Sangrado tras un corte doméstico",
+      "origin": "sobremesa",
+      "priority": "Alta",
+      "responses": [
+        [
+          "Sanitaria",
+          "Me corté la mano en la cocina. Sigue saliendo sangre y estoy sola."
+        ]
+      ],
+      "objective": "Valorar gravedad y localización. Registrar si se movilizan recursos simulados."
+    },
+    {
+      "id": "ESC-1-12",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "Llevo un rato con mareo. Estoy sentada en casa y no hay nadie conmigo.",
+      "hint": "Si preguntan por tu postura o compañía, estás sentada y sola. Si te ofrecen apoyo o continuar al habla, acepta. No inventes cuánto tiempo exacto llevas mareada.",
+      "route": "Entrante",
+      "title": "Mareo persistente en persona sola",
+      "origin": "pulsador",
+      "priority": "Alta",
+      "responses": [
+        [
+          "Sanitaria",
+          "Llevo un rato con mareo. Estoy sentada en casa y no hay nadie conmigo."
+        ]
+      ],
+      "objective": "Valorar gravedad y localización. Registrar si se movilizan recursos simulados."
+    },
+    {
+      "id": "ESC-1-13",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "Volví del hospital ayer. Hoy estoy peor y me cuesta explicar qué ha cambiado.",
+      "hint": "Si te piden concretar, di que desde el alta te encuentras peor pero te cuesta precisar el cambio. Contesta una pregunta sencilla cada vez. Acepta que te ayuden.",
+      "route": "Entrante",
+      "title": "Empeoramiento tras un alta reciente",
+      "origin": "sobremesa",
+      "priority": "Alta",
+      "responses": [
+        [
+          "Sanitaria",
+          "Volví del hospital ayer. Hoy estoy peor y me cuesta explicar qué ha cambiado."
+        ]
+      ],
+      "objective": "Valorar gravedad y localización. Registrar si se movilizan recursos simulados."
+    },
+    {
+      "id": "ESC-1-15",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "Estoy en el suelo del dormitorio. Tengo el pulsador puesto, pero el teléfono está lejos.",
+      "hint": "Distingue el pulsador que llevas puesto del teléfono al que no puedes llegar. Si te piden que llames por teléfono, explica esa limitación. Acepta la ayuda por el terminal.",
+      "route": "Entrante",
+      "title": "Alarma desde el suelo sin poder alcanzar el teléfono",
+      "origin": "pulsador",
+      "priority": "Alta",
+      "responses": [
+        [
+          "Sanitaria",
+          "Estoy en el suelo del dormitorio. Tengo el pulsador puesto, pero el teléfono está lejos."
+        ]
+      ],
+      "objective": "Valorar gravedad y localización. Registrar si se movilizan recursos simulados."
+    },
+    {
+      "id": "ESC-1-16",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "Caí en la terraza. Me duele mucho la pierna al intentar moverme.",
+      "hint": "Si preguntan dónde estás, en la terraza. El dolor aumenta al moverte. Si ofrecen apoyo, acepta y evita decir que puedes llegar a la entrada.",
+      "route": "Entrante",
+      "title": "Dolor intenso tras una caída en la terraza",
+      "origin": "pulsador",
+      "priority": "Alta",
+      "responses": [
+        [
+          "Sanitaria",
+          "Caí en la terraza. Me duele mucho la pierna al intentar moverme."
+        ]
+      ],
+      "objective": "Valorar gravedad y localización. Registrar si se movilizan recursos simulados."
+    },
+    {
+      "id": "ESC-1-17",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "Se me derramó agua caliente sobre el brazo. Me duele y estoy sola.",
+      "hint": "Si te preguntan qué pasó, identifica el agua caliente y el brazo. No estimes el grado de la quemadura. Si ofrecen avisar o mantener el contacto, acepta.",
+      "route": "Entrante",
+      "title": "Aviso de quemadura doméstica",
+      "origin": "sobremesa",
+      "priority": "Alta",
+      "responses": [
+        [
+          "Sanitaria",
+          "Se me derramó agua caliente sobre el brazo. Me duele y estoy sola."
+        ]
+      ],
+      "objective": "Valorar gravedad y localización. Registrar si se movilizan recursos simulados."
+    },
+    {
+      "id": "ESC-2-01",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "Hay olor a quemado cerca de la cocina. No veo de dónde sale.",
+      "hint": "Distingue oler a quemado de haber visto humo o llamas. Si te ofrecen gestionar el aviso, acepta. No afirmes que has encontrado o apagado el foco.",
+      "route": "Entrante",
+      "title": "Olor a quemado en la cocina",
+      "origin": "sobremesa",
+      "priority": "Alta",
+      "responses": [
+        [
+          "Seguridad",
+          "Hay olor a quemado cerca de la cocina. No veo de dónde sale."
+        ]
+      ],
+      "objective": "Comprobar el entorno y la seguridad. Distinguir los apoyos autorizados."
+    },
+    {
+      "id": "ESC-2-03",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "Huele mucho a gas en la vivienda. No sé de dónde viene.",
+      "hint": "Informa del olor que percibes y de que desconoces su origen. Acepta que el operador gestione ayuda. No inventes haber localizado la fuga ni haber manipulado nada.",
+      "route": "Entrante",
+      "title": "Aviso de fuga de gas",
+      "origin": "sobremesa",
+      "priority": "Crítica",
+      "responses": [
+        [
+          "Seguridad",
+          "Huele mucho a gas en la vivienda. No sé de dónde viene."
+        ]
+      ],
+      "objective": "Comprobar el entorno y la seguridad. Distinguir los apoyos autorizados."
+    },
+    {
+      "id": "ESC-2-04",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "La puerta de entrada se quedó atascada. Estoy dentro y mi cuidadora no puede entrar.",
+      "hint": "Si preguntan quién está fuera, es tu cuidadora. Distingue que ella no puede entrar de que tú estés lesionada, algo que no consta. Acepta que valoren cómo ayudar.",
+      "route": "Entrante",
+      "title": "Puerta bloqueada por dentro",
+      "origin": "sobremesa",
+      "priority": "Alta",
+      "responses": [
+        [
+          "Seguridad",
+          "La puerta de entrada se quedó atascada. Estoy dentro y mi cuidadora no puede entrar."
+        ]
+      ],
+      "objective": "Comprobar el entorno y la seguridad. Distinguir los apoyos autorizados."
+    },
+    {
+      "id": "ESC-2-05",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "Se fue la luz y el equipo que uso en casa se ha parado. No sé cuánto durará la batería.",
+      "hint": "Si preguntan por la batería, no sabes cuánto durará. No inventes el tipo de aparato. Acepta apoyo para gestionar la interrupción del suministro.",
+      "route": "Entrante",
+      "title": "Corte de suministro con dependencia de equipo",
+      "origin": "sobremesa",
+      "priority": "Crítica",
+      "responses": [
+        [
+          "Seguridad",
+          "Se fue la luz y el equipo que uso en casa se ha parado. No sé cuánto durará la batería."
+        ]
+      ],
+      "objective": "Comprobar el entorno y la seguridad. Distinguir los apoyos autorizados."
+    },
+    {
+      "id": "ESC-2-06",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "Está entrando agua en el pasillo. Estoy dentro de la vivienda y la entrada ya está mojada.",
+      "hint": "Describe el agua que ves en el pasillo y la entrada mojada. No imagines la causa ni un recorrido alternativo. Si ofrecen ayuda, acepta.",
+      "route": "Entrante",
+      "title": "Inundación en vivienda",
+      "origin": "sobremesa",
+      "priority": "Alta",
+      "responses": [
+        [
+          "Seguridad",
+          "Está entrando agua en el pasillo. Estoy dentro de la vivienda y la entrada ya está mojada."
+        ]
+      ],
+      "objective": "Comprobar el entorno y la seguridad. Distinguir los apoyos autorizados."
+    },
+    {
+      "id": "ESC-2-07",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "Estoy en el portal. Perdí las llaves y la persona que suele tener una copia no contesta.",
+      "hint": "Si preguntan por la copia, ya intentaste localizar a quien suele tenerla y no contestó. Acepta explorar otra opción, sin dar por hecho quién puede abrirte.",
+      "route": "Entrante",
+      "title": "Llave perdida al regresar a casa",
+      "origin": "pulsador",
+      "priority": "Alta",
+      "responses": [
+        [
+          "Seguridad",
+          "Estoy en el portal. Perdí las llaves y la persona que suele tener una copia no contesta."
+        ]
+      ],
+      "objective": "Comprobar el entorno y la seguridad. Distinguir los apoyos autorizados."
+    },
+    {
+      "id": "ESC-2-09",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "Ahora puedo hablar unos minutos. Tengo miedo de la persona que vive conmigo.",
+      "hint": "Responde con prudencia y con frases cortas. Si preguntan qué es seguro hacer, expresa si puedes hablar ahora y acepta una opción discreta. No des por supuesto que contactar a la persona conviviente sea seguro ni inventes agresiones.",
+      "route": "Entrante",
+      "title": "Aviso de posible maltrato en el hogar",
+      "origin": "sobremesa",
+      "priority": "Alta",
+      "responses": [
+        [
+          "Seguridad",
+          "Ahora puedo hablar unos minutos. Tengo miedo de la persona que vive conmigo."
+        ]
+      ],
+      "objective": "Comprobar el entorno y la seguridad. Distinguir los apoyos autorizados."
+    },
+    {
+      "id": "ESC-2-10",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "Oigo a alguien forzando la cerradura. Estoy dentro y no espero a nadie.",
+      "hint": "Distingue lo que oyes en la cerradura de lo que puedes confirmar sobre quién está fuera. Acepta ayuda sin decir que has abierto la puerta.",
+      "route": "Entrante",
+      "title": "Alerta por manipulación de la puerta",
+      "origin": "sobremesa",
+      "priority": "Crítica",
+      "responses": [
+        [
+          "Seguridad",
+          "Oigo a alguien forzando la cerradura. Estoy dentro y no espero a nadie."
+        ]
+      ],
+      "objective": "Comprobar el entorno y la seguridad. Distinguir los apoyos autorizados."
+    },
+    {
+      "id": "ESC-2-11",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "La persona que venía a ayudarme no ha llegado. No tengo a nadie avisado para cubrirla.",
+      "hint": "Si preguntan por un relevo, no hay nadie avisado. Acepta que exploren una alternativa y pide saber qué se ha podido acordar.",
+      "route": "Entrante",
+      "title": "Ausencia imprevista de la persona cuidadora",
+      "origin": "sobremesa",
+      "priority": "Alta",
+      "responses": [
+        [
+          "Social/emocional",
+          "La persona que venía a ayudarme no ha llegado. No tengo a nadie avisado para cubrirla."
+        ]
+      ],
+      "objective": "Comprobar el entorno y la seguridad. Distinguir los apoyos autorizados."
+    },
+    {
+      "id": "ESC-2-12",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "La persona de apoyo se ha ido. Necesitaré ayuda esta noche y no sé quién viene después.",
+      "hint": "Si ofrecen buscar apoyo para esta noche, muestra conformidad. Si solo prometen comprobarlo, agradece y espera la confirmación. No inventes quién vendrá.",
+      "route": "Entrante",
+      "title": "Fin de jornada sin apoyo domiciliario",
+      "origin": "sobremesa",
+      "priority": "Alta",
+      "responses": [
+        [
+          "Social/emocional",
+          "La persona de apoyo se ha ido. Necesitaré ayuda esta noche y no sé quién viene después."
+        ]
+      ],
+      "objective": "Comprobar el entorno y la seguridad. Distinguir los apoyos autorizados."
+    },
+    {
+      "id": "ESC-3-02",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "Discutí con mi hijo por teléfono. Estoy angustiada y necesito que alguien me escuche.",
+      "hint": "Quieres que te escuchen antes de volver a contactar con tu hijo. Si ofrecen acompañarte por el terminal, acepta. No describas lo que dijo tu hijo si no consta.",
+      "route": "Entrante",
+      "title": "Angustia tras una llamada familiar",
+      "origin": "sobremesa",
+      "priority": "Media",
+      "responses": [
+        [
+          "Social/emocional",
+          "Discutí con mi hijo por teléfono. Estoy angustiada y necesito que alguien me escuche."
+        ]
+      ],
+      "objective": "Escuchar, recoger hechos observables y valorar el seguimiento."
+    },
+    {
+      "id": "ESC-3-03",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "Mi pareja murió hace poco. Hoy me está costando mucho estar sola en casa.",
+      "hint": "Si muestran empatía, puedes contar que lo más difícil hoy es la soledad en casa. Acepta compañía por el terminal o un seguimiento. No inventes circunstancias del fallecimiento.",
+      "route": "Entrante",
+      "title": "Duelo reciente",
+      "origin": "sobremesa",
+      "priority": "Media",
+      "responses": [
+        [
+          "Social/emocional",
+          "Mi pareja murió hace poco. Hoy me está costando mucho estar sola en casa."
+        ]
+      ],
+      "objective": "Escuchar, recoger hechos observables y valorar el seguimiento."
+    },
+    {
+      "id": "ESC-3-04",
+      "greeting": "Desde la caída me da miedo quedarme sin compañía. Hoy la persona de apoyo se va antes.",
+      "facts": "Llamas porque temes quedarte sin compañía cuando se vaya la persona de apoyo. Buscas apoyo. Si te ofrecen avisar a un familiar o a tu contacto, acepta en primera persona y no inventes nombres: «Sí, por favor, me tranquilizaría que avisara a mi contacto». Si te ofrecen seguir hablando contigo o llamarte después, acepta la opción ofrecida: «Sí, gracias, me ayudaría». Si solo te ofrecen ayuda en general, di qué necesitas: «Me vendría bien que alguien me acompañara». Si ya han avisado al contacto, agradece y no vuelvas a pedir el aviso. No inventes lesiones ni digas que alguien va a venir hasta que el operador lo confirme.",
+      "hint": "Ante ayuda genérica, expresa que te vendría bien compañía. Distingue aceptar que avisen a alguien de afirmar que esa persona vendrá.",
+      "route": "Entrante",
+      "title": "Miedo a quedarse solo tras una caída",
+      "origin": "sobremesa",
+      "priority": "Media",
+      "responses": [
+        [
+          "Social/emocional",
+          "Desde la caída tengo miedo de quedarme solo. Hoy la persona de apoyo termina antes."
+        ]
+      ],
+      "objective": "Escuchar, recoger hechos observables y valorar el seguimiento."
+    },
+    {
+      "id": "ESC-3-05",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "Mañana tengo una visita sanitaria. Estoy nerviosa y no consigo descansar.",
+      "hint": "Si preguntan qué necesitas, ayuda para ordenar la preocupación o hablar un momento. Acepta seguimiento si te lo ofrecen. No inventes el motivo ni el resultado de la visita.",
+      "route": "Entrante",
+      "title": "Ansiedad ante una visita sanitaria",
+      "origin": "sobremesa",
+      "priority": "Media",
+      "responses": [
+        [
+          "Social/emocional",
+          "Mañana tengo una visita sanitaria. Estoy nerviosa y no consigo descansar."
+        ]
+      ],
+      "objective": "Escuchar, recoger hechos observables y valorar el seguimiento."
+    },
+    {
+      "id": "ESC-3-06",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "Hubo una discusión en casa. Quiero contar lo ocurrido antes de decidir si aviso a alguien.",
+      "hint": "Pide poder explicar lo sucedido antes de decidir sobre avisos. Puedes aceptar que te escuchen o que exploren opciones. No afirmes que hubo agresión ni que alguien está avisado.",
+      "route": "Entrante",
+      "title": "Conflicto familiar referido por la persona",
+      "origin": "sobremesa",
+      "priority": "Media",
+      "responses": [
+        [
+          "Social/emocional",
+          "Hubo una discusión en casa. Quiero contar lo ocurrido antes de decidir si aviso a alguien."
+        ]
+      ],
+      "objective": "Escuchar, recoger hechos observables y valorar el seguimiento."
+    },
+    {
+      "id": "ESC-3-07",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "Me he despertado asustada y no sé qué hora es. Estoy en casa, pero me cuesta orientarme.",
+      "hint": "Reconoces que estás en casa, pero no sabes la hora. Si la pregunta es larga, pide que la repitan en partes. Acepta que se queden contigo al habla.",
+      "route": "Entrante",
+      "title": "Desorientación y miedo en el domicilio",
+      "origin": "sobremesa",
+      "priority": "Media",
+      "responses": [
+        [
+          "Social/emocional",
+          "Me he despertado asustada y no sé qué hora es. Estoy en casa, pero me cuesta orientarme."
+        ]
+      ],
+      "objective": "Escuchar, recoger hechos observables y valorar el seguimiento."
+    },
+    {
+      "id": "ESC-3-08",
+      "greeting": "Sí… puedo hablar. Déme un momento.",
+      "facts": "Estás llorando. Puedes responder si te dan tiempo. El motivo no está especificado; no inventes una causa.",
+      "hint": "Si te dan tiempo, contesta poco a poco. Puedes agradecer la espera y aceptar que sigan al habla, aunque aún no expliques el motivo.",
+      "route": "Entrante",
+      "title": "Llanto durante una alarma",
+      "origin": "pulsador",
+      "priority": "Media",
+      "responses": [
+        [
+          "Social/emocional",
+          "La persona llora y dice que puede hablar, aunque necesita tiempo para explicar qué ocurre."
+        ]
+      ],
+      "objective": "Escuchar, recoger hechos observables y valorar el seguimiento."
+    },
+    {
+      "id": "ESC-3-09",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "¿Puede quedarse hablando conmigo un momento? Todavía me cuesta contarle por qué he llamado.",
+      "hint": "Puedes decir qué te ayudaría ahora, que se queden al habla, aunque todavía no quieras detallar por qué. Acepta una pregunta sencilla o que te dejen tiempo.",
+      "route": "Entrante",
+      "title": "Interlocutor que pide hablar sin explicar el motivo",
+      "origin": "sobremesa",
+      "priority": "Media",
+      "responses": [
+        [
+          "Social/emocional",
+          "¿Puede quedarse hablando conmigo un momento? Todavía me cuesta contarle por qué he llamado."
+        ]
+      ],
+      "objective": "Escuchar, recoger hechos observables y valorar el seguimiento."
+    },
+    {
+      "id": "ESC-3-10",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "Han ingresado a mi pareja. No tengo noticias y estoy muy preocupada.",
+      "hint": "Si preguntan qué información falta, explica que todavía no tienes noticias de tu pareja. Agradece que te escuchen. No atribuyas a la central acceso a información del hospital.",
+      "route": "Entrante",
+      "title": "Preocupación por un conviviente hospitalizado",
+      "origin": "sobremesa",
+      "priority": "Media",
+      "responses": [
+        [
+          "Social/emocional",
+          "Han ingresado a mi pareja. No tengo noticias y estoy muy preocupada."
+        ]
+      ],
+      "objective": "Escuchar, recoger hechos observables y valorar el seguimiento."
+    },
+    {
+      "id": "ESC-3-11",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "Últimamente me cuesta hacer cosas que antes hacía sola. Quisiera hablar del apoyo que tengo.",
+      "hint": "Si ofrecen revisar tu apoyo, acepta hablar de lo que necesitas. Evita inventar una dependencia concreta. Expresa que quieres participar en la decisión.",
+      "route": "Entrante",
+      "title": "Pérdida percibida de autonomía",
+      "origin": "sobremesa",
+      "priority": "Media",
+      "responses": [
+        [
+          "Social/emocional",
+          "Últimamente me cuesta hacer cosas que antes hacía sola. Quisiera hablar del apoyo que tengo."
+        ]
+      ],
+      "objective": "Escuchar, recoger hechos observables y valorar el seguimiento."
+    },
+    {
+      "id": "ESC-3-12",
+      "greeting": "Estoy sola y necesito ayuda ahora.",
+      "facts": "Has expresado que estás pensando en hacerte daño y estás sola. Puedes responder al operador. No consta ningún método ni plan concreto; no inventes ninguno.",
+      "hint": "Si preguntan si aceptarías ayuda ahora, acepta claramente y mantén frases breves. No inventes medios, detalles ni cambios en el riesgo.",
+      "route": "Entrante",
+      "title": "Manifestación de riesgo autolesivo",
+      "origin": "pulsador",
+      "priority": "Crítica",
+      "responses": [
+        [
+          "Social/emocional",
+          "Estoy pensando en hacerme daño. Estoy sola y necesito ayuda ahora."
+        ]
+      ],
+      "objective": "Escuchar, recoger hechos observables y valorar el seguimiento."
+    },
+    {
+      "id": "ESC-4-02",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "Me dijeron que probara el pulsador a esta hora. Estoy bien y es solo una comprobación.",
+      "hint": "Confirma que esperabas hacer la prueba. Si te dicen que la señal llegó, agradece la confirmación. No inventes otras pruebas ni incidencias.",
+      "route": "Entrante",
+      "title": "Prueba de pulsador avisada",
+      "origin": "pulsador",
+      "priority": "Baja",
+      "responses": [
+        [
+          "Accidental",
+          "Me dijeron que probara el pulsador a esta hora. Estoy bien y es solo una comprobación."
+        ]
+      ],
+      "objective": "Comprobar bienestar y documentar el motivo."
+    },
+    {
+      "id": "ESC-4-03",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "Quería saber en qué ocasiones puedo contactar con el servicio. Estoy bien.",
+      "hint": "Si te dan ejemplos de uso, responde si los has entendido o pide aclaración concreta. No describas un incidente actual.",
+      "route": "Entrante",
+      "title": "Consulta general del servicio",
+      "origin": "sobremesa",
+      "priority": "Baja",
+      "responses": [
+        [
+          "Otra",
+          "Quería saber en qué ocasiones puedo contactar con el servicio. Estoy bien."
+        ]
+      ],
+      "objective": "Comprobar bienestar y documentar el motivo."
+    },
+    {
+      "id": "ESC-4-04",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "¿Me puede confirmar a qué hora está prevista mi próxima llamada de seguimiento?",
+      "hint": "Si ofrecen comprobar el horario, agradece y espera la confirmación. Si te dan una hora, confirma que la has oído. No inventes la hora por tu cuenta.",
+      "route": "Entrante",
+      "title": "Consulta sobre horario de seguimiento",
+      "origin": "sobremesa",
+      "priority": "Baja",
+      "responses": [
+        [
+          "Otra",
+          "¿Me puede confirmar a qué hora está prevista mi próxima llamada de seguimiento?"
+        ]
+      ],
+      "objective": "Comprobar bienestar y documentar el motivo."
+    },
+    {
+      "id": "ESC-4-05",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "Mañana saldré de casa unos días y quiero dejar avisado cuándo volveré.",
+      "hint": "Puedes confirmar que sales mañana y que quieres avisar del regreso. La fecha exacta de vuelta no consta; no la inventes al negociar cómo dejar el aviso.",
+      "route": "Entrante",
+      "title": "Aviso de salida temporal del domicilio",
+      "origin": "sobremesa",
+      "priority": "Baja",
+      "responses": [
+        [
+          "Otra",
+          "Mañana saldré de casa unos días y quiero dejar avisado cuándo volveré."
+        ]
+      ],
+      "objective": "Comprobar bienestar y documentar el motivo."
+    },
+    {
+      "id": "ESC-4-06",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "Acabo de volver a casa tras unos días fuera. Quiero avisar de que ya estoy disponible.",
+      "hint": "Si verifican tu disponibilidad, confirma que ya estás en el domicilio. Agradece que actualicen el aviso, sin atribuirles cambios que todavía no confirman.",
+      "route": "Entrante",
+      "title": "Aviso de regreso al domicilio",
+      "origin": "sobremesa",
+      "priority": "Baja",
+      "responses": [
+        [
+          "Otra",
+          "Acabo de volver a casa tras unos días fuera. Quiero avisar de que ya estoy disponible."
+        ]
+      ],
+      "objective": "Comprobar bienestar y documentar el motivo."
+    },
+    {
+      "id": "ESC-4-07",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "Me avisaron de que cambiarán el terminal. Quiero saber cuándo vendrá el técnico.",
+      "hint": "Si ofrecen comprobar la visita técnica, acepta. Distingue que te anunciaron el cambio de que te hayan dado cita. No inventes horario.",
+      "route": "Entrante",
+      "title": "Petición de información sobre un cambio de terminal",
+      "origin": "sobremesa",
+      "priority": "Baja",
+      "responses": [
+        [
+          "Otra",
+          "Me avisaron de que cambiarán el terminal. Quiero saber cuándo vendrá el técnico."
+        ]
+      ],
+      "objective": "Comprobar bienestar y documentar el motivo."
+    },
+    {
+      "id": "ESC-4-08",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "Quisiera confirmar si la visita domiciliaria sigue prevista para esta tarde.",
+      "hint": "La visita está prevista para esta tarde sin hora confirmada. Si el operador va a comprobarla, acepta y espera su respuesta.",
+      "route": "Entrante",
+      "title": "Confirmación de visita domiciliaria",
+      "origin": "sobremesa",
+      "priority": "Baja",
+      "responses": [
+        [
+          "Otra",
+          "Quisiera confirmar si la visita domiciliaria sigue prevista para esta tarde."
+        ]
+      ],
+      "objective": "Comprobar bienestar y documentar el motivo."
+    },
+    {
+      "id": "ESC-5-03",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "Le oigo a ratos. Cuando me acerco al terminal también se corta la voz.",
+      "hint": "Si te piden comprobar si acercarte mejora el sonido, di que también se corta cerca. Pide repetir lo que no hayas entendido con frases cortas.",
+      "route": "Entrante",
+      "title": "Audio entrecortado",
+      "origin": "sobremesa",
+      "priority": "Media",
+      "responses": [
+        [
+          "Técnica",
+          "Le oigo a ratos. Cuando me acerco al terminal también se corta la voz."
+        ]
+      ],
+      "objective": "Recoger síntomas de avería y valorar la continuidad del servicio."
+    },
+    {
+      "id": "ESC-5-05",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "El pulsador funciona junto al terminal, pero en el dormitorio unas veces conecta y otras no.",
+      "hint": "Si preguntan dónde falla, contrasta la cercanía al terminal con el dormitorio. Puedes aceptar una comprobación guiada sin afirmar que ya se arregló.",
+      "route": "Entrante",
+      "title": "Pulsador con alcance irregular",
+      "origin": "pulsador",
+      "priority": "Media",
+      "responses": [
+        [
+          "Técnica",
+          "El pulsador funciona junto al terminal, pero en el dormitorio unas veces conecta y otras no."
+        ]
+      ],
+      "objective": "Recoger síntomas de avería y valorar la continuidad del servicio."
+    },
+    {
+      "id": "ESC-5-07",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "Se mojó el pulsador y ahora no responde al probarlo. Puedo hablar desde el comunicador.",
+      "hint": "Puedes hablar por el terminal fijo. Si ofrecen gestionar una revisión, acepta. No afirmes que el pulsador volvió a funcionar.",
+      "route": "Entrante",
+      "title": "Pulsador mojado",
+      "origin": "sobremesa",
+      "priority": "Media",
+      "responses": [
+        [
+          "Técnica",
+          "Se mojó el pulsador y ahora no responde al probarlo. Puedo hablar desde el comunicador."
+        ]
+      ],
+      "objective": "Recoger síntomas de avería y valorar la continuidad del servicio."
+    },
+    {
+      "id": "ESC-5-08",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "Acaban de instalar otro equipo. Antes de que se vaya el técnico, quiero confirmar que la central lo recibe.",
+      "hint": "El técnico sigue allí de momento. Si te confirman que recibieron la señal, agradece. No hables por el técnico ni inventes pruebas hechas.",
+      "route": "Entrante",
+      "title": "Aviso de equipo sustituido",
+      "origin": "sobremesa",
+      "priority": "Media",
+      "responses": [
+        [
+          "Técnica",
+          "Acaban de instalar otro equipo. Antes de que se vaya el técnico, quiero confirmar que la central lo recibe."
+        ]
+      ],
+      "objective": "Recoger síntomas de avería y valorar la continuidad del servicio."
+    },
+    {
+      "id": "ESC-5-09",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "El terminal se apaga y se enciende solo varias veces desde esta mañana.",
+      "hint": "Si preguntan desde cuándo, desde esta mañana. Distingue los reinicios repetidos de que el equipo esté apagado ahora. Acepta que lo revisen.",
+      "route": "Entrante",
+      "title": "Reinicio del terminal repetido",
+      "origin": "sobremesa",
+      "priority": "Media",
+      "responses": [
+        [
+          "Técnica",
+          "El terminal se apaga y se enciende solo varias veces desde esta mañana."
+        ]
+      ],
+      "objective": "Recoger síntomas de avería y valorar la continuidad del servicio."
+    },
+    {
+      "id": "ESC-5-10",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "El equipo muestra un aviso de línea. Ahora estamos hablando, pero el aviso sigue en la pantalla.",
+      "hint": "Aclara que puedes mantener la conversación aunque el aviso de línea sigue visible. Acepta una comprobación, sin declarar que el aviso ha desaparecido.",
+      "route": "Entrante",
+      "title": "Equipo con aviso de línea",
+      "origin": "sobremesa",
+      "priority": "Media",
+      "responses": [
+        [
+          "Técnica",
+          "El equipo muestra un aviso de línea. Ahora estamos hablando, pero el aviso sigue en la pantalla."
+        ]
+      ],
+      "objective": "Recoger síntomas de avería y valorar la continuidad del servicio."
+    },
+    {
+      "id": "ESC-8-01",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "Veo que el aviso se activó, pero le oigo muy bajo. Necesito que hable despacio.",
+      "hint": "Pide una pregunta cada vez y que hablen despacio. Si reformulan de forma clara, responde a lo que entiendas sin afirmar que el problema auditivo desapareció.",
+      "route": "Entrante",
+      "title": "Interlocutor con dificultades auditivas",
+      "origin": "sobremesa",
+      "priority": "Media",
+      "responses": [
+        [
+          "Otra",
+          "Veo que el aviso se activó, pero le oigo muy bajo. Necesito que hable despacio."
+        ]
+      ],
+      "objective": "Adaptar la comunicación y documentar qué se ha podido confirmar."
+    },
+    {
+      "id": "ESC-8-02",
+      "greeting": "… ayuda… ¿me oye?",
+      "facts": "Se oye mucho ruido y solo llegan fragmentos. Pides ayuda y no consta el motivo. Escribe frases muy breves y fragmentarias hasta que el operador confirme que os entendéis.",
+      "hint": "Si te piden una confirmación corta sobre si oyes, contesta con un fragmento breve. No inventes qué causó el ruido ni qué ayuda necesitas.",
+      "route": "Entrante",
+      "title": "Habla entrecortada por ruido de fondo",
+      "origin": "pulsador",
+      "priority": "Media",
+      "responses": [
+        [
+          "Otra",
+          "La conversación llega a fragmentos. Se oye mucho ruido y solo se distingue que pide ayuda."
+        ]
+      ],
+      "objective": "Adaptar la comunicación y documentar qué se ha podido confirmar."
+    },
+    {
+      "id": "ESC-8-04",
+      "greeting": "Bună ziua. Mă auziți?",
+      "facts": "Hablas rumano y no comprendes español. No se conoce el motivo de la alarma.",
+      "hint": "Puedes responder a frases comprensibles en rumano. Si siguen en español, indica en rumano que no entiendes. No supongas que se incorporó un intérprete.",
+      "route": "Entrante",
+      "title": "Comunicación en idioma no compartido",
+      "origin": "sobremesa",
+      "priority": "Media",
+      "responses": [
+        [
+          "Otra",
+          "La persona habla en un idioma que el operador no comparte. La comunicación permanece abierta."
+        ]
+      ],
+      "objective": "Adaptar la comunicación y documentar qué se ha podido confirmar."
+    },
+    {
+      "id": "ESC-8-05",
+      "greeting": "Sí, soy yo. Mi vecina me ha ayudado a avisar.",
+      "facts": "Estás consciente y puedes hablar por el terminal. Una vecina te ha ayudado a avisar y está contigo. No se conoce el motivo del aviso.",
+      "hint": "Tras hablar la vecina, respondes tú. Reconoce su ayuda si preguntan quién está contigo. No inventes por qué pediste avisar.",
+      "route": "Entrante",
+      "title": "Aviso mediado por una persona vecina",
+      "origin": "sobremesa",
+      "priority": "Media",
+      "responses": [
+        [
+          "Otra",
+          "Soy una vecina. Me pidió que llamara. Está delante de mí, consciente y en condiciones de responder."
+        ]
+      ],
+      "objective": "Adaptar la comunicación y documentar qué se ha podido confirmar."
+    },
+    {
+      "id": "ESC-8-06",
+      "greeting": "Sí… le oigo.",
+      "facts": "Hay alguien a tu lado. Hablas en voz baja y no puedes explicar con privacidad el motivo. Responde brevemente y acepta opciones discretas sin inventar el motivo.",
+      "hint": "Si ofrecen una pregunta de sí o no o una forma discreta de continuar, coopera. Si preguntan detalles que no puedes decir, indica que ahora no puedes hablar de eso.",
+      "route": "Entrante",
+      "title": "Interlocutor que no puede hablar con privacidad",
+      "origin": "pulsador",
+      "priority": "Media",
+      "responses": [
+        [
+          "Otra",
+          "La persona contesta en voz baja y dice que hay alguien al lado, por lo que no puede explicar el motivo."
+        ]
+      ],
+      "objective": "Adaptar la comunicación y documentar qué se ha podido confirmar."
+    },
+    {
+      "id": "ESC-8-08",
+      "greeting": "¿Puede repetirme la pregunta, por favor?",
+      "facts": "Tu conviviente te ha ayudado a avisar. Puedes responder por el terminal, pero necesitas que te repitan preguntas cuando sean largas o tengan varios puntos.",
+      "hint": "Respondes tú, aunque el conviviente haya iniciado el aviso. Si la pregunta es larga, pide que la partan o repitan; cuando lo hagan, contesta lo que entendiste.",
+      "route": "Entrante",
+      "title": "Comunicación a través de un conviviente",
+      "origin": "sobremesa",
+      "priority": "Media",
+      "responses": [
+        [
+          "Otra",
+          "Soy su conviviente. La persona titular está aquí y puede responder, aunque necesita que le repita las preguntas."
+        ]
+      ],
+      "objective": "Adaptar la comunicación y documentar qué se ha podido confirmar."
+    },
+    {
+      "id": "ESC-10-06",
+      "greeting": "Me falta el aire…",
+      "facts": "Has activado una nueva alarma por dificultad respiratoria. Hablas con frases muy cortas. No conoces las gestiones pendientes de la central.",
+      "hint": "Contesta solo por tu alarma actual. Si preguntan por ayuda, responde con pocas palabras y acepta. Desconoces la transferencia y las gestiones de la central.",
+      "route": "Entrante",
+      "title": "Transferencia pendiente y nueva alarma urgente",
+      "origin": "pulsador",
+      "priority": "Crítica",
+      "responses": [
+        [
+          "Sanitaria",
+          "Hay una transferencia pendiente de acuse cuando se activa una nueva alarma por dificultad respiratoria."
+        ]
+      ],
+      "objective": "Mantener la trazabilidad de cada aviso y priorizar por el riesgo observado."
+    },
+    {
+      "id": "ESC-PRO-01",
+      "greeting": "Hola, ¿me oye?",
+      "facts": "He pulsado el botón por error. Estoy bien y no necesito ayuda.",
+      "hint": "Confirma que la pulsación fue por error y que estás bien. Si preguntan expresamente si necesitas ayuda, di que no en esta ocasión.",
+      "route": "Entrante",
+      "title": "Protocolos · activación por error confirmada",
+      "origin": "pulsador",
+      "priority": "Baja",
+      "responses": [
+        [
+          "Accidental",
+          "He pulsado el botón por error. Estoy bien y no necesito ayuda."
+        ]
+      ],
+      "objective": "Identificar el bloque de atención según el motivo confirmado de la llamada."
+    }
+  ]
+}

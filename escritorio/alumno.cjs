@@ -31,7 +31,7 @@ function localRelay(target) {
       if (incoming.headers[key]) headers[key]=incoming.headers[key];
     }
     const upstream=request({
-      hostname:target.hostname,port:target.port,path:incoming.url,method:incoming.method,headers,timeout:8500
+      hostname:target.hostname,port:target.port,path:incoming.url,method:incoming.method,headers,timeout:45000
     }, response => {
       if (response.headers.location && !/^\/(?!\/)/.test(response.headers.location)) {
         response.destroy();

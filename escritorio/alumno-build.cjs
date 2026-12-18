@@ -4,9 +4,9 @@ const { build } = require('../package.json');
 
 module.exports = {
   ...build,
-  appId: 'es.jlpalmes.simtele.alumno',
-  productName: 'SIMTELE Alumno',
-  extraMetadata: { name: 'simtele-alumno', productName: 'SIMTELE Alumno', main: 'escritorio/alumno-main.cjs' },
+  appId: 'es.jlpalmes.simtele2.alumno',
+  productName: 'SIMTELE 2 Alumno',
+  extraMetadata: { name: 'simtele-alumno', productName: 'SIMTELE 2 Alumno', main: 'escritorio/alumno-main.cjs' },
   directories: { output: 'dist/alumno' },
   files: ['LICENSE', 'escritorio/alumno-main.cjs', 'escritorio/alumno.cjs'],
   nsis: {

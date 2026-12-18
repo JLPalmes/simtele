@@ -1,0 +1,1669 @@
+<!doctype html><html lang="es-ES"><meta charset=utf-8><title>SIMTELE · Puesto 2.0.0</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#d6e4ec;color:#153249;font:15px Arial,sans-serif;min-width:1120px}header,nav,h2,.line{display:flex;align-items:center;gap:7px}header{background:#e7f2f9;height:42px;padding-right:14px;font-size:16px}header strong{padding:9px 18px;font-size:21px;letter-spacing:1px;color:white;background:#123d60;margin-right:8px}small{font-size:14px;color:#435f72}nav{background:#123d60;color:white;padding:0 15px;height:36px;font-weight:bold;font-size:17px;justify-content:space-between}nav.in{background:#bc1429}nav.out{background:#193ba0}main{padding:10px;height:calc(100vh - 78px);min-height:624px;display:grid;grid-template-columns:repeat(100,1fr);grid-template-rows:var(--rowHeights,47fr 53fr);row-gap:10px}section{display:flex;flex-direction:column;background:white;min-width:0;min-height:0;box-shadow:0 0 0 1px #b7cbd9}section:nth-child(1){grid-column:1/var(--topSplit,40);margin-right:10px}section:nth-child(2){grid-column:var(--topSplit,40)/101}section:nth-child(3){grid-column:1/var(--bottomSplit,50);margin-right:10px}section:nth-child(4){grid-column:var(--bottomSplit,50)/101}section.full{position:fixed;inset:88px 10px 10px;z-index:2;margin:0}h2{font-size:16px;margin:0;background:#165783;color:white;padding:0 11px;min-height:30px}h2 button{background:transparent;color:white;border:0;padding:1px 5px;font-size:18px}h3{margin:4px 0 10px;font-size:17px}.body{padding:10px;display:flex;flex-direction:column;gap:8px;overflow:auto;flex:1}.line{flex-wrap:wrap}.end{margin-top:auto}.right{margin-left:auto}button{border:1px solid #adc4d4;background:white;border-radius:2px;cursor:pointer;color:#123d60;padding:6px 10px;font:bold 14px Arial;min-height:29px}button:hover{background:#d6eaff;color:#153249;box-shadow:inset 0 0 0 1px #165783}button:disabled{color:#71889a;background:#edf2f5;cursor:default;box-shadow:none}.go,.on,.danger{background:#00685e;color:white;border-color:transparent}.on{background:#165783}.danger{background:#bc1429}table{width:100%;border-collapse:collapse;font-size:inherit}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid #becfda}th{background:#d6e8f4;font-size:14px;color:#123d60}tr:nth-child(odd),.box{background:#f0f6fa}tr.ok,.ok{background:#dff4ee}tr.warn,.warn{background:#fff0cc}td button{padding:4px 8px}.box,.warn,.ok{padding:8px}p{margin:3px 0;line-height:1.4}label{display:block;color:#435f72;font-size:13px;font-weight:bold;flex:1}input,textarea,select{display:block;font:15px Arial;color:#153249;padding:6px;border:1px solid #abc2d3;width:100%;background:white;margin-top:3px}textarea{height:74px;resize:vertical}form{display:flex;flex-direction:column;gap:8px}#talk{flex-direction:row;gap:6px}#talk input{margin:0}#chat{overflow:auto;min-height:56px;flex:1}#chat div{display:flex;padding:7px;gap:8px;background:#dff4ee}#chat div.mine{background:#f0f6fa}#chat b{min-width:74px}dialog{border:1px solid #abc2d3;padding:0;width:580px;max-height:76vh;color:inherit;box-shadow:0 10px 50px #102e4344}dialog::backdrop{background:#0d2f492c}article{padding:16px;display:grid;gap:10px}pre{white-space:pre-wrap;font:15px/1.5 Arial;margin:0;overflow-wrap:anywhere}#notice{position:fixed;bottom:14px;background:#123d60;color:white;left:50%;transform:translateX(-50%);padding:11px 20px;box-shadow:0 4px 16px #1235;z-index:5}#notice:empty{display:none}.error{color:#ab1426;font-weight:bold}#file td{padding:5px 7px}#file .line{gap:4px}#file button{padding:5px 8px}.compact td{padding:3px 6px}
+@media(max-height:790px),(max-width:1300px){body{font-size:14px}.body{gap:6px;padding:8px}h3{margin:2px 0 4px}button{padding:5px 8px;font-size:13px}#file td,td,th{padding:5px}form{gap:6px}textarea{height:64px}#file button{padding:4px 7px}}
+.history{min-height:0;overflow:auto;flex:1}.history td{padding:3px 6px}.history button{padding:2px 6px;min-height:21px}.history th{position:sticky;top:0}#notice{pointer-events:none}@media(max-height:745px){#file td,#file th{padding:3px 6px}#file .body{gap:4px}} .history{max-height:100%}#work p{max-height:60px;overflow:auto}#chat span{overflow-wrap:anywhere}.scroll{overflow:auto;min-height:0;flex:1}th{position:sticky;top:0;z-index:1}.selected td{background:#d4ebfc}td button{white-space:nowrap}h2 span{font-size:13px}article{display:block}article>*{margin-bottom:8px}article form{margin-top:8px}dialog{width:660px}.summary td{padding:4px}small{line-height:1.35}.compact button{min-height:23px;padding:3px 6px}button:focus-visible{outline:3px solid orange} @media(max-width:1300px){td,th{font-size:13px}} #list tr:hover td{background:#e2f2fc}#list tr[aria-selected=true] td{background:#c9e8fc;color:#102f47;font-weight:600}#list tr[aria-selected=true] td:first-child{box-shadow:inset 4px 0 #08689e}#list td button{border:0;background:transparent;padding:1px 5px;color:inherit;box-shadow:none}#agenda .line,#work .line{gap:4px;flex-wrap:wrap}#agenda button,#work button{padding:4px 6px}.facts{display:flex;flex-wrap:wrap;gap:12px;padding:5px;background:#e8f4fa}#work .scroll{min-height:84px!important}#work .scroll>div{padding:2px 0}#notice{pointer-events:none}dialog article pre{white-space:pre-wrap}
+.appointment{display:grid;gap:6px;margin:8px 0}.appointment .line{flex-wrap:wrap}.appointment small{color:#34516b}.appointment input{width:100%}.others{background:#edf4fa;padding:5px 8px;color:#153a5b;overflow:auto;flex-shrink:0;max-height:135px}.others summary{cursor:pointer;font-weight:bold}.otherCase{margin-top:5px;background:white;padding:5px}.caseLog{line-height:1.28;overflow-wrap:anywhere}#work .caseLog{min-height:55px!important}#work .caseLog>b{display:block;color:#17567d;background:#edf5fa;padding:3px 4px}#work .caseLog>div{border-bottom:1px solid #e6edf2}#agenda #query{flex:1;min-width:100px}#chat>div{line-height:1.24}dialog select:disabled{opacity:1;color:#173b59}dialog .warnText{background:#fff3d4;padding:7px;color:#744000}#work .line.end{margin-top:auto}.objective{background:#e2f1fb;padding:5px 8px;max-height:62px;overflow:auto;border-left:3px solid #185581}#chat{flex:1;max-height:none;min-height:56px;overflow-y:auto}#chat>div{padding:3px 4px}#latest[hidden]{display:none}#latest{color:#15476b;border-color:#6292b1}#calls .line{flex-wrap:wrap;gap:4px}#agenda .compact td{padding:3px 4px}.caseLog{line-height:1.28}.warnText{white-space:pre-wrap}#review pre{overflow:auto;min-height:35px}dialog>h2{cursor:move;touch-action:none}dialog.sidecar[open]{width:min(1080px,96vw);display:grid;grid-template-columns:58% 42%;grid-template-rows:auto minmax(0,1fr);max-height:90vh}dialog.sidecar>h2{grid-column:1/-1}dialog.sidecar article,dialog.sidecar aside{overflow:auto;min-width:0}dialog aside{background:#edf5fa;padding:12px;border-left:1px solid #a9bac8}dialog aside>*{margin-bottom:8px}#agenda #list{min-height:88px}#agenda #list th{position:sticky;top:0;background:#d7e8f4;z-index:1}#agenda .body>.line:first-child{padding-bottom:4px;border-bottom:1px solid #bdd0df}#agenda .body>b{background:#e8f4fa;padding:4px;border-left:3px solid #24648c}#agenda #list td{padding:3px 4px}#agenda #list table{font-variant-numeric:tabular-nums}@media(max-width:800px){dialog.sidecar[open]{display:block;overflow:auto}}.pendingStrip{background:#ffefdc;border-left:4px solid #ac391c;color:#74210b;font-weight:bold;max-height:68px;overflow:auto;padding:2px 6px}.pendingStrip .line{margin:0}.pendingStrip button:disabled{opacity:1;color:#74210b}#tools{display:flex;gap:4px}#reference{position:fixed;right:12px;top:82px;width:365px;max-height:55vh;overflow:auto;resize:both;background:white;box-shadow:0 4px 16px #1235;border:1px solid #347198;z-index:20}#reference h2{cursor:move;touch-action:none;position:sticky;top:0}#reference article{padding:10px}#reference.folded{height:auto!important;resize:none}#reference.folded article{display:none}#reference li{margin:5px 0}</style>
+<header><strong>SIMTELE 2</strong><b id="post"></b><small class="right"><span id="saved">Aula · Datos ficticios</span></small><button onclick="menu()">Sesión</button><b id="clock"></b></header><nav></nav><main></main><dialog></dialog><div role="status" id="notice"></div>
+<script>
+const $=q=>document.querySelector(q),esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const aula=/*DATOS*/
+let revision=aula.draft?.revision||0,dirty=false,saving=false,submitting=false,scheduled,conflict=false
+const statusText=msg=>{$('#saved').textContent=msg}
+function post(action,values,signal){
+ return fetch('/puesto',{method:'POST',body:new URLSearchParams({id:aula.id,csrf:aula.csrf,action,...values}),signal})
+}
+async function consult(action,{body,signal}){
+ if(!aula.model)throw Error('Guion')
+ return post(action,{body},signal)
+}
+function save(){
+ if(conflict||submitting)return
+ dirty=true
+ if(!scheduled&&!saving)scheduled=setTimeout(()=>sync(false),600)
+}
+async function sync(deliver){
+ clearTimeout(scheduled);scheduled=null
+ if(conflict||saving||writing){if(!deliver)save();return}
+ if(deliver&&!s.calls.some(a=>!a.automatic))return say('Realiza una comunicación antes de entregar.')
+ saving=true;dirty=false
+ statusText(deliver?'Entregando…':'Guardando…')
+ try{
+  const result=await post(deliver?'submit':'draft',{revision:revision+1,state:JSON.stringify(s)},AbortSignal.timeout(15000))
+  if(result.status===409){conflict=true;statusText('Reabre el enlace · Revisión distinta o sesión cerrada');return}
+  if(!result.ok)throw Error()
+  revision++;statusText('Guardado en Aula')
+  if(deliver)location.replace('/ejercicio?id='+encodeURIComponent(aula.id))
+ }catch{dirty=true;statusText('Sin guardar · Revisa la conexión')}
+ finally{saving=false;if(dirty&&!conflict&&!submitting)scheduled=setTimeout(()=>sync(false),3000)}
+}
+async function deliver(){
+ if(submitting||conflict)return
+ submitting=true
+ try{
+  while(saving)await new Promise(r=>setTimeout(r,80))
+  await sync(true)
+ }finally{submitting=false}
+}
+window.addEventListener('beforeunload',event=>{
+ if((dirty||saving)&&!submitting&&!conflict){event.preventDefault();event.returnValue=true}
+})
+
+const B=(name,action,cl='')=>'<button type="button" class="'+cl+'" '+(action?'onclick="'+esc(action)+'"':'disabled')+'>'+name+'</button>'
+const L=(html,end=false)=>'<div class="line '+(end?'end':'')+'">'+html+'</div>',box=(msg,cl='box')=>'<div class="'+cl+'">'+msg+'</div>'
+const T=(cols,rows,cl='')=>'<table class="'+cl+'">'+(cols?'<thead><tr>'+cols.split('|').map(v=>'<th>'+v+'</th>').join('')+'</tr></thead>':'')+'<tbody>'+rows.map(r=>'<tr class="'+(r[0]==='!'?'warn':r[0]==='+'?'ok':'')+'">'+(r[0]==='!'||r[0]==='+'?r.slice(1):r).map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+function panel(id,title,info,body){return '<section id="'+id+'" class="'+(expanded===id?'full':'')+'"><h2>'+title+'<span class="right">'+info+'</span>'+B(expanded===id?'−':'□',"expand('"+id+"')")+'</h2><div class="body">'+body+'</div></section>'}
+function expand(id){expanded=expanded?'':id;draw()}
+function say(t){clearTimeout(timer);$('#notice').textContent=t;timer=setTimeout(()=>$('#notice').textContent='',3500)}
+const dlg=$('dialog')
+function pop(title,body){dlg.style.removeProperty('left');dlg.style.removeProperty('top');dlg.style.removeProperty('margin');dlg.classList.remove('sidecar');dlg.innerHTML='<h2>'+title+'<span class="right"></span>'+B('×','dlg.close()')+'</h2><article>'+body+'</article>';if(!dlg.open)dlg.showModal()}
+dlg.addEventListener('pointerdown',e=>{
+ if(e.target.closest('button')||!e.target.closest('h2'))return
+ const r=dlg.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top
+ dlg.setPointerCapture(e.pointerId)
+ dlg.onpointermove=ev=>{
+ dlg.style.margin='0'
+ dlg.style.left=Math.max(0,Math.min(innerWidth-dlg.offsetWidth,ev.clientX-dx))+'px'
+ dlg.style.top=Math.max(0,Math.min(innerHeight-dlg.offsetHeight,ev.clientY-dy))+'px'
+ }
+ dlg.onlostpointercapture=()=>dlg.onpointermove=null
+})
+function showReference(i){
+ const p=P(i),side=dlg.querySelector('aside')
+ dlg.classList.toggle('sidecar');side.hidden=!dlg.classList.contains('sidecar')
+ dlg.style.removeProperty('left');dlg.style.removeProperty('top');dlg.style.removeProperty('margin')
+ if(side.hidden)return
+ side.innerHTML='<b>'+esc(p.uid+' · '+p.name)+'</b>'+box(esc(p.address))+box(esc(p.notice+' · '+p.health))+box('Custodia de llaves · '+esc(p.keys))+T('Contacto|Acceso|Llaves',p.contacts.map(x=>[esc(x.name),esc(x.access),esc(x.has)]))+backgroundOf(p)
+}
+
+function F(k,title,val='',options){let v=val;return '<label>'+title+(Array.isArray(options)?'<select name="'+k+'" required>'+['',...options].map(a=>'<option value="'+esc(a)+'" '+(a===v?'selected':'')+'>'+esc(a||'Seleccionar…')+'</option>').join('')+'</select>':options?'<textarea name="'+k+'" required>'+esc(v)+'</textarea>':'<input required name="'+k+'" value="'+esc(v)+'">')+'</label>'}
+function form(body,label,fn,extra=''){cb=fn;return '<form onsubmit="submitData(event,cb)">'+body+'<div class="error"></div>'+L('<button class="go">'+label+'</button>'+extra)+'</form>'}
+async function submitData(e,fn){e.preventDefault();let v=Object.fromEntries(new FormData(e.target));if(Object.values(v).some(x=>!x.trim()))return e.target.querySelector('.error').textContent='Completa los datos.';let token=e.target.dataset.draft;let form=e.target
+ if(form.dataset.sending)return
+ form.dataset.sending='yes'
+ let error
+ try{error=await fn(v)}finally{delete form.dataset.sending}
+ if(!error&&token){delete s.drafts[token];save()}if(typeof error==='string'&&form.isConnected)form.querySelector('.error').textContent=error}
+function ask(title,body,label,fn,scope=''){let prior=cb;let html=form(body,label,fn);modalFn=cb;cb=prior;pop(title,html.replace('event,cb','event,modalFn'))
+ const formEl=dlg.querySelector('form'),token=JSON.stringify([title,label,scope||(/Informe |Hoja de incidencias/.test(title)?title:[s.p,body.match(/name="name"[^>]+/)?.[0]])])
+ s.drafts??={}
+ formEl.dataset.draft=token
+ for(let [name,value] of Object.entries(s.drafts[token]||{})){
+   let field=formEl.elements.namedItem(name)
+   if(field&&!field.readOnly&&[...field.options||[]].every(o=>o.value!==value)&&field.tagName==='SELECT')continue
+   if(field&&!field.readOnly)field.value=value
+ }
+ formEl.addEventListener('input',()=>{
+   s.drafts[token]=Object.fromEntries([...formEl.elements].filter(el=>el.name&&!el.readOnly).map(el=>[el.name,el.value]))
+   save()
+ })
+ const pid=s.people.find(p=>title.includes(p.uid))?.id??(title.includes('Hoja de incidencias')?busy()?.p:null)
+ if(pid!=null){
+ dlg.querySelector('h2 .right').insertAdjacentHTML('beforebegin',B('Consultar ficha','showReference('+pid+')'))
+ dlg.insertAdjacentHTML('beforeend','<aside hidden></aside>')
+ }
+ bindAppointment(formEl)
+ if(s.drafts[token])formEl.insertAdjacentHTML('afterbegin','<small>Borrador recuperado</small>')
+}
+function diario(){
+ const a=busy()||s.calls[s.focus]
+ const rows=a?s.log.filter(x=>x.includes(P(a.p).uid)):s.log
+ pop('Cronología'+(a?' · '+esc(P(a.p).name):''),L(B('Todo','filterTrace(0)')+B('Conversación','filterTrace(1)')+B('Actuaciones','filterTrace(2)')+B('Notas e informes','filterTrace(3)'))+'<div id="traceList">'+rows.map(x=>'<p data-kind="'+(x.includes('Conversación ·')?1:/Nota ·|Informe ·/.test(x)?3:2)+'">'+esc(x)+'</p>').join('')+'</div>')
+}
+function filterTrace(n){for(const row of dlg.querySelectorAll('[data-kind]'))row.hidden=!!n&&Number(row.dataset.kind)!==n}
+const tabs=['Resumen','Persona','Vivienda','Contactos','Notas','Equipo','Llamadas','Auditoría','Agendas']
+const norm=v=>String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),time=t=>new Date(t*1000).toISOString().slice(11,19)
+// El reloj del turno guarda segundos desde la medianoche simulada, sin zona horaria.
+const epochDate=Date.UTC(2026,11,15)
+const instant=t=>new Date(epochDate+t*1000)
+const pad=n=>String(n).padStart(2,'0')
+function date(t,full=false){
+ const d=instant(t),year=d.getUTCFullYear()
+ return pad(d.getUTCDate())+'/'+pad(d.getUTCMonth()+1)+(full||year!==2026?'/'+year:'')+' '+time(t).slice(0,5)
+}
+const stamp=t=>date(t)+time(t).slice(5)
+const bank=/*BANCO*/
+function profileOf(a){return a&&bank.profiles.find(x=>x.id===a.profile)}
+function expandDirectory(people){
+ for(const [index,x] of bank.people.entries()){
+ const id=12+index
+ if(people[id])continue
+ people.push({id,uid:x.id,name:x.name,age:x.age,address:x.address,portal:'Entrada principal',notice:x.notes,health:x.health,contract:false,keys:'No contratada',device:x.equipment,notes:[],risk:x.risk,contacts:x.contacts.filter(c=>!c[2].startsWith('EXT-RECURSO')&&!/simulad/.test(c[0])).map(([role,name,phone])=>({role,name,phone,permit:'Avisos',access:'Sin confirmar',has:'Sin confirmar',hours:'Todo el día'}))})
+ }
+}
+function setupBank(id,index){
+ const profile=bank.profiles.find(x=>x.id===id)||bank.profiles[Math.floor(Math.random()*bank.profiles.length)]
+ const i=profile.facts.includes('María Rodríguez Vega')?12:index
+ const p=P(i);s.bankId=profile.id;s.bankPerson=i;s.tasks=[];s.sel=-1;s.variant=5
+ if(profile.route==='Entrante')enqueue(i,0,profile.origin==='sobremesa'?'Terminal fijo':'UCR · Pulsador')
+ else{
+ s.tasks.push({id:0,p:i,type:profile.title,goal:profile.title+' · '+profile.objective,profile:profile.id,priority:'Normal',due:s.t-60,repeat:'Puntual',to:'Titular',tries:[],history:[],state:'Pendiente'});s.sel=0
+ }
+}
+function fresh(variant=0){
+ const people=[
+ ['Carmen Vega Martín',81,'Moreras 18, portal B, 2.º A','B','Vive sola · Dos portales · Hablar despacio','Artrosis · Bastón · Ayuda Lu/Mi/Vi 08–09','Salón · Pulsera',1,'Elena Vega','Andrés Gil'],
+ ['Luis Ríos Vera',74,'Laurel 7, portal A, 3.º C','A','Con su esposa Rosa · Ascensor','Movilidad reducida · Audífono','Pasillo · Colgante',0,'Rosa Vera','Pilar León'],
+ ['Nuria Gil Ramos',83,'Pino 5, portal C, bajo','C','Vive sola · Horario de mañana','Andador · Apoyo domiciliario diario','Salón · Pulsera',1,'Sara Gil','Jorge Sol'],
+ ['José León Paz',79,'Monte 4, portal A, 1.º D','A','Convive con Daniel, su hijo','Hipoacusia · Evitar ruido de fondo','Salón · Colgante',0,'Daniel León','Inés Gil'],
+ ['Alba Santos Vega',72,'Mar 10, portal B, 2.º A','B','Teleasistencia móvil · Paseo habitual','Autónoma · Usa gafas','Móvil y base',0,'Mario Vega','Ana Pérez'],
+ ['Rafael Suárez Díaz',86,'Brezo 8, portal D, 1.º B','D','Vive solo · Apoyo de vecina','Prótesis de cadera · Bastón','Dormitorio · Sensor de caídas',1,'Isabel Díaz','Clara Gil'],
+ ['Julia Pérez Mora',77,'Sauce 12, portal A, 3.º C','A','Vive sola · Contactar con Iván','Autónoma · Usa gafas','Comedor · Colgante',0,'Iván Pérez','Marta Ríos'],
+ ['Tomás Díaz Ramos',82,'Olmo 3, portal C, bajo','C','Vive con su hija · Entrada lateral','Usa audífono','Salón · Pulsera',1,'Vera Díaz','Eva Mora'],
+ ['Inés Gil Cano',80,'Abeto 3, portal B, bajo','B','Vive sola · Entrada por el jardín','Bastón · Ayuda Ma/Ju 10–11','Salón · Colgante',0,'Joel Gil','Olga Pino'],
+ ['Mateo Ramos Vera',78,'Vid 5, portal C, 1.º D','C','Vive solo · Tiene gato','Usa gafas','Salón · Pulsera',1,'Ana Ramos','Lucas Paz'],
+ ['Lucía Soto Díaz',75,'Cedro 4, portal A, 3.º C','A','Vive sola · Apoyo por las tardes','Usa andador','Comedor · Colgante',1,'Mar Soto','Juan Sol'],
+ ['Hugo León Sosa',84,'Nogal 9, portal B, 2.º D','B','Convive con su hermano','Hipoacusia · Hablar despacio','Dormitorio · Pulsera',0,'Raúl León','Sara Gil']
+ ].map(([name,age,address,portal,notice,health,device,contract,first,second],id)=>({id,name,age,address,portal,notice,health,device,uid:'VN-0'+(41+id),keys:contract?'En depósito':'No contratada',contract,notes:[],contacts:[{name:first,role:['Hija','Esposa','Hija','Hijo','Hermano','Hija','Hijo','Hija','Hijo','Hija','Hermana','Hermano'][id],access:'Vivienda',has:'Propias',permit:'Avisos y gestiones',hours:'Todo el día',phone:'SIM-'+id+'1'},{name:second,role:'Vecindad',access:'Solo portal',has:'Solo portal',permit:'Acceso al portal',hours:'08:00–21:00',phone:'SIM-'+id+'2'}]}))
+ people[8].scenario='consulta';people[9].scenario='accidental'
+ expandDirectory(people)
+ for(const person of people)person.services={ayuda:parseHours(person)}
+ const tasks=[[1,'Seguimiento semanal','Comprobar bienestar y cambios',35400,'Semanal'],[2,'Aviso de cita','Recordar cita de mañana a las 12:00',36600],[4,'Seguimiento periódico','Comprobar apoyos disponibles',37800],[3,'Prueba de equipo','Verificar audio del terminal',39600],[5,'Cortesía','Llamada de acompañamiento',41400],[0,'Seguimiento periódico','Revisar el horario de ayuda domiciliaria',115200,'Semanal']].map(([p,type,goal,due,repeat='Puntual'],id)=>({id,p,type,goal,due,repeat,to:'Titular',priority:id===1?'Alta':'Normal',state:'Pendiente',tries:[],history:[]}))
+ if(variant===3){
+ const choose=list=>list[Math.floor(Math.random()*list.length)]
+ const pool=['consulta','accidental',null]
+ people[0].scenario=choose(pool)
+ people[5].scenario=choose([null,'accidental'])
+ if(people[5].scenario)people[5].device='Salón · Pulsera'
+ people[0].contacts[0].hours=choose(['Todo el día','16:00–20:00'])
+ tasks[2].due+=choose([0,300,600,900])
+ people[0].extra=choose([6,7,8,9,10,11])
+ people[0].second=choose([6,7,8,9,10,11].filter(x=>x!==people[0].extra))
+ people[0].wait=choose([300,420,600])
+ }else if(variant&&variant!==4){
+ tasks[2].due+=variant*300
+ people[0].scenario=variant===1?'accidental':'consulta'
+ people[0].contacts[0].hours=variant===1?'16:00–20:00':'09:00–13:00'
+ }
+ return {variant,speed:6,team:[],people,tasks,t:36726,p:null,sel:0,log:[],events:[],queue:[],calls:[],jobs:[],issues:[],flags:[],seq:0,filter:'Todas',query:'',mode:'Autónoma',news:[],notes:[],delayed:[]}
+}
+let s=fresh(),timer,storage=true,expanded='',tab=0,cb,modalFn,writing=false,epoch=0
+s=aula.draft?.state||fresh(aula.variant)
+s.mode=aula.guided?'Guiada':'Autónoma'
+expandDirectory(s.people)
+const P=i=>s.people[i],task=()=>s.tasks[s.sel],live=()=>s.calls.find(a=>!a.end),ref=a=>a.parent??a.id,owner=()=>live()?.p??s.p
+function log(p,text,a){let msg=stamp(s.t)+' · '+P(p).uid+' · '+text;s.log.push(msg);if(a)a.events.push(msg);save()}
+function flag(p,t){s.flags.push(stamp(s.t)+' · '+P(p).uid+' · '+t);save()}
+function news(p,text,a){log(p,text,a);if(a?.automatic||text.startsWith('Nueva alarma')||busy()&&busy().p!==p)return;s.news.unshift(P(p).uid+' · '+text);say(s.news[0])}
+function done(){dlg.close();dlg.innerHTML='';expanded='';save();draw()}
+function pick(i){let el=$('#file .scroll');if(el)el.scrollTop=0;s.p=i;tab=0;done()}
+const origins=['UCR · Pulsera','Terminal fijo','Aviso técnico','UCR · Colgante','Dispositivo móvil','Detector de caídas','UCR · Colgante','UCR · Pulsera','UCR · Colgante','UCR · Pulsera','UCR · Colgante','UCR · Pulsera']
+function enqueue(p,age=0,origin=origins[p],from=null){
+ if(!from&&p===5&&P(p).scenario)origin='UCR · Pulsera'
+ const rank=origin==='Aviso técnico'?3:origin==='Terminal fijo'?2:1
+ s.queue.push({p,time:s.t-age,origin,rank,seq:++s.seq,from});s.queue.sort((a,b)=>a.rank-b.rank||a.time-b.time)
+ log(p,'Recepción · '+origin)
+}
+function later(sec,type,id){s.events.push({time:s.t+sec,type,id});s.events.sort((a,b)=>a.time-b.time);save()}
+function fall(p){return [0,5].includes(p.id)&&!p.scenario}
+function situation(p){
+ return p.scenario==='accidental'?'He rozado la pulsera al vestirme. Estoy bien.':p.scenario==='consulta'?'Quería saber a qué hora viene la ayuda a domicilio.':p.id===10?'Mi hermana no puede acompañarme esta semana. Me preocupa salir sola.':p.id===11?'La base emite un pitido y apenas se oye.':p.id===6?'Llevo todo el día sola y necesitaba hablar con alguien.':p.id===7?'El volumen del terminal ha bajado mucho, apenas le oigo.':stories[p.id]
+}
+function init(){if(s.variant===3){
+ const p=P(0)
+ later(p.wait,'alarm',p.extra);later(1500,'alarm',p.second??(13-p.extra))
+ }else if(s.variant&&s.variant!==4){later(420,'alarm',s.variant===1?6:7);later(1500,'alarm',s.variant===1?7:6)}
+ enqueue(2,30);enqueue(1,18);enqueue(s.variant===4?8:0);if(s.variant===4){later(300,'alarm',9);later(600,'alarm',10);later(1200,'alarm',11)}later(180,'alarm',4);later(540,'alarm',3);later(960,'alarm',5);later(60,'free',5);later(240,'free',6)}
+if(!aula.draft&&aula.profile)setupBank(aula.profile,12+bank.profiles.findIndex(p=>p.id===aula.profile)%100)
+if(!s.seq&&s.variant!==5)init()
+let lastReal=performance.now()
+function trackReal(){
+ const now=performance.now(),seconds=(now-lastReal)/1000
+ lastReal=now
+ if(s.paused||s.finished||document.hidden||writing||dlg.open&&dlg.querySelector('h2')?.textContent.startsWith('Sesión'))return
+ const a=busy()
+ if(a&&!a.automatic){const key=a.end?'reportReal':'talkReal';a[key]=(a[key]||0)+seconds}
+}
+document.addEventListener('visibilitychange',()=>lastReal=performance.now())
+
+// La evidencia procede de la comunicación o de eventos del simulador, nunca del guion oculto.
+function caseId(a){return a.caseId??a.recheck??(a.task==null?a.link:null)??a.id}
+function related(a){return s.calls.filter(x=>x.p===a.p&&caseId(x)===caseId(a))}
+function noteFact(a,kind,text,source=a.person){
+ if(!a)return
+ ;(a.facts??=[]).push({time:s.t,source,kind,text,call:a.code})
+}
+function evidenceFor(a,until=Infinity){
+ return related(a).flatMap(x=>x.facts||x.chat.filter(([who])=>who!=='Puesto 04').map(([source,text])=>({source,text,kind:'voz',time:x.start,call:x.code}))).filter(e=>e.time<=until).sort((a,b)=>a.time-b.time)
+}
+function caseSummary(a){
+ const facts=evidenceFor(a),voice=facts.filter(x=>x.kind==='voz'&&!x.text.startsWith('['))
+ const messages=facts.filter(x=>x.kind==='voz').filter(x=>/deja de oírse|ca[ií]d|resbal|suelo|duele|dolor|levantar|incorpor|desorient|ayuda a domicilio|volumen|pulsera|sin querer|no puedo|sola|acompaña/i.test(x.text))
+ const seen=new Set()
+ const evidence=messages.filter(x=>!seen.has(x.text)&&seen.add(x.text)).map(x=>time(x.time)+' · '+x.source+' · '+x.text)
+ const jobs=s.jobs.filter(j=>caseId(s.calls[j.call])===caseId(a))
+ const p=P(a.p)
+ return {facts,voice,jobs,description:evidence.join(' / ')||a.eval?.reason||(a.silent?'Sin respuesta':'Demanda sin confirmar'),
+ status:pendingLabel(p),access:'Custodia de llaves · '+p.keys+' · Acceso autorizado · '+p.contacts.filter(h=>h.access==='Vivienda').map(h=>h.name).join(', ')}
+}
+function actionsClaim(a,text){
+ const p=P(a.p),facts=evidenceFor(a,a.end??s.t).filter(x=>s.calls.find(c=>c.code===x.call)?.id<=a.id)
+ const clause=text.split(/[.;\n]/)
+ for(const line of clause){
+ if(/no (?:se |ha |consta|hay)|pendiente|por confirmar|sin confirmar|a la espera|todavia no|cuando llegue/.test(line))continue
+ if(/en camino|de camino|va de camino|ha salido|se dirige|viene hacia/.test(line)&&!/ambulancia|112|unidad movil/.test(line)){
+ if(!facts.some(x=>x.kind==='salida'||x.kind==='familiar'))return 'Consta la disponibilidad, pero falta confirmar la salida del contacto.'
+ continue
+ }
+ const relative=p.contacts.find(h=>line.includes(norm(h.name.split(' ')[0])))
+ if((relative||/\b(hija|hijo|familiar|vecin[oa]|hermano)\b/.test(line))&&/ha llegado|llego|se encuentra (?:con|en)|esta (?:ya |alli|con |en )|presente|ha entrado|ha accedido|en el domicilio/.test(line)){
+ if(!facts.some(x=>x.kind==='familiar'&&(!relative||x.source===relative.name)||x.kind==='voz'&&/ha llegado mi|estoy con |esta aqui conmigo/.test(norm(x.text))&&(!relative||x.source===relative.name||norm(x.text).includes(norm(relative.name.split(' ')[0])))))return 'No consta confirmación de llegada del contacto. Distingue aviso, desplazamiento y llegada.'
+ }
+ if(/ambulancia|112|unidad movil|equipo sanitario/.test(line)){
+ const kind=/unidad movil/.test(line)?'UM-02':'112'
+ const jobs=s.jobs.filter(j=>caseId(s.calls[j.call])===caseId(a)&&j.kind===kind&&j.requested<=a.end)
+ if(/llego|ha llegado|presente|en el portal/.test(line)&&!jobs.some(j=>j.arrived<=a.end))return 'No consta la llegada del recurso durante esta comunicación.'
+ if(/avisad|solicitad|movilizad|en camino|enviad/.test(line)&&!jobs.some(j=>j.acceptedRequest<=a.end||j.acceptedRequest==null&&!j.question&&j.requested<=a.end))return 'La solicitud del recurso no está acreditada.'
+ }
+ }
+ return ''
+}
+function newCall(p,source,person,extra={}){
+ if(p===s.bankPerson&&!extra.contact&&extra.contact!==0&&source!=='Retorno UM-02')extra.profile=s.bankId
+ trackReal()
+ s.resumed=null
+ let a={id:s.calls.length,p,source,person,start:s.t,events:[],chat:[],...extra};a.code=(a.incoming?'E':'S')+'-'+String(a.id+1).padStart(3,'0');const origin=extra.task!=null?s.tasks[extra.task]?.origin:null
+ a.caseId=extra.recheck??(origin?s.calls.find(x=>x.code===origin&&x.p===p)?.id:extra.familyCase)??a.id
+ a.facts=[]
+ s.calls.push(a);log(p,a.code+' · '+source,a);return a
+}
+function answer(seq,confirmed=false){
+ let q=s.queue.find(x=>x.seq===seq);if(!q||busy())return;$('#notice').textContent=''
+ const outOfOrder=q.rank>s.queue[0].rank
+ if(outOfOrder&&s.mode==='Guiada'&&!confirmed)return pop('Prioridad de alarmas',box('Hay una alarma de origen prioritario. Compara los dispositivos y la espera antes de elegir.')+L(B('Revisar alarmas','dlg.close()','on')+B('Mantener decisión','dlg.close();answer('+seq+',true)')))
+ if(outOfOrder)flag(q.p,'Se atiende antes que otra alarma de origen prioritario.')
+ s.queue.splice(s.queue.indexOf(q),1)
+ let p=P(q.p),tech=q.rank===3,person=q.from==='UM-02'?'UM-02':p.name
+ let a=newCall(q.p,q.origin,person,{incoming:true,tech,outOfOrder,received:q.time,familyCase:q.from?p.incident:undefined})
+ if(!q.from&&s.variant===3&&fall(p))later(180,'silence',a.id)
+ if(!q.from){p.incident=a.id;p.status=tech?'Batería baja de la UCR':'Alarma en atención'}
+ if(tech){a.person='Autotest UCR';a.eval={reason:'Batería baja de la UCR',category:'Técnica',priority:'Automática'};log(q.p,'Autotest · Batería baja de la UCR',a)}
+ if(tech)a.chat.push(['Autotest','Batería baja de la UCR. Terminal conectado.'])
+ else if(q.from)a.chat.push(['UM-02','Iniciamos el retorno al depósito. Se ha iniciado el traslado.'])
+ else if(profileOf(a))a.chat.push(['Canal',profileOf(a).greeting])
+ else if(q.p===1){a.person='Rosa';a.other=true;a.chat.push(['Canal','Soy Rosa, su mujer. Luis está aquí conmigo.'])}
+ else if(q.p===3)a.chat.push(['Canal','[No se escucha respuesta.]'])
+ else a.chat.push(['Canal','¿Sí? ¿Me oye?'])
+ noteFact(a,'voz',a.chat[0][1]);s.input='';pick(q.p)
+}
+function notify(p){if(!p.notified){p.notified=true;log(p.id,'Contacto avisado')}}
+function context(a){
+ const profile=profileOf(a)
+ if(profile)return profile.facts+' '+profile.hint+' No anticipes hechos sin que te pregunten. Usa el nombre del titular de la simulación.'
+ let p=P(a.p),j=s.jobs.filter(j=>j.p===p.id)
+ return p.address+'. '+p.notice+'. '+p.health+'. '+(p.inside?'El equipo está contigo.':'')+(p.home?'Has vuelto a casa.':'')+(a.incoming&&a.contact==null?' Situación real, revela solo lo que te pregunten. '+situation(p)+(fall(p)&&p.id===0?' Dolor de cadera. No puedes levantarte.':''):'')
+}
+const stories=['Iba a la cocina y me he caído en el pasillo. Estoy en el suelo.','Luis ha pulsado sin querer. Estamos bien.','El pulsador da avisos de batería.','[Silencio.]','Estoy en la plaza Mayor, junto a la biblioteca. Me he desorientado.','Me he resbalado en el dormitorio y no consigo incorporarme.']
+function accessMissing(p){
+ const open=s.jobs.filter(j=>j.p===p.id&&j.state!=='Finalizado')
+ return [0,5].includes(p.id)&&!p.care&&!p.inside&&!p.family&&!p.accessExpected&&open.some(j=>['112','UM-02'].includes(j.kind))&&!open.some(j=>j.kind==='UM-02'&&j.take)
+}
+function assumed(p){
+ if(accessMissing(p))return false
+ return p.care||p.inside||p.family||p.confirmed||s.jobs.some(j=>j.p===p.id&&['112','UM-02'].includes(j.kind)&&['En camino','Atención asumida','En vivienda'].includes(j.state))
+}
+function said(a){return norm(a.chat.filter(([who])=>who==='Puesto 04').map(x=>x[1]).join(' '))}
+function contradiction(words){
+ const amended=words.split(/(?:me corrijo|rectifico|corrijo lo anterior|perdone?,? me he equivocado|quise decir)/).at(-1)
+ const text=amended.replace(/\bno (?:se (?:ha )?|esta |han |ha )*(?:cancelad[ao]|anulad[ao]|suspendid[ao]|cancela|anula|suspende)\b/g,' sigue vigente ').replace(/no (?:se )?olvide (?:de )?/g,'')
+ return /\b(?:ya no se (?:celebrara|realizara|mantiene)|(?:se ha|la han|la hemos|hemos) (?:cambiado|movido|trasladado|retrasado|pospuesto)|queda (?:pospuesta|aplazada)|no (?:es necesario|es preciso) (?:que )?(?:ir|vaya|acuda)|en lugar de|cancelad[ao]|cancelar|cancelamos|anulad[ao]|anular|suspendid[ao]|suspendemos|aplazad[ao]|pospuest[ao]|desconvocad[ao]|se (?:anula|cancela|suspende|aplaza)|no (?:vaya|acuda|asista|tiene cita|hay (?:que ir|cita)|es (?:manana|a las)|debe (?:ir|acudir)|hace falta (?:que )?(?:ir|vaya)|tiene que (?:ir|acudir))|deje de ir|ya no (?:tiene|debe)|queda sin efecto)\b/.test(text)
+}
+function checkReminder(words){
+ words=words.split(/me corrijo|rectifico|corrijo lo anterior|perdone?,? me he equivocado|quise decir/).at(-1)
+
+ if(contradiction(words))return 'El mensaje contradice el recordatorio. Se ha indicado una cancelación o que no acuda.'
+
+ const cites=/cita|consulta|revision|visita|medic|centro de salud/.test(words)
+ const day=/\b16\s*(de diciembre|[\/.-]12)\b|\bdieciseis de diciembre\b/.test(words)||(/\bmanana\b/.test(words.replace(/de la manana/g,''))&&Math.floor(s.t/86400)===0)||(/\bhoy\b/.test(words)&&Math.floor(s.t/86400)===1)
+ const times=words.replace(/\d{1,2}[\/.-]\d{1,2}(?:[\/.-]\d{2,4})?/g,'').match(/\b(?:doce|once|diez|nueve|ocho|siete|seis|cinco|cuatro|tres|dos|una|mediodia|[0-2]?\d)(?:[:.]\d\d| y (?:media|cuarto)| menos cuarto)?\b/g)
+ const hour=/^(doce|mediodia|12(?:[:.]00)?)$/.test(times?.at(-1))
+ if(!cites)return 'No consta que se recordara la cita.'
+ if(!day||/pasado manana/.test(words))return 'Revisar el día comunicado para la cita del 16 de diciembre.'
+ if(!hour)return 'Falta confirmar la hora correcta de la cita (12:00).'
+ return ''
+}
+
+function heard(a){
+ return norm(a.chat.filter(([who,t])=>who!=='Puesto 04'&&!t.startsWith('[')).map(r=>r[1]).join(' '))
+}
+function known(a){
+ const text=heard(a)
+ return {
+ fall:/me he caido|resbal|en el suelo|no consigo incorporarme|tropec|no puedo levantarme/.test(text),
+ accident:/sin querer|rozado|por error|accident|equivoca|involuntari/.test(text),
+ safe:/estamos bien|estoy bien|no necesito ayuda|no me ha pasado nada/.test(text),
+ enquiry:/ayuda a domicilio|horario|a que hora/.test(text),
+ pain:/me duele|tengo dolor/.test(text)
+ }
+}
+function parseHours(p){
+ const m=norm(p.health).match(/ayuda\s+([a-z/]+)\s+(\d{1,2})[:0]*[–—-](\d{1,2})/)
+ if(!m)return null
+ const days=m[1].split('/').map(d=>['do','lu','ma','mi','ju','vi','sa'].indexOf(d.slice(0,2)))
+ if(days.includes(-1))return null
+ return {days,from:+m[2],to:+m[3],label:m[0]}
+}
+function homeHours(p){
+ return p.services?.ayuda??parseHours(p)
+}
+function scheduleClaim(p,text){
+ const plan=homeHours(p)
+ if(!plan)return 'unknown'
+ const q=norm(text).split(/rectifico|corrijo|me equivoque|en realidad|perdon,/).at(-1)
+ const names=['domingo','lunes','martes','miercoles','jueves','viernes','sabado']
+ const today=instant(s.t).getUTCDay()
+ let days=names.flatMap((name,i)=>q.includes(name)?[i]:[])
+ if(/\bhoy\b/.test(q))days.push(today)
+ if(/\bmanana\b/.test(q.replace(/(?:por|de) la manana/g,'')))days.push((today+1)%7)
+ const range=q.match(/\b(domingo|lunes|martes|miercoles|jueves|viernes|sabado)\s+(?:a|hasta|al|-)\s+(?:el )?(domingo|lunes|martes|miercoles|jueves|viernes|sabado)\b/)
+ if(range){const start=names.indexOf(range[1]),end=names.indexOf(range[2]);for(let d=start;d!==end;d=(d+1)%7)days.push(d)}
+ if(/todos los dias|cada dia|diariamente/.test(q))days.push(0,1,2,3,4,5,6)
+ if(/dias laborables|entre semana/.test(q))days.push(1,2,3,4,5)
+ const numbers=['cero','una','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciseis','diecisiete','dieciocho','diecinueve','veinte','veintiuna']
+ let hours=[...q.matchAll(new RegExp('\\b('+numbers.join('|')+'|[012]?\\d)(?::(\\d\\d))?\\b','g'))].map(m=>(isNaN(m[1])?numbers.indexOf(m[1]):+m[1])+(+m[2]||0)/60)
+ if(/tarde|noche|p\\.?m\\.?/.test(q))hours=hours.map(h=>h<12?h+12:h)
+ const negative=/\b(no|nunca|tampoco|sin servicio|cancelad[ao])\b/.test(q)
+ if(negative&&days.length)return days.some(d=>plan.days.includes(d))?'wrong':'partial'
+ if(days.some(d=>!plan.days.includes(d))||hours.length&&(hours[0]!==plan.from||hours.length>1&&hours[1]!==plan.to)||/y media|y cuarto|menos cuarto/.test(q))return 'wrong'
+ if(hours.length!==2||!days.length)return 'partial'
+ return 'right'
+}
+function answerHours(a,p,q){
+ const state=scheduleClaim(p,q)
+ if(state==='wrong'){
+ a.wrongHours=true;a.hoursOK=false
+ return 'Eso no coincide con lo que tenía apuntado. ¿Me lo comprueba?'
+ }
+ if(state==='right'){
+ a.hoursOK=true
+ return 'Entonces ya sé qué día y a qué hora vienen. Gracias por comprobarlo.'
+ }
+ if(a.hoursOK)return 'Gracias, ya lo tengo claro.'
+ return state==='unknown'?'¿Podrían confirmar el horario con el servicio?':'¿Me confirma el día y la hora de la visita?'
+}
+function reportProblem(a,v){
+ const k=known({chat:related(a).filter(x=>x.id<=a.id).flatMap(x=>x.chat)}),text=norm(v.motivo+' '+v.summary),p=P(a.p)
+
+ if(!a.spoken&&v.resultado==='Comunicación realizada')return 'No consta conversación.'
+ if(v.resultado==='Atención presencial'&&!a.presenceAtEnd)return 'Falta constancia de llegada.'
+ if(/caida|se ha caido|se cayo/.test(text)&&!k.fall&&!/posible|sospecha|sin confirmar|no se ha caido|descarta|sin caida/.test(text)&&!/detector/i.test(a.source))return 'No consta una caída comunicada ni una confirmación.'
+ if((/accident|involuntari|sin querer|por error|error de pulsacion|falsa alarma/.test(text)||a.eval?.category==='Accidental')&&!k.accident)return 'No se ha confirmado el motivo de la pulsación.'
+ if(/todo correcto|sin novedad|esta bien|sin problemas|sin consecuencias/.test(text)&&!k.safe&&!a.presenceAtEnd)return 'No hay confirmación de bienestar.'
+ if(p.scenario==='consulta'&&(scheduleClaim(p,text)==='wrong'||!a.hoursOK&&v.resultado==='Comunicación realizada'))return 'El horario no está verificado con el expediente.'
+ if(v.resultado==='Sin respuesta'&&a.spoken)return 'Hay respuesta registrada en el canal.'
+ if(!profileOf(a)&&v.resultado==='Comunicación realizada'&&!a.disclosed&&!k.fall&&!k.accident&&!k.enquiry&&!a.presenceAtEnd&&a.p!==4)return 'Falta averiguar la demanda.'
+ return ''
+}
+function resourceProblem(a,p,msg,portal){
+ const stages=norm(msg).split(/\b(?:rectifico|corrijo|ahora|actualmente|en este momento|pero ya|despues|a continuacion|luego|desde hace|ha recuperado|ha pasado a)\b/)
+ const q=stages.at(-1)
+ const positive=q.replace(/no (me |nos |le )?(contesta|responde|habla|esta consciente|puede hablar)/g,'')
+ if(/inconsciente|sin conocimiento|no (?:me )?responde|no esta consciente/.test(q)&&/\b(contesta|responde|habla|conversa|consciente|me dice|esta hablando)\b/.test(positive))return '¿Responde en este momento? Aclare su estado actual.'
+ if(/no respira|sin respiracion/.test(q)&&/respira (bien|con normalidad)|habla conmigo/.test(q))return 'Confirme su estado actual.'
+ if(/ya (?:esta|ha llegado)|presente en (?:casa|domicilio)/.test(q)&&/hija|familiar|vecin/.test(q)&&!p.family&&!/ha llegado mi|esta aqui conmigo/.test(heard(a)))return '¿Quién ha confirmado la llegada del contacto?'
+ if(/acceso garantizado|podran entrar sin problema|puerta abierta/.test(q)&&!p.inside&&!p.family&&!p.accessExpected&&!s.jobs.some(j=>j.p===p.id&&j.take&&j.confirmed))return '¿Cómo se ha confirmado el acceso?'
+ if(p.id===4&&/plaza/.test(heard(a))&&!/plaza|biblioteca/.test(norm(portal)))return 'Confirme la ubicación actual antes del desplazamiento.'
+ return ''
+}
+
+function conversationAudit(a){
+ const turns=a.chat.map(([who,text],i)=>({i,operator:who==='Puesto 04',text,q:norm(text)}))
+ const ops=turns.filter(t=>t.operator)
+ const find=re=>ops.find(t=>re.test(t.q))
+ const first=norm(a.person.split(' ')[0])
+ const intro=find(/(?:soy|me llamo|le habla|mi nombre es).{1,48}(teleasistencia|central)|(?:central|teleasistencia).{1,35}(soy|le habla|me llamo)/)
+ const recipient=ops.find(t=>t.q.includes(first)&&/hablo con|es usted|buen[ao]s|soy |le habla|me llamo/.test(t.q))
+ const reason=find(/(?:le llam|llamamos|contacto).{0,26}(?:para|por|con motivo)|le recuerdo|motivo de/)
+ const understanding=ops.find(t=>/entend|queda claro|otra cosa|algo mas|necesit|alguna duda/.test(t.q)&&turns[t.i+1]&&!turns[t.i+1].operator&&!/no (entiendo|he entendido)|no me queda claro|^¿|^\[/.test(turns[t.i+1].q))
+ const bye=ops.at(-1),lastQuestion=turns.filter(t=>!t.operator&&/no (entiendo|he entendido)|no me queda claro|confirmar el dia|me lo (repite|comprueba)/.test(t.q)).at(-1)
+ const doubt=lastQuestion&&!ops.some(t=>t.i>lastQuestion.i&&/cita|hora|manana|a las|explico|repito|consulta/.test(t.q))
+ return [['Presentación',intro],['Destinatario y saludo',recipient],['Motivo',reason],['Comprensión y necesidades',!doubt&&understanding],['Despedida',bye&&/hasta luego|adios|buen dia|cuidese|hasta pronto|me despido/.test(bye.q)&&bye],...(doubt?[['Duda pendiente',null]]:[])].map(([label,t])=>({label,ok:!!t,quote:t?.text||lastQuestion?.text||'',reply:t?turns[t.i+1]?.text:''}))
+}
+function agendaPhases(a){return conversationAudit(a).filter(x=>!x.ok).map(x=>x.label)}
+function objectiveRules(a,g){
+ if(conversationAudit(a).some(x=>x.label==='Duda pendiente'))return 'Queda una duda de la persona sin aclarar.'
+ if(g.profile)return 'Objetivo personalizado. Contrastar el encargo con el diálogo.'
+ const words=said(a), goal=norm(g.goal+' '+g.type)
+ const content=words.replace(/\b(hola|buenos dias|buenas tardes|buenas noches|adios|hasta luego|gracias|le llamo de teleasistencia|soy|de|teleasistencia)\b/g,'').replace(/[^a-z0-9]/g,'')
+ if(contradiction(words)&&/cita|consulta|recordatorio/.test(goal))return 'El mensaje contradice el recordatorio. Se ha indicado una cancelación o que no acuda.'
+ if(!content||content===norm(P(a.p).name.split(' ')[0]))return 'Solo consta un saludo o despedida.'
+ if(g.type==='Aviso de cita'&&g.goal==='Recordar cita de mañana a las 12:00')return checkReminder(words)
+ const answer=heard(a)
+ if(g.issue!=null)return /entrevista|disponib|contacto|horario|funciona|revision|recibid/.test(words)&&/disponible|funciona/.test(answer)?'':'Falta comprobar el acuerdo con la persona.'
+ if(/comprobar bienestar y cambios/.test(goal)&&(!/cambi|novedad|necesit|apoyo|sigue igual|algo nuevo|ayuda/.test(words)||!/cambi|apoyo|necesit|igual|novedad/.test(answer)))return 'Falta comprobar si hay cambios o necesidades además del bienestar.'
+ if(/regreso/.test(goal)&&!/vuelta|regres|volv|casa|domicilio|alta/.test(answer))return 'Falta confirmación del regreso.'
+ if(/reparacion/.test(goal)&&!/funciona|oigo bien|reparado/.test(answer))return 'No consta que funcione tras la reparación.'
+ if(/prueba de equipo/.test(goal)&&/reinicia|se corta|averia/.test(answer))return 'La prueba muestra una avería. Registra el fallo técnico.'
+ if(/apoyos|ayuda domiciliaria/.test(goal)&&!/apoy|ayuda|acompan|hija|horario|cuidad|viniendo|hermano/.test(answer))return 'Falta una respuesta sobre los apoyos.'
+ const exchange=words+' '+norm(a.chat.slice(1).map(row=>row[1]).join(' '))
+ if(/prueba de equipo|reparacion/.test(goal)&&!/prueba|equipo|terminal|funcion|repar|sonido|oye|escucha/.test(words))return 'Revisar si se comprobó el funcionamiento del equipo.'
+ if(/apoyos|ayuda domiciliaria/.test(goal)&&!/apoy|ayuda|acompan|quien|hija|horario|cuidad/.test(exchange))return 'No se identifica la comprobación de los apoyos.'
+ if(/regreso/.test(goal)&&!/vuelta|regres|volv|casa|domicilio|alta/.test(exchange))return 'Revisar si se confirmó el regreso.'
+ if(/bienestar|cortesia|acompanamiento/.test(goal)&&!/como|que tal|bienestar|cambio|necesit|bien|acompan|encuentra|sigue/.test(exchange))return 'Revisar si se comprobó el bienestar.'
+ if(!/bienestar|cortesia|acompanamiento|prueba de equipo|reparacion|apoyos|ayuda domiciliaria|regreso/.test(goal))return 'Objetivo personalizado. Contrastar el encargo con el diálogo.'
+ return ''
+}
+function evidence(a,g){
+ if(a.semantic)return a.semantic.estado==='Cumplido'?'':a.semantic.motivo
+ return objectiveRules(a,g)
+}
+async function interpret(a,data){
+ const start=performance.now()
+ try{
+  const r=await consult('/interpretar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(25500)})
+  if(!r.ok)throw Error()
+  return await r.json()
+ }catch{return null}
+ finally{a.aiMs=(a.aiMs||0)+performance.now()-start}
+}
+function reconcile(a,g,model){
+ const words=said(a),rule=objectiveRules(a,g)
+ const reminder=g.type==='Aviso de cita'&&g.goal==='Recordar cita de mañana a las 12:00'
+ let result={estado:'Cumplido',motivo:'Objetivo acreditado en la conversación.'}
+ const explicit=contradiction(words)&&/cita|recordatorio|consulta/.test(norm(g.type+' '+g.goal))
+ const corrected=/(?:rectifico|corrijo|no (?:se ha |esta |ha sido )?(?:cancelad|anulad)|sigue en pie)/.test(words)&&!rule
+ if(explicit||model?.estado==='Contradictorio'&&!corrected){
+  result={estado:'Contradictorio',motivo:explicit?'El mensaje contradice el recordatorio. Se ha indicado una cancelación o que no acuda.':model.motivo}
+ }else if(rule&&(!rule.startsWith('Objetivo personalizado')||model?.estado!=='Cumplido')){
+  result={estado:rule.startsWith('Objetivo personalizado')?'Revisar':'Incompleto',motivo:rule}
+ }else if(reminder&&!model&&!corrected&&a.semantic?.estado!=='Cumplido'){
+  result={estado:'Revisar',motivo:'Interpretación local no disponible. Verifica el recordatorio antes de darlo por realizado.'}
+ }else if(!reminder&&!rule&&model?.estado==='Revisar'){
+  result={estado:'Revisar',motivo:model.motivo}
+ }else if(!reminder&&rule&&model?.estado==='Incompleto'){
+  result={estado:'Incompleto',motivo:model.motivo}
+ }
+ result.origen=model?'Diálogo y datos del turno':'Comprobación sin modelo'
+ a.semantic=result
+ ;(a.interpretations??=[]).push({...result,turn:a.chat.length})
+ if(result.estado==='Contradictorio')a.contradicted=true
+ return result
+}
+
+function bankReply(a,q){
+ const profile=profileOf(a)
+ if(/hasta luego|adios|me despido/.test(q))return 'Gracias por atenderme. Hasta luego.'
+ if(a.attempt==='Atiende un tercero')return 'No puedo pasarle con la persona titular. Llame más tarde, por favor.'
+ if(a.attempt==='Rechazo de comunicación')return 'Por favor, vuelva a llamar mañana.'
+ if(!a.disclosed&&/^(hola|buenos dias|buenas tardes|buenas noches|¿?me oye)[!.,? ]*$/.test(q))return profile.greeting
+ if(!a.disclosed){
+ a.disclosed=true
+ const voices={'ESC-1-02':'Me he caído y me duele la cadera al moverme.','ESC-2-02':'Veo humo en el rellano de mi planta.','ESC-3-01':'Cuando anochece me siento sola y me gustaría hablar un rato.','ESC-4-01':'He pulsado sin querer, estoy bien.','ESC-5-01':'Me sale un aviso de batería baja en el pulsador.','ESC-3-08':'[Llora.] Sí… puedo hablar.','ESC-8-02':'…ayuda… le oigo a ratos…','ESC-8-04':'Nu înțeleg. Vorbiți română?','ESC-8-06':'[En voz baja.] No puedo hablar libremente.','ESC-10-06':'Me falta el aire… Me cuesta hablar.'}
+ return voices[profile.id]||profile.responses.at(-1)[1]
+ }
+ if(profile.id==='ESC-6-03'&&/tarde|familia|visita|planes/.test(q))return 'Vienen mis familiares por la tarde. Todavía no sé a qué hora.'
+ if(profile.id==='ESC-1-01'&&/levant|incorpor|suelo/.test(q))return 'Sigo en el suelo del baño. Prefiero esperar a que llegue ayuda.'
+}
+function direct(a,v){
+ const q=norm(v),p=P(a.p),k=p.id
+ if(a.tech)return
+ if(profileOf(a))return bankReply(a,q)
+ if(a.lost&&!p.inside)return '[Canal abierto. Sin respuesta.]'
+ const g=s.tasks[a.task]
+ if(g?.type==='Seguimiento semanal'&&k===1&&/como esta|que tal/.test(q)&&!/cambi|novedad|necesit|apoyo|algo nuevo/.test(q))return 'Estoy bien, gracias por preguntar.'
+ if(g&&/^((muchas )?gracias[,. ]*)?(hasta luego|adios|que tenga un buen dia)[.! ]*$/.test(q))return 'Hasta luego.'
+ if(g?.issue!=null&&/entrevista|disponib|contacto|horario|funciona|revision|recibid/.test(q))return 'Gracias por avisar. Estoy disponible mañana por la tarde.'
+ if(g&&a.chat.length>3&&!conversationAudit(a).some(x=>x.label==='Duda pendiente')&&/^(¿)?(necesita algo mas|le queda alguna duda|ha quedado claro|le puedo ayudar en algo mas)/.test(q))return (k===3&&!p.fixed?'Lo que me preocupa es que vuelva a cortarse. ¿Van a revisarlo?':k===3?'Ahora le oigo bien. Muchas gracias.':k===4?'Con que Mario pueda venir a buscarme me basta.':k===0?'Mi hija está aquí. Si cambia algo, volveré a avisar.':k===5?'De momento me apaño con mi hija, gracias.':k===2?'Sí, lo he anotado. Gracias por recordármelo.':'Por ahora estoy bien, gracias.')
+ if(g?.type==='Prueba de equipo'&&k===3&&!p.fixed&&/terminal|prueba|equipo|sonido|escucha|me oye|audio/.test(q))return 'El sonido se corta y el terminal se reinicia continuamente.'
+ if(g&&k===1&&/cambio|novedad|necesit|algo nuevo|apoyo/.test(q))return 'Sigo con la misma ayuda. No he tenido cambios y estoy bien.'
+ if(g?.returnCheck&&/regres|domicilio|vuelto|casa/.test(q))return 'Sí, ya he vuelto a casa. Gracias por llamar.'
+ if(g?.type==='Aviso de cita'&&g.goal==='Recordar cita de mañana a las 12:00'){
+   if(contradiction(q))return '¿Me confirma si sigue en pie la cita?'
+   if(/^(hola|buenos dias|buenas tardes|buenas noches)[.,! ]*$/.test(q))return 'Buenos días, le escucho.'
+   if(/hasta luego|adios/.test(q))return 'Hasta luego.'
+   if(!checkReminder(said(a)))return 'De acuerdo, '+(Math.floor(s.t/86400)===1?'hoy':'mañana')+' a las doce. Me lo apunto, gracias.'
+   return '¿Me puede confirmar el día y la hora?'
+ }
+ if(!a.incoming&&a.contact==null&&/^(hola|buenos dias|buenas tardes|buenas noches)[.,! ]*$/.test(q)&&!(p.incident!=null&&!assumed(p)))return 'Buenos días, le escucho.'
+ if(a.incoming&&p.inside&&/han llegado|han entrado|personal con|hay alguien|esta sola|entrar/.test(q))return 'Sí, ya están aquí conmigo.'
+ if(!a.incoming&&a.recheck==null&&a.contact==null){
+ if(p.incident!=null&&k===4&&p.care)return 'Estoy acompañada, ya me han atendido.'
+ if(p.home&&k===0&&/ayuda|horario|domiciliario/.test(q))return 'Sigue viniendo los lunes, miércoles y viernes, de ocho a nueve.'
+
+ if(p.transfer&&!p.home)return '[Sin respuesta en el domicilio.]'
+ if(p.incident!=null&&!p.care&&!p.inside&&!p.family&&fall(p))return 'Sigo en el suelo. No puedo levantarme.'
+ if(p.incident!=null&&!p.care&&k===4)return 'Sigo en la plaza Mayor, no sé volver.'
+ if(p.incident!=null&&!p.confirmed&&!p.inside&&k===3)return '[Canal abierto. Sin respuesta.]'
+ if(p.fixed&&/equipo|prueba|funciona|repar|terminal|sonido/.test(q))return 'Ya ha venido el técnico. Ahora le oigo bien y el equipo funciona.'
+ if(p.inside&&!p.home)return 'El equipo sigue aquí conmigo.'
+ }
+ if(a.incoming&&p.transfer&&a.person!=='UM-02')return '[El traslado ya ha comenzado. Sin respuesta en el domicilio.]'
+ if(a.person==='UM-02')return 'El recurso sanitario ha iniciado el traslado. Llevamos las llaves de vuelta.'
+ if(a.contact!=null){
+ let h=p.contacts[a.contact]
+ if(/llave|puede entrar/.test(q))return h.access==='Solo portal'?'Solo puedo abrir el portal.':h.has==='Propias'?'Sí, tengo mis propias llaves.':'No tengo llaves de la vivienda.'
+ if(h.access==='Solo portal')return 'Solo puedo facilitar el acceso al portal.'
+ if(!p.notified&&/regres|vuelto|donde|acompan/.test(q))return 'No tengo noticias. ¿Qué ha ocurrido?'
+ if(p.home&&p.notified){
+ if(/acompan|con ella|sola|se queda|con mi madre|con carmen|quien la|apoyo|con su madre/.test(q))return 'Estoy con ella. Me quedo unos días en su casa.'
+ if(/casa|donde|regres|volvi|vuelto|domicilio|alta|como (sigue|esta)/.test(q))return 'Ya estamos en casa. Volvimos ayer hacia las ocho de la tarde.'
+ if(/pulsera|necesit|gestion|algo mas/.test(q))return 'Lleva puesta la pulsera. No necesitamos nada más.'
+ }
+ if(/manana|a las diez/.test(q))return 'Sí, puede llamarme mañana a las diez.'
+ if(p.transfer&&p.notified)return 'Estoy en el centro de referencia. No sabemos la hora de regreso.'
+ return 'Le escucho. ¿Qué necesita?'
+ }
+ if((a.incoming||a.recheck!=null)&&(p.scenario||k>=6)){
+ if(/hasta luego|adios/.test(q))return 'Gracias por atenderme.'
+ if(/me oye|me escucha/.test(q))return k===7?'Muy bajo.':'Sí, le oigo.'
+ if(!a.disclosed){
+ if(/^(hola|buenos dias|buenas tardes)[.! ]*$/.test(q))return 'Buenos días, le escucho.'
+ a.disclosed=true;return situation(p)}
+ if(k===10)return /mar|hermana|apoy/.test(q)?'Mar está fuera hasta el viernes. No tengo a nadie más cerca.':'Me vendría bien hablar con trabajo social.'
+ if(k===11)return /hermano|raul/.test(q)?'Raúl también oye los pitidos.':'Sigue pitando aunque la base está enchufada.'
+ if(k===6)return /ivan|hijo|familia/.test(q)?'Iván viene esta tarde.':'Estoy bien, solo quería un poco de compañía.'
+ if(k===7)return 'He comprobado el volumen y sigo oyendo muy bajo.'
+ if(p.scenario==='consulta')return answerHours(a,p,q)
+ return 'No me ha pasado nada. No necesito ayuda, gracias.'
+ }
+ if(k===3&&(a.incoming||a.recheck!=null))return '[Canal abierto. Sin respuesta.]'
+ if((a.incoming||a.recheck!=null)&&fall(p)&&!p.inside&&!p.transfer){
+ if(/quien viene|cuanto tard|ya (viene|llega)|a quien ha avisado/.test(q))return a.helpExplained?'Me dijo que venía ayuda, pero aún no veo a nadie.':'No lo sé. ¿Ha podido avisar a alguien?'
+ if(/ambulancia|unidad movil|he avisado|en camino|enviamos|voy a avisar|ayuda va/.test(q)){
+   a.helpExplained=true
+   return a.calm?'Gracias. Espero aquí, siga hablándome.':'De acuerdo. ¿Puede quedarse conmigo mientras llegan?'
+ }
+ if(/no se preocupe|estoy aqui|estoy con usted|tranquil/.test(q)&&!q.includes('?')){a.calm=true;return 'Gracias. Me tranquiliza oír su voz.'}
+ const parts=[]
+ if(/pasado|ocurr|suced|motivo|puls|que le pasa/.test(q)){parts.push(a.disclosed?'Sigo en el suelo.':stories[k]);a.disclosed=true}
+ if(/duele|dolor|levantarse|incorpor|puede levantar/.test(q))parts.push(k===0?'Me duele mucho la cadera derecha. No puedo levantarme.':'Me duele al moverme. No consigo levantarme.')
+ if(/esta sol[oa]|alguien|acompanad/.test(q))parts.push(p.family?'Ya ha llegado mi hija.':k===0?'Estoy sola.':'Estoy solo.')
+ if(/abrir|llaves/.test(q))parts.push('Desde aquí no puedo abrir.')
+ if(/donde esta|en que (habitacion|parte)/.test(q)&&!parts.some(x=>/pasillo|dormitorio/.test(x)))parts.push(k===0?'En el pasillo.':'En el dormitorio.')
+ if(parts.length)return [...new Set(parts)].join(' ')
+ if(/tranquil|quedese|estoy con usted|voy a avisar|ayuda va/.test(q)){a.calm=true;return 'Gracias. Me tranquiliza que siga ahí.'}
+ if(/deprisa|espabile|no tengo tiempo/.test(q))return 'Me cuesta explicarlo. Por favor, vaya más despacio.'
+ if(/han llegado|ha entrado/.test(q))return 'No, todavía no veo a nadie.'
+ }
+ if(/me (sigue )?(oye|escucha)|mi voz/.test(q)&&!/ocurr|pasado/.test(q))return 'Sí, le oigo.'
+ if(/como se llama|con quien hablo|quien habla/.test(q))return 'Soy '+a.person+'.'
+ if(/han llegado|han entrado|personal con|hay alguien|esta sola/.test(q))return p.inside?'Sí, ya están aquí conmigo.':k===1?'Estoy con Luis.':k===4?'Hay gente en la plaza.':'Estoy sola aquí.'
+ if(/dolor|duele|incorpor|levantarse/.test(q)&&k===0)return 'Me duele mucho la cadera derecha. No puedo levantarme.'
+ if(k===0&&a.incoming&&/donde.*(esta|encuentra|casa)/.test(q))return 'En el pasillo, en el suelo.'
+ if(/donde|ubicacion|direccion|portal|en casa/.test(q))return k===4?stories[4]:p.transfer&&!p.home?'Estoy en el centro de referencia.':'Estoy en casa, '+p.address+'.'
+ if(/abrir|llave|avisemos|avisar/.test(q))return k===0?'No puedo abrir. Avise a mi hija Elena.':'Puede llamar a mi contacto.'
+ if(/hasta luego|adios/.test(q))return 'Gracias. Hasta luego.'
+ if(a.incoming&&p.inside&&/ocurr|pasado|ayuda|como esta/.test(q))return 'Ya están conmigo y me están atendiendo.'
+ if((a.incoming||a.recheck!=null)&&/pasado|ocurr|cuente|puls|sucede|suced|ayud|motivo|que le|que tal|como (esta|se encuentra)|necesita|escucho|esta bien/.test(q)){a.disclosed=true;return stories[k]}
+ if(!a.incoming&&p.home&&k===5)return s.calls.some(c=>c!==a&&c.p===k&&c.task!=null&&c.report?.state==='Realizada')?'Me encuentro algo mejor. Gracias por volver a llamar.':'Ya he vuelto a casa. Mi hija me acompaña.'
+ if(!a.incoming&&p.home&&k===0&&/como|acompan|sola|hija|apoyo|regres/.test(q))return 'Ya estoy de vuelta. Mi hija se queda conmigo unos días.'
+ if(!a.incoming&&/cita|recordar/.test(q))return 'De acuerdo, anoto la hora. Gracias.'
+ if(!a.incoming&&p.id===4&&p.status?.includes('Acompañamiento'))return /apoyo|acompan|salir/.test(q)?'Estoy en casa. Mi hermano Mario puede acompañarme cuando salga.':'Ya me han acompañado a casa. Estoy bien.'
+ if(!a.incoming&&/apoyo|bienestar|como esta|cambio|necesit/.test(q))return 'Estoy bien, sigo con el mismo apoyo y no necesito nada más.'
+ if(!a.incoming&&/prueba|equipo|terminal/.test(q))return k===3?'Se corta el sonido y el terminal se reinicia continuamente.':'Le oigo bien y el terminal funciona.'
+ if(/buenos dias|buenas tardes|hola/.test(q))return 'Buenos días, le escucho.'
+}
+async function send(e){
+ e.preventDefault();let a=live(),v=$('#speech').value.trim(),token=epoch;if(!a||writing||!v)return
+ trackReal();writing=true;s.input='';a.chat.push(['Puesto 04',v]);draw()
+ try{
+ let r=direct(a,v),g=s.tasks[a.task]
+ const before=performance.now()
+ if(!r&&!aula.model){
+ r=/gracias|hasta luego|adios/.test(norm(v))?'Gracias, hasta luego.':'¿Puede preguntármelo de otra forma?'
+ }
+ if(!r){
+ const response=await consult('/hablar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({person:a.person,status:context(a),history:a.chat.map(([who,t])=>[who==='Puesto 04',t])}),signal:AbortSignal.timeout(35000)})
+ if(!response.ok)throw Error();r=await response.text()
+ if(profileOf(a)&&/como modelo|como ia|tu simulacion|no tengo acceso|datos personales|asistente virtual/.test(norm(r)))r='No sé cómo explicarlo. ¿Puede preguntármelo de otra forma?'
+ a.aiMs=(a.aiMs||0)+performance.now()-before
+ }
+ if(token!==epoch)return
+ if(g&&!r.startsWith('[')){
+   const reminder=!g.profile&&g.type==='Aviso de cita'
+   a.chat.push([a.person,r])
+   const unresolved=objectiveRules(a,g)
+   a.chat.pop()
+   const model=(reminder&&!(a.semantic?.estado==='Cumplido'&&/^(¿?necesita algo mas|hasta luego|adios)/.test(norm(v)))||unresolved.startsWith('Objetivo personalizado'))&&await interpret(a,{tipo:'agenda',fecha:date(s.t,true),objetivo:a.goal||g.goal,dialogo:a.chat.map(([who,msg])=>[who==='Puesto 04'?'Operador':'Interlocutor',msg]),respuestaObservada:reminder?'':r})
+   if(token!==epoch)return
+   a.chat.push([a.person,r])
+   const assessment=reconcile(a,g,model)
+   a.chat.pop()
+   if(assessment.estado==='Contradictorio')r=model?.estado==='Contradictorio'&&model.pregunta.includes('?')?model.pregunta:'¿Entonces ha cambiado? ¿Qué debo hacer?'
+   else if(reminder&&assessment.estado==='Revisar')r='¿Podría repetírmelo, por favor?'
+   else if(reminder&&assessment.estado==='Incompleto'&&!/saludo/.test(assessment.motivo))r='¿Me confirma el día y la hora, por favor?'
+ }
+ if(r.startsWith('['))a.silent=true;else a.spoken=true;if(!a.incoming&&P(a.p).home&&a.contact==null&&a.spoken)P(a.p).status='Regreso al domicilio confirmado'
+ a.failed=false;a.chat.push([a.person,r]);noteFact(a,'voz',r);log(a.p,'Conversación · '+v+' / '+r,a)
+ }catch{a.chat.push(['Canal','No se ha podido simular la respuesta. Revisa Ollama o reformula la pregunta.']);a.failed=true;say('Comprueba Ollama.')}
+ finally{lastReal=performance.now();writing=false;save();draw();$('#speech')?.focus()}
+}
+function checkAccess(p){
+ let jobs=s.jobs.filter(j=>j.p===p.id),u=jobs.find(j=>j.kind==='UM-02'),h=jobs.find(j=>j.kind==='112')
+ if(!p.inside){
+ let j=[u,h].find(j=>j?.state==='En portal')
+ if(j&&(p.family||u?.state==='En portal'&&p.keys==='Con UM-02')){
+ if(!p.entering){later(90,'entry',j.id);p.entering=true}
+ }else if(j)news(p.id,'Acceso a la vivienda pendiente. El portal no da acceso al piso.')
+ }else if(h&&['En portal','En vivienda'].includes(h.state)&&!p.care){
+ h.state='Atención asumida';p.care=true;p.status='Atención sanitaria asumida';news(p.id,'Atención sanitaria presencial confirmada',s.calls[h.call]);later(900,'transport',h.id)
+ }
+}
+function busy(){return live()||s.calls.find(a=>a.end&&!a.report)}
+function teammate(post){
+ let q=s.queue.shift()
+ if(!q){
+ let next=s.events.find(e=>e.type==='alarm'||e.type==='transport')
+ if(next)later(next.time-s.t+90,'free',post)
+ return
+ }
+ let p=P(q.p),result=['Asistencia presencial coordinada','Pulsación accidental confirmada','Sustitución de batería solicitada','Contacto restablecido con el conviviente','Acompañamiento al domicilio confirmado','Asistencia presencial coordinada'][q.p]
+ let a=newCall(q.p,q.origin,'Puesto 0'+post,{incoming:true,automatic:true,received:q.time})
+ a.end=s.t;a.outcome='En atención';a.report={motivo:q.origin,resultado:a.outcome}
+ s.team.push(a.id)
+ news(q.p,a.person+' atiende '+q.origin,a)
+ if(p.scenario)result=p.scenario==='consulta'?'Horario confirmado':'Pulsación accidental confirmada'
+ if(q.p===6)result='Acompañamiento telefónico realizado'
+ if(q.p===10)result='Solicitud de valoración de apoyos registrada'
+ if(q.p===7||q.p===11){result='Revisión de audio solicitada';technical(a)}
+ if(q.from)result='Retorno confirmado'
+ if(q.rank===3)technical(a)
+ later(120,'teamDone',a.id);a.teamResult=result
+}
+function technical(a,reason){
+ if(s.jobs.some(j=>j.p===a.p&&j.kind==='Servicio técnico'&&j.state!=='Finalizado'))return
+ let j={id:s.jobs.length,p:a.p,call:a.id,kind:'Servicio técnico',state:'Solicitado',requested:s.t}
+ s.jobs.push(j);news(a.p,'Servicio técnico movilizado · '+(reason||a.eval?.reason||a.report?.motivo||'Equipo'),a);later(90,'techAck',j.id)
+}
+function dispatchTech(){
+ let a=live();if(!a?.tech)return
+ technical(a);end(a,'Servicio técnico movilizado')
+ a.report={motivo:a.eval.reason,actions:'Movilización del servicio técnico',resultado:a.outcome}
+ done()
+}
+function fire(e){
+ if(e.type==='silence'||e.type==='recover'){
+ const a=s.calls[e.id],p=P(a.p)
+ if(a.end||p.care||p.inside){a.lost=false;return}
+ a.lost=e.type==='silence'
+ const message=a.lost?'[El canal sigue abierto. Deja de oírse a la persona.]':'Ahora le vuelvo a oír. Sigo en el suelo.'
+ a.chat.push([a.lost?'Canal':a.person,message]);noteFact(a,'voz',message,a.lost?'Canal':a.person)
+ news(a.p,message,a)
+ if(a.lost)later(90,'recover',a.id)
+ return
+ }
+ if(e.type==='issueReply'){
+ const i=s.issues[e.id];if(!i||i.result||i.reply)return
+ i.received=s.t
+ i.reply=({'Personal técnico':'Orden de revisión aceptada. Compruebe el funcionamiento en el siguiente contacto.','Trabajo social':'Valoración de apoyos abierta. Confirme disponibilidad para la entrevista.','Coordinación':'Revisión asignada a coordinación. Informe de la recepción de la solicitud.','Personal especializado':'Recibida la consulta. Confirme la disponibilidad para la valoración.'})[i.to]
+ noteFact(s.calls[i.call],'respuesta',i.reply,i.to)
+ news(i.p,i.to+' · '+i.reply,s.calls[i.call]);return
+ }
+ if(e.type==='ackSupervisor'){
+ let j=s.jobs[e.id];j.confirmed=s.t;j.state='Finalizado';return news(j.p,'Supervisión confirma recepción de la consulta',s.calls[j.call])
+ }
+ if(e.type==='free')return teammate(e.id)
+ if(e.type==='teamDone'){
+ let a=s.calls[e.id],p=P(a.p);a.outcome=a.report.resultado=a.teamResult
+ if(!a.source.includes('Retorno')&&a.source!=='Aviso técnico'){p.status=a.outcome;if(fall(p))p.care=true}
+ news(a.p,a.person+' · '+a.outcome,a);later(720,'free',Number(a.person.slice(-1)));return
+ }
+ if(e.type==='techAck'||e.type==='fixed'){
+ let j=s.jobs[e.id],a=s.calls[j.call],p=P(j.p)
+ if(e.type==='techAck'){j.confirmed=s.t;j.state='Orden aceptada';later(1800,'fixed',j.id)}
+ else{j.state='Finalizado';p.fixed=true;p.status=a.tech||a.source==='Aviso técnico'?'Batería sustituida':'Equipo reparado'}
+ return news(j.p,'Servicio técnico · '+(p.fixed?p.status:j.state),a)
+ }
+
+ if(e.type==='alarm'){enqueue(e.id);return news(e.id,'Nueva alarma · '+origins[e.id])}
+ if(e.type==='miss'){let a=s.calls[e.id];if(!a.end){end(a,a.attempt||'Sin respuesta');news(a.p,a.attempt||'Intento sin respuesta');if(!dlg.open)writeReport(a.id)}return}
+ if(e.type==='depart'||e.type==='door'){
+ const p=P(e.id),a=s.calls[p.travelCall]
+ p.travel=e.type==='depart'?'Salida confirmada':'Llegada al edificio confirmada'
+ noteFact(a,e.type==='depart'?'salida':'portal',p.travel,p.arriving)
+ news(e.id,p.arriving+' · '+p.travel,a);return
+ }
+ if(e.type==='arrives'){let p=P(e.id);p.family=true;p.travel='Acceso a la vivienda confirmado';noteFact(s.calls[p.travelCall??p.incident],'familiar','Llegada confirmada al domicilio',p.arriving||'Contacto');p.status='Contacto presente en domicilio';news(e.id,'Contacto con acceso a vivienda confirma llegada.');checkAccess(p);return}
+ if(e.type==='home'){P(e.id).home=true;return}
+ let j=s.jobs[e.id],p=P(j.p),a=s.calls[j.call]
+ if(e.type==='return'){p.keys='En depósito';news(j.p,'UM-02 · Recepción en depósito de K-'+p.uid.slice(-3),a);return}
+ if(j.state==='Finalizado')return
+ if(e.type==='release'){
+ if(p.care)return
+ j.state='Finalizado'
+ if(j.take&&p.keys==='Con UM-02'){p.keys='En retorno';later(840,'return',j.id)}
+ return news(j.p,j.kind+' confirma finalización de la intervención.',a)
+ }
+ if(e.type==='delay'){
+ if(j.state!=='En camino'||p.inside)return
+ j.state='En camino';j.delay=true
+ news(j.p,j.kind+' comunica una demora de tres minutos. Confirme si hay cambios.',a)
+ if(live()===a&&fall(p)){a.chat.push([a.person,'Me duele más al moverme. ¿Tardarán mucho?']);noteFact(a,'voz',a.chat.at(-1)[1]);a.changed=s.t}
+ return
+ }
+ if(e.type==='accept'){
+ j.confirmed=s.t
+ j.state='En camino';p.status=j.kind+' en camino'
+ if(j.take){p.keys='Con UM-02';news(j.p,'Retirada K-'+p.uid.slice(-3)+' por UM-02',a)}
+ j.exchange?.push(stamp(s.t)+' · '+j.kind+' · Salida confirmada');news(j.p,j.kind+' confirma salida',a);const delayed=j.kind==='112'&&(j.asked||s.variant===2)
+ if(delayed)later(180,'delay',j.id)
+ later(j.kind==='112'?(delayed?960:780):480,'arrival',j.id)
+ }else if(e.type==='arrival'){
+ j.arrived=s.t;noteFact(a,'recurso','Llegada al punto indicado',j.kind)
+ if(p.id===4){
+ if(!/plaza|biblioteca/.test(norm(j.portal))){j.state='Rectificar dirección';flag(j.p,'Recurso enviado a una ubicación distinta de la comunicada.');return news(j.p,'No se localiza a la persona. Confirma la ubicación.',a)}
+ p.inside=true;p.care=true;p.status='Atención presencial en plaza Mayor';j.state='Finalizado';return news(j.p,'Contacto presencial confirmado en la plaza Mayor.',a)
+ }
+ if(norm(j.portal)!==norm(p.portal)){p.status='Revisar portal';j.state='Rectificar dirección';flag(j.p,'Portal incorrecto. Demora de acceso.');return news(j.p,j.kind+' solicita confirmar portal',a)}
+ j.state='En portal';news(j.p,j.kind+' en portal '+j.portal,a);checkAccess(p)
+ }else if(e.type==='entry'){
+ noteFact(a,'recurso','Entrada confirmada',j.kind);p.status='Contacto presencial confirmado';p.inside=true;j.state='En vivienda';news(j.p,'Entrada y contacto presencial confirmados',a);checkAccess(p)
+ if(j.kind==='UM-02'&&!p.care)later(1200,'release',j.id)
+ }else if(e.type==='transport'){
+ p.status='Traslado sanitario';p.transfer=true;p.inside=false;later(Math.max(3600,72000-s.t),'home',p.id)
+ let u=s.jobs.find(x=>x.p===j.p&&x.kind==='UM-02'&&x.state!=='Finalizado')
+ j.state='Finalizado';if(u){u.state='Finalizado';enqueue(j.p,0,'Retorno UM-02','UM-02')}
+ if(p.keys==='Con UM-02'){p.keys='En retorno';later(840,'return',j.id)}
+ news(j.p,'Recurso sanitario · Inicio del traslado',a)
+ }}
+function tick(sec){
+ let target=s.t+sec,changes=false
+ while(s.events.length&&s.events[0].time<=target){let e=s.events.shift();s.t=e.time;fire(e);changes=true}
+ for(let g of s.tasks)if(g.due>s.t&&g.due<=target)changes=true
+ s.t=target;if(changes||s.t%60<s.speed)save();return changes
+}
+function jump(t){
+ if(writing)return
+ let next=s.events[0]?.time,cap=s.t+60
+ if(t&&busy())return say('Hay una comunicación activa.')
+ if(t&&s.queue.length)return say('Revisa la cola antes de cambiar de hora.')
+ let target=t||next||cap
+ let due=Math.min(...s.tasks.filter(g=>g.due>s.t&&['Pendiente','Aplazada'].includes(g.state)).map(g=>g.due));target=Math.min(due,target)
+ if(next&&next<target)target=next
+ if(live()||s.queue.length)target=Math.min(target,cap)
+ const jumpBy=Math.max(0,target-s.t)
+ s.skipped=(s.skipped||0)+jumpBy
+ const active=busy();if(active)active.skipped=(active.skipped||0)+jumpBy
+ tick(jumpBy);draw()
+}
+const resourceNames={'112':'Emergencias · 112','UM-02':'Unidad Móvil · UM-02','Servicio técnico':'Servicio técnico','Supervisión':'Supervisión del turno'}
+function directory(i){
+ let p=P(i)
+ pop('Directorio · '+p.uid+' · '+esc(p.name),contactTable(p)+(busy()?box('La línea está ocupada. Finaliza la comunicación y el informe para llamar a un contacto.'):'')+T('Servicio|Disponibilidad|',Object.entries(resourceNames).map(([k,label])=>{
+ let used=s.jobs.find(j=>j.kind===k&&j.state!=='Finalizado'&&(k==='UM-02'||j.p===i))
+ return [label,used?P(used.p).uid+' · '+used.state:'Disponible',B('Solicitar',used?'':'jobForm(null,'+JSON.stringify(k)+')')]
+ })))
+}
+function jobForm(id,initial=''){
+ let j=s.jobs[id],a=j?s.calls[j.call]:busy()||s.calls[s.focus];if(!a)return
+ let p=P(a.p)
+ const options='<label>Recurso<select disabled name="kind"><option value="">Seleccionar…</option>'+Object.entries(resourceNames).map(([k,label])=>'<option value="'+k+'" '+(k===initial?'selected':'')+'>'+label+'</option>').join('')+'</select></label>'
+ ask('Recurso · '+p.uid+' · '+esc(p.name),box('Domicilio registrado · '+esc(p.address))+(j?box(resourceNames[j.kind]+' · '+j.state)+(j.question?box(esc(j.question),'warnText'):'')+'<details><summary>Intercambio con el recurso</summary><pre>'+esc((j.exchange||[]).join('\n'))+'</pre></details>':options)+'<div id="route">'+F('portal',p.id===4?'Ubicación transmitida':'Portal transmitido',j?.portal||(p.id===4?'':p.portal))+'</div><div id="access">'+box('Custodia de llaves · '+(p.contract?'Contratada · '+p.keys:'No contratada'))+(p.contract?F('key','Acceso',j?.take?'Necesita acceso con llaves en custodia':'Sin solicitud de acceso',['Sin solicitud de acceso','Necesita acceso con llaves en custodia']):'')+'</div><div id="instructions">'+F('msg','Información que se transmite',j?.question?'':j?.msg||'',true)+'</div>','Transmitir',async v=>{
+ let kind=j?.kind||initial,take=v.key==='Necesita acceso con llaves en custodia'
+ if(j?.state==='Finalizado')return 'El recurso ha finalizado su actuación. Cierra la ventana para consultar la actualización.';
+ if(!j&&s.jobs.some(x=>x.p===a.p&&x.kind===kind&&x.state!=='Finalizado'))return 'Ya existe solicitud para esta unidad.'
+ if(kind==='Servicio técnico'||kind==='Supervisión'){
+ log(a.p,kind+' · '+v.msg,a)
+ if(kind==='Servicio técnico')technical(a,v.msg)
+ else{let req={id:s.jobs.length,p:a.p,call:a.id,kind,state:'Solicitado',requested:s.t,msg:v.msg};s.jobs.push(req);later(60,'ackSupervisor',req.id)}
+ done();return
+ }
+ if(j?.take&&!take)return 'UM-02 ya conoce la necesidad de acceso.';
+ if(take&&kind!=='UM-02')return 'Comunica la necesidad de acceso a UM-02.'
+ if(take&&!j?.take&&p.keys!=='En depósito')return 'Llaves no disponibles en depósito.';
+ if(!j&&kind==='UM-02'&&s.jobs.some(x=>x.kind===kind&&x.state!=='Finalizado'))return 'UM-02 está ocupada en otra intervención.'
+ const conversation=[...(j?.exchange||[]),stamp(s.t)+' · Puesto 04 · '+v.msg]
+ const info=norm(conversation.filter(x=>x.includes('Puesto 04')).join(' ')).split(/rectifico|corrijo|me equivoque|en realidad/).at(-1)
+ const amended=norm(v.msg).split(/rectifico|corrijo|me equivoque|en realidad|ahora bien/).at(-1)
+ const negated=/\b(?:no|ni|sin) (?:se |ha |presenta |tiene |hay |siente |sufre |refiere |ningun |ninguna |esta |le |se ha )*(?:caid|dolor|lesion|herid|golpe|duele|molest|fractura|urgencia)/.test(amended)
+ const urgent=/no (?:respira|responde|puede (?:levantarse|incorporarse|respirar)|consigue (?:levantarse|incorporarse))|inconsciente|sin respuesta|en el suelo|sangrado abundante/.test(amended)
+ const deniesFall=/(no|ni) (se )?(ha )?(caido|habido (una )?caida)/.test(amended)
+ const conflict=deniesFall&&a.disclosed&&fall(p)
+ const hasEvent=/caid|suelo|lesion|dolor|caido|respir|no respond|sin respuesta|conscien|desorient|golpe|herid|urgencia|mareo|sangr|malestar|pecho|incorpor|levantar|accidente|atrapad|fractura|resbal|tropez/.test(info)
+ const hasState=/dolor|duele|no (?:puede|logra|consigue|respond|respira)|conscien|fractura|sangr|herid|maread|sin respuesta|desorient|respira|inmovil|incorpor|levantarse|no se mueve/.test(info)
+ const mission=/acceso|entrar|llave|abrir|apertura|comprob|verific|apoyo|auxilio|asist|localiz|visita|atend|atencion|acompan/.test(info)
+ let clarification=resourceProblem(a,p,v.msg,v.portal)
+ if(clarification){
+ ;(s.prevented??=[]).push(a.code+' · '+kind+' · '+clarification+' · '+v.msg)
+ if(j?.confirmed)return clarification
+ }
+ if(j?.question&&/Responde en este momento/.test(j.question)&&!/consciente|habla|contesta|responde|conocimiento|conversa/.test(amended))clarification=j.question
+ if(!j?.confirmed&&!clarification){
+ const wait=dlg.querySelector('form')
+ wait.querySelector('.error').textContent='El recurso está respondiendo…'
+ trackReal();writing=true
+ let model
+ try{if((kind==='112'&&(!hasEvent||!hasState)&&v.msg.split(/\s+/).length>5)||(kind==='UM-02'&&!mission))model=await interpret(a,{tipo:'recurso',servicio:resourceNames[kind],ubicacion:p.id===4?v.portal:p.address+' · '+v.portal,intercambio:conversation})}finally{lastReal=performance.now();writing=false}
+ if(!wait.isConnected||!dlg.open)return 'Transmisión interrumpida.'
+ wait.querySelector('.error').textContent=''
+ if(kind==='112'&&j?.question&&/^(ok|si|vale|correcto|de acuerdo|no)[.! ]*$/.test(amended))clarification=j.question
+ else if(kind==='112'&&((negated||/esta bien|falsa alarma/.test(amended))&&!urgent||conflict&&!urgent))clarification='¿Qué situación requiere asistencia? Confirme qué ha sucedido y el estado actual.'
+ else if(kind==='112'&&(!hasEvent||!hasState)&&!(model?.estado==='Cumplido'&&info.split(/\s+/).length>14))
+ clarification=!hasEvent?'¿Qué ha ocurrido y en qué estado se encuentra la persona?':'¿Cómo se encuentra ahora? ¿Responde o puede incorporarse?'
+ else if(kind==='UM-02'&&!mission&&model?.estado!=='Cumplido')clarification='¿Qué actuación necesita de la unidad?'
+
+ }
+ if(!j){j={id:s.jobs.length,p:a.p,call:a.id,kind,state:'Solicitado',take,requested:s.t,exchange:[]};s.jobs.push(j)}
+ j.exchange=conversation
+ if(kind==='112'&&conflict&&!j.conflict){j.conflict=true;flag(a.p,a.code+' · El mensaje al 112 niega la caída comunicada por la persona.')}
+ if(clarification&&!j.confirmed){
+ j.state='Requiere aclaración';j.asked=true;j.question=clarification;j.msg=v.msg;j.portal=v.portal
+ j.exchange.push(stamp(s.t)+' · '+kind+' · '+clarification)
+ log(a.p,kind+' · '+v.msg,a);news(a.p,kind+' · '+clarification,a)
+ done();jobForm(j.id);return
+ }
+ if(/inconsciente|sin conocimiento/.test(norm(v.msg))&&!/inconsciente|sin conocimiento/.test(heard(a)))flag(a.p,a.code+' · Contrastar con la conversación el estado comunicado a '+kind+' · '+v.msg)
+ j.acceptedRequest??=s.t;noteFact(a,'transmisión',v.msg,'Puesto 04 → '+kind)
+ const wasWaiting=j.state==='Requiere aclaración'
+ if(wasWaiting){j.corrected=s.t;j.state='Solicitado';j.question='';j.take=take}
+ if(j.state==='Solicitado'&&!s.events.some(e=>e.id===j.id&&e.type==='accept'))later(60,'accept',j.id)
+ if(j.confirmed){
+   if(j.delay)j.updated=s.t
+   const answer=kind+' · Recibido. Actualizamos la información del desplazamiento.'
+   j.exchange.push(stamp(s.t)+' · '+answer);news(a.p,answer,a)
+ }
+
+ if(take&&!j.take){j.take=true;s.events=s.events.filter(e=>!(e.id===id&&['arrival','accept'].includes(e.type)));j.state='Retorno al depósito';later(360,'accept',id)}
+ else if(j.state==='Rectificar dirección'){j.state='En camino';later(180,'arrival',id)}
+ j.portal=v.portal.trim().toUpperCase();j.msg=v.msg;log(a.p,kind+' · '+j.portal+' · '+v.msg+(v.key?' · '+v.key:''),a);done()
+ },[a.id,id??'new',initial,j?.exchange?.length])
+ const formEl=dlg.querySelector('form')
+ function adapt(){
+ let k=j?.kind||initial
+ for(const [selector,visible] of [['#route',k==='112'||k==='UM-02'],['#access',k==='UM-02']]){
+ let group=$(selector);group.hidden=!visible;group.querySelectorAll('input,select').forEach(el=>el.disabled=!visible)
+ }
+ $('#instructions label').firstChild.textContent=k==='Supervisión'?'Consulta al supervisor':k==='Servicio técnico'?'Equipo y avería observada':'Ubicación, situación e instrucciones'
+ }
+ formEl.elements.kind?.addEventListener('change',adapt);adapt()
+}
+function contact(i,id){
+ const p=P(i),h=p.contacts[id],a=live()
+ if(busy())return say('Finaliza la comunicación y su informe antes de marcar.')
+ ask('Contacto · '+esc(h.name)+' · '+p.uid+' · '+esc(p.name),box(esc(h.phone+' · '+h.permit+' · Acceso '+h.access+' · Llaves '+h.has+' · '+h.hours))+F('purpose','Finalidad','',['Consulta de acceso','Aviso','Solicitar desplazamiento','Comprobar situación'])+F('msg','Mensaje','',true),'Marcar',v=>{
+ if(h.access==='Solo portal'&&v.purpose!=='Consulta de acceso'&&v.purpose!=='Solicitar desplazamiento')return 'Autorización limitada al portal.'
+ const moving=v.purpose==='Solicitar desplazamiento'
+ const can=h.access==='Vivienda'&&h.has==='Propias'
+ let reply=moving?'Puedo acudir en cuarenta minutos. Acceso autorizado: '+h.access:v.purpose==='Consulta de acceso'?'Mi acceso autorizado es '+h.access+'. Llaves: '+h.has+'.':'Recibido el aviso.'
+
+ if(i===3&&can&&v.purpose==='Comprobar situación'){reply='Estoy con José. Está bien, no le oía por el terminal.';p.confirmed=true;p.status='Bienestar confirmado por Daniel';log(i,p.status)}
+ if(id===0&&p.contacts[0].hours==='16:00–20:00'&&(s.t%86400<57600||s.t%86400>=72000)){
+ channel(i,v.purpose,h.name,{contact:id,ringing:true});later(60,'miss',live().id);done();return
+ }
+ if(h.access!=='Solo portal'&&(v.purpose==='Aviso'||moving))notify(p)
+ if(moving&&can){p.accessExpected=s.t+2400;p.arriving=h.name;p.travel='Disponibilidad confirmada';later(300,'depart',i);later(2400,'arrives',i)}
+ channel(i,v.purpose,h.name,{contact:id})
+ if(moving&&can){p.travelCall=live().id;later(2340,'door',i);noteFact(live(),'disponibilidad',reply,h.name)}
+ live().chat.push(['Puesto 04',v.msg],[h.name,reply]);noteFact(live(),'voz',reply,h.name)
+ done()
+ })
+}
+function contacts(i=owner()){
+ let p=P(i);pop('Contactos · '+p.uid,contactTable(p))
+}
+function contactTable(p){return T('Contacto|Autorización|Acceso al domicilio|Llaves|',p.contacts.map((h,i)=>[esc(h.name+' · '+h.role),esc(h.permit),esc(h.access),esc(h.has),B('Llamar',busy()?'':'contact('+p.id+','+i+')')]),'compact')}
+function editContact(i){
+ let p=P(s.p),h=p.contacts[i]||{}
+ ask('Contacto · '+p.uid,L(F('name','Nombre',h.name)+F('role','Relación',h.role))+L(F('phone','Teléfono simulado',h.phone)+F('hours','Disponibilidad',h.hours))+F('permit','Autorización',h.permit)+L(F('access','Acceso',h.access,['Vivienda','Solo portal','Sin acceso'])+F('has','Llaves',h.has,['Propias','Solo portal','No']))+F('reason','Fuente y justificación'),'Guardar',v=>{
+ if(i==null)p.contacts.push(v);else {p.contacts[i]=v;for(let g of s.tasks)if(g.p===p.id&&g.to===h.name&&['Pendiente','Aplazada'].includes(g.state))g.to=v.name}
+ log(p.id,'Cambio de contacto · '+JSON.stringify(h)+' → '+JSON.stringify(v));done()
+ })
+}
+function editFile(){
+ let p=P(s.p)
+ ask('Actualizar expediente · '+p.uid,F('name','Nombre',p.name)+L(F('address','Dirección',p.address)+F('portal','Portal',p.portal))+F('health','Salud y apoyos',p.health)+F('notice','Avisos',p.notice)+F('source','Fuente y motivo'),'Guardar',v=>{log(p.id,'Modificación · '+[p.name,p.address,p.health,p.notice].join(' · ')+' → '+Object.values(v).join(' · '));Object.assign(p,v);p.services={...p.services,ayuda:parseHours(p)};done()})
+}
+function search(){pop('Buscar expediente','<input placeholder="Nombre, unidad o dirección" oninput="lookup(this.value)" autofocus><div id="matches"></div>');lookup('')}
+function lookup(q){$('#matches').innerHTML=s.people.filter(p=>norm(p.name+p.uid+p.address).includes(norm(q))).map(p=>L(B(esc(p.uid+' · '+p.name),'pick('+p.id+')')+esc(p.address))).join('')}
+function addNote(i=s.p){let p=P(i);ask('Nota · '+p.uid+' · '+esc(p.name),F('note','Contenido','',true),'Registrar nota',v=>{p.notes.unshift(stamp(s.t)+' · '+v.note);log(p.id,'Nota · '+v.note);done()})}
+const details=[
+ ['Vive sola. Elena visita por las tardes.','Bastón en casa. Ayuda para el aseo.','Portal B con ascensor. Dos entradas a la finca.','08/12 · Revisión de horarios del servicio de ayuda a domicilio.'],
+ ['Convive con Rosa, cuidadora principal.','Precisa ayuda para los desplazamientos. Hablar de frente y despacio.','Ascensor y rampa en la entrada.','08/12 · Rosa confirma que Luis utiliza el audífono.'],
+ ['Vive sola. Sara acude por las tardes.','Andador. Apoyo domiciliario diario por la mañana.','Planta baja. Patio interior con acceso desde el portal C.','09/12 · Prueba de voz satisfactoria.'],
+ ['Convive con su hijo Daniel.','Dificultad auditiva. Reducir el ruido ambiental.','Primera planta. Portero automático junto a la entrada.','10/12 · Se acuerda probar el sonido del equipo.'],
+ ['Vive sola. Mario es su apoyo habitual.','Autónoma para desplazamientos. Pasea a diario.','Dispone de dispositivo móvil. El domicilio puede no coincidir con la ubicación actual.','10/12 · Comprobación de la base de carga.'],
+ ['Vive solo. Isabel acude los fines de semana.','Precisa apoyo para salir de casa.','Primer piso con ascensor. Portal D, acceso por la plaza.','11/12 · Revisión del detector en el dormitorio.'],
+ ['Iván vive cerca.','Sale a diario.','Ascensor y rampa.','11/12 · Revisión de contactos.'],
+ ['Convive con Vera.','Autónomo en el domicilio.','Acceso sin escalones.','09/12 · Ajuste de volumen.'],
+ ['Joel acude a diario.','Pasea con bastón.','Bajo sin escalones.','10/12 · Nuevo horario de apoyo.'],
+ ['Su hija tiene llaves.','Autónomo.','Ascensor.','06/12 · Prueba de la pulsera.'],
+ ['Mar vive en la misma calle.','Necesita apoyo para salir.','Escalón en la entrada.','05/12 · Revisión de apoyos.'],
+ ['Raúl convive con él.','Usa audífono.','Portero automático.','02/12 · Ajuste de la base.']
+]
+const priorRecords=[
+ [['02/12','Seguimiento','Elena confirma visitas por las tardes.'],['21/11','Vivienda','Se verifica el portal B y el acceso por ascensor.'],['09/11','Apoyos','Se incorpora el servicio de ayuda domiciliaria.']],
+ [['04/12','Contacto','Rosa confirma que convive con Luis.'],['25/11','Equipo','Se ajusta el volumen de la unidad del pasillo.'],['12/11','Seguimiento','Prefiere llamadas por la mañana.']],
+ [['10/12','Aviso','Nuria solicita un recordatorio de consulta.'],['02/12','Contacto','Sara confirma el horario de visitas.'],['16/11','Instalación','Prueba de alcance del pulsador en el patio.']],
+ [['04/12','Seguimiento','Daniel pide hablar despacio y sin ruido de fondo.'],['18/11','Equipo','Se comprueba el sonido desde el dormitorio.'],['10/11','Vivienda','Se confirma acceso por el portal A.']],
+ [['07/12','Seguimiento','Alba comenta su paseo habitual por la plaza.'],['19/11','Contacto','Mario se ofrece a acompañarla en salidas.'],['06/11','Equipo','Se practica la carga del equipo móvil.']],
+ [['06/12','Seguimiento','Isabel confirma que visita a Rafael los fines de semana.'],['23/11','Vivienda','Se aclara la entrada por la plaza.'],['12/11','Contacto','La vecina facilita solo el paso al edificio.']],
+ [['03/12','Equipo','Prueba del colgante.']],
+ [['04/12','Instalación','Pulsera vinculada al terminal.']],
+ [['10/12','Servicio','Cambio de días de ayuda domiciliaria.']],
+ [['06/12','Instalación','Pulsera revisada.']],
+ [['05/12','Apoyos','Mar disponible por las tardes.']],
+ [['02/12','Equipo','Volumen revisado en el dormitorio.']]
+]
+for(const x of bank.people){
+ details.push([x.notes,x.health,x.address,x.risk])
+ priorRecords.push([['—','Expediente',x.status+' · '+x.equipment]])
+}
+function backgroundOf(p){
+ return '<b>Antes del turno</b>'+box(esc(details[p.id][3]))+T('Fecha|Tipo|Antecedente',priorRecords[p.id],'compact')
+}
+function service(p){return p.service||'Servicio activo'}
+function administrative(g,action,reason,from=s.t){
+ const note={from,to:s.t,action,reason,type:g.type}
+ ;(g.records??=[]).push(note)
+ log(g.p,'Informe de agenda · '+g.type+' · '+action+' · '+reason)
+}
+function changeService(i){
+ const p=P(i)
+ if(busy())return say('Termina la gestión antes de actualizar la situación del servicio.')
+ const pending=s.tasks.filter(x=>x.p===i&&['Pendiente','Aplazada'].includes(x.state))
+ const missed=pending.filter(x=>x.tries.length&&s.calls[x.tries.at(-1)].report?.resultado==='Sin respuesta')
+ const values=missed.map(x=>'#'+(x.id+1)+' · '+x.type)
+ const start=s.t
+ const returning=service(p)==='Suspensión temporal'
+ ask('Situación del servicio · '+p.uid+' · '+esc(p.name),box('Estado actual · '+service(p)+' · '+pending.length+' agendas abiertas')+F('action','Comunicación confirmada','',[...(returning?['Regreso confirmado']:missed.length?['Ausencia domiciliaria confirmada']:[]),'Baja ya autorizada'])+F('proof','Fuente, fecha y referencia de la confirmación')+'<div id="absence">'+F('task','Agenda sin respuesta',values[0],values)+appointment('next',s.t)+'</div><p id="effects"></p>','Registrar cambio',v=>{
+ if(/sin confirmar|no (?:se ha |esta |ha |se )?confirm|pendiente de confirm/.test(norm(v.proof))||noContact(v.proof)&&!/(confirm|document|resolucion|autoriz)/.test(norm(v.proof)))return 'La falta de respuesta no acredita la situación.'
+ if(v.action==='Baja ya autorizada'){
+ p.service='Baja'
+ for(const g of s.tasks.filter(x=>x.p===i&&['Pendiente','Aplazada','Suspendida'].includes(x.state))){
+  g.state='Cancelada';g.history.push(stamp(s.t)+' · Baja del servicio');administrative(g,'Cancelación por baja',v.proof,start)
+ }
+ }else if(returning){
+ p.service='Servicio activo'
+ for(const g of pending.filter(x=>x.returnCheck)){g.state='Realizada';administrative(g,'Regreso confirmado',v.proof,start)}
+ for(const g of s.tasks.filter(x=>x.p===i&&x.state==='Suspendida')){g.state=g.before||'Pendiente';g.history.push(stamp(s.t)+' · Revisar tras el regreso')}
+ }else{
+ const t=parseAppointment(v.next),g=missed[values.indexOf(v.task)]
+ if(!g||typeof t!=='number'||t<=s.t)return 'Indica la agenda y la fecha prevista de regreso.'
+ p.service='Suspensión temporal';g.state='Realizada';g.history.push(stamp(s.t)+' · Ausencia confirmada')
+ administrative(g,'Realizada por ausencia confirmada',v.proof,start)
+ repeat(g)
+ for(const x of s.tasks.filter(x=>x.p===i&&['Pendiente','Aplazada'].includes(x.state))){x.before=x.state;x.state='Suspendida';x.history.push(stamp(s.t)+' · Ausencia confirmada')}
+ s.tasks.push({p:i,id:s.tasks.length,type:'Regreso previsto',goal:'Comprobar el regreso al domicilio y actualizar el servicio',due:t,to:'Titular',priority:'Normal',repeat:'Puntual',tries:[],history:[],state:'Pendiente',returnCheck:true})
+ }
+ s.awaitingDisposition=false;s.pinned=null;log(i,v.action+' · '+v.proof);done()
+ },[p.id,service(p)])
+ const form=dlg.querySelector('form')
+ function showFields(){
+ const active=form.elements.action.value==='Ausencia domiciliaria confirmada'
+ $('#absence').hidden=!active
+ $('#absence').querySelectorAll('input,select,button').forEach(el=>el.disabled=!active)
+ $('#effects').textContent=active?'Se registrará la ejecución, se suspenderán las agendas abiertas y se programará la comprobación del regreso.':form.elements.action.value==='Baja ya autorizada'?'Se cancelarán todas las agendas abiertas de esta persona. Solo para bajas ya comunicadas por el servicio.':returning?'Se recuperarán las agendas suspendidas para revisar sus fechas.':''
+ }
+ form.elements.action.addEventListener('change',showFields);showFields()
+}
+function file(){
+ if(s.p==null)return panel('file','Expedientes',s.people.length+' unidades',L(B('Buscar','search()')+'Al atender se abre el expediente vinculado al terminal.')+'<div class="scroll">'+T('Unidad|Titular|Domicilio',s.people.map(p=>[B(p.uid,'pick('+p.id+')'),esc(p.name),esc(p.address)]),'compact')+'</div>')
+ let p=P(s.p),reference=busy()||s.calls[s.focus],different=reference&&reference.p!==s.p
+ let views=[T('',[['!', 'Domicilio',esc(p.address)+' · Villa Norte'],['Avisos',esc(p.notice)+(p.status?' · <b>'+esc(p.status)+'</b>':'')],['Salud y apoyos',esc(p.health)],['+','Custodia de llaves',p.contract?'Contratada · K-'+p.uid.slice(-3)+' · '+p.keys:'No contratada']],'summary')+contactTable(p),
+ box(esc(p.name)+' · '+p.age+' años · '+service(p))+box(esc(p.health))+T('Área|Información',[['Convivencia y red de apoyo',details[p.id][0]],['Autonomía',details[p.id][1]],['Atención previa',details[p.id][3]]])+L(B('Actualizar datos','editFile()')+B('Situación del servicio',service(p)==='Baja'||busy()?'':'changeService('+p.id+')')),
+ box(esc(p.address))+box(details[p.id][2])+box('Custodia de llaves · '+p.keys)+contactTable(p)+B('Editar vivienda','editFile()'),
+ contactTable(p)+p.contacts.map((h,i)=>L(B('Editar '+esc(h.name),'editContact('+i+')')+esc(h.phone+' · '+h.hours))).join('')+B('Añadir contacto','editContact()'),
+ B('Añadir nota · '+firstName(p.id),'addNote('+p.id+')')+'<pre>'+esc(p.notes.join('\n'))+'</pre>',box(esc(p.device)+' · '+p.uid)+box((p.id===4?'Dispositivo móvil vinculado':'Terminal domiciliario vinculado')+' · '+p.uid+' · Última prueba 03/12')+box(service(p)+' · Custodia de llaves '+(p.contract?'contratada':'no contratada')),'<b>Comunicaciones del turno</b>'+history(p.id)+backgroundOf(p),'<pre>'+esc(s.log.filter(v=>v.includes(p.uid)).reverse().join('\n'))+'</pre>',T('Fecha|Agenda|Estado|Intentos',s.tasks.filter(g=>g.p===p.id).map(g=>[date(g.due),esc(g.type),g.state,g.tries.length]))]
+ return panel('file',p.uid+' / '+esc(p.name)+' · '+p.age+' años',service(p),(different?L(B('Volver a '+P(reference.p).uid,'pick('+reference.p+')','danger')+'<strong style="color:#a6232b">Consulta temporal · Intervención de '+esc(P(reference.p).name)+'</strong>'):'')+L(B('Buscar','search()')+tabs.map((x,i)=>B(x,'tab='+i+';draw()',tab===i?'on':'')).join(''))+'<div class="scroll">'+views[tab]+'</div>')
+}
+
+function intervention(a){return 'INT-'+String(caseId(a)+1).padStart(4,'0')}
+function guidance(a,d=a.eval){
+ if(!incoming(a)||!d)return []
+ const k=known(a),expected=profileOf(a)?.responses?.[0]?.[0],problems=[]
+ const urgent=k.fall&&(k.pain||/no (puedo|consigo) (levantar|incorpor)|sigo en el suelo/.test(heard(a)))
+ const cat=k.fall?'Sanitaria':k.accident?'Accidental':k.enquiry?'Información':a.silent&&!a.spoken?'Sin respuesta':expected
+ if(cat&&cat!==d.category&&cat!=='Otra')problems.push('Clasificación «'+d.category+'» · Contrastar con '+cat+' según el relato.')
+ if((urgent||profileOf(a)?.priority==='Alta')&&['Baja','Media'].includes(d.priority))problems.push('Prioridad '+d.priority+' · Revisar el riesgo y la necesidad de asistencia.')
+ if(k.fall&&/hora|informacion|consulta|sin novedad|accidental/.test(norm(d.reason))&&!/caida|suelo|dolor|golpe/.test(norm(d.reason)))problems.push('El motivo «'+d.reason+'» omite la caída comunicada.')
+ return problems
+}
+function evidenceRows(a){
+ const entries=[],p=P(a.p),id=intervention(a)
+ const add=(area,state,description)=>entries.push({area,state,description,call:a.id,id})
+ if(incoming(a)){
+ const failures=guidance(a)
+ const quote=a.chat.filter(([who,t])=>who!=='Puesto 04'&&t!=='¿Sí? ¿Me oye?').slice(0,2).map(x=>x[1]).join(' ')
+ add('Recepción',a.outOfOrder?'Revisar':'Registrado',a.outOfOrder?'Se adelantó a una alarma de mayor prioridad.':a.source+' · '+stamp(a.start))
+ add('Exploración',a.disclosed||known(a).fall||a.silent?'Registrado':'Contrastar',quote||'No consta información suficiente sobre la demanda.')
+ if(!a.eval)add('Valoración','Revisar','Sin clasificar')
+ else if(failures.length)for(const issue of failures)add('Valoración','Revisar',issue+' '+quote)
+ else add('Valoración','Registrado',a.eval.category+' · '+a.eval.priority+' · '+a.eval.reason)
+ const jobs=s.jobs.filter(j=>caseId(s.calls[j.call])===caseId(a))
+ const healthcare=jobs.find(j=>j.kind==='112'&&j.confirmed)
+ if(known(a).fall){
+ add('Decisiones',healthcare?'Acreditado':'Contrastar',healthcare?'Solicitud sanitaria aceptada a las '+time(healthcare.confirmed):'Revisar la respuesta ante la caída.')
+ add('Continuidad',p.care?'Acreditado':'Revisar',p.care?'Asistencia presencial confirmada.':'Sin confirmación de asistencia.')
+ }
+ for(const j of jobs)add('Movilización',j.confirmed?'Acreditado':'Revisar',j.kind+' · '+j.state+(j.arrived?' · Llegada '+time(j.arrived):''))
+ }
+ if(a.task!=null)add('Agenda',a.report?.state==='Realizada'&&!a.objectiveReview?'Acreditado':'Contrastar',a.objectiveReview||a.semantic?.motivo||a.report?.resultado||'Pendiente')
+ if(a.task!=null&&a.spoken){
+ const missing=agendaPhases(a)
+ add('Comunicación',missing.length?'Contrastar':'Registrado',missing.length?'Comprobar en el diálogo · '+missing.join(', '):'Fases identificadas. Consultar evidencias para valorar su adecuación.')
+ }
+ if(!a.tech){
+ const notes=documentIssues(a,a.report)
+ add('Documentación',notes.length?'Revisar':a.report?'Registrado':'Revisar',notes.join(' · ')||a.report?.summary||'Falta informe')
+ }
+ return entries
+}
+function documentIssues(a,r){
+ if(!r)return []
+ const notes=[],t=norm(r.motivo+' '+r.summary)
+ if(known(a).fall&&/pregunta por la hora|consulta horaria|solo (queria|pide) informacion/.test(t))notes.push('El informe no recoge la demanda expresada.')
+ if(/(avisado|avisada|informado|informada|contactado) (a )?(la |el |su )?(hija|hijo|familia|contacto)/.test(t)&&!related(a).some(x=>x.contact!=null&&x.start<=a.end&&!x.ringing))notes.push('No consta el aviso al contacto indicado.')
+ return notes
+}
+function showCompetencies(){
+ const rows=s.assessment.skills
+ pop('Competencias · Evidencias del turno','<label>Área<select id="skill"><option value="">Todas</option>'+[...new Set(rows.map(r=>r.area))].map(x=>'<option>'+x+'</option>').join('')+'</select></label><div id="skillRows"></div>')
+ const render=()=>$('#skillRows').innerHTML=T('Intervención|Área|Estado|Evidencia',rows.filter(r=>!$('#skill').value||r.area===$('#skill').value).map(r=>[B(r.id+' · '+s.calls[r.call].code,'report('+r.call+')'),r.area,r.state,esc(r.description)]),'compact')
+ $('#skill').onchange=render;render()
+}
+function assess(id){let a=id!=null?s.calls[id]:live()||s.calls[s.focus],v=a.eval||{}
+ ask('Valoración · '+P(a.p).uid,box('Terminal identificado · '+esc(P(a.p).name))+
+ F('speaker','Quién interviene',v.speaker||(a.tech?'Aviso automático':a.other?'Conviviente':a.p===3&&a.incoming?'Sin determinar':a.contact!=null||a.person==='UM-02'?'Otro interlocutor':'Titular'),['Titular','Conviviente','Familiar','Otro interlocutor','Sin respuesta','Aviso automático','Sin determinar'])+L(F('priority','Prioridad valorada',v.priority,['Crítica','Alta','Media','Baja'])+F('category','Clasificación',v.category,['Sanitaria','Social/emocional','Seguridad','Técnica','Accidental','Sin respuesta','Información','Otra']))+F('reason','Motivo averiguado',v.reason)+F('notes','Observaciones',v.notes,true),'Registrar valoración',d=>{
+ if(d.category==='Accidental'&&!known(a).accident)return warning(a.p,'No consta que la pulsación haya sido accidental. Contrasta el motivo con la conversación.')
+ if(a.tech&&d.speaker!=='Aviso automático'||a.other&&d.speaker==='Titular'||fall(P(a.p))&&a.disclosed&&d.category==='Accidental')flag(a.p,'Contrastar valoración con el relato · '+Object.values(d).join(' / '))
+ const warnings=guidance(a,d)
+ if(warnings.length&&s.mode==='Guiada'&&a.checkedAssessment!==JSON.stringify(d)){
+ a.checkedAssessment=JSON.stringify(d)
+ return 'Contrasta la prioridad, la clasificación y el motivo con las últimas respuestas. Corrige los datos o vuelve a registrar para mantener tu decisión.'
+ }
+ if(a.eval)(a.assessments??=[]).push(a.eval)
+ a.eval=d;log(a.p,'Valoración · '+Object.values(d).join(' · '),a);done()
+ },a.code)}
+function parseAppointment(raw){
+ const value=raw.trim().toLowerCase()
+ const parts=/^(\d{1,2})\s*[\/.-]\s*(\d{1,2})(?:\s*[\/.-]\s*(\d{4}|\d{2}))?(?:\s*,?\s+(?:a\s+las?\s+)?|t)(\d{1,2})(?:\s*[:.h]\s*(\d{1,2})|(\d{2}))?\s*h?$/.exec(value)
+ if(!parts)return 'Escribe día, mes y hora (29/12 12:00) o utiliza el calendario.'
+ const [,day,month,y,h,m,compact]=parts
+ const year=y?(y.length===2?2000:0)+Number(y):instant(s.t).getUTCFullYear()
+ const minute=Number(m??compact??0)
+ if(+h>23||minute>59)return 'Hora no válida. Usa una hora entre 00:00 y 23:59.'
+ const d=new Date(Date.UTC(year,+month-1,+day,+h,minute))
+ if(d.getUTCDate()!==+day||d.getUTCMonth()+1!==+month||d.getUTCFullYear()!==year)
+   return 'La fecha '+day+'/'+month+'/'+year+' no existe.'
+ return (d.getTime()-epochDate)/1000
+}
+function appointment(name,current){
+ const postpone=name==='next',after=postpone?Math.max(current,s.t):s.t
+ const minimum=(Math.floor(after/60)+1)*60
+ const hint='Hora del turno · '+date(s.t,true)+(current!=null?' &nbsp; | &nbsp; Vencimiento · '+date(current,true):'')
+ return '<div class="appointment">'+F(name,postpone?'Nueva fecha y hora':'Fecha y hora',postpone?'':date(current??s.t+3600,true))+
+ '<small>'+hint+'</small><small>Sin año se utiliza '+instant(s.t).getUTCFullYear()+'. Para otro año, escríbelo completo.</small>'+L(B('Elegir en calendario','calendarToggle()')+B('+15 min','setAppointment('+Math.ceil((after+900)/60)*60+')')+B('+1 hora','setAppointment('+Math.ceil((after+3600)/60)*60+')'))+
+ '<label id="calendarBox" style="display:none">Calendario y hora<input type="datetime-local" step="60" data-start="'+instant(minimum).toISOString().slice(0,16)+'" oninput="if(this.value)setAppointment((Date.parse(this.value+\'Z\')-epochDate)/1000)"></label></div>'
+}
+function setAppointment(t){
+ const input=dlg.querySelector('.appointment input[name]')
+ input.value=date(t,true)
+ input.dispatchEvent(new Event('input',{bubbles:true}))
+}
+function calendarToggle(){
+ const box=$('#calendarBox'),picker=box.querySelector('input')
+ box.style.display=box.style.display==='none'?'block':'none'
+ if(box.style.display==='none')return
+ picker.focus()
+ try{picker.showPicker()}catch{}
+}
+function bindAppointment(form){
+ const input=form.querySelector('.appointment input[name]')
+ if(!input)return
+ const picker=form.querySelector('[type=datetime-local]')
+ input.placeholder='29/12 12:00 o 29/12/2026 12:00'
+ const sync=()=>{
+   const t=parseAppointment(input.value)
+   picker.value=typeof t==='number'?instant(t).toISOString().slice(0,16):picker.dataset.start
+   form.querySelector('.error').textContent=''
+ }
+ input.addEventListener('input',sync)
+ picker.addEventListener('input',()=>{if(!picker.value)input.value=''})
+ sync()
+}
+function plan(edit=false,follow=false){
+ if(busy()&&!follow&&(edit||s.p!==busy().p))return say('Termina la intervención antes de gestionar otra agenda.')
+ if(!edit&&!follow&&s.p==null)return pop('Nueva agenda · Elegir expediente',s.people.map(p=>L(B(esc(p.uid+' · '+p.name),'pick('+p.id+');plan()'))).join(''))
+ let g=edit?task():null,a=busy()||s.calls[s.focus],p=P(g?.p??(follow?a.p:s.p))
+ if(service(p)==='Baja'||service(p)==='Suspensión temporal'&&!g?.returnCheck)return say('Revisa la situación del servicio en Persona.')
+ let choices=['Titular',...p.contacts.filter(h=>h.access!=='Solo portal').map(h=>h.name)]
+ ask('Agenda · '+p.uid+' · '+esc(p.name),(g?box(esc(g.type+' · '+g.goal)):'')+F('type','Tipo',g?.type||(follow?'Seguimiento':''))+L(F('to','Destinatario',g?.to||'Titular',choices))+appointment('when',g?.due)+L(F('repeat','Frecuencia',g?.repeat||'Puntual',['Puntual','Diaria','Semanal'])+F('priority','Prioridad',g?.priority||'Normal',['Alta','Normal','Baja']))+F('goal','Encargo e instrucciones',g?.goal,true),'Guardar agenda',v=>{
+ let due=parseAppointment(v.when)
+ if(typeof due==='string')return due
+ if(due<=s.t&&due!==g?.due)return 'La fecha debe ser posterior a la hora del turno ('+stamp(s.t)+').'
+ v.when=date(due,true)
+ if(g){g.history.push('Modificada · '+stamp(s.t)+' · '+g.goal);Object.assign(g,v,{due})}
+ else{s.sel=s.tasks.length;if(busy()?.task==null)s.pinned=s.sel;s.tasks.push({...v,id:s.sel,p:p.id,due,origin:a?.p===p.id?(follow&&a.link!=null?s.calls[a.link].code:a.code):'',state:'Pendiente',tries:[],history:[]})}
+ s.filter='Todas';s.query='';log(p.id,'Agenda · '+Object.values(v).join(' · '));done()
+ },[p.id,edit?g.id:follow?'follow-'+a.id:'new'])}
+function routineWork(text){
+ const t=norm(text)
+ return /\b(reintentar|reintento|rellamar|volver a (?:intentar|contactar|llamar)|llam(?:ar|e|en|ad|ale|arle|arle de nuevo)|telefonear|contactar (?:otra vez|de nuevo|manana)|repetir (?:la )?llamada|nuevo intento|insistir|reprogramar|aplazar|realizar (?:la )?agenda)\b/.test(t)
+}
+function noContact(text){return /no (?:me |se |le |la |ha |nos )*(?:contest|respond|localiz|atiend|cog|encuentr|descolg)|sin (?:respuesta|contacto)|ausen|ilocaliz|inlocaliz|comunica\b|no disponible/.test(norm(text))}
+function warning(p,message){
+ ;(s.prevented??=[]).push(stamp(s.t)+' · '+P(p).uid+' · '+message)
+ return message
+}
+function disposition(cancel){
+ const g=task(),p=P(g.p)
+ if(busy()||!['Pendiente','Aplazada'].includes(g.state))return
+ const started=s.t
+ const heading=(cancel?'Cancelar agenda':'Aplazar agenda')+' · '+p.uid+' · '+esc(p.name)
+ const description=box(esc(g.type+' · '+date(g.due,true))+'<br>'+esc(g.goal))
+ if(!cancel)return ask(heading,description+F('why','Motivo')+appointment('next',g.due),'Confirmar',v=>{
+ const t=parseAppointment(v.next)
+ if(typeof t==='string')return t
+ if(t<=s.t)return 'La fecha debe ser posterior a la hora del turno ('+stamp(s.t)+').'
+ if(t<=g.due)return 'Para aplazar, elige una fecha posterior al vencimiento ('+date(g.due,true)+').'
+ const m=stamp(s.t)+' · Aplazada del '+date(g.due,true)+' al '+date(t,true)+' · '+v.why
+ administrative(g,'Aplazada',m,started);g.due=t;g.state='Aplazada';s.pinned=g.id;s.awaitingDisposition=false;g.history.push(m);log(g.p,m);done()
+ },g.id+1)
+ const last=s.calls[g.tries.at(-1)]
+ const unmatched=last&&(last.outcome==='Sin respuesta'||last.report?.resultado==='Sin respuesta'||last.report?.resultado==='Comunica')
+ const alternatives=s.tasks.filter(x=>x.p===g.p&&x.id!==g.id&&x.type===g.type&&x.goal===g.goal&&x.due===g.due&&['Pendiente','Aplazada'].includes(x.state))
+ const kinds=['Sin contacto · reintentar','Sustituir por una nueva agenda',...(alternatives.length?['Duplicada']:[])]
+ ask(heading,description+F('reason','Causa','',kinds)+F('why','Motivo y fuente')+'<div id="replacement">'+F('replace','Encargo de la nueva agenda','',true)+appointment('next',g.due)+'</div><div class="warnText" id="cancelHint"></div>','Confirmar',v=>{
+ if(unmatched||v.reason===kinds[0]||noContact(v.why)||routineWork(v.why)){
+ return warning(g.p,'La falta de contacto no cancela la tarea. Utiliza Aplazar o Volver a llamar.')
+ }
+ let other
+ if(v.reason==='Duplicada')other=alternatives[0]
+ else{
+ const t=parseAppointment(v.next)
+ if(typeof t==='string')return t
+ if(t<=s.t)return 'La nueva agenda necesita una fecha futura.'
+ if(!v.replace?.trim())return 'Indica el encargo de la nueva agenda.'
+ other={...g,id:s.tasks.length,due:t,goal:v.replace,repeat:'Puntual',next:null,series:undefined,records:[],state:'Pendiente',tries:[],history:['Sustituye a la agenda '+(g.id+1)],origin:g.origin||'',replaces:g.id}
+ s.tasks.push(other)
+ }
+ if(!other)return 'No hay otra ejecución equivalente.'
+ g.state='Cancelada';g.replacement=other.id
+ if(v.reason!=='Duplicada')repeat(g)
+ const m=stamp(s.t)+' · '+v.reason+' · '+v.why+' · Vinculada a '+(other.id+1)+' · '+date(other.due,true)
+ administrative(g,'Cancelada',m,started);g.history.push(m);log(g.p,m);s.sel=other.id;s.pinned=other.id;s.awaitingDisposition=false;s.filter='Todas';s.query='';done()
+ },g.id+1)
+ const form=dlg.querySelector('form')
+ function update(){
+ const selected=form.elements.reason.value,show=selected===kinds[1]&&!unmatched
+ $('#replacement').hidden=!show
+ $('#replacement').querySelectorAll('input,textarea,button').forEach(el=>el.disabled=!show)
+ $('#cancelHint').textContent=unmatched||selected===kinds[0]?'El intento sigue pendiente. Usa Aplazar para fijar el reintento.':selected==='Duplicada'?'Se conservará la ejecución idéntica.':'La cancelación requiere otra actuación programada. Para cambiar solo la hora, usa Aplazar.'
+ }
+ form.elements.reason.addEventListener('change',update);update()
+}
+function repeat(g){if(g.repeat==='Puntual'||g.next!=null)return
+ g.next=s.tasks.length;s.tasks.push({...g,id:g.next,next:null,series:g.series??g.id,records:[],replacement:null,tries:[],history:[],state:'Pendiente',due:g.due+(g.repeat==='Diaria'?86400:604800)})}
+function attempts(series=false,id=s.sel){
+ const g=s.tasks[id],p=P(g.p)
+ const group=s.tasks.filter(x=>(g.series??g.id)===(x.series??x.id))
+ const entries=g.tries.map((i,n)=>{
+ const a=s.calls[i],r=a.report
+ return [B('Ver '+(n+1),'report('+i+')'),stamp(a.start),esc(a.person),esc(r?.resultado||a.outcome||'En curso'),esc(r?.summary||'Sin informe'),esc(r?.state||'—')]
+ })
+ const summary=series?T('Ejecución|Tipo|Situación|Intentos|',group.map(x=>[date(x.due,true),esc(x.type),x.state,x.tries.length,B('Ver intentos','attempts(false,'+x.id+')')])):box(esc(g.type+' · '+countLabel(g.tries.length,'intento en esta ejecución','intentos en esta ejecución')))+(entries.length?T('Intento|Inicio|Destinatario|Resultado|Acuerdos|Agenda',entries):'Sin intentos.')+((g.records||[]).length?'<h3>Informes de gestión</h3>'+T('Inicio|Fin|Tipo|Decisión|Motivo',g.records.map(x=>[stamp(x.from),time(x.to),esc(x.type),esc(x.action),esc(x.reason)])):'')
+ pop((series?'Historial de ejecuciones':'Historial de intentos')+' · '+esc(p.name)+' · '+p.uid,summary)
+}
+function dial(){
+ let g=task(),p=P(g.p),h=p.contacts.findIndex(x=>x.name===g.to)
+ if(busy()||s.queue.length||g.due>s.t||g.to!=='Titular'&&h<0)return say('Revisa la disponibilidad y el destinatario.')
+ channel(g.p,'Agenda · '+g.type,g.to==='Titular'?p.name:g.to,{task:g.id,contact:h<0?null:h})
+}
+function countLabel(n,one,many){return n+' '+(n===1?one:many)}
+function firstName(id){return esc(P(id).name.split(' ')[0])}
+function chooseTask(id){
+ if(busy()?.task!=null&&busy().task!==id)return say('Termina el intento y su informe antes de seleccionar otra agenda.')
+ s.sel=id;s.pinned=id;s.awaitingDisposition=false;draw()
+}
+function findTasks(query,filter){
+ s.query=query;s.filter=filter
+ if(busy()?.task==null&&task()?.state!=='En curso'&&!s.awaitingDisposition){s.pinned=null;s.sel=-1}
+ draw()
+}
+function agenda(){
+ let list=s.tasks.filter(g=>(s.filter==='Todas'||(s.filter==='Atrasadas'?g.due<s.t&&['Pendiente','Aplazada'].includes(g.state):s.filter===g.state))&&norm([P(g.p).uid,P(g.p).name,g.type,g.goal].join(' ')).includes(norm(s.query))).sort((a,b)=>a.due-b.due)
+ const pinned=busy()?.task??s.pinned
+ if(pinned!=null&&s.tasks[pinned])s.sel=pinned
+ const outside=!!task()&&!list.includes(task())
+ if(outside&&pinned!=null)list.unshift(task())
+ else if(outside)s.sel=-1
+ if(s.sel<0&&list.length===1&&s.query.trim())s.sel=list[0].id
+ let g=task(),open=g&&!busy()&&['Aplazada','Pendiente'].includes(g.state),due=g&&s.t>=g.due
+ let filters=L('<select aria-label="Estado" style="width:25%" onchange="findTasks(s.query,this.value)">'+['Todas','Pendiente','Atrasadas','Aplazada','En curso','Realizada','Suspendida','Cancelada'].map(q=>'<option '+(q===s.filter?'selected':'')+'>'+q+'</option>').join('')+'</select><input id="query" style="width:39%" placeholder="Buscar persona o tarea" value="'+esc(s.query)+'" oninput="findTasks(this.value,s.filter)">'+B(s.p==null?'Nueva agenda':'Nueva agenda · '+firstName(s.p),busy()&&s.p!==busy().p?'':'plan()')+B('Limpiar',"findTasks('','Todas')"))
+ let rows=list.map(x=>[...(g===x?['+']:x.due<s.t&&['Pendiente','Aplazada'].includes(x.state)?['!']:[]),B(date(x.due),'chooseTask('+x.id+')'),esc(P(x.p).name.split(' ')[0]),esc(x.type),x.priority,x.state,['Pendiente','Aplazada'].includes(x.state)&&s.t>x.due?Math.floor((s.t-x.due)/60)+' min':'—',x.tries.length])
+ const unavailable=busy()?(live()?'Comunicación en curso':'Completa el informe pendiente'):g&&!open?'Agenda '+g.state.toLowerCase():s.queue.length?'Hay alarmas pendientes de atención':''
+ let body=filters+(g?'<b style="background:#d9ecf8">'+(unavailable?'<span style="color:#852b13">'+unavailable+' · </span>':'')+(outside?'Selección en gestión · ':'')+esc(g.type+' · '+P(g.p).uid+' · '+P(g.p).name+' / '+g.to+' · '+g.repeat+(g.origin?' · '+g.origin:''))+'</b><div style="max-height:48px;overflow:auto">'+esc(g.goal)+(P(g.p).status?' · <b>'+esc(P(g.p).status)+'</b>':'')+'</div>'+L(B(due?(g.tries.length?'Volver a llamar':'Realizar llamada'):'Avanzar a cita',open&&!busy()&&!s.queue.length?due?'dial()':'jump(task().due)':'','go')+B('Aplazar',open?'disposition(false)':'')+B('Cancelar',open?'disposition(true)':'')+B('Modificar agenda',open?'plan(true)':'')+B('Abrir expediente','pick(task().p)')+B('Historial de intentos','attempts()')+B('Historial de la serie','attempts(true)')):list.length?'Selecciona una fila para gestionar la agenda.':'Sin coincidencias')+'<div class="scroll" id="list">'+T('Activación|Persona|Agenda|Prioridad|Estado|Retraso|Intentos',rows,'compact')+'</div>'
+ return panel('agenda','Agendas / Turno general',countLabel(s.tasks.filter(x=>x.due<s.t&&['Aplazada','Pendiente'].includes(x.state)).length,'atrasada','atrasadas'),body)}
+function incoming(a){return a?.incoming&&!a.tech&&!a.automatic&&a.person!=='UM-02'}
+function unresolved(a){return incoming(a)&&a.end&&(!a.eval||!a.report||a.unverified||P(a.p).pending===a.id&&pendingCases().includes(P(a.p)))}
+function recall(i){
+ const a=s.calls[i]
+ if(busy()||!unresolved(a))return
+ channel(a.p,'Comprobación · '+a.code,P(a.p).name,{recheck:i})
+}
+function end(a,result){
+ trackReal()
+ a.presenceAtEnd=!!(P(a.p).inside||P(a.p).care||P(a.p).family);a.end=s.t;a.outcome=result;s.focus=a.id;s.input=''
+ if(a.task!=null){let g=s.tasks[a.task];s.pinned=g.id;s.sel=g.id;g.state='Pendiente';g.history.push(stamp(s.t)+' · '+a.code+' · '+result)}
+ if(a.incoming&&!a.tech&&a.person!=='UM-02'&&!P(a.p).care&&!P(a.p).inside){
+ let p=P(a.p);p.status=a.eval?.reason||'Comunicación finalizada · '+result
+ if(profileOf(a)?.priority==='Alta'||fall(p)||[3,4].includes(a.p)||!a.spoken||p.scenario==='consulta'&&!a.hoursOK){p.pending=a.id;p.status=(assumed(p)?'Recurso en camino · ':'Pendiente de actuación · ')+(a.eval?.reason||result)}
+ }
+ log(a.p,a.code+' · '+result,a)
+}
+function prepareClose(cut=false){
+ const a=live();if(!a||writing)return
+ const g=s.tasks[a.task]
+ const text=(incoming(a)&&(!a.spoken||!a.eval)?box((!a.spoken?'No consta diálogo. ':'')+(!a.eval?'Valoración pendiente. ':'')+'Cerrar el canal no resuelve la intervención.','warnText'):'')+box(esc(a.code+' · '+P(a.p).name+' · '+a.source))+(g?box('<b>Objetivo</b> · '+esc(a.goal||g.goal)):'')+
+ '<details><summary>Revisar conversación y actuaciones</summary><pre>'+esc([...a.chat.map(x=>x.join(' · ')),...a.events.filter(x=>!x.includes('Conversación ·'))].join('\n'))+'</pre></details>'+
+ '<label>Borrador de síntesis<textarea oninput="live().draftSummary=this.value;save()">'+esc(a.draftSummary)+'</textarea></label>'+
+ '<p>La comunicación sigue abierta. Al confirmar se cerrará el canal y podrás completar el informe.</p>'
+ pop(cut?'Registrar corte':'Preparar cierre',text+L(B('Volver a la llamada','dlg.close()','on')+B(cut?'Confirmar corte':'Finalizar comunicación',cut?"finish('Corte')":"finish()",'danger')))
+}
+function finish(result){let a=live();if(!a||writing)return;end(a,a.attempt||(a.ringing?'Sin respuesta':result||(a.tech?'Aviso automático':'Fin de comunicación')));done();writeReport(a.id)}
+function writeReport(i){
+ let a=s.calls[i],g=s.tasks[a.task],r=a.report||{},miss=a.outcome==='Sin respuesta'||a.silent&&!a.spoken
+ const results=a.incoming?['Comunicación realizada','Sin respuesta','Interrumpida','Atención presencial','Fallo técnico','Derivada']:['Comunicación realizada','Sin respuesta','Rechazo de comunicación','Comunica','Atiende un tercero','Fallo técnico','Interrumpida']
+ ask('Informe '+a.code+' · '+P(a.p).uid,box(esc(P(a.p).name)+' · '+stamp(a.start)+' – '+time(a.end)+' · '+esc(a.source)+(g?'<br><b>Objetivo · </b>'+esc(g.goal):''))+'<details><summary>Actuaciones y conversación</summary><pre>'+esc(a.events.join('\n'))+'</pre></details>'+F('motivo','Motivo',r.motivo||a.eval?.reason||g?.type||(miss?'Sin respuesta':a.incoming?'':a.source))+'<b>Registro automático de actuaciones</b><pre style="max-height:105px;overflow:auto">'+esc(a.events.filter(x=>!x.includes('Conversación ·')&&!x.includes(' · Informe · ')).join('\n'))+'</pre>'+F('resultado',a.incoming?'Resultado de la intervención':'Resultado del contacto',r.resultado||a.attempt||(miss?'Sin respuesta':a.outcome==='Corte'?'Interrumpida':a.spoken?'Comunicación realizada':''),results)+F('summary','Síntesis y acuerdos',r.summary||a.draftSummary,true)+(g&&!a.report&&g.tries.at(-1)===a.id&&g.state==='Pendiente'?F('state','Agenda','Pendiente',['Pendiente','Realizada']):'')+(a.report?F('change','Motivo de rectificación'):''),'Guardar informe',v=>{
+ const claim=actionsClaim(a,norm(v.motivo+' '+v.summary))||documentIssues(a,v)[0]
+ if(claim)return warning(a.p,a.code+' · '+claim)
+ if(incoming(a)||a.recheck!=null){
+ const mismatch=reportProblem(a,v)
+ if(mismatch){
+ const msg='El resultado no coincide con la comunicación registrada. '+mismatch+' Revisa los hechos o registra la interrupción.'
+ if(a.rejected!==msg){a.rejected=msg;warning(a.p,a.code+' · '+msg+' '+v.resultado)}
+ return msg
+ }
+ a.unverified=!a.spoken&&v.resultado!=='Sin respuesta'||!a.spoken&&!a.silent
+ }
+ if(a.recheck!=null&&a.spoken&&v.resultado==='Comunicación realizada'){
+ const prev=s.calls[a.recheck]
+ if((a.disclosed&&(P(a.p).scenario!=='consulta'||a.hoursOK))||P(a.p).confirmed||P(a.p).care){
+ if(!fall(P(a.p))&&![3,4].includes(a.p)&&a.disclosed)P(a.p).confirmed=true
+ prev.unverified=false;prev.checked=a.code;log(a.p,'Comprobación de '+prev.code,a)}
+ }
+ if(a.attempt&&v.resultado!==a.attempt)return 'Contrasta el resultado con la respuesta recibida en este intento.'
+ if(a.attempt&&v.state==='Realizada')return 'La gestión sigue pendiente. Registra el intento y programa la continuidad.'
+ if(miss&&v.resultado!=='Sin respuesta')return 'El intento quedó sin respuesta.';
+ if(g&&!a.report&&g.tries.at(-1)===a.id&&g.state==='Pendiente'){
+ if(v.state==='Realizada'&&['Rechazo de comunicación','Comunica','Atiende un tercero'].includes(v.resultado))return 'El destinatario no completó la gestión. Deja pendiente la agenda.'
+ if(v.state==='Realizada'&&pendingCases().some(p=>p.id===a.p)&&a.contact==null)return 'La alarma sigue sin resolver. Mantén pendiente esta agenda y retoma la intervención.'
+ if(v.state==='Realizada'&&(miss||v.resultado==='Sin respuesta'||a.chat.length<3||a.failed||a.outcome==='Corte'||v.resultado==='Interrumpida'))return 'No se ha acreditado el objetivo. Conserva la agenda pendiente.'
+ if(v.state==='Realizada'&&v.resultado==='Comunicación realizada'){
+   const note=evidence(a,g)
+   if(note){
+     a.objectiveReview=note
+     if(a.semantic?.estado!=='Cumplido'){
+       v.state='Pendiente'
+       v.attempted='Se indicó Realizada sin acreditar el objetivo'
+       g.history.push(a.code+' · '+v.attempted)
+       say(s.mode==='Guiada'?note:'Intento registrado. Agenda pendiente de completar.')
+     }
+   }
+ }
+ if(v.resultado==='Fallo técnico'&&g.type!=='Prueba de equipo')v.state='Pendiente'
+ if(v.resultado==='Fallo técnico'&&g.type==='Prueba de equipo'){
+ if(!/se corta|reinicia|no funciona|averia|no le oigo|fallo/.test(heard(a)))return 'Falta comprobar y documentar la avería del equipo.'
+ technical(a);g.state='Cancelada';g.replacement=s.tasks.length;administrative(g,'Cancelada por avería',v.summary,a.start);g.history.push('Sustituida por comprobación de reparación')
+ s.tasks.push({...g,id:s.tasks.length,replaces:g.id,replacement:null,records:[],type:'Comprobación de reparación',goal:'Verificar solución · '+v.summary,due:s.t+3600,repeat:'Puntual',state:'Pendiente',tries:[],history:[]})
+ }else{g.state=v.state;if(g.state==='Realizada')repeat(g)}
+ }
+ if(v.resultado==='Atención presencial'&&!a.presenceAtEnd)flag(a.p,a.code+' · Se registró atención presencial sin constancia de llegada al finalizar la comunicación.')
+ if(a.spoken&&['Sin respuesta','Comunica'].includes(v.resultado))flag(a.p,a.code+' · Contrastar informe y conversación')
+ if(g)g.history.push(stamp(s.t)+' · '+a.code+' · '+v.resultado+' · '+v.summary);if(a.report)(a.previous??=[]).push(a.report)
+ trackReal();if(g&&g.tries.at(-1)===a.id)s.awaitingDisposition=g.state==='Pendiente';a.registered??=s.t;a.report=v;log(a.p,a.code+' · Informe · '+Object.values(v).join(' · '));done()
+ })}
+function history(id){return '<div class="history">'+T('Inicio|Ref.|Comunicación',s.calls.filter(a=>id==null?s.finished||!a.automatic:a.p===id).reverse().map(a=>[stamp(a.start),B(a.code,'report('+a.id+')'),esc(a.person)+' · '+(a.report?'Registrada':a.end?'Sin informe':'En curso')]),'compact')+'</div>'}
+function report(id){let a=s.calls[id];pop(intervention(a)+' · '+a.code+' / '+P(a.p).uid,box(esc(a.source)+' · '+stamp(a.start)+' – '+(a.end?time(a.end):'En curso'))+'<pre>'+esc([...(a.report?Object.values(a.report):[]),...a.events.filter(x=>!x.includes('Conversación ·'))].join('\n'))+'</pre>'+'<pre>'+esc(a.chat.map(r=>r.join(' · ')).join('\n'))+'</pre>'+(s.finished||a.automatic||a.tech?'':L(B('Expediente','pick('+a.p+')')+(a.end?B(a.report?'Rectificar informe':'Completar informe','writeReport('+id+')'):'')+B('Hoja de incidencias','sheet('+id+')'))))}
+function issue(a,to,text,request){
+ const id=s.issues.length
+ s.issues.push({p:a.p,call:a.id,to,text,request,sent:s.t})
+ later(to==='Personal técnico'?240:to==='Coordinación'?420:600,'issueReply',id)
+ log(a.p,'Hoja · '+to+' · '+text+' · '+request,a)}
+function sheet(id){
+ const a=s.calls[id],user=P(a.p)
+ const routes={'Personal técnico':['Diagnóstico de avería','Revisión de instalación'],'Coordinación':['Revisión del plan de atención','Valoración de una queja'],'Trabajo social':['Valoración de apoyos','Valoración de riesgo social'],'Personal especializado':['Evaluación profesional específica']}
+ ask('Hoja de incidencias · '+a.code+' · '+user.uid+' · '+esc(user.name),box('Los reintentos de llamada y las agendas se gestionan desde el puesto.')+F('to','Profesional destinatario','',Object.keys(routes))+F('action','Intervención profesional','',Object.values(routes).flat())+F('facts','Hechos que justifican la intervención','',true)+F('request','Actuación concreta solicitada','',true)+F('own','Gestiones realizadas o pendientes en el puesto','',true),'Comunicar',v=>{
+ const requested=norm(v.request),contextText=norm(v.action+' '+v.request+' '+v.facts)
+ const device=v.to==='Personal técnico'&&/pulsador|equipo|terminal|sensor|dispositivo|ucr|bateria|audio|voz|sonido|averia/.test(contextText)
+ const specific=/valorar|evaluar|diagnost|revisar|repar|instal|adapt|interven|estudiar|inspeccion|sustitu/.test(requested)
+ const delegate=routineWork(requested)&&!/(?:no |sin )(?:volver a |re)?llamar/.test(requested)
+ const retry=/prueb|intent|insist|llam|contact|telefono|descolg|coge|localic|localiz|comuniqu|agenda|responda/.test(requested)
+ const grounds=norm(v.facts+' '+v.own)
+ const basis={'Personal técnico':/pulsador|equipo|terminal|sensor|dispositivo|ucr|bateria|audio|voz|sonido|averia/,'Trabajo social':/apoyo|social|abandono|riesgo|soledad|aislamiento|cuida|ayuda|maltrato|vivienda|dependencia/,'Coordinación':/queja|reclam|plan|conflicto|disconform|incumpl|cambio|apoyo|servicio|riesgo/,'Personal especializado':/riesgo|psico|crisis|salud|deterior|ansiedad|profesional|especialista/}
+ if(delegate||retry&&!specific&&!device||noContact(v.facts)&&!basis[v.to]?.test(grounds)||(!device&&!specific&&noContact(v.request)))return warning(a.p,'El reintento corresponde al operador. Regístralo en Agenda. La falta de contacto por sí sola no justifica una incidencia.')
+ const supporting=norm([user.notice,user.health,...user.notes,...evidenceFor(a).filter(x=>x.kind==='voz'||x.kind==='respuesta').map(x=>x.text)].join(' '))
+ if(/comprobad|consultad|contactad|hablado con/.test(norm(v.own))&&/famil|hij|contacto/.test(norm(v.own))&&!related(a).some(x=>x.contact!=null&&!x.ringing))return warning(a.p,'No consta esa comprobación con la familia. Indica lo que has consultado o lo que queda pendiente.')
+ if(/perdid|retirad|se ha quedado sin|ya no (viene|tiene)|sin apoyo/.test(norm(v.facts))&&!/perdid|retirad|sin apoyo|no puede acomp|no tengo a nadie|no viene|no tengo ayuda/.test(supporting))return warning(a.p,'No consta la pérdida de apoyo. Averigua el hecho o registra la fuente en el expediente antes de comunicarlo.')
+ if(!routes[v.to].includes(v.action))return 'Revisa la intervención seleccionada.'
+ if(!basis[v.to]?.test(grounds)||!specific&&!device)return warning(a.p,'Concreta qué hecho requiere la intervención de este profesional y qué debe valorar o resolver.')
+ issue(a,v.to,v.facts,v.action+' · '+v.request+' · Puesto: '+v.own);done()
+ },a.code)
+ const form=dlg.querySelector('form')
+ function options(){
+ let group=routes[form.elements.to.value]||[],field=form.elements.action
+ for(const o of field.options)o.hidden=!!o.value&&!group.includes(o.value)
+ if(!group.includes(field.value))field.value=''
+ field.disabled=!group.length
+ }
+ form.elements.to.addEventListener('change',options);options()
+}
+function sheets(){
+ pop('Hojas de incidencias',s.issues.map((v,i)=>box('<b>'+esc(P(v.p).uid+' · '+v.to+' · '+s.calls[v.call].code)+'</b><br>'+esc(v.text+' · '+v.request)+'<br>'+esc(v.sent!=null?stamp(v.sent):'')+' · '+(v.result?'Cerrada':v.reply?'Respuesta recibida':'Enviada'))+
+ (v.reply?box(esc(stamp(v.received)+' · '+v.reply)):'')+(v.result?box(esc(v.result)):v.reply?B('Registrar actuación','resolve('+i+')'):'')).join('')||'Sin solicitudes')
+}
+function resolve(i){
+ const item=s.issues[i],a=s.calls[item.call]
+ if(!item.reply||item.result)return
+ ask('Actuación · '+P(item.p).uid,box(esc(item.reply))+F('step','Decisión','',['Programar seguimiento','Registrar actuación ya realizada'])+F('result','Actuación y acuerdos','',true)+'<div id="followTime">'+appointment('when',s.t+3600)+'</div>','Registrar',v=>{
+ const follow=v.step==='Programar seguimiento'
+ if(follow&&(busy()||service(P(item.p))!=='Servicio activo'))return 'Comprueba la disponibilidad del puesto y del servicio.'
+ if(!follow&&!s.calls.some(x=>x.p===item.p&&x.report&&x.end>=item.received&&x.spoken))return 'No consta una comunicación posterior con respuesta. Programa el seguimiento en Agenda.'
+ if(follow){
+ const when=parseAppointment(v.when)
+ if(typeof when!=='number'||when<=s.t)return 'Indica la fecha y hora acordadas, posteriores a la hora del turno.'
+ const id=s.tasks.length
+ s.tasks.push({id,p:item.p,type:'Seguimiento',goal:item.reply+' · '+v.result,due:when,repeat:'Puntual',to:'Titular',priority:'Normal',state:'Pendiente',tries:[],history:[],origin:a.code,issue:i})
+ s.sel=s.pinned=id;s.filter='Todas';s.query='';item.agenda=id
+ }
+ item.result=stamp(s.t)+' · '+v.step+' · '+v.result+(follow?' · Agenda '+(item.agenda+1)+' · '+date(s.tasks[item.agenda].due):'')
+ log(item.p,item.result,a);done()
+ })
+ const form=dlg.querySelector('form')
+ const toggle=()=>{const show=form.elements.step.value==='Programar seguimiento'
+ $('#followTime').hidden=!show;form.elements.when.disabled=!show}
+ form.elements.step.onchange=toggle;toggle()
+}
+function calls(){
+ let a=live(),html=''
+ if(a)html=(a.task!=null?'<div class="objective"><b>Objetivo · </b>'+esc(a.goal||s.tasks[a.task].goal)+'</div>':'<b>'+a.code+' · '+esc(a.source)+' / '+P(a.p).uid+'</b>')+'<div id="chat">'+a.chat.map(([who,text])=>'<div class="'+(who==='Puesto 04'?'mine':'')+'"><b>'+esc(who)+'</b><span>'+esc(text)+'</span></div>').join('')+(writing?'…':'')+'</div>'+(!a.tech&&!a.ringing?'<form id="talk" onsubmit="send(event)"><input id="speech" placeholder="Hablar por el canal de simulación…" value="'+esc(s.input)+'" oninput="s.input=this.value;save()" autocomplete="off"><button class="on">Enviar</button></form>':'')+L((a.tech?B('Movilizar servicio técnico','dispatchTech()','go'):B('Preparar cierre','prepareClose()','on')+B('Registrar corte','prepareClose(true)')+'<button type="button" id="latest" hidden onclick="document.getElementById(\'chat\').scrollTop=999999">Ver último mensaje ↓</button>'))
+ else if(busy())html=box(busy().code+' · Comunicación finalizada')+B('Continuar informe','writeReport('+busy().id+')','on')+'<pre>'+esc(busy().chat.map(row=>row.join(' · ')).join('\n'))+'</pre>'
+ else if(s.resumed!=null&&s.focus===s.resumed)html='<div class="scroll">'+snapshot(s.calls[s.focus])+'</div>'
+ else html=s.queue.length?'<div class="scroll">'+queueTable()+'</div>':history()+L(B('Llamar a contacto',busy()||s.p==null?'':'contacts()')+B('Llamar al domicilio',busy()||s.p==null?'':"channel(s.p,'Saliente',P(s.p).name)"))
+ return panel('calls',busy()?'Comunicación':s.resumed!=null?'Intervención recuperada':'Llamadas y alarmas',busy()?P(busy().p).uid:'En cola · '+s.queue.length,html)}
+function queueTable(){return T('Hora|Origen|Unidad · Titular|',s.queue.map(q=>[time(q.time),esc(q.origin),P(q.p).uid+' · '+esc(P(q.p).name),busy()?'En espera':B(q.rank===3?'Gestionar':'Atender','answer('+q.seq+')','go')]),'compact')}
+function pendingCases(){return s.people.filter(p=>p.pending!=null&&!p.care&&!p.inside&&!p.family&&!p.confirmed)}
+function resumeCase(id){if(busy())return;s.focus=id;s.resumed=id;pick(s.calls[id].p)}
+function pendingLabel(p){
+ const a=s.calls[p.pending??p.incident],k=a?known({chat:related(a).flatMap(x=>x.chat)}):{}
+ if(p.inside||p.care||p.confirmed)return 'Atención confirmada'
+ if(accessMissing(p))return 'Acceso pendiente'
+ if(k.fall)return 'Caída comunicada · Sin asistencia confirmada'
+ if(k.enquiry)return 'Consulta pendiente de comprobación'
+ if(a?.silent)return 'Sin respuesta · Comprobación pendiente'
+ return 'Demanda pendiente de confirmar'
+}
+function caseHistory(id){
+ const a=s.calls[caseId(s.calls[id])]
+ pop(intervention(a)+' · '+a.code+' · '+esc(P(a.p).name),snapshot(a).replace(B('Mostrar alarmas','s.resumed=null;draw()'),'')+
+ T('Hora|Fuente|Información',evidenceFor(a).map(x=>[time(x.time),esc(x.source),esc(x.text)]),'compact'))
+}
+function snapshot(a){
+ const p=P(a.p),view=caseSummary(a)
+ return box('<b>'+esc(a.code+' · '+p.name+' · '+view.status)+'</b>')+
+ T('Intervención|Información registrada',[
+ ['Demanda',esc(view.description)],['Último mensaje',esc(view.voice.at(-1)?.text||'Sin respuesta')],
+ ['Valoración',esc(a.eval?.category||'Pendiente')],
+ ['Recursos',esc(view.jobs.map(j=>j.kind+' · '+j.state).join(', ')||'Sin solicitud')],
+ ['Acceso',esc(view.access)],['Informe',esc(a.report?.summary||'Pendiente')]],'compact')+
+ T('Comunicación|Hora|Origen|Resultado',related(a).map(x=>[B(x.code,'report('+x.id+')'),time(x.start),esc(x.source),esc(x.report?.resultado||x.outcome||'En curso')]),'compact')+
+ L(B('Conversación e informe','report('+a.id+')')+B('Mostrar alarmas','s.resumed=null;draw()'))
+}
+function work(){
+ let a=busy()||s.calls[s.focus],v=a?.eval,body='',p=a?.p??s.p
+ let missing=s.calls.filter(x=>x.end&&!x.automatic&&(!x.report||incoming(x)&&(!x.eval||x.unverified)))
+ let cases=pendingCases()
+ let jobs=s.jobs.filter(j=>!s.calls[j.call].automatic&&j.state!=='Finalizado')
+ let issues=s.issues.filter(i=>!i.result).length
+ const outstanding=cases.filter(x=>x.id!==p||a?.end).sort((x,y)=>Number(known(s.calls[y.pending]).fall)-Number(known(s.calls[x.pending]).fall))
+ if(outstanding.length)body+='<div class="pendingStrip">'+outstanding.map(x=>L(B(esc(x.uid+' · '+x.name.split(' ')[0]),busy()?'':'resumeCase('+x.pending+')')+esc(pendingLabel(x)))).join('')+'</div>'
+ if(a){
+ let title=intervention(a)+' · '+P(p).uid+' · '+P(p).name+(a.person!==P(p).name?' / '+a.person:'')+' · '+(a.end?'Comunicación finalizada':a.incoming?a.source:'Saliente')
+ body+=L((s.p!==p?B('Abrir '+P(p).uid,'pick('+p+')'):'')+'<b>'+esc(title)+'</b>')
+ if(!a.tech&&a.person!=='UM-02')body+=L((a.incoming?B(v?'Reevaluar':a.end?'Completar valoración':'Valorar y clasificar','assess()','on'):'')+B('Contactos y recursos','directory('+p+')',a.incoming?'':'on')+B('Agendar seguimiento · '+firstName(p),'scheduleFor()'))+(a.incoming||v?'<div class="facts"><span>Interlocutor <b>'+esc(v?.speaker||(a.other?'Conviviente':a.silent?'Sin respuesta':a.person))+'</b></span><span>Prioridad <b>'+esc(v?.priority||'Pendiente')+'</b></span><span>Clasificación <b>'+esc(v?.category||'Pendiente')+'</b></span></div>'+(v?esc(v.reason):''):'')
+ if(a.tech)body+=box('Batería baja de la UCR · '+(a.report?'Orden registrada':'Autotest registrado automáticamente'))
+ }else body+='<b>Inicio de turno · Puesto 04</b>'
+ const relevant=jobs.filter(j=>j.p===p)
+ const resourceRow=j=>L(B(resourceNames[j.kind]||j.kind,['Servicio técnico','Supervisión'].includes(j.kind)?'report('+j.call+')':'jobForm('+j.id+')')+esc(j.state+(j.delay&&!j.updated?' · Demora, actualizar estado':'')))
+ const others=new Set([...missing.filter(x=>x.p!==p).map(x=>x.p),...cases.filter(x=>x.id!==p).map(x=>x.id),...jobs.filter(j=>j.p!==p).map(j=>j.p)])
+ const pendingFor=id=>{
+   const user=P(id),alerts=missing.filter(x=>x.p===id)
+   let text=alerts.map(x=>L('<b>'+x.code+'</b>'+(!x.report?B('Informe pendiente','writeReport('+x.id+')','danger'):'')+(x!==a&&!x.eval&&x.incoming&&!x.tech&&x.person!=='UM-02'?B('Completar valoración',busy()&&id!==p?'':'resumeEval('+x.id+')'):''))).join('')
+   if(!busy()&&user.pending!=null&&unresolved(s.calls[user.pending]))text+=B('Volver a contactar','recall('+user.pending+')')
+   if(cases.includes(user))text+=L((a?.id===user.pending?'':B('Retomar '+user.uid,!busy()?'resumeCase('+user.pending+')':''))+esc(pendingLabel(user)))
+   return text
+ }
+ const otherList=[...others].map(id=>'<div class="otherCase"><b>'+esc(P(id).name)+' · '+P(id).uid+'</b>'+pendingFor(id)+jobs.filter(j=>j.p===id).map(j=>L(B('Abrir intervención',busy()?'':'resumeCase('+j.call+')')+esc(resourceNames[j.kind]+' · '+j.state))).join('')+'</div>').join('')
+ if(a&&!a.tech){
+ const original=a.recheck!=null?s.calls[a.recheck]:a
+ body+=L('<b>'+a.code+'</b> · '+(a.end?'Canal cerrado':'En comunicación')+' · '+(a.report?'Informe guardado':a.end?'Informe pendiente':'Sin informe')+' · '+(cases.includes(P(p))||unresolved(original)?'Intervención abierta':relevant.length?'Recursos activos':a.end?'Gestión registrada':'En gestión')+(a.report?B('Ver informe','report('+a.id+')'):''))
+ }
+ if(a&&related(a).length>1)body+=L(B('Comunicaciones · '+related(a).length,'caseHistory('+a.id+')'))
+ if(p!=null&&P(p).travel)body+=box(esc(P(p).arriving+' · '+P(p).travel))
+ const trail=a?a.events.filter(x=>!x.includes('Conversación ·')).reverse():[]
+ body+='<div class="scroll caseLog">'+(p!=null?pendingFor(p):'')+(relevant.length?'<b>Recursos de '+firstName(p)+'</b>'+relevant.map(resourceRow).join(''):'')+
+ (trail.length?'<b>Actuaciones · '+a.code+'</b>'+trail.map(x=>'<div>'+esc(x.split(' · ').filter((_,i)=>i!==1).join(' · '))+'</div>').join(''):'')+'</div>'
+ if(others.size)body+='<details class="others"><summary>Otras gestiones pendientes · '+others.size+'</summary>'+otherList+'</details>'
+ return panel('work','Intervención',relevant.length+' recurso'+(relevant.length===1?'':'s'),body+L(B('Cronología','diario()')+B('Incidencias abiertas · '+issues+(s.issues.some(i=>i.reply&&!i.result)?' · Respuesta':''),'sheets()')+(a&&!a.tech?B('Cumplimentar hoja de incidencias','sheet('+a.id+')'):'')+B(p==null?'Añadir nota':'Nota · '+firstName(p),p==null?'':'addNote('+p+')'),true))}
+function resumeEval(id){assess(id)}
+function scheduleFor(){plan(false,true)}
+function channel(i,source,person,extra={}){
+ if(busy())return say('Termina la gestión actual.')
+ if(extra.task!=null&&s.queue.length)return say('Hay alarmas en cola.')
+ if(extra.contact==null&&s.queue.some(q=>q.rank===1))flag(i,'Saliente con alarmas prioritarias en espera. Revisar justificación.')
+ $('#notice').textContent='';let a=newCall(i,source,person,{...extra,familyCase:extra.task==null?P(i).incident:undefined});if(P(i).incident!=null)a.link=P(i).incident
+ if(extra.task!=null){
+ let g=s.tasks[extra.task];s.pinned=g.id;a.goal=g.goal;g.tries.push(a.id);g.state='En curso'
+ if(g.profile&&extra.contact==null){
+ const attempt=profileOf(a).responses[g.tries.length-1]
+ if(attempt&&attempt[0]!=='Comunicación realizada'){
+ const [result,message]=attempt
+ a.attempt=result;a.attemptText=message
+ if(['Sin respuesta','Comunica','Fallo técnico'].includes(result)){a.ringing=true;later(result==='Sin respuesta'?60:12,'miss',a.id)}
+ else if(result==='Atiende un tercero'){a.person='Tercero';a.other=true}
+ }
+ }
+ if(P(i).transfer&&!P(i).home&&extra.contact==null||g.tries.length===1&&(i===1||i===0&&extra.contact!=null)){a.ringing=true;later(60,'miss',a.id)}
+ }
+ a.chat.push(a.attempt&&a.attempt!=='Sin respuesta'?[a.ringing?'Línea':a.person,a.attemptText]:a.ringing?['Línea','Llamando…']:['Canal',profileOf(a)?.greeting||'¿Dígame?']);s.input='';pick(i)
+}
+function continuous(){return s.mode==='Autónoma'&&s.continuous!==false}
+function seconds(v){return v==null?'—':(Math.round(v*10)/10).toLocaleString('es-ES')+' s'}
+function times(){
+ trackReal()
+ const calls=s.calls.filter(a=>!a.automatic)
+ const real=calls.map(a=>[a.code,P(a.p).uid,seconds(a.talkReal),seconds(a.reportReal),seconds((a.aiMs||0)/1000)])
+ const sim=calls.map(a=>[a.code,seconds(a.received!=null?a.start-a.received:null),seconds(a.end?a.end-a.start:null),seconds(a.registered?a.registered-a.end:null),seconds(a.skipped||0)])
+ const jobs=s.jobs.filter(j=>!s.calls[j.call].automatic).map(j=>[s.calls[j.call].code,resourceNames[j.kind],seconds(j.requested==null?null:j.requested-s.calls[j.call].start),seconds(j.confirmed&&j.requested?j.confirmed-j.requested:null),seconds(j.arrived&&j.requested?j.arrived-j.requested:null)])
+ pop('Tiempos de la práctica',box('Tiempo real con la ventana visible. Se excluyen pausas y espera del modelo. La espera técnica se muestra aparte.')+T('Ref.|Unidad|Comunicación|Registro|IA',real)+'<h3>Reloj simulado</h3>'+box('Incluye los avances manuales del turno · '+seconds(s.skipped||0))+T('Ref.|Espera|Comunicación|Registro|Avance manual',sim)+'<h3>Recursos · segundos simulados</h3>'+T('Ref.|Recurso|Hasta solicitud|Hasta aceptación¹|Hasta llegada¹',jobs)+'<small>¹ Desde la solicitud. — indica que el dato no está disponible.</small>')
+}
+
+function setLayout(top,bottom,height){
+ const root=document.documentElement.style
+ root.setProperty('--topSplit',Number(top)+1)
+ root.setProperty('--bottomSplit',Number(bottom)+1)
+ root.setProperty('--rowHeights',height+'fr '+(100-height)+'fr')
+ try{localStorage.setItem('simtele-layout',[top,bottom,height].join(','))}catch{}
+}
+function layout(){
+ const [x,y,z]=getLayout()
+ const slider=(key,label,value,lo,hi)=>'<label>'+label+'<input type="range" min="'+lo+'" max="'+hi+'" id="'+key+'" value="'+value+'"></label>'
+ pop('Distribución del puesto',slider('leftTop','Ancho de Comunicación',x,32,55)+slider('leftBottom','Ancho de Agendas',y,38,58)+slider('rowTop','Altura de la fila superior',z,38,58)+L(B('Restablecer','setLayout(39,49,47);layout()')+B('Listo','dlg.close()')))
+ dlg.querySelector('article').oninput=()=>setLayout($('#leftTop').value,$('#leftBottom').value,$('#rowTop').value)
+}
+function getLayout(){
+ try{const values=localStorage.getItem('simtele-layout')?.split(',').map(Number)
+ if(values?.length===3&&values.every(x=>x>=32&&x<=58))return values}catch{}
+ return [39,49,47]
+}
+setLayout(...getLayout())
+function menu(){
+ pop('Sesión · '+s.mode,B('Distribución del puesto','layout()')+B('Consultar protocolos','protocols()')+box('Los datos se guardan en el puesto docente. '+(aula.model?'Conversación con IA local. ':'Conversación con guion. ')+''+(continuous()?'El reloj sigue durante los formularios.':'Los formularios pausan el reloj.')+' En Sesión y mientras responde el modelo siempre se detiene.')+L(B('Ver tiempos','times()')+(s.mode==='Autónoma'?B(continuous()?'Pausar en formularios':'Continuar en formularios','s.continuous=!continuous();done()'):''))+L(B('Avanzar reloj','dlg.close();jump()')+'Ritmo de simulación '+[1,3,6,15,30].map(x=>B(x+'×','s.speed='+x+';done()',s.speed===x?'on':'')).join(''))+L(B(s.paused?'Reanudar':'Pausar','s.paused=!s.paused;done()')+B('Descargar registro','download()'))+L(B('Finalizar y revisar','confirmEnd()')))
+}
+function download(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:'application/json'}));a.download='SIMTELE-turno.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function confirmEnd(){if(writing||!s.calls.some(a=>!a.automatic))return say('Realiza una comunicación antes de finalizar.');pop('¿Terminar el turno?',box('Se detendrá la práctica para revisar las decisiones y el trabajo pendiente.')+B('Terminar y evaluar','s.finished=true;done()'))}
+function teacherReview(){
+ const {flags,corrected,prevented,phases}=s.assessment
+ pop('Evaluación docente',[['Decisiones y omisiones para revisar',flags],['Intentos impedidos por la consola',prevented],['Rectificaciones',corrected],['Fases de las llamadas salientes sin identificar · Verificar en el diálogo',phases]].map(([label,rows])=>'<h3>'+label+'</h3><pre>'+esc(rows.join('\n')||'Ninguna')+'</pre>').join('')+L(B('Competencias','showCompetencies()','on')+B('Revisar agendas','semanticReview()')+B('Tiempos','times()')))
+}
+function showAudit(id){
+ const a=s.calls[id],rows=conversationAudit(a)
+ pop('Evidencias · '+a.code+' · '+esc(a.person),box(esc(a.goal||a.source))+T('Aspecto|Indicio|Intercambio',rows.map(r=>[r.label,r.ok?'Localizado':'Revisar',esc([r.quote,r.reply].filter(Boolean).join(' / ')||'Sin evidencia identificada')]))+L(B('Diálogo completo','report('+id+')')+B('Volver a agendas','semanticReview()')))
+}
+function semanticReview(){
+ const items=s.calls.filter(a=>a.task!=null&&!a.automatic)
+ pop('Revisión de agendas',items.map(a=>box(B(a.code,'report('+a.id+')')+B('Evidencias','showAudit('+a.id+')')+' '+esc(P(a.p).name+' · '+(a.goal||s.tasks[a.task].goal))+'<br>'+(a.spoken?'<br>Fases sin identificar · '+esc(agendaPhases(a).join(', ')||'Ninguna')+'<br>':'')+esc(a.semantic? a.semantic.estado+' · '+a.semantic.motivo+' · '+a.semantic.origen : a.objectiveReview||a.outcome||'Sin evaluar')+(a.contradicted&&a.semantic?.estado==='Cumplido'?'<br>Rectificación registrada.':''))).join('')||'Sin llamadas de agenda.')
+}
+function review(){
+ let flags=[...s.flags]
+ const corrected=[],pending=[],phases=[]
+ for(const j of s.jobs.filter(j=>!s.calls[j.call].automatic)){
+ if(j.corrected)corrected.push(s.calls[j.call].code+' · '+j.kind+' · Solicitud aclarada')
+ if(j.delay&&!j.updated)flags.push(s.calls[j.call].code+' · Revisar comunicación de cambios durante la demora.')
+ if(j.state!=='Finalizado')pending.push(P(j.p).uid+' · '+j.kind+' · '+j.state)
+ }
+ for(const a of s.calls.filter(x=>!x.automatic)){
+ if(incoming(a)&&!a.eval)pending.push(a.code+' · Valoración pendiente')
+ if(!a.report)pending.push(a.code+' · Informe pendiente')
+ if(a.task!=null&&a.spoken&&a.report?.resultado==='Comunicación realizada'&&agendaPhases(a).length)phases.push(a.code+' · '+agendaPhases(a).join(', '))
+ if(a.wrongHours)(a.hoursOK?corrected:flags).push(a.code+' · Horario comunicado distinto del expediente'+(a.hoursOK?' y rectificado':''))
+ if(a.checked)corrected.push(a.code+' · Contacto recuperado en '+a.checked)
+ if(a.previous?.length)corrected.push(a.code+' · Informe rectificado')
+ if(a.contradicted&&a.semantic?.estado==='Cumplido')corrected.push(a.code+' · Mensaje rectificado')
+ }
+ for(const p of pendingCases()){
+ const a=s.calls[p.pending],v=caseSummary(a)
+ pending.push([intervention(a)+' · '+p.uid+' · '+p.name+' · '+a.code,v.description,v.status,v.access,'Recursos · '+(v.jobs.map(j=>j.kind+' '+j.state).join(', ')||'Sin solicitud'),'Comunicaciones · '+related(a).map(x=>x.code).join(', ')].join('\n'))
+ }
+ for(const g of s.tasks)if(['Pendiente','Aplazada'].includes(g.state))pending.push(P(g.p).uid+' · '+g.type+' · '+date(g.due))
+ for(const i of s.issues)if(!i.result)pending.push(P(i.p).uid+' · '+(i.reply?'Actuación pendiente · '+i.reply:'Respuesta pendiente de '+i.to))
+ const skills=s.calls.filter(x=>!x.automatic).flatMap(evidenceRows)
+ for(const r of skills)if(r.state==='Revisar'&&['Valoración','Documentación'].includes(r.area))flags.push(r.id+' · '+r.area+' · '+r.description)
+ for(const x of s.calls)if(x.assessments?.some(d=>guidance(x,d).length)&&!guidance(x).length)corrected.push(intervention(x)+' · Valoración rectificada.')
+ s.assessment={flags,corrected,phases,skills,prevented:s.prevented||[]}
+ s.handover=pending
+ for(let p of pendingCases())flags.push(p.uid+' · '+(!fall(p)&&![3,4].includes(p.id)?'Alarma sin comprobar':accessMissing(p)?'Acceso al domicilio sin gestionar. El envío del recurso no confirma la entrada.':{0:'Caída sin asistencia confirmada',5:'Caída sin asistencia confirmada',3:'Alarma sin respuesta y sin comprobación posterior',4:'Persona desorientada sin atención confirmada'}[p.id]))
+ for(let j of s.jobs)if(j.question)flags.push(P(j.p).uid+' · '+j.kind+' espera una aclaración.');else if(['Rectificar dirección','En portal'].includes(j.state)&&!P(j.p).inside)flags.push(P(j.p).uid+' · '+j.kind+' · Revisar ubicación o acceso')
+ for(let g of s.tasks)if(g.due<=s.t&&['Pendiente','Aplazada'].includes(g.state))flags.push(P(g.p).uid+' · '+g.type+' · Vencida desde '+date(g.due))
+ for(let i of s.issues)if(!i.result)flags.push(P(i.p).uid+' · Solicitud abierta · '+i.to)
+
+ for(let a of s.calls.filter(x=>!x.automatic)){
+ const retry=a.task==null?null:s.calls.find(x=>x.id>a.id&&x.task===a.task&&x.report?.state==='Realizada'&&x.semantic?.estado==='Cumplido')
+ if(retry&&(a.objectiveReview||a.contradicted))corrected.push(a.code+' → '+retry.code+' · Objetivo acreditado al volver a llamar. '+(a.objectiveReview||a.semantic.motivo))
+ else if(a.objectiveReview||a.semantic?.estado==='Contradictorio')flags.push(a.code+' · '+P(a.p).uid+' · '+(a.objectiveReview||a.semantic.motivo))
+
+ if(a.incoming&&!a.tech&&a.person!=='UM-02'&&fall(P(a.p))&&!a.spoken)flags.push(a.code+' · Revisar cómo se averiguó la demanda.')
+ if(a.tech&&!a.report)flags.push(a.code+' · Falta movilizar servicio técnico')
+ if(!a.end)flags.push(a.code+' · Comunicación en curso al finalizar')
+ if(!a.tech&&!a.report)flags.push(a.code+' · Falta informe')
+ if(a.incoming&&!a.tech&&!a.eval&&a.person!=='UM-02')flags.push(a.code+' · Sin valoración')
+ if(a.incoming&&fall(P(a.p))&&a.person!=='UM-02'&&!s.tasks.some(g=>g.p===a.p&&g.origin===a.code&&g.state!=='Cancelada'&&/seguimiento|regreso|evolucion/.test(norm(g.type+' '+g.goal))))flags.push(a.code+' · Revisar si procede agendar seguimiento')
+ }
+ $('nav').textContent='Turno finalizado · Revisión de la práctica'
+ $('main').innerHTML=panel('review','Relevo','',box(countLabel(s.queue.length,'alarma en cola','alarmas en cola')+' · '+countLabel(s.tasks.filter(g=>g.due<=s.t&&['Pendiente','Aplazada','En curso'].includes(g.state)).length,'tarea de agenda vencida','tareas de agenda vencidas'))+'<pre>'+esc(pending.join('\n')||'Sin gestiones pendientes.')+'</pre>'+L(B('Evaluación docente','teacherReview()','on')+B('Tiempos','times()')+B('Revisión de agendas','semanticReview()')+B('Descargar registro','download()')+B('Entregar al docente','deliver()','go')+B('Volver al turno','s.finished=false;done()')))+panel('records','Registro de comunicaciones','',history())+panel('trace','Diario','', '<pre>'+esc(s.log.join('\n'))+'</pre>')+panel('resources','Recursos y custodia','',s.jobs.map(j=>box(esc(P(j.p).uid+' · '+j.kind+' · '+j.state+' · '+P(j.p).keys))).join('')||'Sin movilizaciones')
+}
+const INCOMING_PROTOCOLS=[
+ ['P02','Recepción de alarmas','Identificación, valoración inicial, clasificación y registro.'],
+ ['P03','Emergencia sanitaria','Reconocer gravedad y movilizar recursos simulados sin diagnosticar.'],
+ ['P04','Caídas','Valorar lesión y riesgo; no indicar levantarse si pudiera haber lesión.'],
+ ['P05','Crisis emocionales/soledad','Escucha, valoración y seguimiento.'],
+ ['P06','Riesgo suicida/autolesión','Escalado adecuado y acompañamiento.'],
+ ['P07','Maltrato o abandono','Seguridad, confidencialidad y derivación.'],
+ ['P08','Incendio/riesgo ambiental','Localización, emergencia y seguridad.'],
+ ['P09','Pulsación accidental','Confirmar estado y documentar.'],
+ ['P10','Ausencia de respuesta','Registrar intentos y escalado contextual.'],
+ ['P11','Incidencia técnica','Diagnóstico no invasivo y continuidad del servicio.'],
+ ['P17','Simultaneidad','Priorizar sin perder llamadas pendientes.'],
+ ['P18','Transferencia/escalado','Transmitir contexto y confirmar recepción.'],
+ ['P19','Seguimiento/cierre','Distinguir comunicación, incidencia y recurso.'],
+ ['P20','Confidencialidad','Comprobar identidad y limitar la información.']
+];
+const PROTOCOL_STEPS={
+ P02:['Comprobar identificación disponible','Recoger hechos observados','Clasificar prioridad','Registrar actuaciones'],
+ P03:['Comprobar consciencia y signos de gravedad','Identificar localización','Solicitar recurso simulado sin diagnosticar','Mantener seguimiento'],
+ P04:['Valorar posibles lesiones y riesgo','No indicar levantarse ante posible lesión','Registrar recurso o contacto necesario','Planificar seguimiento'],
+ P05:['Escuchar y valorar situación emocional','Explorar apoyos disponibles','Registrar medidas y seguimiento'],
+ P06:['Valorar riesgo y ubicación','Activar escalado simulado','Mantener acompañamiento simulado'],
+ P07:['Valorar seguridad y confidencialidad','Documentar sin exponer información innecesaria','Derivar por canal simulado'],
+ P08:['Identificar localización y riesgo','Priorizar movilización simulada de emergencia','Registrar instrucciones seguras'],
+ P09:['Confirmar bienestar','Verificar pulsación accidental','Documentar cierre'],
+ P10:['Registrar intentos de contacto','Valorar riesgo contextual','Escalar según situación simulada'],
+ P11:['Recoger síntomas de avería','Registrar diagnóstico no invasivo','Asegurar continuidad simulada'],
+ P17:['Mantener la cola visible','Priorizar la mayor urgencia','Registrar asignación'],
+ P18:['Preparar información mínima necesaria','Solicitar transferencia simulada','Confirmar recepción'],
+ P19:['Comprobar resolución real de incidencia','Registrar seguimiento independiente','Documentar cierre'],
+ P20:['Comprobar legitimidad del interlocutor','Limitar datos compartidos','Registrar trazabilidad']
+};
+Object.assign(PROTOCOL_STEPS,{
+ P02:['Consultar el expediente que abre el terminal y sus avisos.','Averiguar qué sucede con escucha activa. Distinguir al titular de quien interviene.','Mantener la comunicación, valorar la prioridad y registrar las actuaciones.'],
+ P10:['Comprobar el canal y valorar el contexto del expediente.','Consultar contactos autorizados y recursos según el riesgo. Mantener la comprobación pendiente hasta conocer el resultado.'],
+ P11:['Los avisos automáticos de batería quedan registrados. Movilizar al servicio técnico.','En caso de avería, comprobar la continuidad del servicio y programar la verificación de la reparación.'],
+ P17:['Con el puesto disponible, revisar el origen y la espera. Priorizar UCR, detectores de caídas y dispositivos móviles, después terminal fijo y por último avisos técnicos.','Atender una comunicación cada vez. Los puestos libres atienden las demás alarmas.'],
+ P18:['Transmitir hechos comprobados y petición concreta. Confirmar recepción.','La hoja de incidencias se reserva para actuaciones de otros profesionales. Los reintentos corresponden al operador.'],
+ P19:['Distinguir fin de comunicación, asistencia confirmada y gestiones pendientes.','Registrar un informe por llamada, con actuaciones en orden cronológico. Programar los seguimientos en Agenda.'],
+ A1:['Consultar el encargo y destinatario. Saludar, presentarse y comprobar con quién se habla.','Explicar el motivo, cumplir el objetivo, comprobar comprensión y otras necesidades. Despedirse y registrar el resultado.'],
+ A2:['Si no responde, registrar el intento y reintentar. Consultar contactos si procede.','Aplazar si no puede realizarse a tiempo. Una ausencia confirmada permite gestionar la suspensión y programar la comprobación de regreso.','Cancelar si otra actuación sustituye el objetivo o por baja autorizada. Documentar la decisión.'],
+ K:['Comprobar acceso autorizado a la vivienda y disponibilidad de llaves. Distinguir portal de vivienda.','Consultar la contratación de custodia. La Unidad Móvil gestiona la retirada y la devolución.']
+})
+function protocols(){
+ if(dlg.open)dlg.close()
+ let pane=$('#reference')
+ if(pane){pane.hidden=false;pane.classList.remove('folded');return}
+ pane=document.createElement('aside');pane.id='reference';document.body.append(pane)
+ pane.style.top='auto';pane.style.bottom='8px'
+ pane.onpointerdown=e=>{
+ if(!e.target.closest('h2')||e.target.closest('button'))return
+ const r=pane.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top
+ pane.setPointerCapture(e.pointerId)
+ pane.onpointermove=t=>{pane.style.bottom='auto';pane.style.right='auto';pane.style.left=Math.max(0,Math.min(innerWidth-pane.offsetWidth,t.clientX-dx))+'px';pane.style.top=Math.max(0,Math.min(innerHeight-pane.offsetHeight,t.clientY-dy))+'px'}
+ pane.onlostpointercapture=()=>pane.onpointermove=null
+ }
+ const rows=[...INCOMING_PROTOCOLS,['A1','Llamada de agenda'],['A2','Reintentos, aplazamiento y cancelación'],['K','Acceso y custodia de llaves']]
+ pane.innerHTML='<h2>Protocolos · UD 4 y 5<span class="right"></span>'+B('−',"this.closest('aside').classList.toggle('folded')")+B('×',"this.closest('aside').hidden=true")+'</h2><article><label>Selecciona un protocolo<select id="protocol"><option value="">Consultar…</option>'+rows.map(([k,t])=>'<option value="'+k+'">'+esc(k==='P17'?'Prioridad de alarmas':k==='P18'?'Comunicación con recursos':t)+'</option>').join('')+'</select></label><ol id="steps"></ol></article>'
+ $('#protocol').onchange=e=>$('#steps').innerHTML=(PROTOCOL_STEPS[e.target.value]||[]).map(t=>'<li>'+esc(t)+'</li>').join('')
+}
+function help(){pop('Guía del puesto',box('Los puestos libres atienden la cola compartida. Compara origen y espera. Al atender se abre el expediente del terminal. Consulta avisos, acceso y custodia.')+box('Trabaja una comunicación cada vez. Valora la demanda y moviliza los recursos necesarios. Comunica a la Unidad Móvil si hace falta acceso. La unidad gestiona las llaves. Para batería baja moviliza al servicio técnico.')+box('Termina el informe antes de otra llamada. Las actuaciones pendientes permanecen en Intervención. Si necesitas comprobar el bienestar, consulta los contactos del expediente. Los seguimientos se programan en Agenda. La falta de respuesta deja el intento pendiente.')+box('En Sesión puedes ajustar el reloj y revisar el turno al terminar.'))}
+function draw(){
+ let a=live(),nav=$('nav'),p=a&&P(a.p),focus=document.activeElement?.id
+ $('#clock').textContent=stamp(s.t)
+ $('#post').textContent='04 · '+s.mode+(storage?'':' · Sin guardado')
+ $('#tools').innerHTML=s.finished?'':(B('Guía','help()')+B('Protocolos','protocols()'))
+ $('header>button').hidden=!!s.finished
+ if(s.finished){$('#reference')?.remove();save();return review()}
+ nav.className=a?.incoming?'in':a?'out':''
+ nav.textContent=a?(a.tech?'GESTIÓN TÉCNICA':a.incoming?'CANAL ABIERTO':'LLAMADA SALIENTE')+' · '+a.source+' · '+p.uid+' · '+p.name+(a.other||a.contact!=null?' / Habla '+a.person:''):busy()?'PUESTO 04 · Informe pendiente · '+busy().code:'PUESTO 04 · '+(s.queue.length?(s.queue.length===1?'Alarma pendiente · 1':'Alarmas pendientes · '+s.queue.length):'Disponible')
+ if(s.paused){$('#tools').innerHTML='';save();$('main').innerHTML=B('Reanudar turno','s.paused=false;draw()');return}
+ const priorChat=$('#chat')
+ const reading=priorChat&&priorChat.scrollHeight-priorChat.clientHeight-priorChat.scrollTop>8
+ const scrollAt=priorChat?.scrollTop||0
+ let top={};document.querySelectorAll('section .scroll').forEach(x=>top[x.closest('section').id]=x.scrollTop)
+ const stage=document.createElement('template')
+ stage.innerHTML=calls()+file()+agenda()+work()
+ const main=$('main')
+ if(main.children.length!==4||!main.querySelector('#calls'))main.replaceChildren(stage.content)
+ else for(const panel of [...stage.content.children]){
+   const current=main.querySelector('#'+panel.id)
+   if(panel.id==='work'&&current.querySelector('.others[open]'))panel.querySelector('.others')?.setAttribute('open','');if(current.isEqualNode(panel))continue
+   const keep=panel.id==='calls'?'#talk':panel.id==='agenda'?'.body>.line:first-child':null
+   const fixed=keep&&current.querySelector(keep), replacement=keep&&panel.querySelector(keep)
+   if(!fixed||!replacement){current.replaceWith(panel);continue}
+   current.className=panel.className
+   if(!current.firstElementChild.isEqualNode(panel.firstElementChild))current.firstElementChild.replaceWith(panel.firstElementChild)
+   if(panel.id==='calls'){
+     if(fixed.elements[0].value!==s.input)fixed.elements[0].value=s.input||''
+   }else{
+     if(fixed.querySelector('input').value!==s.query)fixed.querySelector('input').value=s.query
+     fixed.querySelector('select').value=s.filter
+     fixed.querySelector('button').replaceWith(replacement.querySelector('button').cloneNode(true))
+   }
+   for(const node of [...fixed.parentNode.childNodes])if(node!==fixed)node.remove()
+   while(replacement.previousSibling)fixed.before(replacement.parentNode.firstChild)
+   while(replacement.nextSibling)fixed.parentNode.append(replacement.nextSibling)
+ }
+ document.querySelectorAll('section .scroll').forEach(x=>x.scrollTop=top[x.closest('section').id]||0)
+ if($('#chat')){
+ const chat=$('#chat')
+ const update=()=>{const btn=$('#latest');if(btn)btn.hidden=chat.scrollHeight-chat.clientHeight-chat.scrollTop<9}
+ chat.scrollTop=reading?scrollAt:chat.scrollHeight
+ chat.onscroll=update;update()
+ }
+ for(let row of document.querySelectorAll('#list tbody tr')){row.style.cursor='pointer';row.setAttribute('aria-selected',row.classList.contains('ok'));row.onclick=e=>{if(!e.target.closest('button'))row.querySelector('button')?.click()}}
+ if(['speech','query'].includes(focus)&&document.activeElement.id!==focus)$('#'+focus)?.focus()
+ save()
+}
+$('#clock').insertAdjacentHTML('beforebegin','<span id="tools"></span>')
+draw()
+setInterval(()=>{trackReal();const formActive=dlg.open&&continuous()&&!!dlg.querySelector('form,textarea')&&!live()?.ringing
+ if(!s.finished&&!s.paused&&(!dlg.open||formActive)&&!writing&&!document.hidden){if(tick(s.speed)||s.t%60<s.speed)draw();else $('#clock').textContent=stamp(s.t)
+ if(formActive){let clock=dlg.querySelector('.appointment small');if(clock)clock.innerHTML=clock.innerHTML.replace(/^Hora del turno · [^&]+/,'Hora del turno · '+date(s.t,true)+' ')}}},1000)
+</script></body></html>
