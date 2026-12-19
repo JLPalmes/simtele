@@ -56,13 +56,15 @@ function classroomPanel(session, cases, assignments, classroom) {
   const entries=assignments.filter(item=>item.codeHash&&!item.archivedAt).slice().reverse();
   return title+'<script defer src="/aula-client.js"></script><p>Comparte el enlace personal o da al alumno la dirección del aula y su código.</p>'
     +'<label>Dirección del aula <select id="classroom-address">'+options(classroom.addresses.map(address=>[address,address]))+'</select></label>'
-    +'<form method="post" action="/prepare-classroom">'+input('csrf',session.csrf)
+    +'<form method="post" action="/prepare-classroom" id="assignment-form">'+input('csrf',session.csrf)
     +'<label>Caso para el aula <select name="scenario">'+exerciseOptions(cases,true)+'</select></label>'
-    +'<label>Alumnos (un alias por línea) <textarea name="students" required maxlength="2440"></textarea></label>'
+    +'<label>Alumnos (un alias por línea) <textarea name="students" required maxlength="2440">'+esc(classroom.roster?.join('\n'))+'</textarea></label>'
+    +'<button type="button" id="save-roster">Guardar lista</button> <button type="button" id="restore-roster">Recuperar lista</button> <span id="roster-status" role="status">'+(classroom.roster===null?'No se pudo leer la lista.':'La lista guardada se carga al abrir el aula en este equipo.')+'</span>'
     +'<label><input type="checkbox" name="guided" value="yes"> Habilitar ayuda de aprendizaje durante la práctica</label>'
     +'<label><input type="checkbox" name="audio" value="yes"> Interpretación en directo con audio</label>'
     +'<p>Para el audio, el alumnado abre SIMTELE Alumno. Tu equipo y el suyo deben compartir la red local.</p>'
-    +'<label>Interlocutor de IA en texto <select name="aiModel">'+options([['','Desactivado'],...Object.entries(models)])+'</select></label>'
+    +'<label>Interlocutor de IA en texto <select name="aiModel"><option value="">Guion sin IA</option></select></label>'
+    +'<button type="button" id="refresh-models">Actualizar modelos</button> <span id="model-status" role="status"></span>'
     +'<p>El puesto 2 admite guion o IA local para preguntas abiertas. Para audio en directo, selecciona una alarma o agenda clásica compatible.</p>'
     +'<button>Generar códigos</button></form>'
     +(entries.length?'<h3>Accesos del alumnado</h3><p><a href="/">Actualizar estado</a></p>'

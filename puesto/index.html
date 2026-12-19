@@ -319,7 +319,8 @@ function notify(p){if(!p.notified){p.notified=true;log(p.id,'Contacto avisado')}
 function context(a){
  const profile=profileOf(a)
  if(profile)return profile.facts+' '+profile.hint+' No anticipes hechos sin que te pregunten. Usa el nombre del titular de la simulación.'
- let p=P(a.p),j=s.jobs.filter(j=>j.p===p.id)
+ let p=P(a.p)
+ if(a.contact!=null)return 'Eres el contacto '+a.person+' de '+p.name+'. Los datos del expediente pertenecen a '+p.name+'. No asumas que vives allí. '+(p.notified?'Te han avisado.':'Aún no te han avisado.')
  return p.address+'. '+p.notice+'. '+p.health+'. '+(p.inside?'El equipo está contigo.':'')+(p.home?'Has vuelto a casa.':'')+(a.incoming&&a.contact==null?' Situación real, revela solo lo que te pregunten. '+situation(p)+(fall(p)&&p.id===0?' Dolor de cadera. No puedes levantarte.':''):'')
 }
 const stories=['Iba a la cocina y me he caído en el pasillo. Estoy en el suelo.','Luis ha pulsado sin querer. Estamos bien.','El pulsador da avisos de batería.','[Silencio.]','Estoy en la plaza Mayor, junto a la biblioteca. Me he desorientado.','Me he resbalado en el dormitorio y no consigo incorporarme.']
@@ -509,13 +510,36 @@ function reconcile(a,g,model){
  return result
 }
 
+function profileQuestion(a,q,id){
+ const parts=[]
+ const askLocation=/donde (?:esta|se encuentra|se ha caido)|en que (?:habitacion|parte de (?:la|su) casa|lugar)|en su (?:casa|domicilio|vivienda)/.test(q)
+ if(id==='ESC-1-01'||id==='ESC-1-02'){
+   const maria=id==='ESC-1-02'
+   if(askLocation&&!/su hija|elena/.test(q))parts.push('Estoy en el suelo del baño.')
+   if(/dolor|duele|molestia|se ha hecho dano/.test(q))parts.push(maria?'Me duele mucho la cadera al moverme.':'Me duele una pierna.')
+   if(/levant|incorpor|ponerse (?:en|de) pie/.test(q))parts.push(maria?'No puedo incorporarme.':'Prefiero esperar en el suelo a que llegue ayuda.')
+   if(maria){
+     if(/(?:avis|llam|contact).*(?:hija|elena|alguien|familiar)/.test(q))parts.push('Sí, por favor, avise a mi hija Elena.')
+     else if(/como se llama su hija|nombre de su hija/.test(q))parts.push('Mi hija se llama Elena.')
+     else if(/sola|acompanada|alguien con usted|(?:esta|llega|viene).*?(?:elena|su hija)/.test(q))parts.push('Estoy sola. Mi hija no está aquí.')
+   }
+ }
+ if(id==='ESC-4-01'&&/necesita|ayuda|se encuentra|esta bien/.test(q))return 'Estoy bien, no necesito ayuda.'
+ if(id==='ESC-6-03'&&/a que hora|cuando (?:vienen|vendran)/.test(q))return 'Por la tarde, pero no sé la hora exacta.'
+ if(id==='ESC-2-02'&&/origen|de donde|quien mas/.test(q))return 'No sé de dónde sale el humo ni si hay más gente afectada.'
+ if(id==='ESC-5-01'&&/terminal|pulsador|que (?:equipo|aparato)/.test(q))return 'Es el pulsador. El terminal sigue conectado.'
+ if(parts.length)return parts.join(' ')
+}
 function bankReply(a,q){
  const profile=profileOf(a)
  if(/hasta luego|adios|me despido/.test(q))return 'Gracias por atenderme. Hasta luego.'
  if(a.attempt==='Atiende un tercero')return 'No puedo pasarle con la persona titular. Llame más tarde, por favor.'
  if(a.attempt==='Rechazo de comunicación')return 'Por favor, vuelva a llamar mañana.'
+ if(!/^ESC-8-/.test(profile.id)&&profile.id!=='ESC-10-06'&&profile.id!=='ESC-5-03'&&/me (?:oye|escucha)(?: bien)?[?!. ]*$/.test(q)&&!/(pasado|ocurrido|sucedido|duele)/.test(q))return 'Sí, le oigo.'
+ const specific=profileQuestion(a,q,profile.id)
+ if(specific)return specific
  if(!a.disclosed&&/^(hola|buenos dias|buenas tardes|buenas noches|¿?me oye)[!.,? ]*$/.test(q))return profile.greeting
- if(!a.disclosed){
+ if(!a.disclosed||/que (?:le )?(?:ha pasado|ha ocurrido|ha sucedido)|por que (?:ha )?puls/.test(q)){
  a.disclosed=true
  const voices={'ESC-1-02':'Me he caído y me duele la cadera al moverme.','ESC-2-02':'Veo humo en el rellano de mi planta.','ESC-3-01':'Cuando anochece me siento sola y me gustaría hablar un rato.','ESC-4-01':'He pulsado sin querer, estoy bien.','ESC-5-01':'Me sale un aviso de batería baja en el pulsador.','ESC-3-08':'[Llora.] Sí… puedo hablar.','ESC-8-02':'…ayuda… le oigo a ratos…','ESC-8-04':'Nu înțeleg. Vorbiți română?','ESC-8-06':'[En voz baja.] No puedo hablar libremente.','ESC-10-06':'Me falta el aire… Me cuesta hablar.'}
  return voices[profile.id]||profile.responses.at(-1)[1]
@@ -560,6 +584,12 @@ function direct(a,v){
  if(a.person==='UM-02')return 'El recurso sanitario ha iniciado el traslado. Llevamos las llaves de vuelta.'
  if(a.contact!=null){
  let h=p.contacts[a.contact]
+ if(k===0&&a.contact===0&&h.role==='Hija'&&/su madre|carmen/.test(q)&&/domicilio|en (?:su )?casa/.test(q)){
+   if(!p.notified&&!p.family)return 'No sé si mi madre está en casa. ¿Qué ha pasado?'
+   if(p.transfer&&!p.home)return 'Mi madre está en el centro de referencia.'
+   if(p.family||p.home)return 'Sí, estoy con mi madre en su casa.'
+   return 'Todavía no estoy con mi madre.'
+ }
  if(/llave|puede entrar/.test(q))return h.access==='Solo portal'?'Solo puedo abrir el portal.':h.has==='Propias'?'Sí, tengo mis propias llaves.':'No tengo llaves de la vivienda.'
  if(h.access==='Solo portal')return 'Solo puedo facilitar el acceso al portal.'
  if(!p.notified&&/regres|vuelto|donde|acompan/.test(q))return 'No tengo noticias. ¿Qué ha ocurrido?'
@@ -587,8 +617,17 @@ function direct(a,v){
  }
  if(k===3&&(a.incoming||a.recheck!=null))return '[Canal abierto. Sin respuesta.]'
  if((a.incoming||a.recheck!=null)&&fall(p)&&!p.inside&&!p.transfer){
- if(/quien viene|cuanto tard|ya (viene|llega)|a quien ha avisado/.test(q))return a.helpExplained?'Me dijo que venía ayuda, pero aún no veo a nadie.':'No lo sé. ¿Ha podido avisar a alguien?'
- if(/ambulancia|unidad movil|he avisado|en camino|enviamos|voy a avisar|ayuda va/.test(q)){
+ if(/llegado|entrado|llego|llegaron|ya esta|esta ahi/.test(q)&&/ambulancia|unidad movil|ayuda/.test(q)&&q.includes('?'))return 'Todavía no veo a nadie del equipo aquí.'
+ if(/(?:no|aun no|todavia no) (?:he|hemos|se ha) (?:avisado|llamado|enviado|movilizado)/.test(q))return 'Por favor, avíseme cuando lo haga.'
+ if(/(?:esta|sigue|se encuentra) (?:usted )?en su (casa|domicilio|vivienda)/.test(q)&&!/su hija|elena/.test(q))return k===0?'Sí, estoy en mi casa, en el pasillo.':'Sí, estoy en mi dormitorio.'
+ if(k===0&&/como se llama su hija|nombre de su hija/.test(q))return 'Mi hija se llama Elena.'
+ if(k===0&&/(?:su hija|elena)/.test(q)){
+   if(/ya esta|ha llegado|esta con usted/.test(q))return p.family?'Sí, mi hija está aquí conmigo.':'No, mi hija no está aquí.'
+   if(/(?:he|hemos) (?:avisado|llamado)|voy a (?:avisar|llamar)/.test(q))return 'Gracias por ocuparse de avisar a mi hija.'
+   if(/quiere|desea|avisemos|llamemos/.test(q))return 'Sí, avise a mi hija Elena, por favor.'
+ }
+ if(/quien va a venir|quien viene|cuanto tard|ya (viene|llega)|a quien ha avisado/.test(q))return a.helpExplained?'Me dijo que venía ayuda, pero aún no veo a nadie.':'No lo sé. ¿Ha podido avisar a alguien?'
+ if(/he avisado|hemos avisado|en camino|enviamos|voy a avisar|ayuda va|(?:mando|envio|avisamos|movilizado|llamado|voy a enviar).*(?:ambulancia|unidad movil)/.test(q)&&!/^¿/.test(q)){
    a.helpExplained=true
    return a.calm?'Gracias. Espero aquí, siga hablándome.':'De acuerdo. ¿Puede quedarse conmigo mientras llegan?'
  }

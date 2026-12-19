@@ -232,6 +232,11 @@ function request(path,payload,timeout=45000,onProgress=null){
   });
 }
 
+async function availableModels(){
+  const list=await request('/api/tags',null,3500);
+  const names=new Set(list.models.map(item=>item.name||item.model));
+  return Object.entries(models).filter(([id])=>names.has(id));
+}
 async function installed(model){
   const list=await request('/api/tags',null,3500);
   return list.models?.some(item=>(item.name||item.model)===model)===true;
@@ -272,7 +277,7 @@ async function converse(model,scenario,turns,provider=request,name=userNames[0])
     (followUp?'\n'+followUp:'');
   const payload={model,stream:false,think:false,
     format:{type:'object',properties:{respuesta:{type:'string'}},required:['respuesta'],additionalProperties:false},
-    messages:[{role:'system',content:(knownOffer?originalPersona(pilots[scenario]):system)+
+    messages:[{role:'system',content:(knownOffer?originalPersona(pilots[scenario]):system)+'\n'+require('../puesto/tratamiento.cjs')+
       '\nEn esta llamada: '+responseProfiles[scenario]+'\nUsa estas preferencias cuando el operador plantee la situación. Adapta tus palabras a lo que haya dicho, pide una aclaración si la oferta es ambigua y conserva lo que ya se haya acordado. No adelantes una gestión que todavía no se ha propuesto.'},...turns.map(({role,text})=>({role,content:text}))],
     options:{temperature:0.1,seed:42,num_ctx:8192,num_predict:120},keep_alive:'5m'};
   let output;
@@ -290,4 +295,4 @@ async function converse(model,scenario,turns,provider=request,name=userNames[0])
   return {text,evalMs:Number(output.total_duration||0)/1e6};
 }
 
-module.exports={models,pilots,isModel,isPilot,installed,download,converse,dialogueFor,targets,stateFor,withState,maxTurns};
+module.exports={availableModels,models,pilots,isModel,isPilot,installed,download,converse,dialogueFor,targets,stateFor,withState,maxTurns};

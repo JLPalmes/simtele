@@ -34,6 +34,22 @@ async function run(){
  const click=(p,name)=>p.getByRole('button',{name,exact:true}).first().click();
  await click(teacher,'Abrir aula en la red local');
  const address=await teacher.locator('#classroom-address').inputValue();
+ const roster='AA\nBB\nCC';
+ await teacher.fill('[name=students]',roster);
+ await click(teacher,'Guardar lista');
+ await teacher.getByText(/Lista guardada en este equipo/).waitFor();
+ await teacher.fill('[name=students]','AA\naa');
+ await click(teacher,'Guardar lista');
+ await teacher.getByText(/40 alias distintos/).waitFor();
+ await click(teacher,'Recuperar lista');
+ assert.equal(await teacher.inputValue('[name=students]'),roster);
+ await teacher.reload();
+ assert.equal(await teacher.inputValue('[name=students]'),roster);
+ await teacher.waitForFunction(()=>document.querySelector('#model-status').textContent&&!document.querySelector('#refresh-models').disabled);
+ const ids=await teacher.locator('[name=aiModel] option').evaluateAll(options=>options.map(x=>x.value));
+ const local=await require('../aula/ia.cjs').availableModels().catch(()=>[]);
+ assert.deepEqual(ids,['',...local.map(([id])=>id)]);
+ console.log('Lista recuperada y modelos disponibles',ids);
  const errors=[];
  const groups=[['P2-0',['AA','BB','CC']],['P2-ESC-6-03',['DD']],['P2-ESC-1-01',['EE']]];
  for(const [scenario,students] of groups){

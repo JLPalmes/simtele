@@ -97,3 +97,42 @@ async function refreshStatus() {
 }
 
 if (classroom || modelStatuses().length) setTimeout(refreshStatus, 5000);
+
+const assignmentForm=document.getElementById('assignment-form');
+if(assignmentForm){
+  const {students,aiModel,csrf}=assignmentForm.elements;
+  const rosterStatus=document.getElementById('roster-status');
+  const saveList=document.getElementById('save-roster');
+  let saved=students.defaultValue;
+  saveList.onclick=async()=>{
+    saveList.disabled=true;
+    try{
+      const response=await fetch('/class-roster',{method:'POST',body:new URLSearchParams({students:students.value,csrf:csrf.value})});
+      if(response.status===400){rosterStatus.textContent='Introduce entre 1 y 40 alias distintos de hasta 60 caracteres.';return}
+      if(!response.ok)throw Error();
+      const {names}=await response.json();
+      saved=names.join('\n');
+      rosterStatus.textContent='Lista guardada en este equipo · '+names.length+' alumnos';
+    }catch{rosterStatus.textContent='No se ha podido guardar la lista.'}
+    finally{saveList.disabled=false}
+  };
+  document.getElementById('restore-roster').onclick=()=>{
+    if(saved)students.value=saved;
+    rosterStatus.textContent=saved?'Lista recuperada.':'Todavía no hay una lista guardada.';
+  };
+  const button=document.getElementById('refresh-models');
+  const status=document.getElementById('model-status');
+  button.onclick=async()=>{
+    button.disabled=true;
+    status.textContent='Consultando Ollama…';
+    try{
+      const {models,offline}=await (await fetch('/installed-models')).json();
+      const selected=aiModel.value;
+      aiModel.length=1;
+      for(const [id,label] of models)aiModel.add(new Option(label,id,false,id===selected));
+      status.textContent=offline?'Ollama no responde.':models.length?'Modelos instalados · '+models.length:'Sin modelos compatibles instalados.';
+    }catch{aiModel.length=1;status.textContent='No se pudo consultar Ollama.'}
+    finally{button.disabled=false}
+  };
+  button.click();
+}

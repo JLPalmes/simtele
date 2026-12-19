@@ -23,7 +23,7 @@ module.exports=async function responder(url,body,model,res){
  }
  const {person,history,status}=JSON.parse(body)
  const role='Eres '+person+' en una conversación de teleasistencia simulada. Solo conoces estos datos ficticios: '+status
- const system=role+'. Responde en primera persona en español de España, máximo dos frases breves. No cambies de rol. No inventes datos, personas ni llegadas. Ante saludo responde solo al saludo. Si algo no consta di que no lo sabes. Nunca des consejos sanitarios.'
+ const system=role+'. '+require('./tratamiento.cjs')+' Responde en primera persona en español de España, máximo dos frases breves. No cambies de rol. No inventes datos, personas ni llegadas. Ante saludo responde solo al saludo. Si algo no consta di que no lo sabes. Nunca des consejos sanitarios.'
  const r=await fetch('http://127.0.0.1:11434/api/chat',{method:'POST',body:JSON.stringify({model,stream:false,think:false,options:{temperature:0.15,num_ctx:4096,num_predict:96},messages:[{role:'system',content:system},...history.slice(-18).map(([mine,text])=>({role:mine?'user':'assistant',content:text}))]}),signal:AbortSignal.timeout(60000)})
  const answer=(await r.json()).message?.content?.trim();if(!answer)throw Error()
  res.end(answer)

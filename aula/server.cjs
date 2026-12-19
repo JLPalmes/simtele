@@ -194,11 +194,17 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
     await openingClassroom;
   }
 
-  function classroomView() {
+  function rosterFile(alias){
+    return statePath+'.alumnos-'+createHash('sha256').update(alias).digest('hex')+'.json';
+  }
+  function classroomView(alias) {
+    let roster=[];
+    try{roster=JSON.parse(readFileSync(rosterFile(alias),'utf8'))}
+    catch(error){if(error.code!=='ENOENT')roster=null}
     return {
       addresses: classroomServer?.listening ? classroomAddresses().map(address=>
         'http://'+address+':'+classroomServer.address().port) : [],
-      codes: displayedCodes
+      roster,codes: displayedCodes
     };
   }
   try {
@@ -289,7 +295,7 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
         if (!session) return page(response, 200, network?classroomLogin():loginPage());
         if (session.role === 'docente') {
           const students = [...accounts].filter(([, account]) => account.role === 'alumno').map(([alias]) => alias);
-          return page(response, 200, teacherPage(session, students, cases, assignments.filter(item => item.teacher === session.alias), desktop, url.searchParams, desktop?classroomView():null),false,desktop);
+          return page(response, 200, teacherPage(session, students, cases, assignments.filter(item => item.teacher === session.alias), desktop, url.searchParams, desktop?classroomView(session.alias):null),false,desktop);
         }
         return page(response, 200, studentPage(session, cases, assignments.filter(item =>
           item.student === session.alias), choicesFor, priorities));
@@ -311,6 +317,10 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
         return response.end(readFileSync(join(__dirname,'aula-client.js')));
       }
       if(!network&&desktop&&session?.role==='docente'&&request.method==='GET'){
+        if(path==='/installed-models'){
+          try{return json(response,{models:await ai.availableModels()})}
+          catch{return json(response,{models:[],offline:true})}
+        }
         if(path==='/supervision')return page(response,200,readFileSync(join(__dirname,'../puesto/supervision.html'),'utf8').replace('CSRF_TOKEN',session.csrf),false,true);
         if(path==='/supervision.js'){
           response.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'no-store'});
@@ -429,6 +439,17 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
       }
       if (!session) return page(response, 401, loginPage('Inicia sesión.'));
       if (form.get('csrf') !== session.csrf) return page(response, 403, '<h1>Solicitud no autorizada</h1>');
+      if(path==='/class-roster'&&!network&&desktop&&session.role==='docente'){
+        const names=(form.get('students')||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+        if(!names.length||names.length>40||names.some(x=>x.length>60)||new Set(names.map(x=>x.toLocaleLowerCase('es'))).size!==names.length)
+          return response.writeHead(400).end();
+        const file=rosterFile(session.alias);
+        try{
+          writeFileSync(file+'.tmp',JSON.stringify(names),{mode:0o600});
+          renameSync(file+'.tmp',file);
+          return json(response,{names});
+        }catch{return response.writeHead(500).end()}
+      }
       if(path==='/supervision/control'&&!network&&desktop&&session.role==='docente'){
         const command=monitor.order(assignments,session.alias,form);
         if(!command)return response.writeHead(409).end();
@@ -581,6 +602,9 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
         const puesto2=Object.hasOwn(puesto.cases,scenario);
         const model=form.get('aiModel')||'';
         if(model&&!ai.isModel(model))return response.writeHead(400).end();
+        if(model&&!await ai.installed(model).catch(()=>false)){
+          return page(response,400,'<h1>Modelo no disponible en Ollama</h1><p>Actualiza los modelos del aula o elige el guion.</p><a href="/">Volver al aula</a>');
+        }
         const aiModel=puesto2?'':model;
         const selected=Object.hasOwn(cases,scenario) ? cases[scenario] : null;
         if(audio && (!selected || !['Agenda','Entrante'].includes(selected.route) || selected.alarms?.length || selected.origin==='tecnico')){
