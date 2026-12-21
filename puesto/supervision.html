@@ -20,7 +20,7 @@ textarea{width:100%;resize:vertical;margin:5px 0}label{font-weight:600;display:b
 pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 12px}nav{margin:12px 0;border-bottom:1px solid #cedce4;padding-bottom:10px}
 #summary{margin-top:5px}#history{max-height:250px;overflow:auto}#history p{overflow-wrap:anywhere}.bar strong{margin-right:auto}
 @media(max-width:980px){.grid{grid-template-columns:1fr}td,th{padding:6px}.card{max-height:42vh}}
-</style><script defer src="/supervision.js"></script></head>
+section.evaluacion{display:block;border-top:3px solid #176283;padding:0 12px 8px;margin:12px 0;background:white}section.evaluacion>h3:first-child{color:#175681}section.evaluacion pre{border-left:3px solid #b5cddb;padding-left:9px}</style><script defer src="/supervision.js"></script></head>
 <body><header><a href="/">← Modo aula</a><h1>Supervisión en directo</h1><span id="counts">Conectando…</span></header>
 <main><div id="error" role="alert"></div>
 <section><strong>Grupo · puestos activos</strong><div class="bar" id="group"></div></section>
@@ -32,7 +32,7 @@ pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 12px}n
 <p id="empty">Selecciona un alumno para seguir su intervención.</p>
 <div id="detail" hidden><div class="grid">
 <article><h2 id="name"></h2><div id="summary"></div>
-<nav aria-label="Actuación"><button>Comunicación</button><button>Expediente</button><button>Cola y agendas</button><button>Recursos</button><button>Informes</button><button>Cronología</button><button>Calidad de la comunicación</button></nav>
+<nav aria-label="Actuación"><button>Comunicación</button><button>Expediente</button><button>Cola y agendas</button><button>Recursos</button><button>Informes</button><button>Cronología</button><button>Calidad de la comunicación</button><button>Intervenciones</button></nav>
 <div id="content"></div></article>
 <aside><article><h2 id="target"></h2><div id="orderStatus"></div><div class="bar" id="individual"></div>
 <small>Avanzar lleva al siguiente evento, hasta un minuto con comunicación o alarmas pendientes. Los grupos solo incluyen puestos conectados sin finalizar.</small>

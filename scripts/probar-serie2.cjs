@@ -74,6 +74,12 @@ async function run(){
   await p.waitForFunction(()=>!writing&&live().chat.length>=3);
   assert.match(await p.innerText('#chat'),agenda?/familiares/:/suelo|caído/);
   assert.equal(await p.evaluate(()=>s.mode),scenario==='P2-0'?'Autónoma':'Guiada');
+  if(alias==='AA'){
+    await click(p.locator('#file'),'Vivienda');
+    await click(p.locator('#file'),'Contactos');
+    await click(p.locator('#file'),'Vivienda');
+    assert.deepEqual(await p.evaluate(()=>live().consultas.map(x=>x.apartado)),['Vivienda','Contactos']);
+  }
   return {p,url,msg,alias};
  })));
  await require('./probar-supervision.cjs')({teacher,base,pages,click,address});
@@ -85,7 +91,26 @@ async function run(){
   assert.equal((await p.request.get(address+'/console?id='+other.id)).status(),404);
   await p.reload();
   await p.waitForFunction(text=>live()?.chat.some(x=>x[1]===text),msg);
+  if(alias==='DD'){
+   await p.fill('#speech','Gracias por contarme sus planes. Que disfrute con su familia, hasta luego.');
+   await click(p,'Enviar');
+   await p.waitForFunction(()=>!writing&&live().chat.length>=5);
+   await click(p,'Preparar cierre');
+   await click(p,'Finalizar comunicación');
+   await p.selectOption('dialog [name=resultado]','Comunicación realizada');
+   await p.fill('dialog [name=summary]','Se felicita al titular. Espera la visita de su familia por la tarde.');
+   await p.selectOption('dialog [name=state]','Realizada');
+   await click(p,'Guardar informe');
+   await p.waitForFunction(()=>!dlg.open&&s.calls[0].report);
+  }
   if(alias==='CC'){
+   await click(p,'Valorar y clasificar');
+   await p.selectOption('dialog [name=priority]','Alta');
+   await p.selectOption('dialog [name=category]','Sanitaria');
+   await p.fill('dialog [name=reason]','Caída con dolor en la cadera');
+   await p.fill('dialog [name=notes]','Refiere que sigue en el suelo.');
+   await click(p,'Registrar valoración');
+   await p.waitForFunction(()=>!dlg.open&&live().eval);
    const ask=async(kind,text)=>{
     await click(p,'Contactos y recursos');
     await click(p.locator('dialog tr').filter({hasText:kind}),'Solicitar');
@@ -187,6 +212,11 @@ async function run(){
  for(const a of records()){
   assert.ok(!a.draft&&a.submission.puesto.assessment.skills.length);
   await teacher.goto(base+'/review?id='+a.id);
+  const resumen=await teacher.locator('details.intervencion').allTextContents();
+  assert.ok(resumen.some(x=>x.includes('INT-')&&x.includes('Presentación')));
+  if(a.studentLabel==='AA')assert.ok(resumen.some(x=>x.includes('Vivienda')&&x.includes('Contactos')));
+  if(a.studentLabel==='CC')assert.ok(resumen.some(x=>x.includes('Bomberos')&&x.includes('UM-02')&&x.includes('Sanitaria')));
+  if(a.studentLabel==='DD')assert.ok(resumen.some(x=>x.includes('Agenda y seguimiento')&&x.includes('Se felicita al titular')));
   const calidad=teacher.locator('details').filter({has:teacher.locator('summary',{hasText:'Calidad de la comunicación'})}).last();
   assert.match(await calidad.textContent(),/Acertado · Presentación/);
   assert.ok((await calidad.textContent()).includes('soy '+a.studentLabel+' de teleasistencia'));

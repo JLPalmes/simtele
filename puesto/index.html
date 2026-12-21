@@ -1174,6 +1174,18 @@ function changeService(i){
  }
  form.elements.action.addEventListener('change',showFields);showFields()
 }
+function abrirApartado(i){
+ const a=busy()
+ if(a&&a.p===s.p&&tabs[i]){
+   const vistas=a.consultas??=[]
+   if(!vistas.some(v=>v.apartado===tabs[i])){
+     vistas.push({apartado:tabs[i],t:s.t})
+     save()
+   }
+ }
+ tab=i
+ draw()
+}
 function file(){
  if(s.p==null)return panel('file','Expedientes',s.people.length+' unidades',L(B('Buscar','search()')+'Al atender se abre el expediente vinculado al terminal.')+'<div class="scroll">'+T('Unidad|Titular|Domicilio',s.people.map(p=>[B(p.uid,'pick('+p.id+')'),esc(p.name),esc(p.address)]),'compact')+'</div>')
  let p=P(s.p),reference=busy()||s.calls[s.focus],different=reference&&reference.p!==s.p
@@ -1182,7 +1194,7 @@ function file(){
  box(esc(p.address))+box(details[p.id][2])+box('Custodia de llaves · '+p.keys)+contactTable(p)+B('Editar vivienda','editFile()'),
  contactTable(p)+p.contacts.map((h,i)=>L(B('Editar '+esc(h.name),'editContact('+i+')')+esc(h.phone+' · '+h.hours))).join('')+B('Añadir contacto','editContact()'),
  B('Añadir nota · '+firstName(p.id),'addNote('+p.id+')')+'<pre>'+esc(p.notes.join('\n'))+'</pre>',box(esc(p.device)+' · '+p.uid)+box((p.id===4?'Dispositivo móvil vinculado':'Terminal domiciliario vinculado')+' · '+p.uid+' · Última prueba 03/12')+box(service(p)+' · Custodia de llaves '+(p.contract?'contratada':'no contratada')),'<b>Comunicaciones del turno</b>'+history(p.id)+backgroundOf(p),'<pre>'+esc(s.log.filter(v=>v.includes(p.uid)).reverse().join('\n'))+'</pre>',T('Fecha|Agenda|Estado|Intentos',s.tasks.filter(g=>g.p===p.id).map(g=>[date(g.due),esc(g.type),g.state,g.tries.length]))]
- return panel('file',p.uid+' / '+esc(p.name)+' · '+p.age+' años',service(p),(different?L(B('Volver a '+P(reference.p).uid,'pick('+reference.p+')','danger')+'<strong style="color:#a6232b">Consulta temporal · Intervención de '+esc(P(reference.p).name)+'</strong>'):'')+L(B('Buscar','search()')+tabs.map((x,i)=>B(x,'tab='+i+';draw()',tab===i?'on':'')).join(''))+'<div class="scroll">'+views[tab]+'</div>')
+ return panel('file',p.uid+' / '+esc(p.name)+' · '+p.age+' años',service(p),(different?L(B('Volver a '+P(reference.p).uid,'pick('+reference.p+')','danger')+'<strong style="color:#a6232b">Consulta temporal · Intervención de '+esc(P(reference.p).name)+'</strong>'):'')+L(B('Buscar','search()')+tabs.map((x,i)=>B(x,'abrirApartado('+i+')',tab===i?'on':'')).join(''))+'<div class="scroll">'+views[tab]+'</div>')
 }
 
 function intervention(a){return 'INT-'+String(caseId(a)+1).padStart(4,'0')}

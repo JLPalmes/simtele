@@ -39,6 +39,13 @@ function render(){
   const block=(title,body)=>'<h3>'+esc(title)+'</h3><pre>'+esc(body||'Sin datos')+'</pre>';
   const callTitle=c=>[c.code,c.source,c.person].join(' · ');
   const fields=o=>typeof o==='object'&&o?Object.entries(o).map(([k,val])=>k+' · '+val).join('\n'):o;
+  const intervenciones=()=>{
+    const grupos=detail.intervenciones||[];
+    return '<p>'+esc(detail.criterio)+'</p>'+(grupos.slice().reverse().sort((a,b)=>Number(b.abierta)-Number(a.abierta)).map(g=>
+      '<section class="evaluacion"><h3>'+esc(g.titulo)+(g.abierta?' · Comunicación en curso':'')+'</h3>'+
+      (g.revisar.length?block('Para revisar',g.revisar.join('\n')):'')+
+      g.apartados.map(a=>block(a.titulo,a.filas.join('\n'))).join('')+'</section>').join('')||'<p>Sin intervenciones guardadas.</p>');
+  };
   const panels=[
     ()=>block('Comunicación actual',v.chat)+(v.draft?block('Formulario en curso · sin guardar',v.draft):'')+calls.filter(c=>c.code!==v.call).reverse().map(c=>block(callTitle(c),c.chat.map(pair=>pair.join(' · ')).join('\n'))).join(''),
     ()=>block('Expediente consultado y notas',v.file),
@@ -50,7 +57,8 @@ function render(){
       '<h3>'+esc(callTitle(c))+'</h3>'+c.comunicacion.map(text=>{
         const [titulo,...resto]=text.split('\n');
         return '<article><strong>'+esc(titulo)+'</strong><pre>'+esc(resto.join('\n'))+'</pre></article>';
-      }).join('')).join('')||'<p>Sin observaciones en las conversaciones guardadas.</p>')
+      }).join('')).join('')||'<p>Sin observaciones en las conversaciones guardadas.</p>'),
+    intervenciones
   ];
   set('#content',panels[tab]());
   set('#history',notes.slice().reverse().map(n=>'<p><strong>'+esc(n.label)+'</strong> · '+esc(n.clock)+' '+esc(n.call)+'<br>'+esc(n.action==='speed'?'':n.value)+'<small>'+esc(n.activity)+(n.seq?' · '+(n.seq>confirmed?'Sin confirmar':'Confirmada'):'')+'</small></p>').join(''));

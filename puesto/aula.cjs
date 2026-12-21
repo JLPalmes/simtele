@@ -54,7 +54,7 @@ function detail(state,esc){
   const calidad='<details><summary>Calidad de la comunicación · '+comentarios.length+' llamadas con observaciones</summary><p>'+esc(comunicacion.guia)+'</p>'+
     comentarios.map(({a,lineas})=>'<h5>'+esc([a.code,a.person].join(' · '))+'</h5>'+list(lineas).replaceAll('\n','<br>')).join('')+'</details>';
   return '<h4>Revisión del puesto 2</h4><p>'+esc(state.mode)+' · Evidencias aportadas por la consola del alumno</p>'+
-    calidad+'<details><summary>Competencias</summary>'+list(skills.map(r=>[r.id,r.area,r.state,r.description].join(' · ')))+'</details>'+
+    require('./intervenciones.cjs').html(state,esc)+calidad+'<details><summary>Competencias</summary>'+list(skills.map(r=>[r.id,r.area,r.state,r.description].join(' · ')))+'</details>'+
     '<details><summary>Decisiones, intentos y rectificaciones</summary>'+list([...flags,...prevented,...corrected])+'</details>'+
     '<details><summary>Relevo y gestiones pendientes</summary>'+list(Array.isArray(state.handover)?state.handover:[])+'</details>'+
     state.calls.map(a=>'<details><summary>'+esc([a.code,a.source,a.person].join(' · '))+'</summary>'+
