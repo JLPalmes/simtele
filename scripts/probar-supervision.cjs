@@ -12,6 +12,11 @@ module.exports=async({teacher,base,pages,click,address})=>{
  const t=await first.evaluate(()=>s.t);
  await teacher.selectOption('#group select','3');
  await all(()=>s.speed===3);
+ await click(teacher,'DD');
+ await click(teacher,'Informes');
+ await teacher.locator('#content').getByText(/Valoración de agenda/).waitFor();
+ await click(teacher,'Comunicación');
+ assert.doesNotMatch(await teacher.innerText('#content'),/Valoración de agenda/);
  await click(teacher,'AA');
  await teacher.locator('#content').getByText(msg,{exact:false}).waitFor();
  assert.equal(await first.evaluate(()=>s.t),t);

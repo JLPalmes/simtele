@@ -145,6 +145,7 @@ function date(t,full=false){
 }
 const stamp=t=>date(t)+time(t).slice(5)
 const bank=/*BANCO*/
+/*CONVERSACION*/
 function profileOf(a){return a&&bank.profiles.find(x=>x.id===a.profile)}
 function expandDirectory(people){
  for(const [index,x] of bank.people.entries()){
@@ -309,16 +310,16 @@ function answer(seq,confirmed=false){
  if(tech){a.person='Autotest UCR';a.eval={reason:'Batería baja de la UCR',category:'Técnica',priority:'Automática'};log(q.p,'Autotest · Batería baja de la UCR',a)}
  if(tech)a.chat.push(['Autotest','Batería baja de la UCR. Terminal conectado.'])
  else if(q.from)a.chat.push(['UM-02','Iniciamos el retorno al depósito. Se ha iniciado el traslado.'])
- else if(profileOf(a))a.chat.push(['Canal',profileOf(a).greeting])
+ else if(profileOf(a))memoriaDialogo.abrir(a,profileOf(a))
  else if(q.p===1){a.person='Rosa';a.other=true;a.chat.push(['Canal','Soy Rosa, su mujer. Luis está aquí conmigo.'])}
  else if(q.p===3){a.silent=true;a.chat.push(['Canal','[No se escucha respuesta.]'])}
  else a.chat.push(['Canal','¿Sí? ¿Me oye?'])
- noteFact(a,'voz',a.chat[0][1]);s.input='';pick(q.p)
+ for(const [quien,texto] of a.chat)noteFact(a,'voz',texto,quien==='Canal'?a.person:quien);s.input='';pick(q.p)
 }
 function notify(p){if(!p.notified){p.notified=true;log(p.id,'Contacto avisado')}}
 function context(a){
  const profile=profileOf(a)
- if(profile)return profile.facts+' '+profile.hint+' No anticipes hechos sin que te pregunten. Usa el nombre del titular de la simulación.'
+ if(profile)return profile.facts+' '+(profile.hint||'')+' Hablas tú, la persona titular. No anticipes hechos sin que te pregunten.'+memoriaDialogo.contexto(a)
  let p=P(a.p)
  if(a.contact!=null)return 'Eres el contacto '+a.person+' de '+p.name+'. Los datos del expediente pertenecen a '+p.name+'. No asumas que vives allí. '+(p.notified?'Te han avisado.':'Aún no te han avisado.')
  return p.address+'. '+p.notice+'. '+p.health+'. '+(p.inside?'El equipo está contigo.':'')+(p.home?'Has vuelto a casa.':'')+(a.incoming&&a.contact==null?' Situación real, revela solo lo que te pregunten. '+situation(p)+(fall(p)&&p.id===0?' Dolor de cadera. No puedes levantarte.':''):'')
@@ -490,18 +491,19 @@ function reconcile(a,g,model){
  const words=said(a),rule=objectiveRules(a,g)
  const reminder=g.type==='Aviso de cita'&&g.goal==='Recordar cita de mañana a las 12:00'
  let result={estado:'Cumplido',motivo:'Objetivo acreditado en la conversación.'}
- const explicit=contradiction(words)&&/cita|recordatorio|consulta/.test(norm(g.type+' '+g.goal))
+ const explicit=(!g.profile||g.profile==='ESC-6-02')&&contradiction(words)&&/cita|recordatorio|consulta/.test(norm(g.type+' '+g.goal))
  const corrected=/(?:rectifico|corrijo|no (?:se ha |esta |ha sido )?(?:cancelad|anulad)|sigue en pie)/.test(words)&&!rule
  if(explicit||model?.estado==='Contradictorio'&&!corrected){
   result={estado:'Contradictorio',motivo:explicit?'El mensaje contradice el recordatorio. Se ha indicado una cancelación o que no acuda.':model.motivo}
- }else if(rule&&(!rule.startsWith('Objetivo personalizado')||model?.estado!=='Cumplido')){
-  result={estado:rule.startsWith('Objetivo personalizado')?'Revisar':'Incompleto',motivo:rule}
+ }else if(rule.startsWith('Objetivo personalizado')){
+  result=model?{estado:model.estado,motivo:model.motivo||rule}:{estado:'Revisar',motivo:g.profile&&aula.criterio||rule}
+ }else if(rule){
+  result={estado:'Incompleto',motivo:rule}
  }else if(reminder&&!model&&!corrected&&a.semantic?.estado!=='Cumplido'){
   result={estado:'Revisar',motivo:'Interpretación local no disponible. Verifica el recordatorio antes de darlo por realizado.'}
  }else if(!reminder&&!rule&&model?.estado==='Revisar'){
   result={estado:'Revisar',motivo:model.motivo}
- }else if(!reminder&&rule&&model?.estado==='Incompleto'){
-  result={estado:'Incompleto',motivo:model.motivo}
+
  }
  result.origen=model?'Diálogo y datos del turno':'Comprobación sin modelo'
  a.semantic=result
@@ -519,7 +521,7 @@ function profileQuestion(a,q,id){
    if(/dolor|duele|molestia|se ha hecho dano/.test(q))parts.push(maria?'Me duele mucho la cadera al moverme.':'Me duele una pierna.')
    if(/levant|incorpor|ponerse (?:en|de) pie/.test(q))parts.push(maria?'No puedo incorporarme.':'Prefiero esperar en el suelo a que llegue ayuda.')
    if(maria){
-     if(/(?:avis|llam|contact).*(?:hija|elena|alguien|familiar)/.test(q))parts.push('Sí, por favor, avise a mi hija Elena.')
+     if(/(?:quiere|desea|le parece).*(?:avis|llam|contact).*(?:hija|elena|alguien|familiar)/.test(q))parts.push('Sí, por favor, avise a mi hija Elena.')
      else if(/como se llama su hija|nombre de su hija/.test(q))parts.push('Mi hija se llama Elena.')
      else if(/sola|acompanada|alguien con usted|(?:esta|llega|viene).*?(?:elena|su hija)/.test(q))parts.push('Estoy sola. Mi hija no está aquí.')
    }
@@ -531,27 +533,22 @@ function profileQuestion(a,q,id){
  if(parts.length)return parts.join(' ')
 }
 function bankReply(a,q){
- const profile=profileOf(a)
- if(/hasta luego|adios|me despido/.test(q))return 'Gracias por atenderme. Hasta luego.'
- if(a.attempt==='Atiende un tercero')return 'No puedo pasarle con la persona titular. Llame más tarde, por favor.'
+ if(a.attempt==='Atiende un tercero')return /adios|hasta luego/.test(q)?'Hasta luego.':'No puedo pasarle con la persona titular. Llame más tarde, por favor.'
  if(a.attempt==='Rechazo de comunicación')return 'Por favor, vuelva a llamar mañana.'
- if(!/^ESC-8-/.test(profile.id)&&profile.id!=='ESC-10-06'&&profile.id!=='ESC-5-03'&&/me (?:oye|escucha)(?: bien)?[?!. ]*$/.test(q)&&!/(pasado|ocurrido|sucedido|duele)/.test(q))return 'Sí, le oigo.'
- const specific=profileQuestion(a,q,profile.id)
- if(specific)return specific
- if(!a.disclosed&&/^(hola|buenos dias|buenas tardes|buenas noches|¿?me oye)[!.,? ]*$/.test(q))return profile.greeting
- if(!a.disclosed||/que (?:le )?(?:ha pasado|ha ocurrido|ha sucedido)|por que (?:ha )?puls/.test(q)){
- a.disclosed=true
- const voices={'ESC-1-02':'Me he caído y me duele la cadera al moverme.','ESC-2-02':'Veo humo en el rellano de mi planta.','ESC-3-01':'Cuando anochece me siento sola y me gustaría hablar un rato.','ESC-4-01':'He pulsado sin querer, estoy bien.','ESC-5-01':'Me sale un aviso de batería baja en el pulsador.','ESC-3-08':'[Llora.] Sí… puedo hablar.','ESC-8-02':'…ayuda… le oigo a ratos…','ESC-8-04':'Nu înțeleg. Vorbiți română?','ESC-8-06':'[En voz baja.] No puedo hablar libremente.','ESC-10-06':'Me falta el aire… Me cuesta hablar.'}
- return voices[profile.id]||profile.responses.at(-1)[1]
- }
- if(profile.id==='ESC-6-03'&&/tarde|familia|visita|planes/.test(q))return 'Vienen mis familiares por la tarde. Todavía no sé a qué hora.'
- if(profile.id==='ESC-1-01'&&/levant|incorpor|suelo/.test(q))return 'Sigo en el suelo del baño. Prefiero esperar a que llegue ayuda.'
+ return relatoPerfil.respuesta(a,profileOf(a),q,!!aula.model)
 }
 function direct(a,v){
  const q=norm(v),p=P(a.p),k=p.id
  if(a.tech)return
  if(profileOf(a))return bankReply(a,q)
  if(a.lost&&!p.inside)return '[Canal abierto. Sin respuesta.]'
+ if(a.incoming&&a.contact==null&&fall(p)&&!p.inside&&!p.transfer){
+   const compromiso=memoriaDialogo.acuerdo(a,q,'')
+   if(compromiso){
+     if(a.acuerdos?.['unidad móvil']?.estado==='comprometida'||a.acuerdos?.['ayuda sanitaria']?.estado==='comprometida')a.helpExplained=true
+     return compromiso
+   }
+ }
  const g=s.tasks[a.task]
  if(g?.type==='Seguimiento semanal'&&k===1&&/como esta|que tal/.test(q)&&!/cambi|novedad|necesit|apoyo|algo nuevo/.test(q))return 'Estoy bien, gracias por preguntar.'
  if(g&&/^((muchas )?gracias[,. ]*)?(hasta luego|adios|que tenga un buen dia)[.! ]*$/.test(q))return 'Hasta luego.'
@@ -672,28 +669,34 @@ async function send(e){
  r=/gracias|hasta luego|adios/.test(norm(v))?'Gracias, hasta luego.':'¿Puede preguntármelo de otra forma?'
  }
  if(!r){
- const response=await consult('/hablar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({person:a.person,status:context(a),history:a.chat.map(([who,t])=>[who==='Puesto 04',t])}),signal:AbortSignal.timeout(35000)})
+ const response=await consult('/hablar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({person:a.person,status:context(a),history:memoriaDialogo.historial(a)}),signal:AbortSignal.timeout(35000)})
  if(!response.ok)throw Error();r=await response.text()
- if(profileOf(a)&&/como modelo|como ia|tu simulacion|no tengo acceso|datos personales|asistente virtual/.test(norm(r)))r='No sé cómo explicarlo. ¿Puede preguntármelo de otra forma?'
+ if(profileOf(a)&&/como modelo|como ia|rol de simulacion|dialogos ficticios|tu simulacion|no tengo acceso|datos personales|asistente virtual|mi ficha|en el expediente|en que (?:le )?puedo ayudar|soy (?:la |una )?(?:operadora?|vecina|conviviente)|(?:yo |le )?(?:avisare|llamare|voy a avisar|voy a llamar) (?:a |al )/.test(norm(r))){
+   a.respuestasDescartadas=(a.respuestasDescartadas||0)+1
+   r='No sabría decirle eso.'
+ }
  a.aiMs=(a.aiMs||0)+performance.now()-before
  }
  if(token!==epoch)return
- if(g&&!r.startsWith('[')){
-   const reminder=!g.profile&&g.type==='Aviso de cita'
-   a.chat.push([a.person,r])
-   const unresolved=objectiveRules(a,g)
-   a.chat.pop()
-   const model=(reminder&&!(a.semantic?.estado==='Cumplido'&&/^(¿?necesita algo mas|hasta luego|adios)/.test(norm(v)))||unresolved.startsWith('Objetivo personalizado'))&&await interpret(a,{tipo:'agenda',fecha:date(s.t,true),objetivo:a.goal||g.goal,dialogo:a.chat.map(([who,msg])=>[who==='Puesto 04'?'Operador':'Interlocutor',msg]),respuestaObservada:reminder?'':r})
-   if(token!==epoch)return
-   a.chat.push([a.person,r])
-   const assessment=reconcile(a,g,model)
-   a.chat.pop()
-   if(assessment.estado==='Contradictorio')r=model?.estado==='Contradictorio'&&model.pregunta.includes('?')?model.pregunta:'¿Entonces ha cambiado? ¿Qué debo hacer?'
-   else if(reminder&&assessment.estado==='Revisar')r='¿Podría repetírmelo, por favor?'
-   else if(reminder&&assessment.estado==='Incompleto'&&!/saludo/.test(assessment.motivo))r='¿Me confirma el día y la hora, por favor?'
- }
  if(r.startsWith('['))a.silent=true;else a.spoken=true;if(!a.incoming&&P(a.p).home&&a.contact==null&&a.spoken)P(a.p).status='Regreso al domicilio confirmado'
  a.failed=false;a.chat.push([a.person,r]);noteFact(a,'voz',r);log(a.p,'Conversación · '+v+' / '+r,a)
+ // El diálogo ya está registrado. La valoración solo escribe en el registro docente.
+ if(g&&!r.startsWith('[')){
+   draw()
+   try{
+     const reminder=!g.profile&&g.type==='Aviso de cita'
+     const needsModel=reminder||objectiveRules(a,g).startsWith('Objetivo personalizado')
+     const model=aula.model&&needsModel?await interpret(a,{
+       tipo:'agenda',perfil:g.profile,fecha:date(s.t,true),objetivo:a.goal||g.goal,
+       criterio:reminder?'Comprobar que se comunican correctamente el día y la hora del recordatorio y que no se cancela por error.':undefined,
+       dialogo:a.chat.map(([who,msg])=>[who==='Puesto 04'?'Operador':'Interlocutor',msg])
+     }):null
+     if(token!==epoch)return
+     reconcile(a,g,model)
+   }catch{
+     a.semantic={estado:'Revisar',motivo:'No se pudo completar la valoración de la agenda.',origen:'Revisión docente'}
+   }
+ }
  }catch{a.chat.push(['Canal','No se ha podido simular la respuesta. Revisa Ollama o reformula la pregunta.']);a.failed=true;say('Comprueba Ollama.')}
  finally{lastReal=performance.now();pendingReplies.delete(a.id);writing=!!pendingReplies.size;save();draw();if(live()===a&&!dlg.open)$('#speech')?.focus()}
 }

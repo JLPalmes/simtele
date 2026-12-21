@@ -47,7 +47,7 @@ function create(){
     if(!item)return {rows};
     const s=state(item);
     const detail={view:status(item).view,log:items(s.log),calls:items(s.calls).filter(a=>a&&!a.automatic).map(a=>({
-      code:a.code,source:a.source,person:a.person,chat:items(a.chat).filter(Array.isArray),eval:a.eval,report:a.report,events:a.events
+      code:a.code,source:a.source,person:a.person,chat:items(a.chat).filter(Array.isArray),eval:a.eval,semantic:a.semantic,report:a.report,events:a.events
     })),jobs:items(s.jobs).filter(Boolean).map(j=>({kind:j.kind,state:j.state,msg:j.msg,exchange:items(j.exchange)})),
     notes:history(item),confirmed:progress(item)};
     return {rows,detail};

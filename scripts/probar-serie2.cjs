@@ -189,6 +189,7 @@ async function run(){
   await teacher.goto(base+'/review?id='+a.id);
   assert.ok((await teacher.textContent('body')).includes('soy '+a.studentLabel+' de teleasistencia'));
   assert.equal((await teacher.textContent('body')).includes('Anotación reservada'),a.studentLabel==='AA');
+  if(a.studentLabel==='DD')assert.match(await teacher.textContent('body'),/Valoración de agenda/);
   const criteria=teacher.locator('select[name^=rubric-]');
   assert.equal(await criteria.count(),5);
   for(const field of await criteria.all())await field.selectOption('en-proceso');

@@ -13,8 +13,9 @@ for(const p of bank.profiles)add('P2-'+p.id,p.id+' · '+p.title,5,p.id);
 const literal=value=>JSON.stringify(value).replaceAll('<','\\u003c');
 function render(item,csrf){
   const {variant,profile}=cases[item.scenario];
-  const options={classroom:!!item.codeHash,id:item.id,csrf,variant,profile,guided:item.guided,model:item.puestoModel,draft:item.draft};
+  const options={criterio:require('./criterios-agenda.cjs')[profile],classroom:!!item.codeHash,id:item.id,csrf,variant,profile,guided:item.guided,model:item.puestoModel,draft:item.draft};
   return fs.readFileSync(path.join(__dirname,'index.html'),'utf8')
+    .replace('/*CONVERSACION*/',()=>['memoria.js','relato.js'].map(file=>fs.readFileSync(path.join(__dirname,file),'utf8')).join('\n'))
     .replace('/*SEGUIMIENTO*/',()=>fs.readFileSync(path.join(__dirname,'seguimiento.js'),'utf8'))
     .replace('/*DATOS*/',()=>literal(options)).replace('/*BANCO*/',()=>literal(bank));
 }
@@ -53,7 +54,8 @@ function detail(state,esc){
     '<details><summary>Decisiones, intentos y rectificaciones</summary>'+list([...flags,...prevented,...corrected])+'</details>'+
     '<details><summary>Relevo y gestiones pendientes</summary>'+list(Array.isArray(state.handover)?state.handover:[])+'</details>'+
     state.calls.map(a=>'<details><summary>'+esc([a.code,a.source,a.person].join(' · '))+'</summary>'+
-      list(a.chat.map(pair=>pair.join(' · ')))+'<pre>'+esc([a.eval?.category,a.eval?.priority,a.eval?.reason,a.eval?.notes,
+      list(a.chat.map(pair=>pair.join(' · ')))+
+      (a.semantic?'<p><strong>Valoración de agenda</strong> · '+esc([a.semantic.estado,a.semantic.motivo,a.semantic.origen].filter(Boolean).join(' · '))+'</p>':'')+'<pre>'+esc([a.eval?.category,a.eval?.priority,a.eval?.reason,a.eval?.notes,
         a.report?.motivo,a.report?.resultado,a.report?.summary].filter(Boolean).join('\n'))+'</pre></details>').join('')+
     '<details><summary>Agendas, recursos y diario</summary>'+list(state.tasks.map(g=>[g.type,g.goal,g.state].join(' · ')))+
     list(state.jobs.map(j=>j.kind+' · '+j.state))+list(state.log)+'</details>';

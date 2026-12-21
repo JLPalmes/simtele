@@ -44,7 +44,7 @@ function render(){
     ()=>block('Expediente consultado y notas',v.file),
     ()=>block('Alarmas pendientes',v.queue)+block('Agendas y seguimientos',v.agendas),
     ()=>block('Requerimientos',v.requests||'Ninguno')+jobs.map(j=>block(j.kind+' · '+j.state,j.exchange?.join('\n')||j.msg)).join(''),
-    ()=>block('Formulario en curso · sin guardar',v.draft)+calls.map(c=>block(callTitle(c),[fields(c.eval),fields(c.report)].filter(Boolean).join('\n')||'Pendiente')).join(''),
+    ()=>block('Formulario en curso · sin guardar',v.draft)+calls.map(c=>block(callTitle(c),[fields(c.eval),c.semantic&&'Valoración de agenda · '+[c.semantic.estado,c.semantic.motivo,c.semantic.origen].filter(Boolean).join(' · '),fields(c.report)].filter(Boolean).join('\n')||'Pendiente')).join(''),
     ()=>block('Registro del turno',log.slice().reverse().join('\n'))
   ];
   set('#content',panels[tab]());
