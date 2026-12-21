@@ -319,7 +319,7 @@ function answer(seq,confirmed=false){
 function notify(p){if(!p.notified){p.notified=true;log(p.id,'Contacto avisado')}}
 function context(a){
  const profile=profileOf(a)
- if(profile)return profile.facts+' '+(profile.hint||'')+' Hablas tú, la persona titular. No anticipes hechos sin que te pregunten.'+memoriaDialogo.contexto(a)
+ if(profile)return profile.facts+' '+expresion.estilo(profile)+' '+' '+(profile.hint||'')+' Hablas tú, la persona titular. No anticipes hechos sin que te pregunten.'+memoriaDialogo.contexto(a)
  let p=P(a.p)
  if(a.contact!=null)return 'Eres el contacto '+a.person+' de '+p.name+'. Los datos del expediente pertenecen a '+p.name+'. No asumas que vives allí. '+(p.notified?'Te han avisado.':'Aún no te han avisado.')
  return p.address+'. '+p.notice+'. '+p.health+'. '+(p.inside?'El equipo está contigo.':'')+(p.home?'Has vuelto a casa.':'')+(a.incoming&&a.contact==null?' Situación real, revela solo lo que te pregunten. '+situation(p)+(fall(p)&&p.id===0?' Dolor de cadera. No puedes levantarte.':''):'')
@@ -672,9 +672,10 @@ async function send(e){
  const opciones=relatoPerfil.opciones(profileOf(a),norm(v))
  const response=await consult('/hablar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({person:a.person,status:context(a),opciones,history:memoriaDialogo.historial(a)}),signal:AbortSignal.timeout(35000)})
  if(!response.ok)throw Error();r=await response.text()
- if(profileOf(a)&&!opciones&&(lenguaje.fueraDePapel(profileOf(a),r)||/como modelo|como ia|rol de simulacion|dialogos ficticios|tu simulacion|no tengo acceso|datos personales|asistente virtual|mi ficha|en el expediente|en que (?:le )?puedo ayudar|soy (?:la |una )?(?:operadora?|vecina|conviviente)|(?:yo |le )?(?:avisare|llamare|voy a avisar|voy a llamar) (?:a |al )/.test(norm(r)))){
+ if(profileOf(a)&&!opciones)r=r.replace(/\*[^*\n]+\*/g,'').trim()
+ if(profileOf(a)&&!opciones&&(!r||expresion.revisar(profileOf(a),r)||lenguaje.fueraDePapel(profileOf(a),r)||/como modelo|como ia|rol de simulacion|dialogos ficticios|tu simulacion|no tengo acceso|datos personales|asistente virtual|mi ficha|en el expediente|en que (?:le )?puedo ayudar|soy (?:la |una )?(?:operadora?|vecina|conviviente)|(?:yo |le )?(?:avisare|llamare|voy a avisar|voy a llamar) (?:a |al )/.test(norm(r)))){
    a.respuestasDescartadas=(a.respuestasDescartadas||0)+1
-   r=lenguaje.apoyo(a,profileOf(a),norm(v))||'No sabría decirle eso.'
+   r=expresion.continuar(a,profileOf(a),norm(v))||lenguaje.apoyo(a,profileOf(a),norm(v))||'No sabría decirle eso.'
  }
  a.aiMs=(a.aiMs||0)+performance.now()-before
  }

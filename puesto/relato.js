@@ -230,6 +230,8 @@ const relatoPerfil=(()=>{
    }
    if(id==='ESC-8-02')return /me oye|me escucha|ruido|oye bien/.test(q)?'A ratos… mucho ruido…':base(p)
    if(id==='ESC-10-06')return /ayuda|avisar/.test(q)?'Sí… ayuda, por favor.':base(p)
+   const reaccion=expresion.reaccion(a,p,q)
+   if(reaccion)return reaccion
    // Ante una rectificación, precisar lo que sabe sin asumir datos sugeridos.
    if(/me (?:equivoc|he equivocado|corrijo)|rectifico|entendi(?:do)? mal|entendido mal|repitam|me lo (?:repite|aclara)|puede repetir|debo anotar|que anoto|que me (?:dijo|decia)/.test(q)
       && !/avis|llam|contact|moviliz|envi|comprob|verific/.test(q))return aclaraciones[id]||base(p)
@@ -264,7 +266,7 @@ const relatoPerfil=(()=>{
    if(/como se llama su |cual es su numero|telefono de |nombre de su |a que hora exacta/.test(q))return 'No sabría decírselo.'
    if(!conIA){
      if(!a.disclosed&&!q.includes('?')){a.disclosed=true;return base(p)}
-     const apoyo=lenguaje.apoyo(a,p,q)
+     const apoyo=expresion.continuar(a,p,q)||lenguaje.apoyo(a,p,q)
      if(apoyo)return apoyo
      const topics=[/donde|ubicacion|sitio|lugar|habitacion|domicilio|casa|dentro|fuera|suelo|portal|puerta|pasillo|cocina|dormitorio|terraza|bano/,/dolor|duele|molest|sangr|cort|respir|aire|mareo|herida|quem|brazo|cadera|pierna|golpe|cabeza/,/apoyo|ayuda|familia|pareja|sola|solo|nadie|acompan|hijo|hija|cuidadora|alguien/,/sentir|siente|angustia|asust|miedo|triste|preocup|hablar|escuch|nervio/,/terminal|equipo|pulsador|dispositivo|aparato|funciona|bateria|aviso|comunicador/,/hora|cuando|hoy|manana|ayer|tiempo|rato|visita|cita|tarde|minutos|seguimiento/]
      const text=base(p)
