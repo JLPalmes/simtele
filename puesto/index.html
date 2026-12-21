@@ -444,7 +444,7 @@ function conversationAudit(a){
  const first=norm(a.person.split(' ')[0])
  const intro=find(/(?:soy|me llamo|le habla|mi nombre es).{1,48}(teleasistencia|central)|(?:central|teleasistencia).{1,35}(soy|le habla|me llamo)/)
  const recipient=ops.find(t=>t.q.includes(first)&&/hablo con|es usted|buen[ao]s|soy |le habla|me llamo/.test(t.q))
- const reason=find(/(?:le llam|llamamos|contacto).{0,26}(?:para|por|con motivo)|le recuerdo|motivo de/)
+ const reason=(a.profile==='ESC-6-03'&&find(/felicidades|feliz aniversario|felicitar/))||find(/(?:le llam|llamamos|contacto).{0,26}(?:para|por|con motivo)|le recuerdo|motivo de/)
  const understanding=ops.find(t=>/entend|queda claro|otra cosa|algo mas|necesit|alguna duda/.test(t.q)&&turns[t.i+1]&&!turns[t.i+1].operator&&!/no (entiendo|he entendido)|no me queda claro|^¿|^\[/.test(turns[t.i+1].q))
  const bye=ops.at(-1),lastQuestion=turns.filter(t=>!t.operator&&/no (entiendo|he entendido)|no me queda claro|confirmar el dia|me lo (repite|comprueba)/.test(t.q)).at(-1)
  const doubt=lastQuestion&&!ops.some(t=>t.i>lastQuestion.i&&/cita|hora|manana|a las|explico|repito|consulta/.test(t.q))
@@ -488,6 +488,13 @@ async function interpret(a,data){
  finally{a.aiMs=(a.aiMs||0)+performance.now()-start}
 }
 function reconcile(a,g,model){
+ const perfil=g.profile&&objetivosAgenda.evaluar(a,g.profile)
+ if(perfil){
+   if(perfil.estado==='Contradictorio')a.contradicted=true
+   a.semantic=perfil
+   ;(a.interpretations??=[]).push({estado:perfil.estado,motivo:perfil.motivo,turn:a.chat.length})
+   return perfil
+ }
  const words=said(a),rule=objectiveRules(a,g)
  const reminder=g.type==='Aviso de cita'&&g.goal==='Recordar cita de mañana a las 12:00'
  let result={estado:'Cumplido',motivo:'Objetivo acreditado en la conversación.'}
@@ -687,7 +694,7 @@ async function send(e){
    draw()
    try{
      const reminder=!g.profile&&g.type==='Aviso de cita'
-     const needsModel=reminder||objectiveRules(a,g).startsWith('Objetivo personalizado')
+     const needsModel=!g.profile&&(reminder||objectiveRules(a,g).startsWith('Objetivo personalizado'))
      const model=aula.model&&needsModel?await interpret(a,{
        tipo:'agenda',perfil:g.profile,fecha:date(s.t,true),objetivo:a.goal||g.goal,
        criterio:reminder?'Comprobar que se comunican correctamente el día y la hora del recordatorio y que no se cancela por error.':undefined,
@@ -1486,12 +1493,12 @@ function writeReport(i){
  if(v.state==='Realizada'&&pendingCases().some(p=>p.id===a.p)&&a.contact==null)return 'La alarma sigue sin resolver. Mantén pendiente esta agenda y retoma la intervención.'
  if(v.state==='Realizada'&&(miss||v.resultado==='Sin respuesta'||a.chat.length<3||a.failed||a.outcome==='Corte'||v.resultado==='Interrumpida'))return 'No se ha acreditado el objetivo. Conserva la agenda pendiente.'
  if(v.state==='Realizada'&&v.resultado==='Comunicación realizada'){
-   const note=evidence(a,g)
+   const note=a.semantic?.pendiente||evidence(a,g)
    if(note){
      a.objectiveReview=note
-     if(a.semantic?.estado!=='Cumplido'){
+     if(a.semantic?.pendiente||a.semantic?.estado!=='Cumplido'){
        v.state='Pendiente'
-       v.attempted='Se indicó Realizada sin acreditar el objetivo'
+       v.attempted=a.semantic?.pendiente?'Se indicó Realizada con una verificación pendiente':'Se indicó Realizada sin acreditar el objetivo'
        g.history.push(a.code+' · '+v.attempted)
        say(s.mode==='Guiada'?note:'Intento registrado. Agenda pendiente de completar.')
      }

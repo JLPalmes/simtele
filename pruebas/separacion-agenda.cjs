@@ -23,7 +23,7 @@ test('El evaluador no puede reemplazar la voz del personaje ni modificar su hist
   const w=dom.window;
   t.after(()=>w.close());
   const messages=[];
-  let fail=false;
+  let fail=false,consultas=0;
   w.fetch=async (url,{body})=>{
     const action=body.get('action');
     if(action==='/hablar'){
@@ -31,6 +31,7 @@ test('El evaluador no puede reemplazar la voz del personaje ni modificar su hist
       return new Response('No sé la hora exacta.');
     }
     if(action==='/interpretar'){
+      consultas++;
       if(fail)throw Error('Ollama no disponible');
       return Response.json({estado:'Contradictorio',motivo:'Solo valoración',pregunta:'¿Pregunta del evaluador?'});
     }
@@ -43,10 +44,16 @@ test('El evaluador no puede reemplazar la voz del personaje ni modificar su hist
     return w.eval('live().chat.at(-1)[1]');
   }
   assert.equal(await say('¿Me oye?'),'Sí, le oigo.');
-  assert.equal(w.eval('live().semantic.estado'),'Contradictorio');
+  assert.equal(w.eval('live().semantic.estado'),'Revisar');
+  assert.equal(consultas,0);
+  // El docente también puede asignar una agenda personalizada ajena al banco.
+  w.eval("s.tasks[live().task].profile=null;s.tasks[live().task].type='Encargo';s.tasks[live().task].goal='Encargo personalizado'");
+
   await say('Le llamo por su aniversario.');
   assert.equal(await say('¿Tiene la hora exacta anotada?'),'No sé la hora exacta.');
   assert.ok(messages.length);
+  assert.ok(consultas>0);
+  assert.equal(w.eval('live().semantic.estado'),'Contradictorio');
   assert.doesNotMatch(JSON.stringify(messages),/evaluador|Solo valoración/);
   assert.doesNotMatch(w.document.querySelector('#chat').textContent,/evaluador|Solo valoración/);
   const state=JSON.parse(w.eval('JSON.stringify(s)'));

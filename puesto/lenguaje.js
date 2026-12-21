@@ -55,6 +55,11 @@ const lenguaje=(()=>{
  // Respaldo del guion y de las respuestas libres que cambian de papel o
  // introducen una ubicación o parentesco que el caso no proporciona.
  function apoyo(a,p,q){
+   if(p.id==='ESC-6-04'&&/como|que tal|bienestar/.test(q))return 'Hoy he salido a pasear.'
+   if(p.id==='ESC-6-09'&&/seguimiento|como|que tal/.test(q))return 'Ahora sí tengo tiempo para el seguimiento.'
+   if(p.id==='ESC-6-01'&&/cadera|caida|dolor|molest/.test(q))return 'La cadera me sigue molestando igual que ayer.'
+   if(['ESC-6-07','ESC-6-11'].includes(p.id)&&/vuelto|regres|domicilio|en casa/.test(q))return 'Sí, ya he vuelto a casa.'
+
    if(p.id==='ESC-1-02'){
      if(/animo|asust|miedo|emocional/.test(q))return 'Estoy asustada.'
      if(/elena/.test(q)&&/quien|parentesco|relacion/.test(q))return 'Elena es mi hija.'
@@ -88,6 +93,8 @@ const lenguaje=(()=>{
    if(/\bcuenteme\b|\ble (?:ocurre|pasa|sucede) varias veces|no consta en mi|antes de decidir si avisa a alguien/.test(texto))return true
    if(p.id==='ESC-8-05'&&/vecina.*(?:abajo|arriba|se ha quedado en casa)|en su casa/.test(texto))return true
    if(/(?:cuenteme|digame|expliqueme) (?:que (?:paso|ocurrio|le pasa)|como (?:paso|ocurrio|se siente))|le sucede varias veces|no he descubierto con quien/.test(texto))return true
+   if(p.id==='ESC-6-04'&&/cansad|descansad|clima|tiempo (?:ha|es|esta)|hace (?:sol|frio)/.test(texto))return true
+   if(p.id==='ESC-6-09'&&/semana pasada|sin cambios/.test(texto))return true
    const conocidos=norm(p.facts+' '+relatoPerfil.base(p))
    const lugares=texto.match(/\b(?:salon|cocina|pasillo|terraza|dormitorio|bano|portal|rellano|comedor|garaje|jardin)\b/g)||[]
    const familia=texto.match(/\bmi (?:pareja|marido|mujer|esposo|esposa|hijo|hija|madre|padre|hermano|hermana)\b/g)||[]

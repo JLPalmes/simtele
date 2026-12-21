@@ -235,6 +235,13 @@ const relatoPerfil=(()=>{
    // Ante una rectificación, precisar lo que sabe sin asumir datos sugeridos.
    if(/me (?:equivoc|he equivocado|corrijo)|rectifico|entendi(?:do)? mal|entendido mal|repitam|me lo (?:repite|aclara)|puede repetir|debo anotar|que anoto|que me (?:dijo|decia)/.test(q)
       && !/avis|llam|contact|moviliz|envi|comprob|verific/.test(q))return aclaraciones[id]||base(p)
+   if(id==='ESC-6-10'&&/funciona|al pulsar|responde/.test(q)&&!/cuesta|poner|colocar|ajust/.test(q))return 'El pulsador funciona bien.'
+   if(id==='ESC-6-01'&&/camina|andar|andador|movilidad|desplaza/.test(q))return 'Camino despacio con el andador.'+(/teme|miedo|temor/.test(q)?' Me da miedo volver a caerme.':'')
+   if(id==='ESC-6-01'&&/alguien|apoyo|ayudarle/.test(q)&&!/avis|llam/.test(q))return 'Ahora estoy sola. Elena viene esta tarde.'
+   if(id==='ESC-6-04'&&/cambio|novedad|rutina|algo nuevo/.test(q))return 'Hoy he salido a pasear. Eso es lo que puedo contarle de hoy.'
+   if(id==='ESC-6-07'&&/oye|escucha|entiende|sonido/.test(q))return 'Sí, ya le oigo por el terminal.'
+   if((id==='ESC-6-08'||id==='ESC-6-09')&&/puede hablar|puede atender|viene bien|buen momento|podemos hablar|tiene tiempo/.test(q))return 'Sí, ahora puedo hablar.'
+   if(id==='ESC-6-12'&&/apoyo|ayud|necesit/.test(q))return 'Ahora estoy más tranquila. Podemos hablar de la ayuda que necesito.'
    const detalle=lenguaje.precisar(a,p,q)
    if(detalle)return detalle
    const matiz=matices[id]

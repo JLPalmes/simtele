@@ -64,6 +64,8 @@ function resumen(g,s){
       }
     }
     if(a.semantic)decision.push(unir(cod,'Agenda',a.semantic.estado,a.semantic.origen,a.semantic.motivo));
+    for(const e of lista(a.semantic?.evidencias))
+      decision.push(unir(cod,e.nombre,'Intervención '+e.turno,'«'+e.texto+'»','Respuesta · «'+e.respuesta+'»'));
     for(const n of comunicacion.evaluar(a,s)){
       dialogo.push(unir(cod,n.tipo,n.tema,'Intervención '+n.turno+' · «'+n.texto+'»',
         n.revision&&'Rectificación · «'+n.revision.texto+'»',n.pauta));

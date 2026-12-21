@@ -102,6 +102,8 @@ async function run(){
    await p.selectOption('dialog [name=state]','Realizada');
    await click(p,'Guardar informe');
    await p.waitForFunction(()=>!dlg.open&&s.calls[0].report);
+   assert.equal(await p.evaluate(()=>s.tasks[0].state),'Realizada');
+   assert.equal(await p.evaluate(()=>s.calls[0].semantic.estado),'Cumplido');
   }
   if(alias==='CC'){
    await click(p,'Valorar y clasificar');
@@ -216,7 +218,7 @@ async function run(){
   assert.ok(resumen.some(x=>x.includes('INT-')&&x.includes('Presentación')));
   if(a.studentLabel==='AA')assert.ok(resumen.some(x=>x.includes('Vivienda')&&x.includes('Contactos')));
   if(a.studentLabel==='CC')assert.ok(resumen.some(x=>x.includes('Bomberos')&&x.includes('UM-02')&&x.includes('Sanitaria')));
-  if(a.studentLabel==='DD')assert.ok(resumen.some(x=>x.includes('Agenda y seguimiento')&&x.includes('Se felicita al titular')));
+  if(a.studentLabel==='DD')assert.ok(resumen.some(x=>x.includes('Agenda y seguimiento')&&x.includes('Se felicita al titular')&&x.includes('Planes de la persona')&&x.includes('Realizada')));
   const calidad=teacher.locator('details').filter({has:teacher.locator('summary',{hasText:'Calidad de la comunicación'})}).last();
   assert.match(await calidad.textContent(),/Acertado · Presentación/);
   assert.ok((await calidad.textContent()).includes('soy '+a.studentLabel+' de teleasistencia'));
