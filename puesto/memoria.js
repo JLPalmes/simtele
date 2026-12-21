@@ -28,6 +28,12 @@ const memoriaDialogo=(()=>{
  ]
  function acuerdo(a,q,id){
    const memoria=a.acuerdos||{}
+   q=q.replace(/(?:yo )?me (?:ocup[oé]|hare cargo) de /g,'me encargo de ')
+      .replace(/si (?:fuese|fuera|es) (?:preciso|necesario)/g,'si hace falta')
+      .replace(/(?:lo )?haria yo/g,'me encargo yo')
+      .replace(/no (?:he|hemos) hecho (?:ninguna )?llamada/g,'no he llamado a nadie')
+      .replace(/a quien (?:iba|voy) (?:yo )?a (?:llamar|avisar)/g,'en que quedamos')
+
    const cita=id==='ESC-6-02'&&/comprob|consult|verific|confirmar|revisar/.test(q)
    const retorno=/volver a llamar|llamarle (?:luego|despues|mas tarde)|volvere a llamar|devolverle la llamada/.test(q)
    const destino=destinos.find(([test])=>test.test(q))?.[1]
@@ -50,7 +56,7 @@ const memoriaDialogo=(()=>{
        for(const [k,v] of Object.entries(memoria))if(v.gestion.startsWith('avisar'))delete memoria[k]
      }
      recordar('pendiente')
-     return /en camino|ya viene/.test(q)?'No, no me ha dicho que venga nadie.':'De acuerdo, avíseme cuando lo haga.'
+     return /en camino|ya viene|alguien viene/.test(q)?'No, no me ha dicho que venga nadie.':'De acuerdo, avíseme cuando lo haga.'
    }
    if((accion||cita||retorno)&&realizado&&!pregunta&&!oferta&&!q.includes('?')){
      recordar('realizada según el operador')
@@ -101,7 +107,7 @@ const memoriaDialogo=(()=>{
    }
  }
  function identidad(a,q,id){
-   const nombre=/como se llama usted|su nombre|con quien (?:estoy hablando|hablo)|quien (?:me habla|esta hablando|habla|contesta)|es usted (?:la persona )?titular/.test(q)
+   const nombre=/como se llama usted|su nombre|con quien (?:estoy hablando|hablo|tengo el gusto)|quien me (?:esta escuchando|escucha|atiende)|quien (?:me habla|esta hablando|habla|contesta)|es usted (?:la persona )?titular/.test(q)
    if(id==='ESC-8-05'||id==='ESC-8-08'){
      const apoyo=id==='ESC-8-05'?'mi vecina':'la persona que vive conmigo'
      if(/usted es la titular|hablo con la titular/.test(q))return 'Sí, soy yo, '+a.person+'.'

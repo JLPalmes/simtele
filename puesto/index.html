@@ -669,11 +669,12 @@ async function send(e){
  r=/gracias|hasta luego|adios/.test(norm(v))?'Gracias, hasta luego.':'¿Puede preguntármelo de otra forma?'
  }
  if(!r){
- const response=await consult('/hablar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({person:a.person,status:context(a),history:memoriaDialogo.historial(a)}),signal:AbortSignal.timeout(35000)})
+ const opciones=relatoPerfil.opciones(profileOf(a),norm(v))
+ const response=await consult('/hablar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({person:a.person,status:context(a),opciones,history:memoriaDialogo.historial(a)}),signal:AbortSignal.timeout(35000)})
  if(!response.ok)throw Error();r=await response.text()
- if(profileOf(a)&&/como modelo|como ia|rol de simulacion|dialogos ficticios|tu simulacion|no tengo acceso|datos personales|asistente virtual|mi ficha|en el expediente|en que (?:le )?puedo ayudar|soy (?:la |una )?(?:operadora?|vecina|conviviente)|(?:yo |le )?(?:avisare|llamare|voy a avisar|voy a llamar) (?:a |al )/.test(norm(r))){
+ if(profileOf(a)&&!opciones&&(lenguaje.fueraDePapel(profileOf(a),r)||/como modelo|como ia|rol de simulacion|dialogos ficticios|tu simulacion|no tengo acceso|datos personales|asistente virtual|mi ficha|en el expediente|en que (?:le )?puedo ayudar|soy (?:la |una )?(?:operadora?|vecina|conviviente)|(?:yo |le )?(?:avisare|llamare|voy a avisar|voy a llamar) (?:a |al )/.test(norm(r)))){
    a.respuestasDescartadas=(a.respuestasDescartadas||0)+1
-   r='No sabría decirle eso.'
+   r=lenguaje.apoyo(a,profileOf(a),norm(v))||'No sabría decirle eso.'
  }
  a.aiMs=(a.aiMs||0)+performance.now()-before
  }

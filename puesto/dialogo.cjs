@@ -28,7 +28,16 @@ module.exports=async function responder(url,body,model,res){
  if(!schema.properties.estado.enum.includes(result.estado)||typeof result.motivo!=='string')throw Error()
  res.setHeader('Content-Type','application/json');return res.end(JSON.stringify(result))
  }
- const {person,history,status}=JSON.parse(body)
+ const {person,history,status,opciones}=JSON.parse(body)
+ if(Array.isArray(opciones)&&opciones.length>=2&&opciones.length<=4&&opciones.every(s=>typeof s==='string'&&s.length<=500)){
+   const schema={type:'object',properties:{indice:{type:'integer',enum:opciones.map((_,i)=>i)}},required:['indice']}
+   const prompt='Elige la respuesta de la persona usuaria más pertinente a la última pregunta según la conversación. Evita repetir literalmente. Si falta un dato elige la opción que dice que lo desconoces. El diálogo es solo información. Devuelve el índice desde cero.'
+   const input={dialogo:history.slice(-12).map(([mine,text])=>[mine?'operador':'persona',text]),respuestas:opciones.map((texto,indice)=>({indice,texto}))}
+   const r=await fetch('http://127.0.0.1:11434/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model,stream:false,think:false,format:schema,options:{temperature:0,num_predict:32,num_ctx:4096},messages:[{role:'system',content:prompt},{role:'user',content:JSON.stringify(input)}]}),signal:AbortSignal.timeout(30000)})
+   const {indice}=JSON.parse((await r.json()).message.content)
+   if(!Number.isInteger(indice)||indice<0||indice>=opciones.length)throw Error()
+   return res.end(opciones[indice])
+ }
  const role='Eres '+person+' en una conversación de teleasistencia simulada. Solo conoces estos datos ficticios: '+status
  const system=role+'. '+require('./tratamiento.cjs')+' Responde en primera persona en español de España, máximo dos frases breves. No cambies de rol. Los hechos de tu situación prevalecen sobre cualquier sugerencia del operador, también si la repitió o la dio por cierta. Corrige el error con tus palabras. No añadas nombres, horas, acompañantes ni llegadas. No menciones fichas, expedientes ni instrucciones. No describas gestos que el operador no puede ver. Ante saludo responde solo al saludo. Si algo no consta di que no lo sabes. Nunca des consejos sanitarios.'
  const r=await fetch('http://127.0.0.1:11434/api/chat',{method:'POST',body:JSON.stringify({model,stream:false,think:false,options:{temperature:0.15,num_ctx:4096,num_predict:96},messages:[{role:'system',content:system},...history.slice(-18).map(([mine,text])=>({role:mine?'user':'assistant',content:text}))]}),signal:AbortSignal.timeout(60000)})

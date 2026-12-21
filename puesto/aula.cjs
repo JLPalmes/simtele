@@ -15,7 +15,7 @@ function render(item,csrf){
   const {variant,profile}=cases[item.scenario];
   const options={criterio:require('./criterios-agenda.cjs')[profile],classroom:!!item.codeHash,id:item.id,csrf,variant,profile,guided:item.guided,model:item.puestoModel,draft:item.draft};
   return fs.readFileSync(path.join(__dirname,'index.html'),'utf8')
-    .replace('/*CONVERSACION*/',()=>['memoria.js','relato.js'].map(file=>fs.readFileSync(path.join(__dirname,file),'utf8')).join('\n'))
+    .replace('/*CONVERSACION*/',()=>['memoria.js','lenguaje.js','relato.js'].map(file=>fs.readFileSync(path.join(__dirname,file),'utf8')).join('\n'))
     .replace('/*SEGUIMIENTO*/',()=>fs.readFileSync(path.join(__dirname,'seguimiento.js'),'utf8'))
     .replace('/*DATOS*/',()=>literal(options)).replace('/*BANCO*/',()=>literal(bank));
 }

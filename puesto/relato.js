@@ -233,6 +233,8 @@ const relatoPerfil=(()=>{
    // Ante una rectificación, precisar lo que sabe sin asumir datos sugeridos.
    if(/me (?:equivoc|he equivocado|corrijo)|rectifico|entendi(?:do)? mal|entendido mal|repitam|me lo (?:repite|aclara)|puede repetir|debo anotar|que anoto|que me (?:dijo|decia)/.test(q)
       && !/avis|llam|contact|moviliz|envi|comprob|verific/.test(q))return aclaraciones[id]||base(p)
+   const detalle=lenguaje.precisar(a,p,q)
+   if(detalle)return detalle
    const matiz=matices[id]
    if(matiz&&matiz[0].test(q))return matiz[1]
    const persona=memoriaDialogo.identidad(a,q,id)
@@ -254,18 +256,28 @@ const relatoPerfil=(()=>{
    if(concreto)return concreto
    if(/me (?:equivoc|he equivocado|corrijo)|rectifico|entendi(?:do)? mal|entendido mal|repitam|me lo (?:repite|aclara)|puede repetir|debo anotar|que anoto|que me (?:dijo|decia)/.test(q))return base(p)
    if(/(?:me comento que|me dice que|por lo que me cuenta|parece que|entonces|entiendo que|doy por hecho|apunto que|anoto que|es decir|o sea que|segun me|me confirma que|me (?:dijo|ha dicho) que|verdad\?|cierto\?)/.test(q))return base(p)
-   if(/(?:que (?:le )?(?:ha pasado|ha ocurrido|ha sucedido|pasa)|por que (?:ha )?puls|que ha (?:sucedido|ocurrido)|que le ocurre|que sucede|en que (?:le )?puedo ayudar)/.test(q)||!a.disclosed&&p.route==='Agenda'&&/le llamo por|le llamamos por/.test(q)){
+   if(lenguaje.abierta(p,q)){
      a.disclosed=true
-     return respuestas[id]||p.responses.at(-1)[1]
+     if(conIA)return
+     return base(p)
    }
    if(/como se llama su |cual es su numero|telefono de |nombre de su |a que hora exacta/.test(q))return 'No sabría decírselo.'
    if(!conIA){
-     if(!a.disclosed){a.disclosed=true;return base(p)}
+     if(!a.disclosed&&!q.includes('?')){a.disclosed=true;return base(p)}
+     const apoyo=lenguaje.apoyo(a,p,q)
+     if(apoyo)return apoyo
      const topics=[/donde|ubicacion|sitio|lugar|habitacion|domicilio|casa|dentro|fuera|suelo|portal|puerta|pasillo|cocina|dormitorio|terraza|bano/,/dolor|duele|molest|sangr|cort|respir|aire|mareo|herida|quem|brazo|cadera|pierna|golpe|cabeza/,/apoyo|ayuda|familia|pareja|sola|solo|nadie|acompan|hijo|hija|cuidadora|alguien/,/sentir|siente|angustia|asust|miedo|triste|preocup|hablar|escuch|nervio/,/terminal|equipo|pulsador|dispositivo|aparato|funciona|bateria|aviso|comunicador/,/hora|cuando|hoy|manana|ayer|tiempo|rato|visita|cita|tarde|minutos|seguimiento/]
      const text=base(p)
      const matches=text.split(/(?<=[.!?])\s+/).filter(line=>topics.some(group=>group.test(q)&&group.test(norm(line))))
      if(matches.length)return matches.join(' ')
    }
  }
- return {respuesta,base}
+ // Se ofrecen frases completas para no separar negaciones de sus referentes.
+ function opciones(p,q){
+   if(!p||!aclaraciones[p.id]||!lenguaje.abierta(p,q))return
+   const texto=base(p)
+   const opciones=[texto,aclaraciones[p.id]]
+   return [...new Set(opciones)]
+ }
+ return {respuesta,base,opciones}
 })()
