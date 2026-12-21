@@ -1,4 +1,5 @@
 'use strict';
+const comunicacion=require('./comunicacion.cjs');
 
 const {cases}=require('./aula.cjs');
 const labels={pause:'Pausa',resume:'Reanudación',speed:'Velocidad',advance:'Avance',message:'Indicación',note:'Observación',mark:'Momento marcado'};
@@ -46,8 +47,8 @@ function create(){
     const item=group.find(a=>a.id===selected);
     if(!item)return {rows};
     const s=state(item);
-    const detail={view:status(item).view,log:items(s.log),calls:items(s.calls).filter(a=>a&&!a.automatic).map(a=>({
-      code:a.code,source:a.source,person:a.person,chat:items(a.chat).filter(Array.isArray),eval:a.eval,semantic:a.semantic,report:a.report,events:a.events
+    const detail={guia:comunicacion.guia,view:status(item).view,log:items(s.log),calls:items(s.calls).filter(a=>a&&!a.automatic).map(a=>({
+      comunicacion:comunicacion.lineas(a,s),code:a.code,source:a.source,person:a.person,chat:items(a.chat).filter(Array.isArray),eval:a.eval,semantic:a.semantic,report:a.report,events:a.events
     })),jobs:items(s.jobs).filter(Boolean).map(j=>({kind:j.kind,state:j.state,msg:j.msg,exchange:items(j.exchange)})),
     notes:history(item),confirmed:progress(item)};
     return {rows,detail};

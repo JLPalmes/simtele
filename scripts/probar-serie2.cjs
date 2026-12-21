@@ -187,6 +187,9 @@ async function run(){
  for(const a of records()){
   assert.ok(!a.draft&&a.submission.puesto.assessment.skills.length);
   await teacher.goto(base+'/review?id='+a.id);
+  const calidad=teacher.locator('details').filter({has:teacher.locator('summary',{hasText:'Calidad de la comunicación'})}).last();
+  assert.match(await calidad.textContent(),/Acertado · Presentación/);
+  assert.ok((await calidad.textContent()).includes('soy '+a.studentLabel+' de teleasistencia'));
   assert.ok((await teacher.textContent('body')).includes('soy '+a.studentLabel+' de teleasistencia'));
   assert.equal((await teacher.textContent('body')).includes('Anotación reservada'),a.studentLabel==='AA');
   if(a.studentLabel==='DD')assert.match(await teacher.textContent('body'),/Valoración de agenda/);

@@ -45,7 +45,12 @@ function render(){
     ()=>block('Alarmas pendientes',v.queue)+block('Agendas y seguimientos',v.agendas),
     ()=>block('Requerimientos',v.requests||'Ninguno')+jobs.map(j=>block(j.kind+' · '+j.state,j.exchange?.join('\n')||j.msg)).join(''),
     ()=>block('Formulario en curso · sin guardar',v.draft)+calls.map(c=>block(callTitle(c),[fields(c.eval),c.semantic&&'Valoración de agenda · '+[c.semantic.estado,c.semantic.motivo,c.semantic.origen].filter(Boolean).join(' · '),fields(c.report)].filter(Boolean).join('\n')||'Pendiente')).join(''),
-    ()=>block('Registro del turno',log.slice().reverse().join('\n'))
+    ()=>block('Registro del turno',log.slice().reverse().join('\n')),
+    ()=>'<p>'+esc(detail.guia)+'</p>'+([...calls].reverse().filter(c=>c.comunicacion?.length).map(c=>
+      '<h3>'+esc(callTitle(c))+'</h3>'+c.comunicacion.map(text=>{
+        const [titulo,...resto]=text.split('\n');
+        return '<article><strong>'+esc(titulo)+'</strong><pre>'+esc(resto.join('\n'))+'</pre></article>';
+      }).join('')).join('')||'<p>Sin observaciones en las conversaciones guardadas.</p>')
   ];
   set('#content',panels[tab]());
   set('#history',notes.slice().reverse().map(n=>'<p><strong>'+esc(n.label)+'</strong> · '+esc(n.clock)+' '+esc(n.call)+'<br>'+esc(n.action==='speed'?'':n.value)+'<small>'+esc(n.activity)+(n.seq?' · '+(n.seq>confirmed?'Sin confirmar':'Confirmada'):'')+'</small></p>').join(''));

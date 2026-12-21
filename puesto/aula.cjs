@@ -1,4 +1,5 @@
 'use strict';
+const comunicacion=require('./comunicacion.cjs');
 const fs=require('node:fs');
 const path=require('node:path');
 const bank=require('./banco.json');
@@ -49,8 +50,11 @@ function detail(state,esc){
   if(!readable(state))return '<p>El registro no se puede interpretar.</p>';
   const list=xs=>'<ul>'+xs.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
   const {skills,flags,prevented,corrected}=state.assessment;
+  const comentarios=state.calls.map(a=>({a,lineas:comunicacion.lineas(a,state)})).filter(c=>c.lineas.length);
+  const calidad='<details><summary>Calidad de la comunicación · '+comentarios.length+' llamadas con observaciones</summary><p>'+esc(comunicacion.guia)+'</p>'+
+    comentarios.map(({a,lineas})=>'<h5>'+esc([a.code,a.person].join(' · '))+'</h5>'+list(lineas).replaceAll('\n','<br>')).join('')+'</details>';
   return '<h4>Revisión del puesto 2</h4><p>'+esc(state.mode)+' · Evidencias aportadas por la consola del alumno</p>'+
-    '<details><summary>Competencias</summary>'+list(skills.map(r=>[r.id,r.area,r.state,r.description].join(' · ')))+'</details>'+
+    calidad+'<details><summary>Competencias</summary>'+list(skills.map(r=>[r.id,r.area,r.state,r.description].join(' · ')))+'</details>'+
     '<details><summary>Decisiones, intentos y rectificaciones</summary>'+list([...flags,...prevented,...corrected])+'</details>'+
     '<details><summary>Relevo y gestiones pendientes</summary>'+list(Array.isArray(state.handover)?state.handover:[])+'</details>'+
     state.calls.map(a=>'<details><summary>'+esc([a.code,a.source,a.person].join(' · '))+'</summary>'+
