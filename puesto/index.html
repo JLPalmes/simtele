@@ -723,7 +723,7 @@ function checkAccess(p){
    if(!p.care)later(1200,'release',u.id)
  }
  if(h&&['En portal','En vivienda'].includes(h.state)&&!p.care){
- h.state='Atención asumida';p.care=true;p.status='Atención sanitaria asumida';news(p.id,'Atención sanitaria presencial confirmada',s.calls[h.call]);later(900,'transport',h.id)
+ h.state='Atención asumida';noteFact(s.calls[h.call],'asistencia','Atención sanitaria asumida',h.kind);p.care=true;p.status='Atención sanitaria asumida';news(p.id,'Atención sanitaria presencial confirmada',s.calls[h.call]);later(900,'transport',h.id)
  }
  }
 }
@@ -838,7 +838,7 @@ function fire(e){
  j.arrived=s.t;noteFact(a,'recurso','Llegada al punto indicado',j.kind)
  if(p.id===4){
  if(!/plaza|biblioteca/.test(norm(j.portal))){j.state='Rectificar dirección';flag(j.p,'Recurso enviado a una ubicación distinta de la comunicada.');return news(j.p,'No se localiza a la persona. Confirma la ubicación.',a)}
- p.inside=true;p.care=true;p.status='Atención presencial en plaza Mayor';j.state='Finalizado';return news(j.p,'Contacto presencial confirmado en la plaza Mayor.',a)
+ noteFact(a,'asistencia','Atención presencial confirmada en el exterior',j.kind);p.inside=true;p.care=true;p.status='Atención presencial en plaza Mayor';j.state='Finalizado';return news(j.p,'Contacto presencial confirmado en la plaza Mayor.',a)
  }
  if(norm(j.portal)!==norm(p.portal)){p.status='Revisar portal';j.state='Rectificar dirección';flag(j.p,'Portal incorrecto. Demora de acceso.');return news(j.p,j.kind+' solicita confirmar portal',a)}
  j.state='En portal';news(j.p,j.kind+' en portal '+j.portal,a)
@@ -1206,33 +1206,18 @@ function file(){
 
 function intervention(a){return 'INT-'+String(caseId(a)+1).padStart(4,'0')}
 function guidance(a,d=a.eval){
- if(!incoming(a)||!d)return []
- const k=known(a),expected=profileOf(a)?.responses?.[0]?.[0],problems=[]
- const urgent=k.fall&&(k.pain||/no (puedo|consigo) (levantar|incorpor)|sigo en el suelo/.test(heard(a)))
- const cat=k.fall?'Sanitaria':k.accident?'Accidental':k.enquiry?'Información':a.silent&&!a.spoken?'Sin respuesta':expected
- if(cat&&cat!==d.category&&cat!=='Otra')problems.push('Clasificación «'+d.category+'» · Contrastar con '+cat+' según el relato.')
- if((urgent||profileOf(a)?.priority==='Alta')&&['Baja','Media'].includes(d.priority))problems.push('Prioridad '+d.priority+' · Revisar el riesgo y la necesidad de asistencia.')
- if(k.fall&&/hora|informacion|consulta|sin novedad|accidental/.test(norm(d.reason))&&!/caida|suelo|dolor|golpe/.test(norm(d.reason)))problems.push('El motivo «'+d.reason+'» omite la caída comunicada.')
- return problems
+ return incoming(a)?evaluacionAlarmas.contrastar(a,profileOf(a),d):[]
 }
 function evidenceRows(a){
- const entries=[],p=P(a.p),id=intervention(a)
+ const entries=[],id=intervention(a)
  const add=(area,state,description)=>entries.push({area,state,description,call:a.id,id})
  if(incoming(a)){
- const failures=guidance(a)
- const quote=a.chat.filter(([who,t])=>who!=='Puesto 04'&&t!=='¿Sí? ¿Me oye?').slice(0,2).map(x=>x[1]).join(' ')
- add('Recepción',a.outOfOrder?'Revisar':'Registrado',a.outOfOrder?'Se adelantó a una alarma de mayor prioridad.':a.source+' · '+stamp(a.start))
- add('Exploración',a.disclosed||known(a).fall||a.silent?'Registrado':'Contrastar',quote||'No consta información suficiente sobre la demanda.')
- if(!a.eval)add('Valoración','Revisar','Sin clasificar')
- else if(failures.length)for(const issue of failures)add('Valoración','Revisar',issue+' '+quote)
- else add('Valoración','Registrado',a.eval.category+' · '+a.eval.priority+' · '+a.eval.reason)
- const jobs=s.jobs.filter(j=>caseId(s.calls[j.call])===caseId(a))
- const healthcare=jobs.find(j=>j.kind==='112'&&j.confirmed)
- if(known(a).fall){
- add('Decisiones',healthcare?'Acreditado':'Contrastar',healthcare?'Solicitud sanitaria aceptada a las '+time(healthcare.confirmed):'Revisar la respuesta ante la caída.')
- add('Continuidad',p.care?'Acreditado':'Revisar',p.care?'Asistencia presencial confirmada.':'Sin confirmación de asistencia.')
- }
- for(const j of jobs)add('Movilización',j.confirmed?'Acreditado':'Revisar',j.kind+' · '+j.state+(j.arrived?' · Llegada '+time(j.arrived):''))
+   add('Recepción',a.outOfOrder?'Revisar':'Registrado',a.outOfOrder?'Se adelantó a una alarma de mayor prioridad.':a.source+' · '+stamp(a.start))
+   const llamadas=related(a).filter(x=>!x.automatic)
+   const recursos=s.jobs.filter(j=>j.p===a.p&&llamadas.some(x=>x.id===j.call))
+   const agendas=s.tasks.filter(t=>t.p===a.p&&t.origin&&llamadas.some(x=>x.code===t.origin))
+   for(const fila of evaluacionAlarmas.evaluar(a,profileOf(a),{llamadas,recursos,agendas},s.finished))
+     add(fila.area,fila.state,fila.description)
  }
  if(a.task!=null)add('Agenda',a.report?.state==='Realizada'&&!a.objectiveReview?'Acreditado':'Contrastar',a.objectiveReview||a.semantic?.motivo||a.report?.resultado||'Pendiente')
  if(a.task!=null&&a.spoken){
@@ -1441,7 +1426,7 @@ function recall(i){
 function end(a,result){
  trackReal()
  const selected=a===live()
- a.presenceAtEnd=!!(P(a.p).inside||P(a.p).care||P(a.p).family);a.end=s.t;a.outcome=result;s.focus=a.id
+ a.presenceAtEnd=evidenceFor(a,s.t).some(f=>['asistencia','familiar'].includes(f.kind)||f.kind==='recurso'&&f.text==='Entrada confirmada');a.end=s.t;a.outcome=result;s.focus=a.id
  if(selected){
    const next=live()
    s.input=next?.draftInput||''
@@ -1450,7 +1435,7 @@ function end(a,result){
  if(a.task!=null){let g=s.tasks[a.task];s.pinned=g.id;s.sel=g.id;g.state='Pendiente';g.history.push(stamp(s.t)+' · '+a.code+' · '+result)}
  if(a.incoming&&!a.tech&&a.person!=='UM-02'&&!P(a.p).care&&!P(a.p).inside&&!P(a.p).confirmed){
  let p=P(a.p);p.status=a.eval?.reason||'Comunicación finalizada · '+result
- if(profileOf(a)?.priority==='Alta'||fall(p)||[3,4].includes(a.p)||!a.spoken||p.scenario==='consulta'&&!a.hoursOK){p.pending=a.id;p.status=(assumed(p)?'Recurso en camino · ':'Pendiente de actuación · ')+(a.eval?.reason||result)}
+ if(['Alta','Crítica'].includes(profileOf(a)?.priority)||fall(p)||[3,4].includes(a.p)||!a.spoken||p.scenario==='consulta'&&!a.hoursOK){p.pending=a.id;p.status=(assumed(p)?'Recurso en camino · ':'Pendiente de actuación · ')+(a.eval?.reason||result)}
  }
  log(a.p,a.code+' · '+result,a)
 }
@@ -1754,7 +1739,7 @@ function review(){
  for(const g of s.tasks)if(['Pendiente','Aplazada'].includes(g.state))pending.push(P(g.p).uid+' · '+g.type+' · '+date(g.due))
  for(const i of s.issues)if(!i.result)pending.push(P(i.p).uid+' · '+(i.reply?'Actuación pendiente · '+i.reply:'Respuesta pendiente de '+i.to))
  const skills=s.calls.filter(x=>!x.automatic).flatMap(evidenceRows)
- for(const r of skills)if(r.state==='Revisar'&&['Valoración','Documentación'].includes(r.area))flags.push(r.id+' · '+r.area+' · '+r.description)
+ for(const r of skills)if((r.state==='Revisar'&&['Valoración','Documentación'].includes(r.area))||(r.state==='Contrastar'&&incoming(s.calls[r.call])))flags.push(r.id+' · '+r.area+' · '+r.description)
  for(const x of s.calls)if(x.assessments?.some(d=>guidance(x,d).length)&&!guidance(x).length)corrected.push(intervention(x)+' · Valoración rectificada.')
  s.assessment={flags,corrected,phases,skills,prevented:s.prevented||[]}
  s.handover=pending
@@ -1773,7 +1758,6 @@ function review(){
  if(!a.end)flags.push(a.code+' · Comunicación en curso al finalizar')
  if(!a.tech&&!a.report)flags.push(a.code+' · Falta informe')
  if(a.incoming&&!a.tech&&!a.eval&&a.person!=='UM-02')flags.push(a.code+' · Sin valoración')
- if(a.incoming&&fall(P(a.p))&&a.person!=='UM-02'&&!s.tasks.some(g=>g.p===a.p&&g.origin===a.code&&g.state!=='Cancelada'&&/seguimiento|regreso|evolucion/.test(norm(g.type+' '+g.goal))))flags.push(a.code+' · Revisar si procede agendar seguimiento')
  }
  $('nav').className=''
  $('nav').innerHTML='Sin entregar · '+(busy()?'Comunicación o informe pendiente. ':'')+'Revisa el ejercicio antes de enviarlo. '+B('Volver al turno','s.finished=false;done()')

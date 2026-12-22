@@ -1,4 +1,6 @@
 'use strict';
+const alarmas=require('./alarmas.js');
+const {profiles}=require('./banco.json');
 const comunicacion=require('./comunicacion.cjs');
 const lista=v=>Array.isArray(v)?v.filter(Boolean):[];
 const unir=(...v)=>v.filter(Boolean).join(' · ');
@@ -41,6 +43,12 @@ function resumen(g,s){
   const revisar=new Set(),apartados=[];
   const poner=(titulo,filas)=>{if(filas.length)apartados.push({titulo,filas})};
   const actividad=[],consultas=[],dialogo=[],decision=[],recursos=[],registro=[],continuidad=[];
+  const perfil=profiles.find(p=>p.id===principal.profile);
+  const criterios=alarmas.evaluar(principal,perfil,g,!!s.finished);
+  for(const fila of criterios){
+    if(fila.state==='Revisar'||fila.state==='Contrastar')
+      revisar.add(unir(principal.code,fila.area,fila.description));
+  }
   for(const a of g.llamadas){
     const cod=a.code||String(a.id);
     const datos=lista(a.chat).filter(Array.isArray);
@@ -51,7 +59,7 @@ function resumen(g,s){
     if(a.outOfOrder)revisar.add(cod+' · Se atendió antes de otra alarma prioritaria.');
     const vistas=lista(a.consultas).map(v=>unir(hora(v.t),v.apartado));
     if(vistas.length)consultas.push(unir(cod,...vistas));
-    if(a.incoming&&!a.tech&&!contacto&&a.person!=='UM-02'&&a.end!=null&&!a.eval)revisar.add(cod+' · Comprobar la clasificación de la alarma.');
+    if(!criterios.length&&a.incoming&&!a.tech&&!contacto&&a.person!=='UM-02'&&a.end!=null&&!a.eval)revisar.add(cod+' · Comprobar la clasificación de la alarma.');
     if(a.eval)decision.push(unir(cod,a.eval.category,a.eval.priority,a.eval.reason,a.eval.notes));
     if(lista(a.assessments).length)decision.push(unir(cod,'Valoraciones previas',...lista(a.assessments).map(d=>unir(d.category,d.priority,d.reason))));
     if(s.finished&&a.end==null)revisar.add(cod+' · Comunicación en curso al finalizar.');
@@ -73,7 +81,7 @@ function resumen(g,s){
     }
     const relato=datos.find(([quien,msg])=>quien===a.person&&msg);
     if(relato&&!a.tech)dialogo.push(unir(cod,contacto?'Contacto':'Interlocutor','«'+relato[1]+'»'));
-    for(const f of lista(a.facts))if(['acceso','recurso','familiar','portal','salida'].includes(f.kind))
+    for(const f of lista(a.facts))if(['acceso','recurso','familiar','portal','salida','asistencia','bienestar','transmisión'].includes(f.kind))
       recursos.push(unir(cod,hora(f.time),f.source,f.text));
     if(a.report){
       const r=a.report;
@@ -84,6 +92,7 @@ function resumen(g,s){
       if(s.finished)revisar.add(cod+' · Comprobar el registro del cierre.');
     }
     if(s.finished)for(const ev of lista(s.assessment?.skills).filter(x=>x.call===a.id)){
+      if(a===principal&&criterios.some(f=>f.area===ev.area&&f.description===ev.description))continue;
       if(ev.state!=='Revisar'&&ev.state!=='Contrastar')continue;
       if(ev.description&&[...revisar].some(f=>f.startsWith(cod+' · ')&&f.endsWith(' · '+ev.description)))continue;
       const entrada=lista(a.facts).find(f=>f.kind==='recurso'&&f.text==='Entrada confirmada');
@@ -113,6 +122,7 @@ function resumen(g,s){
     if(['Pendiente','Aplazada'].includes(t.state)&&Number.isFinite(t.due)&&s.t>t.due)
       revisar.add(unir(t.type,'Agenda vencida · revisar los intentos y la planificación.'));
   }
+  poner('Evaluación de la alarma',criterios.map(f=>unir(f.area,f.state,f.description)));
   poner('Recepción y llamadas',actividad);
   poner('Expediente',consultas.length?consultas:['Sin selecciones de pestaña registradas. El resumen puede abrirse automáticamente.']);
   poner('Comunicación',dialogo);

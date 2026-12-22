@@ -82,3 +82,32 @@ test('El filtro comprueba el rol y los datos de las frases generadas',t=>{
   assert.ok(filtro(perfil('2-03'),'En el salón.'));
   assert.ok(!filtro(perfil('1-02'),'Estoy en el baño y Elena es mi hija.'));
 });
+
+test('Las preguntas de estado admiten distintas formulaciones en las 59 alarmas',t=>{
+  const w=puesto(t);
+  const perfiles=require('../puesto/banco.json').profiles.filter(p=>p.route==='Entrante');
+  assert.equal(perfiles.length,59);
+  const responder=w.eval('relatoPerfil').respuesta;
+  for(const p of perfiles){
+    for(const pregunta of ['¿Cómo se encuentra ahora?', '¿Y ahora cómo está usted?', '¿Qué tal se siente?',
+      'Dígame, ¿cómo sigue?', '¿Está usted bien?', '¿Cómo lo lleva?', '¿Qué tal se va encontrando?',
+      '¿Me puede decir cómo se encuentra en este momento?']){
+      const r=responder({chat:[],person:'Ana'},p,w.eval('norm')(pregunta),false);
+      assert.ok(r?.trim(),p.id+' '+pregunta);
+      assert.doesNotMatch(r,/preguntármelo de otra forma|no sabría decirle eso/i);
+    }
+  }
+});
+
+test('El estado de María se distingue de preguntas sobre terceros, lugares y equipos',t=>{
+  const w=puesto(t),a=w.eval('live()'),preguntar=w.eval('direct');
+  const estado=preguntar(a,'¿Cómo se encuentra ahora?');
+  assert.match(estado,/cadera/);
+  for(const q of ['¿Cómo está su hija?', '¿Cómo está el pulsador?', '¿Qué hora es?', '¿Dónde se encuentra ahora?']){
+    assert.notEqual(preguntar(a,q),estado,q);
+  }
+  a.chat.push([a.person,estado]);
+  const segunda=preguntar(a,'¿Y cómo se siente?');
+  assert.notEqual(segunda,estado);
+  assert.match(segunda,/cadera/);
+});

@@ -98,6 +98,38 @@ const relatoPerfil=(()=>{
   'ESC-8-08':'Hay alguien conmigo. Hable despacio, por favor.',
   'ESC-PRO-01':'Ha sido sin querer. No necesito ayuda.'
  }
+ // Una pregunta general sobre la persona no presupone mejoría ni aporta
+ // síntomas nuevos. Si falta un dato de salud, conservar el motivo conocido.
+ const estadoActual={
+   'ESC-1-02':'Me duele mucho la cadera. Tengo miedo.',
+   'ESC-1-03':'No recuerdo bien cómo me caí. Me di un golpe en la cabeza.',
+   'ESC-1-09':'Me cuesta levantar el brazo derecho.',
+   'ESC-1-15':'Sigo en el suelo y no alcanzo el teléfono.',
+   'ESC-1-17':'Me duele el brazo donde me he quemado.',
+   'ESC-2-01':'Sigo notando ese olor a quemado cerca de la cocina.',
+   'ESC-2-05':'Estoy sin luz y el equipo que uso se ha parado.',
+   'ESC-2-06':'Estoy dentro de casa y ya me entra agua en el pasillo.',
+   'ESC-2-09':'Tengo miedo. Solo puedo hablar unos minutos.',
+   'ESC-2-10':'Estoy dentro de casa. Sigo oyendo que fuerzan la cerradura.',
+   'ESC-2-12':'Me he quedado sin ayuda y esta noche la voy a necesitar.',
+   'ESC-3-06':'Necesito contarle lo de la discusión. Espere antes de avisar a nadie.',
+   'ESC-3-07':'Estoy en casa, pero he perdido la noción del tiempo.',
+   'ESC-4-02':'Estoy bien, solo estaba probando el pulsador.',
+   'ESC-4-03':'Estoy bien, gracias. Tenía una duda sobre el servicio.',
+   'ESC-5-01':'Puedo hablar con usted. Lo que me preocupa es la batería del pulsador.',
+   'ESC-5-03':'Le oigo a ratos, incluso aquí al lado del terminal.',
+   'ESC-5-05':'Aquí junto al terminal puedo usar el pulsador. En el dormitorio a veces no me funciona.',
+   'ESC-5-07':'Puedo hablar por el comunicador, pero no me funciona el pulsador.',
+   'ESC-5-09':'Me preocupa que el terminal se apague y se encienda solo.',
+   'ESC-8-05':'Estoy con mi vecina, sigue aquí conmigo.'
+ }
+ function preguntaEstado(q){
+   const frase=q.replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()
+     .replace(/^(?:digame |cuenteme |por favor |buenos dias |hola |me puede decir |puede decirme )?(?:y )?/,'')
+     .replace(/\b(?:usted|ahora(?: mismo)?|hoy|en este momento|por favor)\b/g,'')
+     .replace(/\s+/g,' ').trim()
+   return /^(?:(?:como|que tal) (?:se (?:encuentra|siente|va encontrando)|esta|sigue|va|lo lleva)(?: de animo)?|que tal|(?:esta|se encuentra|se siente) bien)$/.test(frase)
+ }
  // Intervenciones que requieren precisar un dato concreto.
  const matices={
   'ESC-1-01':[/cocina/,'No, fue en el baño.'],
@@ -208,7 +240,7 @@ const relatoPerfil=(()=>{
    if(p.id==='ESC-2-04'&&/ventana|puerta|entrar|abrir/.test(q))return 'Estoy dentro. La puerta está atascada y mi cuidadora no puede entrar.'
    if(p.id==='ESC-3-03'&&/pareja|marido|esposa|esposo/.test(q))return 'Mi pareja falleció hace poco. Estoy sola en casa.'
    if(p.id==='ESC-4-05'&&/regres|vuelto|salid|fuera/.test(q))return 'Aún no he salido. Me voy mañana.'
-   if(p.id==='ESC-4-04'&&/hora|manana|a las/.test(q))return 'No tengo la hora confirmada. Por eso llamaba.'
+   if(p.id==='ESC-4-04'&&/\bhora\b|manana|a las/.test(q))return 'No tengo la hora confirmada. Por eso llamaba.'
    if(p.id==='ESC-5-08'&&/tecnico|confirm|senal/.test(q))return 'Quería comprobar con ustedes si reciben el aviso antes de que se vaya el técnico.'
    if(p.id==='ESC-5-10'&&/aviso|pantalla|linea/.test(q))return 'Le oigo, pero sigo viendo el aviso en la pantalla.'
    if(p.id==='ESC-5-05'&&/terminal|base|dormitorio|habitacion/.test(q))return 'Cerca del terminal sí funciona. En el dormitorio falla a veces.'
@@ -236,6 +268,12 @@ const relatoPerfil=(()=>{
    if(gestion){
      const pacto=memoriaDialogo.acuerdo(a,q,id)
      if(pacto)return pacto
+   }
+   if(!conIA&&p.route==='Entrante'&&preguntaEstado(q)){
+     const estado=estadoActual[id]||aclaraciones[id]||base(p)
+     const anterior=a.chat?.slice().reverse().find(([quien])=>quien===a.person)?.[1]
+     if(anterior===estado)return aclaraciones[id]&&aclaraciones[id]!==estado?aclaraciones[id]:base(p)
+     return estado
    }
    const reaccion=expresion.reaccion(a,p,q)
    if(reaccion)return reaccion
@@ -282,7 +320,7 @@ const relatoPerfil=(()=>{
      if(!a.disclosed&&!q.includes('?')){a.disclosed=true;return base(p)}
      const apoyo=expresion.continuar(a,p,q)||lenguaje.apoyo(a,p,q)
      if(apoyo)return apoyo
-     const topics=[/donde|ubicacion|sitio|lugar|habitacion|domicilio|casa|dentro|fuera|suelo|portal|puerta|pasillo|cocina|dormitorio|terraza|bano/,/dolor|duele|molest|sangr|cort|respir|aire|mareo|herida|quem|brazo|cadera|pierna|golpe|cabeza/,/apoyo|ayuda|familia|pareja|sola|solo|nadie|acompan|hijo|hija|cuidadora|alguien/,/sentir|siente|angustia|asust|miedo|triste|preocup|hablar|escuch|nervio/,/terminal|equipo|pulsador|dispositivo|aparato|funciona|bateria|aviso|comunicador/,/hora|cuando|hoy|manana|ayer|tiempo|rato|visita|cita|tarde|minutos|seguimiento/]
+     const topics=[/donde|ubicacion|sitio|lugar|habitacion|domicilio|casa|dentro|fuera|suelo|portal|puerta|pasillo|cocina|dormitorio|terraza|bano/,/dolor|duele|molest|sangr|cort|respir|aire|mareo|herida|quem|brazo|cadera|pierna|golpe|cabeza/,/apoyo|ayuda|familia|pareja|sola|solo|nadie|acompan|hijo|hija|cuidadora|alguien/,/sentir|siente|angustia|asust|miedo|triste|preocup|hablar|escuch|nervio/,/terminal|equipo|pulsador|dispositivo|aparato|funciona|bateria|aviso|comunicador/,/\bhora\b|cuando|hoy|manana|ayer|tiempo|rato|visita|cita|tarde|minutos|seguimiento/]
      const text=base(p)
      const matches=text.split(/(?<=[.!?])\s+/).filter(line=>topics.some(group=>group.test(q)&&group.test(norm(line))))
      if(matches.length)return matches.join(' ')
