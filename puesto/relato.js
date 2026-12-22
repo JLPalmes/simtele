@@ -230,6 +230,13 @@ const relatoPerfil=(()=>{
    }
    if(id==='ESC-8-02')return /me oye|me escucha|ruido|oye bien/.test(q)?'A ratos… mucho ruido…':base(p)
    if(id==='ESC-10-06')return /ayuda|avisar/.test(q)?'Sí… ayuda, por favor.':base(p)
+   // Un aviso puede mencionar también el pulsador, la lesión o el teléfono.
+   // Resolver la gestión antes de que esos términos activen el relato del perfil.
+   const gestion=/\b(?:avisado|marque|marcado|descolgo|contestaron|recibio|prometi)\b|(?:llegado|llego|recibido) el (?:aviso|mensaje)|(?:dare|daremos|pasare|cursare) (?:el |un )?aviso/.test(q)
+   if(gestion){
+     const pacto=memoriaDialogo.acuerdo(a,q,id)
+     if(pacto)return pacto
+   }
    const reaccion=expresion.reaccion(a,p,q)
    if(reaccion)return reaccion
    // Ante una rectificación, precisar lo que sabe sin asumir datos sugeridos.
@@ -248,7 +255,7 @@ const relatoPerfil=(()=>{
    if(matiz&&matiz[0].test(q))return matiz[1]
    const persona=memoriaDialogo.identidad(a,q,id)
    if(persona)return persona
-   const pacto=memoriaDialogo.acuerdo(a,q,id)
+   const pacto=!gestion&&memoriaDialogo.acuerdo(a,q,id)
    if(pacto)return pacto
    if(id==='ESC-8-01'&&/oye|escucha|voz|audio/.test(q))return 'Le oigo muy bajo. Hable despacio, por favor.'
    if(id==='ESC-5-03'&&/oye|escucha|voz|audio/.test(q))return 'Le oigo a ratos. Se sigue cortando.'

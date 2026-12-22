@@ -43,14 +43,40 @@ const memoriaDialogo=(()=>{
    [/contacto|familiar|familia/,'contacto']
  ]
  const devolucion='devolver la llamada'
+ // Una corrección sin nombre solo identifica el aviso si hay un único candidato.
+ function intentoFallido(a,q,destino){
+   const claves=Object.keys(a.acuerdos||{}).filter(k=>a.acuerdos[k].gestion.startsWith('avisar'))
+   const corrige=/rectific|corrijo|equivoque|error|en realidad/.test(q)
+   if(!destino&&(!corrige||claves.length!==1))return '¿A quién intentó llamar?'
+   const clave=destino||claves[0]
+   const previo=a.acuerdos?.[clave]
+   if(!previo)return
+   if(previo.recepcion&&!corrige&&/otra vez|de nuevo|volvi a|segunda vez/.test(q))
+     return 'Entiendo, esta vez no han contestado.'
+   a.acuerdos[clave]={...previo,estado:'intento sin respuesta',recepcion:false,turno:a.chat.length}
+   a.ultimoAcuerdo=clave
+   return 'Entiendo, no ha conseguido hablar con nadie.'
+ }
  function consulta(memoria,q){
-   if(!/recuerd|acordamos|quedamos|quedo hecho|que falta|pendiente|se completo|recibio|recibieron|confirmo la recepcion|resultado del aviso|que gestiones/.test(q))return
    const claves=destinos.filter(([test])=>test.test(q)).map(([,k])=>k)
+   const generica=/(?:eso|esto|lo anterior|lo que hablamos).*(?:hecho|resuelto|gestionado|pendiente)|(?:lo ha|lo he|se ha) (?:ya )?(?:hecho|resuelto|gestionado)/.test(q)
+   if(!claves.length&&generica&&Object.keys(memoria).length>1)
+     return '¿A qué gestión se refiere? Hemos hablado de varias.'
+   const hora=/a que hora|cuando|horario|la hora/.test(q)
+   if(!claves.length&&memoria[devolucion]&&hora&&/llam|telefone/.test(q)&&!/cita|visita/.test(q))
+     return resumen(memoria[devolucion])
+   const promesa=/prometi|me comprometi|quede en|le dije que haria/.test(q)
+   if(claves.length===1&&promesa&&!memoria[claves[0]]&&/avis|llam|contactar/.test(q))
+     return 'No recuerdo que me haya prometido eso.'
+   const resultado=/le consta|falta (?:decir|avisar)|se ha enterado|logr(?:o|e|aron).*hablar|consiguio.*hablar|llegue a hablar|intento|pude hablar|se pudo hablar|respondio.*propuesta/.test(q)
+   if(!resultado&&!promesa&&!generica&&!/recuerd|acordamos|quedamos|quedo hecho|que falta|pendiente|se completo|recibio|recibieron|confirmo la recepcion|resultado del aviso|que gestiones/.test(q))return
+   if(!claves.length&&generica)claves.push(...Object.keys(memoria))
+
    if(/proxima (?:conversacion|llamada)|devol(?:ver|ucion)|volver.*llamar|llamara de nuevo/.test(q))claves.push(devolucion)
    if(/\bcita\b/.test(q))claves.push('comprobar la cita')
    if(!claves.length&&/que falta por (?:hacer|gestionar)|que gestiones|quedamos|acordamos|quedo hecho/.test(q))claves.push(...Object.keys(memoria))
    if(!claves.length||claves.some(k=>!memoria[k]))return
-   if(claves.length===1&&!/aviso|avisar|llam|recib|propuesta|gestion|pendiente|aclaracion|acordamos|quedamos|proxima conversacion|complet|rectific/.test(q))return
+   if(claves.length===1&&!resultado&&!promesa&&!generica&&!/aviso|avisar|llam|recib|propuesta|gestion|pendiente|aclaracion|acordamos|quedamos|proxima conversacion|complet|rectific/.test(q))return
    return claves.map(k=>{
      const x=memoria[k]
      let frase=resumen(x)
@@ -79,15 +105,29 @@ const memoriaDialogo=(()=>{
    const cita=id==='ESC-6-02'&&/comprob|consult|verific|confirmar|revisar/.test(q)
    const retorno=/le llamare (?:luego|despues|mas tarde|a las?)|volver a llamar|llamarle (?:luego|despues|mas tarde)|volvere a llamar|devolverle la llamada/.test(q)
    const destino=destinos.find(([test])=>test.test(q))?.[1]
-   const accion=/avis|llam|contact|moviliz|enviar|enviado|encarg|gestion|comunicar/.test(q)
+   const avisoFuturo=/\b(?:dare|daremos|pasare|pasaremos|cursare|cursaremos) (?:el |un )?aviso\b/.test(q)
+   const recibido=/(?:ha llegado|llego|ha recibido|recibio) (?:el |mi )?(?:aviso|mensaje)|confirmad[oa] (?:la recepcion|el aviso)/.test(q)&&
+     !/\b(?:no|sin|pendiente de|no se si)\b.{0,30}(?:lleg|recib|confirm)/.test(q)
+   const hablado=destino&&!/no (?:he |hemos )?habl/.test(q)&&/(?:acabo de hablar|he hablado|hemos hablado|hable) con\b/.test(q)&&recibido
+   const accion=hablado||/avis|llam|contact|moviliz|enviar|enviado|encarg|gestion|comunicar/.test(q)
    const pregunta=/^[¿?]|^(?:me|le) (?:ha|han) |^(?:quien|cuando|como|ya ha|ya se ha|ha |han )/.test(q)
    // No transformar una duda del operador en un hecho ni en una rectificación.
    if(/\b(?:no se si|no recuerdo si|quizas|puede que|creo que|no estoy segur[oa] de si)\b/.test(q))return
    const interrogativa=pregunta||/[¿?]|^(?:recuerda|sabe si|me puede decir|le dije que|se acuerda)/.test(q)
-   const negado=/(?:no|todavia no|aun no) (?:he|hemos|se ha|voy a|vamos a) (?:avis|llam|contact|moviliz|envi|comprob|verific)|sin (?:haber )?(?:avisar|llamar)/.test(q)
-   const realizado=/(?:he|hemos|se ha) (?:avisado|llamado|contactado|movilizado|enviado|comprobado|verificado)|acabo de (?:avisar|llamar|contactar)/.test(q)
+   // La falta de confirmación de salida no deshace el aviso al 112.
+   if(!interrogativa&&destino==='ayuda sanitaria'&&memoria[destino]&&
+      /no (?:me |nos )?(?:han? |han? podido )?confirmado (?:que |si |el )?(?:venga|viene|vaya a venir|salga|haya salido|desplazamiento|envio)/.test(q)&&
+      !/avisado|llamado/.test(q))return 'Entiendo. Aún no sé si viene una ambulancia.'
+   const negado=/no (?:dare|daremos|pasare|pasaremos|cursare|cursaremos) (?:el |un )?aviso|(?:no|todavia no|aun no) (?:he|hemos|se ha|voy a|vamos a) (?:avis|llam|contact|moviliz|envi|comprob|verific)|sin (?:haber )?(?:avisar|llamar)/.test(q)
+   const realizado=hablado||/(?:he|hemos|se ha) (?:avisado|llamado|contactado|movilizado|enviado|comprobado|verificado)|acabo de (?:avisar|llamar|contactar)/.test(q)
    const oferta=/quiere que|desea que|le parece (?:bien )?si|puedo (?:avisar|llamar|comprobar)|le gustaria que/.test(q)
-   const compromiso=/voy a|vamos a|me encargo|nos encargamos|avisare|llamare|llamaremos|contactare|comprobare|verificare|lo revisare|lo hare yo|volvere a/.test(q)
+   const compromiso=avisoFuturo||/voy a|vamos a|me encargo|nos encargamos|avisare|llamare|llamaremos|contactare|comprobare|verificare|lo revisare|lo hare yo|volvere a/.test(q)
+   const sinRespuesta=/no (?:me |nos )?(?:han? )?(?:contest|respond|cogido|descolg)|nadie (?:contest|respond|descolg)|sin respuesta|no (?:he podido|pude|consegui) (?:hablar|contactar)/.test(q)
+   const intento=sinRespuesta&&/marque|marcado|llam|contact|rectific|corrijo|equivoque|intent|avis|hablar/.test(q)
+   if(!interrogativa&&intento&&!oferta&&!negado){
+     const rectificacion=intentoFallido(a,q,destino)
+     if(rectificacion)return rectificacion
+   }
    const clave=cita?'comprobar la cita':retorno?'devolver la llamada':destino||((negado||pregunta||/rectifico|me (?:corrijo|equivoque)/.test(q))&&!/a nadie/.test(q)?a.ultimoAcuerdo:null)||'aviso'
    const familiar=['hija','contacto'].includes(clave)
    const gestion=['comprobar la cita','devolver la llamada'].includes(clave)?clave:clave==='aviso'?'gestionar el aviso':'avisar a '+({hija:'mi hija',contacto:'mi contacto','unidad móvil':'la unidad móvil','servicio técnico':'los técnicos','ayuda sanitaria':'los servicios de emergencia'})[clave]
@@ -107,9 +147,7 @@ const memoriaDialogo=(()=>{
        'ayuda sanitaria':/112/.test(q)?'el 112':'el servicio de emergencias',
        'unidad móvil':'la unidad móvil','servicio técnico':'el servicio técnico'
      })[clave]
-     const recepcion=!!destinatario&&estado==='realizada según el operador'&&
-       !/no (?:me |nos |lo |le )?(?:ha|han|recib|confirm)|sin confirmar/.test(q)&&
-       /confirmad[oa] (?:la recepcion|el aviso)|(?:ha recibido|recibio) el aviso/.test(q)
+     const recepcion=!!destinatario&&estado==='realizada según el operador'&&recibido
      const hora=retorno?q.match(/\ba las? ((?:[01]?\d|2[0-3]):[0-5]\d)\b/)?.[1]:undefined
      if(!a.acuerdos)a.acuerdos={}
      a.ultimoAcuerdo=clave
@@ -117,7 +155,7 @@ const memoriaDialogo=(()=>{
    }
    // La confirmación puede llegar en un turno posterior. No cambiar de
    // destinatario si solo se dice «me ha confirmado» y hay varios avisos.
-   if(!interrogativa&&!realizado&&/confirmado la recepcion|recibio el aviso|ha recibido el aviso/.test(q)&&!/\b(?:si|sin confirmar)\b/.test(q)){
+   if(!interrogativa&&!realizado&&!intento&&/confirmado la recepcion|recibio el aviso|ha recibido el aviso/.test(q)&&!/\b(?:si|sin confirmar)\b/.test(q)){
      const avisos=Object.keys(memoria).filter(k=>memoria[k].gestion.startsWith('avisar'))
      const k=destino||(avisos.length===1?avisos[0]:null)
      const previo=memoria[k]
@@ -136,11 +174,11 @@ const memoriaDialogo=(()=>{
      recordar('pendiente')
      return /en camino|ya viene|alguien viene/.test(q)?'No, no me ha dicho que venga nadie.':'De acuerdo, avíseme cuando lo haga.'
    }
+   if(!interrogativa&&!oferta&&intento&&destino){
+     recordar('intento sin respuesta')
+     return 'Entiendo, no ha conseguido hablar con nadie.'
+   }
    if((accion||cita||retorno)&&realizado&&!interrogativa&&!oferta){
-     if(/no (?:me |nos )?(?:han? )?(?:contest|respond|cogido)|sin respuesta/.test(q)){
-       recordar('intento sin respuesta')
-       return 'Entiendo, no ha conseguido hablar con nadie.'
-     }
      recordar('realizada según el operador')
      return cita?'Gracias por comprobarlo.':'Gracias por ocuparse del aviso.'
    }
@@ -195,6 +233,11 @@ const memoriaDialogo=(()=>{
      const apoyo=id==='ESC-8-05'?'mi vecina':'la persona que vive conmigo'
      if(/usted es la titular|hablo con la titular/.test(q))return 'Sí, soy yo, '+a.person+'.'
      if(id==='ESC-8-05'&&/relacion|parentesco/.test(q))return 'Es mi vecina. Me ha ayudado a pulsar.'
+     if(/puls|ayudo/.test(q)&&/quien.*avis/.test(q)&&/familia|contacto/.test(q)){
+       const aviso=a.acuerdos?.contacto
+       const autor=aviso?.estado==='realizada según el operador'?'Usted me dijo que avisó a mi familiar.':aviso?resumen(aviso):'No sé quién avisó a mi familiar.'
+       return 'Me ayudó a pulsar '+apoyo+'. '+autor
+     }
      if(nombre||/vecin|conviv|titular|relacion|quien (?:pulso|aviso|esta con)|sin compania|sol[ao]\b|acompan/.test(q))
        return nombre?'Soy '+a.person+'. Me ha ayudado '+apoyo+'.':'Estoy con '+apoyo+'. Me ha ayudado a avisar.'
      if(id==='ESC-8-08'&&(q.split(/\s+/).length>16||(q.match(/\?/g)||[]).length>1))return '¿Me lo puede preguntar de una cosa en una?'

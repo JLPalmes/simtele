@@ -142,3 +142,75 @@ test('Una duda del operador no crea un aviso ni una confirmación',t=>{
   acordar('No recuerdo si Elena ha recibido el aviso.');
   assert.equal(a.acuerdos.hija.recepcion,false);
 });
+
+test('Una llamada sin respuesta rectifica la recepción, incluso sin repetir el nombre',async t=>{
+  const {w,decir}=abrir(t,'1-02');
+  await decir('He hablado con Elena. Me dijo que le llegó el mensaje.');
+  assert.equal(w.eval('live().acuerdos.hija.recepcion'),true);
+  await decir('Disculpe, me equivoqué. Marqué su teléfono pero nadie descolgó.');
+  const a=w.eval('live()');
+  assert.equal(a.acuerdos.hija.estado,'intento sin respuesta');
+  assert.equal(a.acuerdos.hija.recepcion,false);
+  assert.doesNotMatch(w.eval('context(live())'),/ya recibió/);
+  assert.match(await decir('¿Pude hablar con su hija?'),/no obtuvo respuesta/);
+  const state=JSON.parse(w.eval('serializeClassroomState()'));
+  const otra=abrir(t,'1-02',state);
+  assert.match(await otra.decir('¿Recuerda si Elena recibió el aviso?'),/no obtuvo respuesta/);
+});
+
+test('Pregunta por el destinatario antes de corregir uno entre varios avisos',async t=>{
+  const {w,decir}=abrir(t,'1-02');
+  await decir('Ya he avisado a Elena y me ha confirmado la recepción.');
+  await decir('Al terminar, pasaré el aviso a la unidad móvil.');
+  const antes=w.eval('JSON.stringify(live().acuerdos)');
+  assert.match(await decir('¿Y eso está resuelto?'),/qué gestión/i);
+  assert.match(await decir('Rectifico, marqué su número pero nadie contestó.'),/a quién/i);
+  assert.equal(w.eval('JSON.stringify(live().acuerdos)'),antes);
+  await decir('Rectifico, llamé a Elena pero no descolgó.');
+  assert.equal(w.eval('live().acuerdos.hija.recepcion'),false);
+  assert.equal(w.eval('live().acuerdos["unidad móvil"].estado'),'comprometida');
+  assert.match(await decir('¿Qué le dije que haría con la unidad móvil?'),/usted iba a avisar.*No me ha confirmado/);
+});
+
+test('Distingue quién llamó, la hora revisada y la ausencia de promesa',async t=>{
+  const {decir}=abrir(t,'4-04');
+  await decir('Le llamaré a las 13:15 para el seguimiento.');
+  assert.match(await decir('¿Quién tiene que llamar y a qué hora?'),/Usted.*13:15/);
+  await decir('Rectifico, le llamaré a las 14:50.');
+  assert.match(await decir('¿Cuándo le toca llamar y a quién?'),/Usted.*14:50/);
+  const otra=abrir(t,'3-04');
+  assert.match(await otra.decir('¿Le prometí llamar a su contacto?'),/No recuerdo/);
+  assert.equal(otra.w.eval('live().acuerdos'),undefined);
+});
+
+test('El aviso técnico se registra aunque se mencione el pulsador',async t=>{
+  const {w,decir}=abrir(t,'5-01');
+  await decir('Ya he avisado al servicio técnico para revisar el pulsador.');
+  assert.equal(w.eval('live().acuerdos["servicio técnico"].estado'),'realizada según el operador');
+  await decir('Me corrijo, todavía no he avisado a los técnicos.');
+  assert.match(await decir('¿Recuerda si se completó el aviso técnico?'),/pendiente/);
+});
+
+test('Separa la ayuda de la vecina del aviso del operador a la familia',async t=>{
+  const {decir}=abrir(t,'8-05');
+  await decir('Ya he avisado a su familiar y me ha confirmado la recepción.');
+  assert.match(await decir('¿Quién le ayudó a pulsar y quién avisó a la familia?'),/vecina.*Usted.*avisó/);
+});
+
+test('No se anula la recepción de un aviso por otra llamada posterior sin éxito',async t=>{
+  const {w,decir}=abrir(t,'1-02');
+  await decir('Ya he avisado a Elena y me ha confirmado la recepción.');
+  await decir('He llamado otra vez a Elena y no me ha contestado.');
+  assert.equal(w.eval('live().acuerdos.hija.recepcion'),true);
+  await decir('No daré el aviso a la unidad móvil.');
+  assert.equal(w.eval('live().acuerdos["unidad móvil"].estado'),'pendiente');
+});
+
+test('Una aclaración sobre el desplazamiento no presupone llegada ni cancela el aviso',async t=>{
+  const {w,decir}=abrir(t,'1-05');
+  await decir('Ya hemos avisado al 112 y nos han confirmado la recepción.');
+  const antes=w.eval('JSON.stringify(live().acuerdos)');
+  assert.match(await decir('No nos han confirmado si viene una ambulancia.'),/no sé si viene/i);
+  assert.equal(w.eval('JSON.stringify(live().acuerdos)'),antes);
+  assert.match(await decir('¿Recuerda el aviso al 112?'),/112 ya recibió/);
+});
