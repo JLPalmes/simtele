@@ -116,6 +116,6 @@ const evaluacionAlarmas=(()=>{
    }
    return filas
  }
- return {contrastar,evaluar}
+ return {contrastar,evaluar,riesgoExpresado:(a,p)=>relato(a,p).riesgo}
 })()
 if(typeof module!=='undefined'&&module.exports)module.exports=evaluacionAlarmas

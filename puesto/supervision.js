@@ -41,7 +41,7 @@ function render(){
   const fields=o=>typeof o==='object'&&o?Object.entries(o).map(([k,val])=>k+' · '+val).join('\n'):o;
   const intervenciones=()=>{
     const grupos=detail.intervenciones||[];
-    return '<p>'+esc(detail.criterio)+'</p>'+(grupos.slice().reverse().sort((a,b)=>Number(b.abierta)-Number(a.abierta)).map(g=>
+    return (detail.balance||[]).map(f=>block(f.area,f.filas.join('\n'))).join('')+'<p>'+esc(detail.criterio)+'</p>'+(grupos.slice().reverse().sort((a,b)=>Number(b.abierta)-Number(a.abierta)).map(g=>
       '<section class="evaluacion"><h3>'+esc(g.titulo)+(g.abierta?' · Comunicación en curso':'')+'</h3>'+
       (g.revisar.length?block('Para revisar',g.revisar.join('\n')):'')+
       g.apartados.map(a=>block(a.titulo,a.filas.join('\n'))).join('')+'</section>').join('')||'<p>Sin intervenciones guardadas.</p>');

@@ -23,6 +23,7 @@ module.exports=async({teacher,base,pages,click,address})=>{
  await teacher.locator('#content').getByText(/Acertado · Presentación/).first().waitFor();
  const orientaciones=await teacher.innerText('#content');
  await click(teacher,'Intervenciones');
+ await teacher.locator('#content').getByText('Evaluación provisional del turno',{exact:true}).waitFor();
  await teacher.locator('#content').getByText(/Vivienda.*Contactos/).first().waitFor();
  assert.ok((await teacher.innerText('#content')).includes(msg));
  assert.doesNotMatch(await teacher.innerText('#content'),/soy BB/);
