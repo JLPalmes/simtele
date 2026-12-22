@@ -322,7 +322,7 @@ function context(a){
  if(profile)return profile.facts+' '+expresion.estilo(profile)+' '+' '+(profile.hint||'')+' Hablas tú, la persona titular. No anticipes hechos sin que te pregunten.'+memoriaDialogo.contexto(a)
  let p=P(a.p)
  if(a.contact!=null)return 'Eres el contacto '+a.person+' de '+p.name+'. Los datos del expediente pertenecen a '+p.name+'. No asumas que vives allí. '+(p.notified?'Te han avisado.':'Aún no te han avisado.')
- return p.address+'. '+p.notice+'. '+p.health+'. '+(p.inside?'El equipo está contigo.':'')+(p.home?'Has vuelto a casa.':'')+(a.incoming&&a.contact==null?' Situación real, revela solo lo que te pregunten. '+situation(p)+(fall(p)&&p.id===0?' Dolor de cadera. No puedes levantarte.':''):'')+memoriaDialogo.contexto(a)
+ return p.address+'. '+p.notice+'. '+p.health+'. '+(p.inside?'El equipo está contigo.':'')+(p.home?'Has vuelto a casa.':'')+(a.incoming&&a.contact==null?' Situación real, revela solo lo que te pregunten. '+situation(p)+(fall(p)&&p.id===0?' Dolor de cadera. No puedes levantarte. Tu hija se llama Elena. No puedes abrir desde el suelo.':''):'')+memoriaDialogo.contexto(a)
 }
 const stories=['Iba a la cocina y me he caído en el pasillo. Estoy en el suelo.','Luis ha pulsado sin querer. Estamos bien.','El pulsador da avisos de batería.','[Silencio.]','Estoy en la plaza Mayor, junto a la biblioteca. Me he desorientado.','Me he resbalado en el dormitorio y no consigo incorporarme.']
 function accessMissing(p){
@@ -628,6 +628,7 @@ function direct(a,v){
  if(k===0&&/(?:su hija|elena)/.test(q)){
    if(/ya esta|ha llegado|esta con usted/.test(q))return p.family?'Sí, mi hija está aquí conmigo.':'No, mi hija no está aquí.'
    if(/(?:he|hemos) (?:avisado|llamado)|voy a (?:avisar|llamar)/.test(q))return 'Gracias por ocuparse de avisar a mi hija.'
+   if(!p.family&&/(?:expli[qc]|diga|contar|contase|comuni).*?(?:hija|elena)/.test(q))return 'Dígale que me he caído y no consigo levantarme.'
    if(/quiere|desea|avisemos|llamemos/.test(q))return 'Sí, avise a mi hija Elena, por favor.'
  }
  if(/quien va a venir|quien viene|cuanto tard|ya (viene|llega)|a quien ha avisado/.test(q))return a.helpExplained?'Me dijo que venía ayuda, pero aún no veo a nadie.':'No lo sé. ¿Ha podido avisar a alguien?'
@@ -665,24 +666,83 @@ function direct(a,v){
  if(!a.incoming&&/prueba|equipo|terminal/.test(q))return k===3?'Se corta el sonido y el terminal se reinicia continuamente.':'Le oigo bien y el terminal funciona.'
  if(/buenos dias|buenas tardes|hola/.test(q))return 'Buenos días, le escucho.'
 }
+// Conserva las respuestas de protocolo. Una pregunta de seguimiento no debe
+// volver a disparar el relato inicial por una coincidencia parcial.
+function respuestaTurno(a,v){
+ const q=norm(v),p=P(a.p),perfil=profileOf(a)
+ const r=direct(a,v)
+ if(a.tech||a.contact!=null||a.lost||r?.startsWith('['))return {r}
+ const previa=t=>a.chat.some(([who,text])=>who!=='Puesto 04'&&text===t)
+ const caida=!perfil&&a.incoming&&fall(p)&&!p.inside&&!p.transfer
+ if(caida){
+   if(r&&r!==stories[p.id]&&!/^(Me duele|Desde aquí)/.test(r))return {r}
+   if(p.id===0&&!p.family){
+     if(/con quien.*(?:habl|contact)|a quien.*(?:avis|llam)/.test(q))return {r:'Con mi hija Elena, por favor.'}
+   }
+   if(/no (?:he|hemos) (?:solicitado|pedido).*ayuda/.test(q))return {r:'Entiendo que aún no ha pedido ayuda.'}
+   // La intensidad y la limitación funcional son evidencia de evaluación.
+   if(/como se siente|que (?:es lo que )?mas le cuesta|que le impide (?:levantar|poner)|como se encuentra/.test(q)){
+     const dolor=p.id===0?'Me duele mucho la cadera derecha. No puedo levantarme.':'Me duele al moverme. No consigo levantarme.'
+     return {r:previa(dolor)?'El dolor sigue ahí y no consigo incorporarme.':dolor}
+   }
+   if(/dificult.*entra|impide.*abrir/.test(q))return {r:'Desde el suelo no puedo abrir la puerta.'}
+ }
+ const relato=caida?stories[p.id]:perfil?relatoPerfil.base(perfil):null
+ const repetido=relato&&r&&previa(r)&&(r===relato||perfil?.id==='ESC-6-03'&&/ilusion|celebra|planes/.test(q))
+ if((!caida&&!perfil)||/repita|repetir|otra vez|me recuerda|rectifico/.test(q))return {r}
+ if(perfil?.id.startsWith('ESC-8-'))return {r}
+ if(!r&&perfil?.id==='ESC-1-01'&&/preocup|miedo/.test(q)){
+   const apoyo='Me preocupa el dolor de la pierna.'
+   return {r:aula.model?undefined:apoyo,apoyo}
+ }
+ if(repetido||(!r&&caida)){
+   let apoyo
+   if(caida){
+     if(/que le gustaria que hiciera|que puedo hacer/.test(q))apoyo='Necesito ayuda para levantarme.'
+     else if(/hija|con quien/.test(q)&&p.id===0)apoyo='Quisiera que Elena supiera que me he caído.'
+     else if(/preocup|miedo/.test(q))apoyo='Me preocupa no poder levantarme.'
+     else apoyo='¿Podría quedarse hablando conmigo?'
+   }else if(perfil.id==='ESC-6-03'){
+     apoyo=/ilusion/.test(q)?'Me hace ilusión ver a mi familia.':'Me ha alegrado que se acordaran de mi aniversario.'
+   }else apoyo=expresion.continuar(a,perfil,q)||lenguaje.apoyo(a,perfil,q)
+   if(!apoyo||previa(apoyo))apoyo='No sé qué más decirle.'
+   return {r:aula.model?undefined:apoyo,apoyo}
+ }
+ return {r}
+}
 const pendingReplies=new Set()
 async function send(e){
  e.preventDefault();let a=live(),v=$('#speech').value.trim(),token=epoch;if(!a||pendingReplies.has(a.id)||!v)return
  trackReal();pendingReplies.add(a.id);writing=true;s.input='';a.chat.push(['Puesto 04',v]);draw()
  try{
- let r=direct(a,v),g=s.tasks[a.task]
+ let {r,apoyo}=respuestaTurno(a,v),g=s.tasks[a.task]
  const before=performance.now()
  if(!r&&!aula.model){
  r=/gracias|hasta luego|adios/.test(norm(v))?'Gracias, hasta luego.':'¿Puede preguntármelo de otra forma?'
  }
  if(!r){
- const opciones=relatoPerfil.opciones(profileOf(a),norm(v))
- const response=await consult('/hablar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({person:a.person,status:context(a),opciones,history:memoriaDialogo.historial(a)}),signal:AbortSignal.timeout(35000)})
+ const opciones=apoyo?undefined:relatoPerfil.opciones(profileOf(a),norm(v))
+ try{
+ const response=await consult('/hablar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({person:a.person,status:context(a)+(apoyo?' Responde con tus palabras en una frase corta. Limítate a esta idea sin añadir hechos: '+apoyo:''),opciones,history:memoriaDialogo.historial(a)}),signal:AbortSignal.timeout(65000)})
  if(!response.ok)throw Error();r=await response.text()
+ if(!r.trim())throw Error()
+ }catch(error){
+   const alternativa=apoyo||opciones?.[0]||(profileOf(a)?relatoPerfil.respuesta(a,profileOf(a),norm(v),false):null)
+   if(!alternativa)throw error
+   r=alternativa
+   a.fallosIA=(a.fallosIA||0)+1
+   say('IA local no disponible. Se continúa con el guion.')
+ }
+ const sugiereRecurso=/\b112\b|llame a (?:una |la )?ambulancia/i.test(r)
+ const movilidadInventada=profileOf(a)?.id==='ESC-1-01'&&/no (?:puedo|consigo|logro) (?:mover|levantar|incorpor|poner)/.test(norm(r))
+ if(apoyo&&(movilidadInventada||sugiereRecurso||a.chat.some(([who,text])=>who!=='Puesto 04'&&norm(text)===norm(r)))){
+   a.respuestasDescartadas=(a.respuestasDescartadas||0)+1
+   r=apoyo
+ }
  if(profileOf(a)&&!opciones)r=r.replace(/\*[^*\n]+\*/g,'').trim()
  if(profileOf(a)&&!opciones&&(!r||expresion.revisar(profileOf(a),r,a)||lenguaje.fueraDePapel(profileOf(a),r)||/como modelo|como ia|rol de simulacion|dialogos ficticios|tu simulacion|no tengo acceso|datos personales|asistente virtual|mi ficha|en el expediente|en que (?:le )?puedo ayudar|soy (?:la |una )?(?:operadora?|vecina|conviviente)|(?:yo |le )?(?:avisare|llamare|voy a avisar|voy a llamar) (?:a |al )/.test(norm(r)))){
    a.respuestasDescartadas=(a.respuestasDescartadas||0)+1
-   r=expresion.continuar(a,profileOf(a),norm(v))||lenguaje.apoyo(a,profileOf(a),norm(v))||'No sabría decirle eso.'
+   r=apoyo||expresion.continuar(a,profileOf(a),norm(v))||lenguaje.apoyo(a,profileOf(a),norm(v))||'No sabría decirle eso.'
  }
  a.aiMs=(a.aiMs||0)+performance.now()-before
  }
