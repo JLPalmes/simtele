@@ -111,3 +111,45 @@ test('El estado de María se distingue de preguntas sobre terceros, lugares y eq
   assert.notEqual(segunda,estado);
   assert.match(segunda,/cadera/);
 });
+
+test('Las precisiones conservan el referente al cambiar de expresión y de modalidad',t=>{
+  const w=puesto(t);
+  const respuesta=w.eval('relatoPerfil').respuesta;
+  for(const [id,q,patron] of [
+    ['1-02','Entiendo que se encuentra en la cocina.',/No, en el baño/],
+    ['2-02','¿En qué parte del edificio ve humo?',/rellano/],
+    ['2-02','¿Ha dado ya parte a los bomberos?',/no he avisado/i],
+    ['2-02','¿Dónde empezó todo?',/no sé de dónde/i],
+    ['2-02','¿Hay otros vecinos en esa situación?',/no sé si hay/i],
+    ['2-07','¿Alguien guarda un juego extra?',/copia/],
+    ['4-01','¿Lo hizo queriendo?',/sin querer/],
+    ['5-01','¿Se refiere al que lleva encima?',/pulsador/],
+    ['6-01','¿Está usted acompañada?',/sola/],
+    ['6-04','¿Recuerda quién cogió el teléfono antes?',/no sé quién/i],
+    ['3-03','¿Quiere que sigamos charlando?',/por favor/]
+  ]){
+    const perfil=w.eval('bank').profiles.find(p=>p.id==='ESC-'+id);
+    for(const ia of [true,false]){
+      const r=respuesta({chat:[],person:'Ana'},perfil,w.eval('norm')(q),ia);
+      assert.match(r||'',patron,id+' '+q);
+    }
+  }
+});
+
+test('El filtro distingue datos inventados de respuestas compatibles con cada perfil',t=>{
+  const w=puesto(t);
+  const filtrar=w.eval('lenguaje').fueraDePapel;
+  for(const [id,invento,compatible] of [
+    ['6-04','He salido a pasear como cada mes.','He dado un paseo hoy.'],
+    ['3-01','Me pasa más seguido.','Sobre todo al anochecer.'],
+    ['3-01','Desde hace meses.','Cuando anochece me siento sola.'],
+    ['6-04','He salido a pasear por el parque.','Hoy he salido a pasear.'],
+    ['6-04','Mejor centrarnos en cómo está usted.','No sé quién atendió.'],
+    ['1-06','Peor. No puedo más.','Me cuesta hablar.'],
+    ['5-01','Hablo por el teléfono fijo.','Le oigo por el terminal fijo.']
+  ]){
+    const perfil=w.eval('bank').profiles.find(p=>p.id==='ESC-'+id);
+    assert.ok(filtrar(perfil,invento));
+    assert.ok(!filtrar(perfil,compatible));
+  }
+});

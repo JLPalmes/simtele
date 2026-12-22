@@ -198,7 +198,7 @@ const relatoPerfil=(()=>{
    if(p.id==='ESC-6-11'&&/pulsador|colgante|pulsera/.test(q))return 'Estoy en casa, tengo aquí el pulsador conmigo.'
    if(p.id==='ESC-1-13'&&/volvio|regreso|hoy|desde el alta/.test(q))return 'Volví ayer y hoy me encuentro peor. No sé explicarle qué ha cambiado.'
    if(p.id==='ESC-2-03'&&/nota|percibe|huele|olor/.test(q))return 'Noto un olor muy fuerte a gas en casa.'
-   if(p.id==='ESC-2-02'&&/donde|parte|planta|humo/.test(q))return 'Lo veo en el rellano de mi planta.'
+   if(p.id==='ESC-2-02'&&/donde|en que parte|planta|humo/.test(q))return 'Lo veo en el rellano de mi planta.'
    if(p.id==='ESC-4-01'&&/hacia|haciendo|activ|aseo/.test(q))return 'Estaba aseándome cuando lo pulsé sin querer.'
    if(p.id==='ESC-4-03'&&/saber|informacion|duda/.test(q))return '¿En qué situaciones puedo llamarles?'
    if(p.id==='ESC-5-08'&&/quien|instal|comprobar/.test(q))return 'El técnico sigue aquí conmigo. ¿Les ha llegado el aviso del equipo nuevo?'
@@ -269,7 +269,7 @@ const relatoPerfil=(()=>{
      const pacto=memoriaDialogo.acuerdo(a,q,id)
      if(pacto)return pacto
    }
-   if(!conIA&&p.route==='Entrante'&&preguntaEstado(q)){
+   if((!conIA||id==='ESC-1-06')&&p.route==='Entrante'&&preguntaEstado(q)){
      const estado=estadoActual[id]||aclaraciones[id]||base(p)
      const anterior=a.chat?.slice().reverse().find(([quien])=>quien===a.person)?.[1]
      if(anterior===estado)return aclaraciones[id]&&aclaraciones[id]!==estado?aclaraciones[id]:base(p)
