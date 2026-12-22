@@ -79,3 +79,66 @@ test('Los datos desconocidos y el acceso limitado a la conversación se respetan
     assert.doesNotMatch(respuesta,/derecha|izquierda|muñeca|en el terminal/i);
   }
 });
+
+test('Distingue recepción, intento fallido y rectificación sin perder la devolución',async t=>{
+  const {w,decir}=abrir(t,'1-02');
+  await decir('He llamado a Elena pero no ha respondido.');
+  assert.match(await decir('¿Recuerda el aviso a Elena?'),/no obtuvo respuesta/);
+  await decir('Ya he avisado a Elena y volveré a llamarle a las 16:30.');
+  assert.match(await decir('¿Recuerda si Elena recibió el aviso?'),/No sé si recibió/);
+  await decir('Elena me ha confirmado la recepción.');
+  assert.match(await decir('¿Qué gestiones quedaron pendientes?'),/Elena ya recibió.*16:30/);
+  await decir('Rectifico, todavía no he avisado a Elena.');
+  assert.match(await decir('¿En qué quedamos?'),/pendiente.*16:30/);
+  assert.equal(w.eval('live().acuerdos.hija.recepcion'),false);
+  assert.equal(w.eval('memoriaDialogo.contexto({chat:[]})'),'');
+});
+
+test('El aviso al 112 permite hablar de incertidumbre sin inventar una ambulancia',async t=>{
+  const {w,decir}=abrir(t,'1-05');
+  const descarta=r=>w.eval('expresion').revisar(w.eval('profileOf(live())'),r,w.eval('live()'));
+  const duda='No sé si viene una ambulancia.';
+  assert.equal(descarta(duda),true);
+  await decir('Hemos avisado al 112 y nos han confirmado el aviso.');
+  assert.equal(descarta(duda),false);
+  assert.equal(descarta('Ya viene una ambulancia.'),true);
+  assert.equal(descarta(duda+' Ya está la ambulancia aquí.'),true);
+  assert.equal(descarta(duda+' Me llevan al hospital.'),true);
+  assert.match(await decir('¿Recuerda el aviso al 112 y el desplazamiento?'),/112 ya recibió.*No sé si viene/);
+});
+
+test('Una pregunta o una conjetura no acredita recepción ni cambia otros destinatarios',async t=>{
+  const {w,decir}=abrir(t,'1-02');
+  await decir('Ya he avisado a Elena.');
+  await decir('Voy a avisar a la unidad móvil.');
+  const antes=w.eval('JSON.stringify(live().acuerdos)');
+  await decir('Respecto a Elena, ¿ya he avisado a mi contacto?');
+  await decir('No sé si Elena recibió el aviso.');
+  await decir('Quizás Elena recibió el aviso.');
+  assert.equal(w.eval('JSON.stringify(live().acuerdos)'),antes);
+  await decir('Elena recibió el aviso.');
+  assert.equal(w.eval('live().acuerdos.hija.recepcion'),true);
+  assert.equal(w.eval('live().acuerdos["unidad móvil"].estado'),'comprometida');
+});
+
+test('El historial recortado no borra el aviso ni el compromiso en el contexto de la IA',async t=>{
+  const {w,decir}=abrir(t,'3-01');
+  await decir('Ya he avisado a su contacto.');
+  await decir('Volveré a llamarle más tarde.');
+  for(let i=0;i<10;i++)await decir('¿Me oye?');
+  assert.doesNotMatch(w.eval('JSON.stringify(memoriaDialogo.historial(live()).slice(-18))'),/avisado|Volveré/);
+  assert.match(w.eval('context(live())'),/operador.*avisar a mi contacto.*operador quedó en volver a llamarme/);
+  assert.match(await decir('¿Qué gestiones quedaron hechas y cuáles pendientes?'),/ocupado de avisar.*volver a llamarme/);
+});
+
+test('Una duda del operador no crea un aviso ni una confirmación',t=>{
+  const {w}=abrir(t,'1-02');
+  const a={chat:[]};
+  const acordar=q=>w.eval('memoriaDialogo').acuerdo(a,w.eval('norm')(q),'ESC-1-02');
+  acordar('No sé si hemos avisado a Elena.');
+  assert.equal(a.acuerdos,undefined);
+  acordar('He avisado a su hija.');
+  assert.match(acordar('¿Recuerda si Elena recibió el aviso?'),/No sé si recibió/);
+  acordar('No recuerdo si Elena ha recibido el aviso.');
+  assert.equal(a.acuerdos.hija.recepcion,false);
+});

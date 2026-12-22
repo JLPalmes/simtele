@@ -82,7 +82,7 @@ const expresion=(()=>{
  }
  // Contrastar hechos concretos sin rechazar una forma distinta de expresar
  // la misma emoción. Las acotaciones entre asteriscos no son voz del usuario.
- function revisar(p,r){
+ function revisar(p,r,a){
    const texto=norm(r)
    const hechos=norm(p.facts+' '+relatoPerfil.base(p))
    if(/^(?:teme |la usuaria |el usuario |se siente |necesita que )/.test(texto))return true
@@ -90,7 +90,11 @@ const expresion=(()=>{
       !/duele|dolor|sangr|mareo/.test(hechos))return true
    if(/\b(?:dinero|deuda|herencia|ordenador|lluvia|cielo|hospital|ambulancia|policia)\b/.test(texto)){
      const nuevos=texto.match(/\b(?:dinero|deuda|herencia|ordenador|lluvia|cielo|hospital|ambulancia|policia)\b/g)
-     if(nuevos.some(x=>!hechos.includes(x)))return true
+     // Admitir incertidumbre sobre un recurso citado sin dar por cierta su salida.
+     const sanitario=a?.acuerdos?.['ayuda sanitaria']
+     const sinDudas=texto.replace(/\b(?:no se|no me (?:ha|han) confirmado|no puedo confirmar) si (?:viene|vendra|han enviado|se desplaza|ha salido|ha llegado) (?:una|la) ambulancia(?=[.!?,]|$)/g,'')
+     const soloDuda=sanitario&&!sinDudas.includes('ambulancia')&&!/\b(?:avise|llame|envie|movilice|mi aviso)\b/.test(texto)
+     if(nuevos.some(x=>!hechos.includes(x)&&!(x==='ambulancia'&&soloDuda)))return true
    }
    if(p.id==='ESC-3-06'&&/por (?:un|una|el|la) |empezo por|motivo fue/.test(texto))return true
    if(p.id==='ESC-3-04'&&/\bsola\b/.test(texto))return true
