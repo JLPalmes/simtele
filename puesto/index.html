@@ -691,22 +691,33 @@ function respuestaTurno(a,v){
  const repetido=relato&&r&&previa(r)&&(r===relato||perfil?.id==='ESC-6-03'&&/ilusion|celebra|planes/.test(q))
  if((!caida&&!perfil)||/repita|repetir|otra vez|me recuerda|rectifico/.test(q))return {r}
  if(perfil?.id.startsWith('ESC-8-'))return {r}
- if(!r&&perfil?.id==='ESC-1-01'&&/preocup|miedo/.test(q)){
+ // La escucha activa admite variación oral sin introducir síntomas o gestiones.
+ const breve=(apoyo,intencion)=>({r:aula.model?undefined:apoyo,apoyo,intencion})
+ const escucha=/sigo (?:aqui |al habla |hablando )?con usted|le sigo escuchando|me quedo (?:aqui )?con usted|tomese su tiempo|puede hablar despacio/
+ if((caida||perfil?.id==='ESC-1-01')&&escucha.test(q)&&!/[?¿]|avis|llam|envi|moviliz/.test(q)){
+   return breve(previa('Gracias por seguir ahí.')?'Me tranquiliza oír su voz.':'Gracias por seguir ahí.', 'Agradece de usted que le sigan escuchando, en pocas palabras.')
+ }
+ if(!r&&perfil?.id==='ESC-1-01'&&/preocup|miedo|inquiet|angusti/.test(q)){
    const apoyo='Me preocupa el dolor de la pierna.'
-   return {r:aula.model?undefined:apoyo,apoyo}
+   return breve(apoyo)
  }
  if(repetido||(!r&&caida)){
    let apoyo
    if(caida){
      if(/que le gustaria que hiciera|que puedo hacer/.test(q))apoyo='Necesito ayuda para levantarme.'
      else if(/hija|con quien/.test(q)&&p.id===0)apoyo='Quisiera que Elena supiera que me he caído.'
-     else if(/preocup|miedo/.test(q))apoyo='Me preocupa no poder levantarme.'
+     else if(/miedo|asust/.test(q))apoyo='Me asusta seguir en el suelo.'
+     else if(/preocup|inquiet|angusti/.test(q))apoyo='Me preocupa no poder levantarme.'
+     else if(/que ha entendido|que hemos acordado|que recuerda|como lo ha entendido/.test(q)){
+       const alternativa='¿Me lo puede aclarar, por favor?'
+       return {r:aula.model?undefined:alternativa,alternativa}
+     }
      else apoyo='¿Podría quedarse hablando conmigo?'
    }else if(perfil.id==='ESC-6-03'){
      apoyo=/ilusion/.test(q)?'Me hace ilusión ver a mi familia.':'Me ha alegrado que se acordaran de mi aniversario.'
    }else apoyo=expresion.continuar(a,perfil,q)||lenguaje.apoyo(a,perfil,q)
    if(!apoyo||previa(apoyo))apoyo='No sé qué más decirle.'
-   return {r:aula.model?undefined:apoyo,apoyo}
+   return breve(apoyo)
  }
  return {r}
 }
@@ -715,29 +726,37 @@ async function send(e){
  e.preventDefault();let a=live(),v=$('#speech').value.trim(),token=epoch;if(!a||pendingReplies.has(a.id)||!v)return
  trackReal();pendingReplies.add(a.id);writing=true;s.input='';a.chat.push(['Puesto 04',v]);draw()
  try{
- let {r,apoyo}=respuestaTurno(a,v),g=s.tasks[a.task]
+ let {r,apoyo,intencion,alternativa:reserva}=respuestaTurno(a,v),g=s.tasks[a.task]
  const before=performance.now()
  if(!r&&!aula.model){
  r=/gracias|hasta luego|adios/.test(norm(v))?'Gracias, hasta luego.':'¿Puede preguntármelo de otra forma?'
  }
  if(!r){
- const opciones=apoyo?undefined:relatoPerfil.opciones(profileOf(a),norm(v))
+ const opciones=apoyo||reserva?undefined:relatoPerfil.opciones(profileOf(a),norm(v))
  try{
- const response=await consult('/hablar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({person:a.person,status:context(a)+(apoyo?' Responde con tus palabras en una frase corta. Limítate a esta idea sin añadir hechos: '+apoyo:''),opciones,history:memoriaDialogo.historial(a)}),signal:AbortSignal.timeout(65000)})
+ const consulta={
+   person:a.person,opciones,apoyo:intencion||apoyo,
+   status:apoyo?undefined:reserva?'Resume únicamente lo hablado en esta llamada. No des por hecha ninguna gestión.':context(a),
+   history:apoyo?[[true,v]]:memoriaDialogo.historial(a)
+ }
+ const response=await consult('/hablar',{body:JSON.stringify(consulta),signal:AbortSignal.timeout(65000)})
  if(!response.ok)throw Error();r=await response.text()
  if(!r.trim())throw Error()
  }catch(error){
-   const alternativa=apoyo||opciones?.[0]||(profileOf(a)?relatoPerfil.respuesta(a,profileOf(a),norm(v),false):null)
+   const alternativa=reserva||apoyo||opciones?.[0]||(profileOf(a)?relatoPerfil.respuesta(a,profileOf(a),norm(v),false):null)
    if(!alternativa)throw error
    r=alternativa
    a.fallosIA=(a.fallosIA||0)+1
    say('IA local no disponible. Se continúa con el guion.')
  }
- const sugiereRecurso=/\b112\b|llame a (?:una |la )?ambulancia/i.test(r)
- const movilidadInventada=profileOf(a)?.id==='ESC-1-01'&&/no (?:puedo|consigo|logro) (?:mover|levantar|incorpor|poner)/.test(norm(r))
- if(apoyo&&(movilidadInventada||sugiereRecurso||a.chat.some(([who,text])=>who!=='Puesto 04'&&norm(text)===norm(r)))){
+ if(reserva&&r!==reserva&&expresion.resumenIncompatible(a.chat.slice(0,-1),r)){
    a.respuestasDescartadas=(a.respuestasDescartadas||0)+1
-   r=apoyo
+   r=reserva
+ }
+ const movilidadInventada=profileOf(a)?.id==='ESC-1-01'&&/no (?:puedo|consigo|logro) (?:mover|levantar|incorpor|poner)/.test(norm(r))
+ if(movilidadInventada||apoyo&&(expresion.incompatible(apoyo,r)||a.chat.some(([who,text])=>who!=='Puesto 04'&&norm(text)===norm(r)))){
+   a.respuestasDescartadas=(a.respuestasDescartadas||0)+1
+   r=apoyo||relatoPerfil.base(profileOf(a))
  }
  if(profileOf(a)&&!opciones)r=r.replace(/\*[^*\n]+\*/g,'').trim()
  if(profileOf(a)&&!opciones&&(!r||expresion.revisar(profileOf(a),r,a)||lenguaje.fueraDePapel(profileOf(a),r)||/como modelo|como ia|rol de simulacion|dialogos ficticios|tu simulacion|no tengo acceso|datos personales|asistente virtual|mi ficha|en el expediente|en que (?:le )?puedo ayudar|soy (?:la |una )?(?:operadora?|vecina|conviviente)|(?:yo |le )?(?:avisare|llamare|voy a avisar|voy a llamar) (?:a |al )/.test(norm(r)))){

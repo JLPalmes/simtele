@@ -125,3 +125,12 @@ test('La petición de reformular no aporta evidencia de valoración',()=>{
   const filas=evaluar(a,perfil('1-02'),{llamadas:[a],agendas:[],recursos:[]},true);
   assert.doesNotMatch(JSON.stringify(filas),/preguntármelo/);
 });
+
+test('La ubicación intercalada conserva el riesgo de caída y respeta negaciones',()=>{
+  const {riesgoExpresado}=require('../puesto/alarmas.js');
+  for(const frase of ['Estoy en el suelo del baño.', 'Estoy en el baño, en el suelo.', 'Estoy en la cocina en el suelo.']){
+    assert.equal(riesgoExpresado(crear(frase+' Me duele una pierna.')),true,frase);
+    assert.equal(riesgoExpresado(crear('No '+frase.toLowerCase()+' Me duele una pierna.')),false,frase);
+    assert.equal(riesgoExpresado(crear(frase+' No me duele nada.')),false,frase);
+  }
+});

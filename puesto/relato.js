@@ -289,6 +289,7 @@ const relatoPerfil=(()=>{
    if(id==='ESC-6-12'&&/apoyo|ayud|necesit/.test(q))return 'Ahora estoy más tranquila. Podemos hablar de la ayuda que necesito.'
    const detalle=lenguaje.precisar(a,p,q)
    if(detalle)return detalle
+   if(id==='ESC-1-01'&&/^¿?esta (?:usted )?en el bano[?.!]*$/.test(q))return 'Sí, estoy en el suelo del baño.'
    const matiz=matices[id]
    if(matiz&&matiz[0].test(q))return matiz[1]
    const persona=memoriaDialogo.identidad(a,q,id)

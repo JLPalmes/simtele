@@ -5,7 +5,7 @@ const evaluacionAlarmas=(()=>{
  const lista=x=>Array.isArray(x)?x.filter(Boolean):[]
  const normal=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/…/g,'').toLowerCase()
  const urgente=/dolor (?:fuerte |intenso )?(?:en el )?pecho|me falta el aire|no puedo respirar|hacerme dano|forzando la cerradura|huele .*gas|hay humo/
- const caida=/me (?:he caido|cai\b|resbal|tropece)|estoy (?:tendid[ao] )?en el suelo|no (?:consigo|puedo) (?:incorpor|levantarme|ponerme en pie)/
+ const caida=/me (?:he caido|cai\b|resbal|tropece)|estoy (?:tendid[ao] )?(?:en (?:el|la) (?:bano|pasillo|dormitorio|cocina|salon),? )?en el suelo|no (?:consigo|puedo) (?:incorpor|levantarme|ponerme en pie)/
  const peligro=/me duele|tengo dolor|no (?:consigo|puedo) (?:incorpor|levantar|ponerme en pie)|golpee la cabeza/
  const prioridadElevada=p=>['Alta','Crítica'].includes(p)
  function relato(a,perfil){
@@ -16,7 +16,7 @@ const evaluacionAlarmas=(()=>{
    })
    const texto=normal(mensajes.map(x=>x[1]).join(' '))
    const silencio=!!(a.silent&&!a.spoken||a.outcome==='Sin respuesta'&&!voz.length)
-   const golpe=mensajes.some(([,t])=>caida.test(normal(t).replace(/no me he caido|no estoy en el suelo/g,'')))
+   const golpe=mensajes.some(([,t])=>caida.test(normal(t).replace(/no me he caido|no estoy en el suelo|no estoy en (?:el|la) (?:bano|pasillo|dormitorio|cocina|salon),? en el suelo/g,'')))
    const riesgo=urgente.test(texto.replace(/no (?:me falta el aire|hay humo|estoy pensando en hacerme dano)/g,''))||golpe&&peligro.test(texto.replace(/no (?:me duele|tengo dolor)/g,''))
    const accidental=/sin querer|por error|accidentalmente|involuntari/.test(texto)
    const seguro=/estoy bien|estamos bien|no necesito ayuda|no me ha pasado nada/.test(texto)&&!/no (?:estoy|estamos) bien/.test(texto)

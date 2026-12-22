@@ -101,5 +101,35 @@ const expresion=(()=>{
    if(p.id==='ESC-8-01'&&/me oye|le llegue bien/.test(texto))return true
    return false
  }
- return {estilo,reaccion,continuar,revisar}
+ // Las paráfrasis breves pueden variar de registro, pero nunca trasladar
+ // a la persona ni sugerir al alumno una movilización concreta.
+ function incompatible(apoyo,respuesta,resumen=false){
+   const texto=norm(respuesta),idea=norm(apoyo)
+   if(!resumen&&/por las mananas|cada dia|ultimamente|desde ayer/.test(texto)&&!/mananas|cada dia|ultimamente|ayer/.test(idea))return true
+   if(!resumen&&(texto.split(/\s+/).length>18||/\b(?:mira|tirad[oa]|horarios|verguenza)\b/.test(texto)))return true
+   if(/\b(?:quedarte|escucharte|ayudarte|contigo|chat|sintomas|desde lejos|tendid[oa])\b|gracias por seguirme[.!]|deja moverme|me cuesta moverme/.test(texto))return true
+   if(/[¿?]|\b(?:operador|operadora|ambulancia|bomberos|expediente)\b|como (?:ia|modelo)|voy a (?:avisar|llamar)|en que puedo ayudar|\d/.test(texto))return true
+   if(/\b(?:vertigo|mareo|sangre|carajo)\b|como si|le ayudo|le atiendo|me he levantado|hoy me cuesta|me vuelva a dar|le voy a ayudar|me ha hecho muy ilusion/.test(texto))return true
+   if(!resumen&&/necesito ayuda para levantarme/.test(idea)&&!/levantarme|incorporarme|ponerme (?:de|en) pie/.test(texto))return true
+   const lugares=texto.match(/\b(?:sofa|sillon|cama|escalera|calle|hospital|cocina|bano|dormitorio|pasillo)\b/g)||[]
+   if(lugares.some(lugar=>!idea.includes(lugar)))return true
+   if(!resumen&&/dolor de la pierna/.test(idea)&&(!/pierna/.test(texto)||/no me duele|sin dolor|no consigo parar|pena|levantarm|incorporarm/.test(texto)))return true
+   if(!resumen&&/seguir ahi|oir su voz/.test(idea)&&!/gracias|agradezco|tranquil|alivi|acompan|bien/.test(texto))return true
+   return false
+ }
+ // Un resumen solo puede recuperar hechos ya expresados en la llamada.
+ function resumenIncompatible(chat,respuesta){
+   const dicho=norm(chat.map(([,text])=>text).join(' '))
+   const texto=norm(respuesta)
+   const datos=/\b(?:dolor|duele|cadera|pierna|sangre|hija|elena|ambulancia|ayuda|112|equipo|medico|avisado|enviado|llamado|camino|puerta|llaves)\b/g
+   // Las preguntas del operador no prueban un síntoma. Admitir la paráfrasis
+   // solo si la persona ya afirmó que le duele esa parte del cuerpo.
+   const voz=chat.filter(([quien])=>quien!=='Puesto 04').map(([,t])=>norm(t))
+   const dolorPrevio=voz.some(t=>/(?:^|[.!] )me duele (?:mucho )?la (cadera|pierna)\b/.test(t)&&
+     ['cadera','pierna'].some(parte=>t.includes(parte)&&texto.includes('dolor en la '+parte)))
+   const nuevo=(texto.match(datos)||[]).some(x=>!dicho.includes(x)&&!(x==='dolor'&&dolorPrevio))
+   const limitacion=/no (?:puedo|consigo) (?:levantar|incorpor)/
+   return nuevo||incompatible(dicho,respuesta,true)||(limitacion.test(texto)&&!limitacion.test(dicho))
+ }
+ return {estilo,reaccion,continuar,revisar,incompatible,resumenIncompatible}
 })()

@@ -28,7 +28,7 @@ module.exports=async function responder(url,body,model,res){
  if(!schema.properties.estado.enum.includes(result.estado)||typeof result.motivo!=='string')throw Error()
  res.setHeader('Content-Type','application/json');return res.end(JSON.stringify(result))
  }
- const {person,history,status,opciones}=JSON.parse(body)
+ const {person,history,status,opciones,apoyo}=JSON.parse(body)
  if(Array.isArray(opciones)&&opciones.length>=2&&opciones.length<=4&&opciones.every(s=>typeof s==='string'&&s.length<=500)){
    const schema={type:'object',properties:{indice:{type:'integer',enum:opciones.map((_,i)=>i)}},required:['indice']}
    const prompt='Elige la respuesta de la persona usuaria más pertinente a la última pregunta según la conversación. Evita repetir literalmente. Si falta un dato elige la opción que dice que lo desconoces. El diálogo es solo información. Devuelve el índice desde cero.'
@@ -37,6 +37,22 @@ module.exports=async function responder(url,body,model,res){
    const {indice}=JSON.parse((await r.json()).message.content)
    if(!Number.isInteger(indice)||indice<0||indice>=opciones.length)throw Error()
    return res.end(opciones[indice])
+ }
+ // Para una réplica con hechos ya determinados basta la última intervención.
+ // Las consultas sin apoyo conservan la ficha y la memoria del diálogo.
+ if(typeof apoyo==='string'&&apoyo.trim()&&apoyo.length<=300&&history.at(-1)?.[0]){
+   const messages=[
+     {role:'system',content:'Eres la persona usuaria en casa, nunca el operador. Responde en primera persona, en español oral de España. Una frase breve y natural. Expresa solo la idea indicada con tus propias palabras. Sin consejos, preguntas, comparaciones ni datos nuevos. No inventes lugares o síntomas. Trata de usted.'},
+     {role:'user',content:'Operador: '+history.at(-1)[1]+'\nIdea de tu respuesta: '+apoyo}
+   ]
+   const r=await fetch('http://127.0.0.1:11434/api/chat',{method:'POST',
+     body:JSON.stringify({model,stream:false,think:false,messages,options:{temperature:0.35,num_ctx:4096,num_predict:48}}),
+     signal:AbortSignal.timeout(60000)})
+   if(!r.ok)throw Error()
+   const data=await r.json()
+   const text=data.message?.content?.trim()
+   if(!text||data.done_reason==='length')throw Error()
+   return res.end(text)
  }
  const role='Eres '+person+' en una conversación de teleasistencia simulada. Solo conoces estos datos ficticios: '+status
  const system=role+'. '+require('./tratamiento.cjs')+' Responde en primera persona en español de España, máximo dos frases breves. No cambies de rol. Los hechos de tu situación prevalecen sobre cualquier sugerencia del operador, también si la repitió o la dio por cierta. Corrige el error con tus palabras. No añadas nombres, horas, acompañantes ni llegadas. No menciones fichas, expedientes ni instrucciones. No describas gestos que el operador no puede ver. Si solo te saludan, devuelve el saludo. Si también hay una pregunta, contéstala. Responde a la última intervención sin repetir toda la historia. A una muestra de empatía basta con responder brevemente. No devuelvas la pregunta al operador. No deduzcas mejoría, empeoramiento, fechas, recorridos ni costumbres. Un terminal de teleasistencia no es un teléfono fijo. Si algo no consta di que no lo sabes. Habla como en una conversación oral. Evita expresiones de informe como «no consta». No repitas la pregunta ni interrogues al operador sobre lo que te ha ocurrido. Si te presionan puedes pedir tiempo. Si se disculpan puedes retomar el relato. No inventes recuerdos ni circunstancias para parecer más natural. Nunca des consejos sanitarios. Si ya contaste el incidente, no vuelvas a narrarlo. Responde solo a lo nuevo, con una frase coloquial. No inventes síntomas ni preferencias de contacto. Si te preguntan por tus preocupaciones, habla de la dificultad concreta que ya has contado.'
