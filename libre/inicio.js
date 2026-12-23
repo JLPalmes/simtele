@@ -2,7 +2,7 @@
 const catalogo=/*CATALOGO*/, plantilla=/*PUESTO*/
 const $=id=>document.getElementById(id)
 const porId=new Map(catalogo.map(c=>[c.id,c]))
-const prefijo='simtele.libre2.v1.',formato='simtele-libre-2',version='2.0.0-rc.3'
+const prefijo='simtele.libre2.v1.',formato='simtele-libre-2',version='2.0.0-rc.4'
 const perfiles=new Map(), originales=new Map(), pendientes=new Set()
 const uid=()=>crypto.randomUUID()
 const fecha=t=>new Date(t).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'})
@@ -92,7 +92,7 @@ async function importar(file){
   comprobar(file.size<=32*1024*1024,'La copia supera los 32 MB. Conserva el archivo original.')
   const c=leer(await file.text())
   comprobar(c?.format!=='simtele-prototipo','Esta copia pertenece a la serie 1. Ábrela con la versión original.')
-  comprobar(c?.formato===formato&&c.esquema===1&&[version,'2.0.0-rc.2','2.0.0-rc.1','2.0.0-pl.16','2.0.0-pl.15','2.0.0-beta.1'].includes(c.version),'Formato o versión incompatible. Selecciona una copia de la Beta 1, PL-15, PL-16, RC1, RC2 o RC3.')
+  comprobar(c?.formato===formato&&c.esquema===1&&[version,'2.0.0-rc.3','2.0.0-rc.2','2.0.0-rc.1','2.0.0-pl.16','2.0.0-pl.15','2.0.0-beta.1'].includes(c.version),'Formato o versión incompatible. Selecciona una copia de la Beta 1, PL-15, PL-16, RC1, RC2, RC3 o RC4.')
   comprobar(c.huella===await huella(c.datos),'La copia está dañada o se ha modificado. No se ha restaurado.')
   validar(c.datos)
   alta(c.datos)

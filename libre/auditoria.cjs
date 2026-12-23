@@ -3,7 +3,7 @@ const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const fs=require('node:fs'),path=require('node:path')
 const url=version=>require('node:url').pathToFileURL(path.resolve(__dirname,'../dist/libre/SIMTELE-Practica-Libre-'+version+'.html')).href
-const rc='2.0.0-RC3',canal=process.argv[2]||'chrome'
+const rc='2.0.0-RC4',canal=process.argv[2]||'chrome'
 async function auditar(){
  const browser=await chromium.launch({channel:canal})
  try{
@@ -110,7 +110,7 @@ async function auditar(){
   }
  }
  async function copias(){
-  for(const v of ['2-beta-1','2-PL-15','2-PL-16','2.0.0-RC1','2.0.0-RC2',rc]){
+  for(const v of ['2-beta-1','2-PL-15','2-PL-16','2.0.0-RC1','2.0.0-RC2','2.0.0-RC3',rc]){
    await p.goto(url(v))
    await nuevo('Origen '+v)
    await p.selectOption('#caso','P2-0');await p.click('#empezar')

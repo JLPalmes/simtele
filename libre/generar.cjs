@@ -48,7 +48,7 @@ if(puesto.includes('fetch(')||!puesto.includes('/*DATOS*/'))throw Error('Plantil
 let html=insertar(read('inicio.html'),'APP',read('inicio.js'))
 html=insertar(html,'CATALOGO',literal(catalogo))
 html=insertar(html,'PUESTO',literal(puesto))
-const destino=path.resolve(__dirname,'../dist/libre/SIMTELE-Practica-Libre-2.0.0-RC3.html')
+const destino=path.resolve(__dirname,'../dist/libre/SIMTELE-Practica-Libre-2.0.0-RC4.html')
 fs.mkdirSync(path.dirname(destino),{recursive:true})
 fs.writeFileSync(destino,html)
 console.log(destino)

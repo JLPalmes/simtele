@@ -995,19 +995,23 @@ function tick(sec){
  for(let g of s.tasks)if(g.due>s.t&&g.due<=target)changes=true
  s.t=target;if(changes||s.t%60<s.speed)save();return changes
 }
-function jump(t){
- if(writing)return
+function jump(t,hito=false){
+ if(writing)return say('Espera a que termine la respuesta.')
+ if(hito&&(s.paused||s.teacherPaused||s.finished))return
+ if(hito)trackReal()
  let next=s.events[0]?.time,cap=s.t+60
  if(t&&busy())return say('Hay una comunicación activa.')
  if(t&&s.queue.length)return say('Revisa la cola antes de cambiar de hora.')
- let target=t||next||cap
+ let target=hito?(next??Infinity):t||next||cap
  let due=Math.min(...s.tasks.filter(g=>g.due>s.t&&['Pendiente','Aplazada'].includes(g.state)).map(g=>g.due));target=Math.min(due,target)
  if(next&&next<target)target=next
- if(live()||s.queue.length)target=Math.min(target,cap)
+ if(hito&&!Number.isFinite(target))return say('No hay eventos ni citas futuras. Revisa las gestiones pendientes.')
+ if(!hito&&(live()||s.queue.length))target=Math.min(target,cap)
  const jumpBy=Math.max(0,target-s.t)
  s.skipped=(s.skipped||0)+jumpBy
  const active=busy();if(active)active.skipped=(active.skipped||0)+jumpBy
  tick(jumpBy);draw()
+ if(hito)say('Reloj · '+stamp(s.t)+(target===due?' · Cita pendiente':' · Evento procesado'))
 }
 function requestsOpening(text){
  const q=norm(text)
@@ -1980,6 +1984,11 @@ function draw(){
  $('#submission').textContent=aula.libre?(s.finished?'Autoevaluación':'Revisar turno'):(s.finished?'Entregar al docente':'Revisar y entregar')
  $('#submission').disabled=submitting||conflict
  $('#clock').disabled=!!s.finished
+ if(aula.libre){
+   const b=$('#hito')
+   b.hidden=!!(s.finished||s.paused||s.teacherPaused)
+   b.disabled=writing
+ }
  if(s.finished){$('#reference')?.remove();save();return review()}
  nav.className=a?.incoming?'in':a?'out':''
  nav.textContent=a?(a.tech?'GESTIÓN TÉCNICA':a.incoming?'CANAL ABIERTO':'LLAMADA SALIENTE')+' · '+a.source+' · '+p.uid+' · '+p.name+(a.other||a.contact!=null?' / '+a.person:'')+(a.returnTo!=null&&!s.calls[a.returnTo].end?' · Terminal abierto':a.contact==null&&!canCallContact()?' · Teléfono en uso':''):busy()?'PUESTO 04 · Informe pendiente · '+busy().code:'PUESTO 04 · '+(s.queue.length?(s.queue.length===1?'Alarma pendiente · 1':'Alarmas pendientes · '+s.queue.length):'Disponible')
@@ -2023,6 +2032,7 @@ function draw(){
  save()
 }
 /*ANTES_DE_DIBUJAR*/
+if(aula.libre)$('#clock').insertAdjacentHTML('afterend','<button id="hito" class="on" style="flex:none;white-space:nowrap" onclick="jump(null,true)">Saltar al siguiente hito</button>')
 $('#clock').insertAdjacentHTML('beforebegin','<span id="tools"></span>')
 draw()
 setInterval(()=>{trackReal();const formActive=dlg.open&&continuous()&&!!dlg.querySelector('form,textarea')&&!live()?.ringing
