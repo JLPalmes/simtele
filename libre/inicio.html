@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src 'self' about:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SIMTELE · Práctica libre 2 · PL-16</title>
+<title>SIMTELE · Práctica libre 2 · 2.0.0 RC1</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#16344b;background:#eff4f5;font:16px/1.45 'Segoe UI',sans-serif}
 button,select,input{font:inherit;color:inherit;background:white;border:1px solid #b1c6ce;border-radius:8px;padding:9px 13px;max-width:100%}button{cursor:pointer;font-weight:600}button:hover{border-color:#136a69;background:#e6f4f3}button:disabled{opacity:.55;cursor:default}
@@ -22,36 +22,62 @@ h1,h2,p{margin:0}h1{font-size:clamp(28px,4vw,40px);letter-spacing:-1px}h2{font-s
 #perfil{max-width:240px}#barra{padding:6px 14px;min-height:44px;font-size:14px}#barra button{font-size:14px;color:#143149;padding:5px 11px}#barra strong{max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sesion{height:100vh;display:flex;flex-direction:column}iframe{width:100%;border:0;flex:1;background:white}
 dialog{color:inherit;width:460px;border:none;border-radius:16px;padding:25px}dialog::backdrop{background:#12304c80}footer{margin-top:20px}summary{cursor:pointer;font-weight:600}details p{margin:8px 0}#estado{color:#c2f4e3}#estado.warn{color:#ffe09f}
 @media(max-width:850px){.grid{grid-template-columns:1fr}main{padding:15px}.card{padding:17px}.push{margin-left:0}}
+
+summary:focus-visible,textarea:focus-visible{outline:3px solid #00695e}
+#guia,#traslado{padding:10px 0;color:#125b57}
+#balance{margin-bottom:20px}
+#balance ul{padding:0;list-style:none}
+#balance li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid #dae7ea;padding:9px 0}
+#balance li b{min-width:215px}
+#balance li small{flex:1;min-width:170px}
+#balance button{font-size:14px;padding:5px 10px}
+#guardado{color:#125b57}#guardado.warn{color:#863813;font-weight:600}
+#criterios label{flex:1;min-width:135px;font-size:14px}
+#criterios select{padding:8px}
+.stack>*{min-width:0;overflow-wrap:anywhere}
+@media(max-width:600px){#perfil,#filtro{max-width:100%}header>div{padding:12px}#barra strong{max-width:40%}#criterios label{flex-basis:100%}}
 </style></head>
 <body>
 <div id="inicio">
-<header><div><svg viewBox="0 0 40 40" fill="none" stroke="#61ddc8" stroke-width="3" aria-hidden="true"><circle cx="20" cy="20" r="18"/><path d="M5 21h8l4-9 6 16 4-7h8"/></svg><b>SIMTELE</b><span>Práctica libre</span><small class="push">Serie 2 · PL-16 &nbsp; / &nbsp; Sin conexión</small></div></header>
+<header><div><svg viewBox="0 0 40 40" fill="none" stroke="#61ddc8" stroke-width="3" aria-hidden="true"><circle cx="20" cy="20" r="18"/><path d="M5 21h8l4-9 6 16 4-7h8"/></svg><b>SIMTELE</b><span>Práctica libre</span><small class="push">Serie 2 · 2.0.0 RC1 &nbsp; / &nbsp; Sin conexión</small></div></header>
 <main>
 <div class="line"><h1>Tu espacio de práctica</h1><div class="push line"><select id="perfil" aria-label="Perfil activo"></select><button id="nuevo">Nuevo perfil</button></div></div>
 <p>Entrena a tu ritmo con casos ficticios. El diálogo funciona por guion y no se envía al docente.</p>
+<details id="guia"><summary>¿Es tu primera vez? Guía rápida</summary>
+<ol><li>Crea un perfil con un alias ficticio. Elige un ejercicio inicial en modalidad guiada para recibir pistas.</li>
+<li>Atiende una alarma o realiza una llamada de agenda. Escribe en el diálogo y pulsa Enviar. Usa Tab para recorrer los controles y Entrar para activarlos.</li>
+<li>Registra tus actuaciones y guarda los formularios. Con Inicio podrás retomar después la práctica.</li>
+<li>Pulsa Revisar turno y Autoevaluación. Puedes reflexionar antes de ver el análisis. Guarda el resultado en el historial y consulta Mi progreso.</li></ol></details>
 <div id="aviso" role="status"></div>
 <div class="grid">
 <section class="card stack">
 <h2>Nueva práctica</h2>
 <div class="line" id="tipos"></div>
 <input id="buscar" type="search" placeholder="Buscar por tema o código…" aria-label="Buscar ejercicio">
+<div class="line" id="criterios"><label>Dificultad<select id="nivel"></select></label><label>Competencia<select id="area"></select></label><label>Estado<select id="situacion"></select></label></div>
+<small id="coincidencias" role="status"></small>
 <label>Ejercicio<select id="caso"></select></label>
 <div id="modo"><label><input type="radio" name="modo" value="guiada" checked> Guiada</label><label><input type="radio" name="modo" value="autonoma"> Autónoma</label></div>
 <small id="pista"></small><button class="primary" id="empezar">Empezar un intento</button>
 </section>
 <section class="card stack"><div class="line"><h2>En curso</h2><span class="push" id="cantidad"></span></div>
-<div id="lista"></div>
+<small id="guardado" role="status"></small><div id="lista"></div>
 <div class="line" style="margin-top:auto"><button id="exportar">Exportar perfil</button><button id="importar">Restaurar copia</button><input id="archivo" type="file" accept=".json,application/json" hidden></div>
 <small>La copia incluye los intentos y el historial de este perfil. Expórtala antes de cambiar de equipo, de navegador o de archivo.</small>
+<details id="traslado"><summary>Trasladar mi perfil a otro ordenador</summary><ol>
+<li>Guarda los formularios y vuelve a Inicio. Exporta el perfil y comprueba que se ha descargado el JSON.</li>
+<li>Copia el HTML y el JSON al otro equipo. Abre el HTML y pulsa Restaurar copia. Usa un alias nuevo.</li>
+<li>Comprueba el historial y los intentos en curso antes de retirar la copia original. El HTML por sí solo no contiene tu progreso.</li></ol></details>
 </section>
 </div>
+<details id="balance" class="card"><summary>Mi progreso</summary><p id="recuento"></p><ul id="competencias"></ul><small>Orientación basada en las tres últimas prácticas con evidencias por competencia en RC1. Dos o más aciertos sin incidencias indican consolidación. Dos o más revisiones indican refuerzo. Las demás combinaciones muestran progreso si hay al menos dos prácticas. La dificultad es orientativa según el tipo de caso.</small></details>
 <section class="card stack"><div class="line"><h2>Historial y evolución</h2><select class="push" id="filtro" aria-label="Filtrar historial"></select></div>
 <div id="progreso"></div><div id="historia"></div></section>
 <footer class="stack"><details><summary>Cómo practicar y conservar tu trabajo</summary>
 <p>Elige un alias ficticio. Los perfiles separan los intentos, pero cualquiera con acceso a este navegador puede abrirlos. Usa una sola pestaña por perfil.</p>
 <p>El guardado local depende del navegador. Si aparece «Sin guardado», exporta una copia antes de cerrar. Guarda los formularios antes de salir. El registro del turno sirve para consulta. Solo la copia del perfil permite restaurar el progreso.</p>
 <p>Pulsa Revisar turno y después Autoevaluación. Puedes volver al turno o guardar el resultado en el historial. Cada intento nuevo es independiente.</p>
-<p>Las copias de la serie 1 se abren en su versión original. Esta beta está pensada para ordenador, con pantalla de al menos 1120 píxeles de ancho.</p>
+<p>Las copias de la serie 1 se abren en su versión original. Esta versión está pensada para ordenador, con pantalla de al menos 1120 píxeles de ancho.</p>
 </details><small>SIMTELE · Juan Luis Palmés Martín · GNU AGPL v3.0 · Solo datos ficticios</small></footer>
 </main></div>
 <section id="sesion" hidden><div id="barra"><button id="salir">← Inicio</button><strong id="actual"></strong><span class="push" id="estado" role="status"></span><button id="copia">Exportar perfil</button></div></section>

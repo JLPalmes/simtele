@@ -1,12 +1,22 @@
-# Práctica Libre · Serie 2 · PL-16
+# Práctica Libre · 2.0.0 RC1 · PL-17
 
-El archivo de distribución es `dist/libre/SIMTELE-Practica-Libre-2-PL-16.html`. Se abre directamente en un navegador de escritorio. No precisa Node, servidor, Ollama ni conexión. Para generar el archivo desde el repositorio, ejecutar `node libre/generar.cjs`. Los módulos utilizados por Aula se integran en el HTML durante la generación. No distribuir los archivos fuente por separado como si fueran la aplicación.
+El archivo de distribución es `dist/libre/SIMTELE-Practica-Libre-2.0.0-RC1.html`. Se abre directamente en un navegador de escritorio. No precisa Node, servidor, Ollama ni conexión. Para generar el archivo desde el repositorio, ejecutar `node libre/generar.cjs`. Los módulos utilizados por Aula se integran en el HTML durante la generación. No distribuir los archivos fuente por separado como si fueran la aplicación.
 
-## Autoevaluación formativa de PL-16
+## Seguimiento y reflexión
+
+En Inicio se puede abrir la guía, filtrar por dificultad orientativa, competencia y estado, y consultar Mi progreso. Un ejercicio con un intento abierto figura en curso aunque ya tenga resultados anteriores. El total de realizados cuenta ejercicios distintos con al menos un resultado guardado.
+
+Cada competencia toma hasta tres intentos recientes con evidencias en RC1. Con menos de dos indica «Sin datos suficientes». Dos o más revisiones indican refuerzo. Si todas las evidencias son aciertos se muestra «Consolidada». En los demás casos se indica «En progreso». Un intento aporta como máximo una evidencia por competencia. Una incidencia pendiente prevalece sobre una rectificación y esta sobre un acierto. Los indicadores describen conductas observables. Por ejemplo, registro comprueba que existe una síntesis, sin juzgar su calidad. El historial conserva el detalle y las rectificaciones. Las sugerencias proponen ejercicios concretos por competencia.
+
+Tras Autoevaluación puedes escribir cuatro reflexiones opcionales (hasta 1200 caracteres cada una). Pulsa **Ver análisis** para consultarlas junto con las evidencias. No afectan al balance. Los resultados antiguos conservan sus recuentos y no aportan indicadores retrospectivos.
+
+Se recomienda exportar con el primer intento, tras cinco intentos modificados o cuando haya cambios y haya pasado una semana desde la última solicitud. La fecha indica cuándo se solicitó la descarga. Comprueba el JSON antes de cambiar de equipo. Esta edición se orienta a ordenadores. Para el puesto completo se recomiendan al menos 1120 píxeles de ancho.
+
+## Autoevaluación formativa
 
 La revisión muestra riesgos críticos, aciertos, aspectos pendientes, rectificaciones y hasta tres propuestas para el próximo intento. El desplegable final conserva el detalle por áreas e intervenciones. Cada propuesta remite al identificador de su intervención. No hay calificación automática. Las reglas reconocen expresiones concretas y pueden pasar por alto formulaciones distintas.
 
-Es posible recuperar copias de la Beta 1, PL-15 y PL-16. Los resultados archivados conservan sus recuentos. Al abrirlos se indica si el análisis aplica criterios posteriores. El historial evita comparar cifras de dos versiones de criterios diferentes.
+Es posible recuperar copias de la Beta 1, PL-15, PL-16 y RC1. Los resultados archivados conservan sus recuentos. Al abrirlos se indica si el análisis aplica criterios posteriores. El historial evita comparar cifras de dos versiones de criterios diferentes.
 
 ## Conversación local
 
@@ -26,7 +36,7 @@ El guardado automático depende del navegador y su espacio disponible. Mantén u
 
 ## Continuidad con la serie 1
 
-| Función anterior | Tratamiento en la beta |
+| Función anterior | Tratamiento en la RC1 |
 |---|---|
 | Perfiles y guardado | Perfiles locales independientes por alias. Intentos separados por caso y modalidad. |
 | Expedientes y contactos | Se utilizan la edición y el registro de actuaciones de la consola 2. |
@@ -39,4 +49,8 @@ No hay supervisión, envíos al docente, voz en directo ni IA en esta edición. 
 
 ## Comprobaciones de desarrollo
 
-Ejecutar `npm test`, generar el HTML y ejecutar `node libre/comprobar.cjs chrome` y `node libre/comprobar.cjs msedge`. Se requieren Playwright y los navegadores instalados para esas comprobaciones. Se usa una carpeta temporal creada para cada ejecución, con la red desactivada en el contexto de prueba. Las 152 aperturas por navegador comprueban el inicio de los casos, sin completar todos sus itinerarios. La prueba de equidad se ejecuta con node libre/equidad.cjs chrome y node libre/equidad.cjs msedge. Para comprobar las conversaciones ejecuta también `node libre/dialogos.cjs chrome` y `node libre/dialogos.cjs msedge`. Las pruebas de interacción cubren el turno A, la agenda de aniversario y la caída en el baño.
+Ejecutar `npm test`, generar el HTML y ejecutar `node libre/comprobar.cjs chrome` y `node libre/comprobar.cjs msedge`. Se requieren Playwright y los navegadores instalados para esas comprobaciones. Se usa una carpeta temporal creada para cada ejecución, con la red desactivada en el contexto de prueba. Las 152 aperturas por navegador comprueban el inicio de los casos, sin completar todos sus itinerarios. La prueba de equidad se ejecuta con node libre/equidad.cjs chrome y node libre/equidad.cjs msedge. Para comprobar las conversaciones ejecuta también `node libre/dialogos.cjs chrome` y `node libre/dialogos.cjs msedge`. Las pruebas anteriores cubren el turno A, la agenda de aniversario y la caída en el baño.
+
+Ejecutar `node libre/auditoria.cjs chrome` para recorrer el catálogo, comparar cinco pautas de actuación, comprobar copias y probar la interfaz. Se pueden seleccionar bloques con los argumentos recorridos, equidad, copias e interfaz. El bloque copias requiere los HTML históricos de Beta 1, PL-15 y PL-16 en dist/libre. Solo la RC1 es necesaria para practicar.
+
+La auditoría automatiza una comunicación por ejercicio, cierre, informe, reflexión, análisis y archivo. En turnos con varias incidencias no agota toda la jornada. La comparación usa el turno A con seis estilos, cinco pautas de actuación, dos modalidades y dos condiciones de dolor. Las pruebas detectan regresiones concretas y no sustituyen la revisión pedagógica de diálogos libres.

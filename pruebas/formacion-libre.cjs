@@ -73,3 +73,27 @@ test('El objetivo acreditado de una agenda se distingue de una gestión pendient
  a.semantic.estado='Revisar'
  assert.equal(preparar(evaluar(s)).aciertos.length,0)
 })
+
+const {competencias}=require('../libre/formacion.cjs')
+const evidencias=s=>competencias(evaluar(s),s)
+test('Sin actuaciones observables no se atribuye dominio de competencias',()=>{
+ assert.deepEqual(evidencias(turno([])),{})
+ const s=turno([op('Soy Ana de teleasistencia.')])
+ assert.equal(evidencias(s)['Presentación'],'Acierto')
+ assert.equal(evidencias(s)['Escucha activa'],undefined)
+})
+test('Rectificar conserva la evidencia y la reflexión personal no altera el balance',()=>{
+ const s=turno([op('Espabile.'),op('Disculpe, tómese su tiempo.')])
+ const resultado=evidencias(s)
+ assert.equal(resultado['Escucha activa'],'Rectificado')
+ s.reflexiones=['Le escucho.','Me duele la cadera.','Voy a avisar al 112.','']
+ assert.deepEqual(evidencias(s),resultado)
+})
+test('Una despedida con riesgo sin atender sigue requiriendo revisión',()=>{
+ const s=turno([voz('Me he caído. No puedo levantarme.'),op('Hasta luego.')])
+ Object.assign(s.calls[0],{spoken:true,end:10,report:{resultado:'Comunicación realizada',summary:'Caída.'}})
+ const datos=evidencias(s)
+ assert.equal(datos.Cierre,'Revisar')
+ assert.equal(datos['Registro de actuaciones'],'Acierto')
+ assert.equal(datos['Movilización de recursos'],'Revisar')
+})

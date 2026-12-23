@@ -3,7 +3,7 @@ const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const path=require('node:path')
 const {pathToFileURL}=require('node:url')
-const url=pathToFileURL(path.resolve(__dirname,'../dist/libre/SIMTELE-Practica-Libre-2-PL-16.html')).href
+const url=pathToFileURL(path.resolve(__dirname,'../dist/libre/SIMTELE-Practica-Libre-2.0.0-RC1.html')).href
 async function comprobar(){
  const browser=await chromium.launch({channel:process.argv[2]||'chrome'})
  try{
@@ -34,7 +34,7 @@ async function comprobar(){
       if(dolor)await decir('¿Dónde le duele?')
       await decir(frase)
       await click('Revisar turno')
-      await click('Autoevaluación')
+      await click('Autoevaluación');await click('Ver análisis')
       const panel=marco.locator('dialog[open] .formativa')
       const texto=await panel.innerText()
       assert.match(texto,/Presentación/)

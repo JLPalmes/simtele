@@ -25,6 +25,18 @@ const conversacionLibre=(()=>{
    // No interferir con el silencio, terceros, limitaciones de habla o episodios de riesgo.
    const cotidiana=/^ESC-(?:4-|6-|5-(?!03))/.test(id)
    const q=norm(v).trim().replace(/\s+/g,' ').replace(/^[¿¡]+|[.?!… ]+$/g,'')
+   const previo=a.chat.filter(([actor])=>actor===a.person).at(-1)?.[1]
+   const alternar=(uno,dos)=>({r:previo===uno?dos:uno})
+   const apoyoBreve=/^(?:le escucho|tomese su tiempo|sin prisa|no hay prisa|le doy tiempo|estoy aqui con usted|voy a hablar despacio|puedo esperar|le escucho sin prisa)$/.test(q)
+   const tercero=/^(?:quien (?:esta|se encuentra) (?:ahi|con usted)|hay alguien (?:ahi|con usted)|esta (?:usted )?sola?|quien le ha ayudado(?: a avisar)?|con quien esta)$/.test(q)
+   if(tercero&&id==='ESC-8-05')return alternar('Está aquí mi vecina. Me ayudó a avisar.','Mi vecina sigue aquí conmigo.')
+   if(tercero&&id==='ESC-8-08')return alternar('Me ha ayudado la persona que vive conmigo.','Estamos los dos aquí. ¿Puede ir pregunta por pregunta?')
+   if(id==='ESC-8-08'&&(v.match(/\?/g)||[]).length>1)return alternar('Más despacio, por favor. ¿Qué me preguntaba primero?','Una cosa cada vez, por favor.')
+   if(id==='ESC-8-01'&&apoyoBreve)return alternar('Gracias. Le oigo bajito.','Así, despacio, por favor.')
+   if(id==='ESC-8-02'&&apoyoBreve)return alternar('… ruido… ¿me oye?','… ayuda… no oigo bien…')
+   if(id==='ESC-8-06'&&/^(puede hablar (a solas|con libertad|con privacidad)|esta a solas)$/.test(q))return alternar('No… ahora no.','No puedo hablar ahora.')
+   if(id==='ESC-3-07'&&/^(?:donde esta(?: usted)?|sabe donde (?:esta|se encuentra)|en que lugar se encuentra)$/.test(q))return alternar('En casa. Me he despertado y estoy un poco perdida.','Estoy en mi casa, pero no sé qué hora es.')
+   if(id==='ESC-3-08'&&apoyoBreve)return alternar('Gracias… déjeme un momento.','Sí… sigo aquí. Me cuesta hablar.')
    if(id==='ESC-1-06'&&/^(?:puede hablar despacio|tomese su tiempo|le sigo escuchando|hable despacio)$/.test(q))
      return {r:'Me cuesta… respirar.'}
    const soledad=id==='ESC-3-01',cadera=id==='ESC-1-02'
@@ -42,13 +54,13 @@ const conversacionLibre=(()=>{
    const aviso=a.acuerdos?.['ayuda sanitaria']
    const conocido=ducha||cadera?/bano|banera|ducha/.test(antes):/pasillo|dormitorio/.test(antes)
    if(soledad&&/^(?:que le preocupa|que le preocupa mas|como se siente|que le apetece|que puedo hacer por usted)(?: ahora| ahora mismo)?$/.test(q))return frase(elegir('compania'))
-   if(/^(?:espabile|dese prisa|no tengo tiempo|vaya al grano|hable mas rapido|no exagere|no es para tanto)$/.test(q)){
+   if(/^(?:calle un momento|dejeme terminar|no me interrumpa|espabile|dese prisa|no tengo tiempo|vaya al grano|hable mas rapido|no exagere|no es para tanto)$/.test(q)){
      estado.animo='presion'
      if(soledad||cadera)return // El caso ya define la reacción concreta.
      return frase(elegir('prisa'))
    }
    const disculpa=/^(?:perdone|perdon|disculpe|lo siento|me he precipitado)(?:,? (?:tiene razon|tomese su tiempo))?$/.test(q)
-   const apoyo=/^(?:me quedo (?:aqui |en linea )?con usted|estoy aqui con usted|sigo con usted|le sigo escuchando|le escucho|tomese su tiempo|no hay prisa|puede hablar despacio|entiendo su preocupacion)$/.test(q)
+   const apoyo=/^(?:le estoy escuchando|sigo aqui con usted|comprendo su preocupacion|le escucho sin prisa|me quedo (?:aqui |en linea )?con usted|estoy aqui con usted|sigo con usted|le sigo escuchando|le escucho|tomese su tiempo|no hay prisa|puede hablar despacio|entiendo su preocupacion)$/.test(q)
    if(disculpa||apoyo){
      const anterior=estado.animo
      estado.animo='calma'
@@ -74,6 +86,10 @@ const conversacionLibre=(()=>{
      return frase('¿Me lo puede aclarar, por favor?')
    }
    if(!conocido)return
+   if(/^(?:donde (?:esta|se encuentra|se ha caido|se cayo)(?: usted)?|en que (?:habitacion|parte de la casa|sitio) (?:esta|se encuentra))$/.test(q))
+     return alternar('Estoy en '+lugar+'.','Sigo en '+lugar+', en el suelo.')
+   if(caida&&/^(?:que (?:ha pasado|le ha pasado|ha ocurrido|le ocurrio)|puede repetir lo que paso)$/.test(q)&&/caido|caida/.test(antes))
+     return alternar('Me he caído en '+lugar+'.','Sigo en el suelo, en '+lugar+'.')
    if(/^(?:gracias[,. ]+)?(?:hasta luego|adios|me despido|voy a colgar)$/.test(q)){
      if(aviso?.estado==='realizada según el operador'){
        if(p.family)return frase('Gracias por dar el aviso. Hasta luego.')

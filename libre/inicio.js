@@ -2,7 +2,7 @@
 const catalogo=/*CATALOGO*/, plantilla=/*PUESTO*/
 const $=id=>document.getElementById(id)
 const porId=new Map(catalogo.map(c=>[c.id,c]))
-const prefijo='simtele.libre2.v1.',formato='simtele-libre-2',version='2.0.0-pl.16'
+const prefijo='simtele.libre2.v1.',formato='simtele-libre-2',version='2.0.0-rc.1'
 const perfiles=new Map(), originales=new Map(), pendientes=new Set()
 const uid=()=>crypto.randomUUID()
 const fecha=t=>new Date(t).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'})
@@ -54,6 +54,7 @@ function validar(p){
  for(const i of p.intentos){
   comprobar(objeto(i)&&typeof i.guiada==='boolean'&&Number.isSafeInteger(i.fecha)&&i.fecha>0&&i.fecha<8640000000000000)
   validarEstado(i.state,i)
+  if(i.state.reflexiones!=null)comprobar(Array.isArray(i.state.reflexiones)&&i.state.reflexiones.length===4&&i.state.reflexiones.every(x=>typeof x==='string'&&x.length<=1200))
   if(i.resultado){
    comprobar(i.state.finished&&objeto(i.resultado)&&['riesgos','otros','intervenciones'].every(k=>Number.isSafeInteger(i.resultado[k])&&i.resultado[k]>=0))
   }
@@ -71,6 +72,7 @@ async function huella(datos){
 }
 async function exportar(){
  try{
+  const origen=perfil,instante=Date.now()
   const datos=JSON.parse(JSON.stringify({alias:perfil.alias,intentos:perfil.intentos}))
   const copia={formato,esquema:1,version,fecha:new Date().toISOString(),datos,huella:await huella(datos)}
   const blob=new Blob([JSON.stringify(copia)],{type:'application/json'})
@@ -78,6 +80,9 @@ async function exportar(){
   a.href=URL.createObjectURL(blob)
   a.download='SIMTELE-Libre2-'+datos.alias.replace(/[^a-z0-9_-]/gi,'_')+'-'+Date.now()+'.json'
   a.click()
+  origen.exportada=instante
+  guardar(origen)
+  estadoCopia();aviso('Comprueba que se ha descargado el archivo JSON.')
   setTimeout(()=>URL.revokeObjectURL(a.href),30000)
  }catch{alert('No se pudo generar la copia. Mantén abierta la práctica.')}
 }
@@ -87,7 +92,7 @@ async function importar(file){
   comprobar(file.size<=32*1024*1024,'La copia supera los 32 MB. Conserva el archivo original.')
   const c=leer(await file.text())
   comprobar(c?.format!=='simtele-prototipo','Esta copia pertenece a la serie 1. Ábrela con la versión original.')
-  comprobar(c?.formato===formato&&c.esquema===1&&[version,'2.0.0-pl.15','2.0.0-beta.1'].includes(c.version),'Formato o versión incompatible. Selecciona una copia de la Beta 1, PL-15 o PL-16.')
+  comprobar(c?.formato===formato&&c.esquema===1&&[version,'2.0.0-pl.16','2.0.0-pl.15','2.0.0-beta.1'].includes(c.version),'Formato o versión incompatible. Selecciona una copia de la Beta 1, PL-15, PL-16 o RC1.')
   comprobar(c.huella===await huella(c.datos),'La copia está dañada o se ha modificado. No se ha restaurado.')
   validar(c.datos)
   alta(c.datos)
@@ -184,13 +189,60 @@ function refrescar(){
  const opciones=new Map(items.filter(i=>i.resultado).map(i=>[grupo(i),nombre(i)+' · '+vista(i)]))
  filtro.replaceChildren(new Option('Todos los resultados',''),...Array.from(opciones,([k,v])=>new Option(v,k)))
  if(opciones.has(prev))filtro.value=prev
- historial();aviso()
+ historial();aviso();estadoCopia();buscar();progresoIndividual(items)
+}
+function estadoCopia(){
+ const ultimo=perfil.exportada||0
+ const cambios=perfil.intentos.filter(i=>i.fecha>ultimo)
+ const recordar=cambios.length&&(cambios.length>=5||Date.now()-ultimo>=7*86400000)
+ const falta=pendientes.has(perfil.id)
+ $('guardado').classList.toggle('warn',!!(falta||recordar))
+ $('guardado').textContent=(falta?'Sin guardado permanente. Exporta antes de cerrar.':'Guardado en este navegador.')+
+  (ultimo?' Última exportación solicitada el '+fecha(ultimo)+'.':' Sin exportaciones en este navegador.')+
+  (recordar?' Conviene hacer una copia ahora.':'')
+}
+const areas=[...new Set(catalogo.flatMap(c=>c.areas))]
+for(const [id,opciones] of Object.entries({nivel:['Inicial','Intermedia','Avanzada'],area:areas,situacion:['Pendiente','En curso','Realizado']})){
+ $(id).replaceChildren(new Option('Todas las opciones',''),...opciones.map(x=>new Option(x,x)))
+ $(id).onchange=buscar
+}
+function progresoIndividual(items){
+ const hechos=items.filter(i=>i.resultado)
+ const total=new Set(hechos.map(i=>i.caso)).size
+ $('recuento').textContent=total+' de '+catalogo.length+' ejercicios realizados · '+(catalogo.length-total)+' por completar. Las rectificaciones se muestran en cada informe.'
+ $('competencias').replaceChildren()
+ for(const area of areas){
+  const serie=hechos.map(i=>i.resultado.evidencias?.[area]).filter(x=>['Acierto','Revisar','Rectificado'].includes(x)).slice(0,3)
+  const revisar=serie.filter(x=>x==='Revisar').length
+  const nivel=serie.length<2?'Sin datos suficientes':revisar>=2?'Necesita refuerzo':serie.every(x=>x==='Acierto')?'Consolidada':'En progreso'
+  const li=nodo('li','')
+  li.append(nodo('b',area),nodo('span',nivel),nodo('small',serie.reverse().join(' → ')))
+  if(nivel!=='Consolidada'){
+   const prioridad={'Presentación':'ESC-4-01','Escucha activa':'ESC-3-01','Recogida de información':'ESC-1-01','Valoración de alarmas':'ESC-4-02','Movilización de recursos':'ESC-1-02','Objetivo de agenda':'ESC-6-03','Registro de actuaciones':'ESC-4-03','Cierre':'ESC-6-02'}
+   const sugerido=catalogo.find(c=>c.profile===prioridad[area])||catalogo.find(c=>c.areas.includes(area))
+   const b=nodo('button','Practicar · '+sugerido.title.replace('Puesto 2 · ',''))
+   b.onclick=()=>{
+    $('tipos').firstChild.click()
+    $('buscar').value=$('nivel').value=$('situacion').value=''
+    $('area').value=area;buscar();$('caso').value=sugerido.id;$('caso').focus()
+   }
+   li.append(b)
+  }
+  $('competencias').append(li)
+ }
 }
 function buscar(){
  const normal=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
  const q=normal($('buscar').value.trim())
- const filas=catalogo.filter(c=>(categoria==='Todos'||categoria===c.tipo)&&normal(c.title+' '+c.id).includes(q))
- $('caso').replaceChildren(...filas.map(c=>new Option(c.title,c.id)))
+ const estado=c=>{
+  const intentos=perfil.intentos.filter(i=>i.caso===c.id)
+  return intentos.some(i=>!i.resultado)?'En curso':intentos.length?'Realizado':'Pendiente'
+ }
+ const filas=catalogo.filter(c=>(!$('nivel').value||$('nivel').value===c.nivel)&&(!$('area').value||c.areas.includes($('area').value))&&(!$('situacion').value||estado(c)===$('situacion').value)).filter(c=>(categoria==='Todos'||categoria===c.tipo)&&normal(c.title+' '+c.id).includes(q))
+ const id=$('caso').value
+ $('coincidencias').textContent=filas.length+' ejercicios disponibles'
+ $('caso').replaceChildren(...filas.map(c=>new Option(c.title+' · '+estado(c)+' · '+c.nivel,c.id)))
+ if(filas.some(c=>c.id===id))$('caso').value=id
  if(!filas.length)$('caso').add(new Option('No hay coincidencias',''))
  $('empezar').disabled=!filas.length
 }
@@ -237,12 +289,17 @@ function salir(){
  $('sesion').hidden=true
  $('inicio').hidden=false
  refrescar()
+ $('empezar').focus({preventScroll:true})
 }
 $('salir').onclick=()=>activo.resultado?salir():mandar('salir')
 $('copia').onclick=()=>activo.resultado?exportar():mandar('copia')
 addEventListener('message',e=>{
  if(!marco||e.source!==marco.contentWindow||e.data?.token!==token)return
  const {tipo,state,resultado}=e.data
+ if(tipo==='pendiente'){
+  if(confirm('Hay un formulario sin confirmar. ¿Quieres salir sin completarlo?'))mandar('confirmado')
+  return
+ }
  if(tipo==='error'){
   salir();aviso('No se pudo abrir esta práctica. El intento anterior se conserva.');return
  }
@@ -273,7 +330,6 @@ addEventListener('message',e=>{
  }
 })
 addEventListener('beforeunload',event=>{
- if(pendientes.size){event.preventDefault();event.returnValue=true}
+ if(pendientes.size||activo&&!activo.resultado){event.preventDefault();event.returnValue=true}
 })
-buscar()
 cargar()

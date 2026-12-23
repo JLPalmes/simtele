@@ -64,4 +64,36 @@ function html(grupos,esc){
    '<h4>Para tu próximo intento</h4>'+(siguientes.length?'<ol>'+siguientes.map(x=>'<li>'+esc(x.consejo)+' <small>('+esc(x.id)+')</small></li>').join('')+'</ol>':
    '<p>Repite el caso y compara qué información has obtenido y qué decisiones has tomado.</p>')+'</div>'
 }
-module.exports={preparar,html}
+// Una evidencia por intento. Las incidencias prevalecen sobre los aciertos.
+function competencias(grupos,s){
+ const datos={}
+ function registrar(area,valor='Acierto'){
+  if(!datos[area]||valor==='Revisar'||valor==='Rectificado'&&datos[area]==='Acierto')datos[area]=valor
+ }
+ for(const {formacion:f,balance} of grupos){
+  for(const n of f.observaciones){
+   if(n.tipo==='Acertado')registrar(n.tema==='Presentación'?'Presentación':'Escucha activa')
+   if(n.tipo==='Revisar'&&/Presión|pausa|Ritmo|Forma de preguntar/.test(n.tema))registrar('Escucha activa',n.revision?'Rectificado':'Revisar')
+  }
+  if(f.objetivos.length)registrar('Objetivo de agenda')
+  for(const c of f.criterios){
+   if(c.area==='Exploración'&&c.state==='Registrado')registrar('Recogida de información')
+   if(c.area==='Valoración'&&['Registrado','Revisar'].includes(c.state))registrar('Valoración de alarmas',c.state==='Registrado'?'Acierto':'Revisar')
+   if(c.area==='Movilización'&&c.state==='Acreditado')registrar('Movilización de recursos')
+  }
+  if(balance.puntos.some(p=>p.critico)){
+   registrar('Movilización de recursos','Revisar')
+   registrar('Cierre','Revisar')
+  }
+ }
+ for(const a of s.calls.filter(x=>!x.automatic&&x.spoken)){
+  if(a.end==null)registrar('Cierre','Revisar')
+  else if(a.outcome!=='Corte'&&a.report?.resultado==='Comunicación realizada'){
+   const despedida=a.chat.some(([actor,t])=>actor==='Puesto 04'&&/hasta (luego|pronto)|adiós|buen día|me despido/i.test(t))
+   if(despedida)registrar('Cierre','Acierto')
+  }
+  if(a.end!=null)registrar('Registro de actuaciones',a.report?.summary?.trim()?'Acierto':'Revisar')
+ }
+ return datos
+}
+module.exports={preparar,html,competencias}
