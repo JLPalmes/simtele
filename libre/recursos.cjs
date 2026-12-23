@@ -11,8 +11,8 @@ async function prueba(){
   p.on('pageerror',e=>errores.push(e.message))
   p.on('request',r=>{if(!r.url().startsWith('file:'))errores.push(r.url())})
   p.setDefaultTimeout(5000)
-  for(const version of ['RC1','RC4']){
-   await p.goto(pathToFileURL(path.resolve(__dirname,'../dist/libre/SIMTELE-Practica-Libre-2.0.0-'+version+'.html')).href)
+  for(const version of ['2.0.0-RC1','2.0.0']){
+   await p.goto(pathToFileURL(path.resolve(__dirname,'../dist/libre/SIMTELE-Practica-Libre-'+version+'.html')).href)
    for(const orden of ['Acuda a domicilio','Acuda al domicilio por usuaria caída.','Atienda la alarma']){
     await p.selectOption('#caso','P2-ESC-1-02')
     await p.click('#empezar')
@@ -30,7 +30,7 @@ async function prueba(){
      const transmitir=msg=>modalFn({msg,portal:persona.portal})
      await transmitir('Usuaria caída en el baño, no puede levantarse.')
      const j=s.jobs[0],previo=j.state
-     if(version==='RC4'){
+     if(version==='2.0.0'){
       await transmitir('No acuda a domicilio, no atienda la alarma todavía.')
       if(j.state!=='Requiere aclaración'||s.events.some(e=>e.type==='accept'))throw Error('Salida sin autorización')
      }
@@ -38,7 +38,7 @@ async function prueba(){
      const estado=j.state
      dlg.close()
      contact(persona.id,0)
-     const consulta=version==='RC4'&&orden==='Atienda la alarma'
+     const consulta=version==='2.0.0'&&orden==='Atienda la alarma'
      await modalFn({purpose:'Consulta de acceso',msg:consulta?'¿Tiene llaves de la vivienda?':'Su madre se ha caído y no se puede levantar, envío unidad móvil, pero necesitamos que nos abra.'})
      if(consulta){
       await hablar('No vaya a casa de su madre todavía.')
@@ -58,7 +58,7 @@ async function prueba(){
     },{orden,version})
     console.log(version,orden,resultado.estado,resultado.viajes,resultado.final)
     assert.equal(resultado.previo,'Requiere aclaración')
-    if(version==='RC4'){
+    if(version==='2.0.0'){
      assert.equal(resultado.estado,'Solicitado')
      assert.equal(resultado.viajes,1)
      assert.equal(resultado.salida,'En camino')

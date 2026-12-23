@@ -1,7 +1,7 @@
 'use strict'
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
-const url=require('node:url').pathToFileURL(require('node:path').resolve(__dirname,'../dist/libre/SIMTELE-Practica-Libre-2.0.0-RC4.html')).href
+const url=require('node:url').pathToFileURL(require('node:path').resolve(__dirname,'../dist/libre/SIMTELE-Practica-Libre-2.0.0.html')).href
 async function comprobar(){
  const browser=await chromium.launch({channel:process.argv[2]||'chrome'})
  try{
