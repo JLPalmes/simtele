@@ -244,5 +244,5 @@ const memoriaDialogo=(()=>{
    }
    if(nombre&&!/su hija|su madre|su contacto|su familiar/.test(q))return 'Soy '+a.person+'.'
  }
- return {abrir,historial,contexto,acuerdo,identidad}
+ return {abrir,historial,contexto,acuerdo,identidad,resumen}
 })()

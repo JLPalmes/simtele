@@ -30,6 +30,7 @@ puesto=insertar(puesto,'CONVERSACION',['alarmas','memoria','lenguaje','expresion
 puesto=insertar(puesto,'BANCO',literal(bank))
 puesto=insertar(puesto,'SEGUIMIENTO','')
 puesto=insertar(puesto,'ANTES_DE_DIBUJAR',`
+${read('conversacion.js')}
 const local={'./alarmas.js':evaluacionAlarmas,'./banco.json':bank}
 ${motor}
 `)
@@ -37,7 +38,7 @@ if(puesto.includes('fetch(')||!puesto.includes('/*DATOS*/'))throw Error('Plantil
 let html=insertar(read('inicio.html'),'APP',read('inicio.js'))
 html=insertar(html,'CATALOGO',literal(catalogo))
 html=insertar(html,'PUESTO',literal(puesto))
-const destino=path.resolve(__dirname,'../dist/libre/SIMTELE-Practica-Libre-2-beta-1.html')
+const destino=path.resolve(__dirname,'../dist/libre/SIMTELE-Practica-Libre-2-PL-15.html')
 fs.mkdirSync(path.dirname(destino),{recursive:true})
 fs.writeFileSync(destino,html)
 console.log(destino)

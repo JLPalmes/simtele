@@ -763,7 +763,8 @@ async function send(e){
  e.preventDefault();let a=live(),v=$('#speech').value.trim(),token=epoch;if(!a||pendingReplies.has(a.id)||!v)return
  trackReal();pendingReplies.add(a.id);writing=true;s.input='';a.chat.push(['Puesto 04',v]);draw()
  try{
- let {r,apoyo,intencion,alternativa:reserva}=respuestaTurno(a,v),g=s.tasks[a.task]
+ const propuesta=aula.libre?conversacionLibre.responder(a,v):null
+ let {r,apoyo,intencion,alternativa:reserva}=propuesta||respuestaTurno(a,v),g=s.tasks[a.task]
  const before=performance.now()
  if(!r&&!aula.model){
  r=/gracias|hasta luego|adios/.test(norm(v))?'Gracias, hasta luego.':'¿Puede preguntármelo de otra forma?'
