@@ -1,24 +1,30 @@
 # SIMTELE — Simulador docente de teleasistencia
 
 **Autor y responsable funcional:** Juan Luis Palmés Martín  
-**Puesto docente y puesto alumno:** 2.1.1 · **Práctica libre autónoma:** 1.2.2
+**Puesto docente y puesto alumno:** 2.2.0 · **Práctica libre autónoma:** 1.2.2
 
 SIMTELE es un simulador de teleasistencia para Formación Profesional. El puesto docente permite asignar casos, recibir entregas y revisar prácticas. El archivo de práctica libre permite al alumnado entrenar de forma autónoma.
 
 Los enlaces personales del aula permiten entrar directamente desde el navegador, sin escribir el código y sin depender de JavaScript para el acceso. Los enlaces anteriores siguen siendo compatibles.
 
-## Descargar SIMTELE Aula 2.1.1
+## Descargar SIMTELE Aula 2.2.0
 
 | Edición | Windows x64 | macOS con Apple Silicon |
 |---|---|---|
-| **Docente** | [Descargar Docente (.exe)](https://github.com/JLPalmes/simtele/releases/download/v2.1.1/SIMTELE-Docente-2.1.1-Windows-x64.exe) | [Descargar Docente (.dmg)](https://github.com/JLPalmes/simtele/releases/download/v2.1.1/SIMTELE-Docente-2.1.1-macOS-arm64.dmg) |
-| **Alumno** | [Descargar Alumno (.exe)](https://github.com/JLPalmes/simtele/releases/download/v2.1.1/SIMTELE-Alumno-2.1.1-Windows-x64.exe) | [Descargar Alumno (.dmg)](https://github.com/JLPalmes/simtele/releases/download/v2.1.1/SIMTELE-Alumno-2.1.1-macOS-arm64.dmg) |
+| **Docente** | [Descargar Docente (.exe)](https://github.com/JLPalmes/simtele/releases/download/v2.2.0/SIMTELE-Docente-2.2.0-Windows-x64.exe) | [Descargar Docente (.dmg)](https://github.com/JLPalmes/simtele/releases/download/v2.2.0/SIMTELE-Docente-2.2.0-macOS-arm64.dmg) |
+| **Alumno** | [Descargar Alumno (.exe)](https://github.com/JLPalmes/simtele/releases/download/v2.2.0/SIMTELE-Alumno-2.2.0-Windows-x64.exe) | [Descargar Alumno (.dmg)](https://github.com/JLPalmes/simtele/releases/download/v2.2.0/SIMTELE-Alumno-2.2.0-macOS-arm64.dmg) |
 
 Instala **Docente** en el equipo que abre el aula y **Alumno** en los equipos del alumnado. También se puede acceder por navegador con el enlace personal. Para la interpretación con audio, utiliza la aplicación Alumno.
 
 En macOS, abre el DMG y arrastra la aplicación a **Aplicaciones**. Los instaladores para Mac requieren un chip de la familia M. Las aplicaciones llevan firma local y carecen de notarización de Apple. macOS puede bloquear la primera apertura.
 
-[Notas de la versión](https://github.com/JLPalmes/simtele/releases/tag/v2.1.1) · [Sumas SHA-256 de los cuatro instaladores](https://github.com/JLPalmes/simtele/releases/download/v2.1.1/SHA256SUMS.txt)
+[Notas de la versión](https://github.com/JLPalmes/simtele/releases/tag/v2.2.0) · [Sumas SHA-256 de los cuatro instaladores](https://github.com/JLPalmes/simtele/releases/download/v2.2.0/SHA256SUMS.txt)
+
+### Novedades de la versión estable 2.2.0
+
+- Conversación escrita con Gemma 4 local, personalidades, memoria de avisos y variantes de respaldo durante las prácticas simultáneas.
+- Revisión docente de la comunicación con evidencias y reconocimiento de expresiones equivalentes.
+- La Serie 2 seguirá recibiendo mantenimiento en la rama `serie-2`. Se conserva [Aula 2.1.1](https://github.com/JLPalmes/simtele/releases/tag/v2.1.1).
 
 ### Novedades de la 2.1.1
 
