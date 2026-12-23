@@ -182,3 +182,48 @@ test('En las repreguntas se evita atribuir hábitos, presencia o género sin evi
   assert.equal(sentido('Me preocupa el dolor de la pierna.','Me inquieta que me duela la pierna.'),false);
   assert.ok(w.eval("expresion.resumenIncompatible([['Persona','Estoy en el suelo.']], 'Estoy en el suelo y me siento mal.')"));
 });
+
+test('Gemma recuerda la presión, la disculpa y el aviso sin confirmar llegadas',async t=>{
+  const {w,decir}=abrir(t,gemma);
+  await decir('¿Qué ha pasado?');
+  const tono=w.eval('live().tono');
+  assert.match(await decir('Espabile.'),/prisa/);
+  assert.match(await decir('Disculpe.'),/mejor/);
+  assert.equal(w.eval('live().tension'),-1);
+  assert.match(await decir('¿Está en la cocina?'),/pasillo/);
+  await decir('He avisado a la ambulancia.');
+  assert.match(await decir('¿Qué ha entendido?'),/emergencias/);
+  assert.match(await decir('¿Ya ha llegado la ambulancia?'),/no veo|no puedo confirmar/i);
+  assert.equal(w.eval('live().tono'),tono);
+});
+
+test('Saturación y desconexión tienen contadores distintos y conservan la conversación',async t=>{
+  let i=0;
+  const {w,decir}=abrir(t,gemma,()=>new Response(null,{status:i++?503:204}));
+  await decir('¿Qué ha pasado?');
+  const primera=await decir('¿Qué le preocupa?');
+  const segunda=await decir('¿Qué le preocupa?');
+  assert.notEqual(primera,segunda);
+  assert.equal(w.eval('live().respuestasLocales'),1);
+  assert.equal(w.eval('live().fallosIA'),1);
+  assert.equal(w.eval('live().failed'),false);
+});
+
+test('La sexta reformulación simultánea cede al guion y se liberan las plazas',async t=>{
+  const responder=require('../puesto/dialogo.cjs');
+  let liberar;
+  const espera=new Promise(resolve=>{liberar=resolve});
+  t.mock.method(global,'fetch',async()=>{
+    await espera;
+    return Response.json({message:{content:'Me preocupa no poder levantarme.'}});
+  });
+  const hablar=()=>responder('/hablar',JSON.stringify({apoyo:'Me preocupa no poder levantarme.',history:[[true,'¿Qué le preocupa?']]}),gemma,{
+    writeHead(status){this.status=status;return this},end(){return this.status||200}
+  });
+  const primeras=Array.from({length:5},hablar);
+  const sexta=hablar();
+  liberar();
+  assert.equal(await sexta,204);
+  await Promise.all(primeras);
+  assert.equal(await hablar(),200);
+});

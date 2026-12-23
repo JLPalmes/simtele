@@ -672,13 +672,46 @@ function direct(a,v){
 }
 // Conserva las respuestas de protocolo. Una pregunta de seguimiento no debe
 // volver a disparar el relato inicial por una coincidencia parcial.
+// El estilo se conserva al reanudar la llamada. No participa en la rúbrica.
+function matizGemma(a){
+ const semilla=parseInt(String(aula.id).slice(-6),16)||0
+ a.tono??=(semilla+a.p)%6
+ return {tono:a.tono,tension:a.tension||0}
+}
 function respuestaTurno(a,v){
  const q=norm(v),p=P(a.p),perfil=profileOf(a)
  const r=direct(a,v)
  if(a.tech||a.contact!=null||a.lost||r?.startsWith('['))return {r}
  const previa=t=>a.chat.some(([who,text])=>who!=='Puesto 04'&&text===t)
  const caida=!perfil&&a.incoming&&fall(p)&&!p.inside&&!p.transfer
+ if(a.incoming&&a.contact==null&&p.inside&&/^(?:hasta luego|adios)[.! ]*$/.test(q))return {r:'Gracias, hasta luego.'}
  if(caida){
+   if(aula.model==='gemma4:e2b-it-qat'){
+     const {tono,tension}=matizGemma(a)
+     const avisado=a.acuerdos?.['ayuda sanitaria']?.estado==='realizada según el operador'
+     if(/^(?:no es nada|todo va a salir bien)[.! ]*$/.test(q))return {r:previa('Pero sigo en el suelo. Necesito ayuda.')?'¿Y cómo voy a levantarme?':tension===1?'Pero sigo en el suelo. Necesito ayuda.':'Sigo en el suelo. ¿Puede ayudarme?'}
+     if(avisado&&/^¿?que ha entendido(?: de lo que hemos hablado hasta ahora)?[? ]*$/.test(q))
+       return {r:tono===2?'Que ha avisado a emergencias.':'Me ha dicho que ha dado el aviso a emergencias.'}
+     const apoyo=/^(?:me quedo (?:aqui )?con usted|le sigo escuchando|tomese su tiempo|estoy aqui con usted|sigo con usted|entiendo su preocupacion)[.! ]*$/
+     if(/^(?:espabile|dese prisa|no tengo tiempo|vaya al grano)[.! ]*$/.test(q)){
+       a.tension=1
+       return {r:tension===1?'Necesito un momento, por favor.':'Me cuesta explicarlo con tanta prisa.'}
+     }
+     if(apoyo.test(q)||tension===1&&/^(?:perdone|disculpe|lo siento)[.! ]*$/.test(q)){
+       a.tension=-1
+       a.calm=true
+       const frases=['Gracias, le escucho.','Ay, qué alivio oírle.','Gracias.','Qué bien me viene que siga hablando conmigo.','¿Va a seguir al habla conmigo?','Gracias, me ayuda oír su voz.']
+       if(tension===1)return {r:'Gracias. Ahora puedo explicarme mejor.'}
+       if(tension===-1)return {r:['Sí, sigo aquí.','Gracias, así me siento mejor al hablar.','Le oigo.','Gracias por seguir hablando conmigo.','Gracias por seguir al habla.','Me ayuda que me escuche.'].find((x,i)=>i>=tono&&!previa(x))||'Le oigo, gracias.'}
+       if(q.includes('aqui'))return {apoyo:'Gracias por seguir ahí.',intencion:'Agradece de usted que le sigan escuchando, en pocas palabras.'}
+       return {r:frases[tono]}
+     }
+     if(/^(?:un momento|espere un momento|perdone|rectifico)[.! ]*$/.test(q))return {r:'De acuerdo, le escucho.'}
+     if(/^(?:¿)?(?:y eso|como dice|que mas)[? ]*$/.test(q))return {r:'¿A qué se refiere?'}
+     if(/^(?:gracias[,. ]+)?(?:hasta luego|adios|me despido)[.! ]*$/.test(q))
+       return {r:avisado?'Gracias por avisar. Hasta luego.':'Antes de colgar, ¿qué hago ahora?'}
+     if(p.id===0&&a.disclosed&&/^¿?(?:esta|se encuentra) (?:usted )?en (?:la cocina|el bano|el dormitorio)\?/.test(q))return {r:'No, estoy en el pasillo.'}
+   }
    if(r&&r!==stories[p.id]&&!/^(Me duele|Desde aquí)/.test(r))return {r}
    if(p.id===0&&!p.family){
      if(/con quien.*(?:habl|contact)|a quien.*(?:avis|llam)/.test(q))return {r:'Con mi hija Elena, por favor.'}
@@ -740,18 +773,26 @@ async function send(e){
  const opciones=apoyo||reserva?undefined:relatoPerfil.opciones(profileOf(a),norm(v))
  try{
  const consulta={
-   person:a.person,opciones,apoyo:intencion||apoyo,
+   person:a.person,opciones,...(gemma&&apoyo?matizGemma(a):{}),apoyo:intencion||apoyo,
    repregunta:gemma&&apoyo&&a.chat.slice(0,-1).some(([quien,texto])=>quien==='Puesto 04'&&norm(texto)===norm(v)),
    status:apoyo?undefined:reserva?'Resume únicamente lo hablado en esta llamada. No des por hecha ninguna gestión.':context(a),
    history:apoyo?[[true,v]]:memoriaDialogo.historial(a)
  }
+ // En ráfagas simultáneas, ceder el primer turno a quien recibió una variante local.
+ if(gemma&&apoyo&&a.ultimaGenerada)await new Promise(resolve=>setTimeout(resolve,45))
  const response=await consult('/hablar',{body:JSON.stringify(consulta),signal:AbortSignal.timeout(65000)})
- if(!response.ok)throw Error();r=await response.text()
+ if(!response.ok)throw Error()
+ if(gemma&&apoyo)a.ultimaGenerada=response.status!==204
+ if(response.status===204&&gemma&&apoyo){
+   a.respuestasLocales=(a.respuestasLocales||0)+1
+   r=expresion.alternativaBreve(a,apoyo,true)
+ }else r=await response.text()
  if(!r.trim())throw Error()
  }catch(error){
    const alternativa=reserva||apoyo||opciones?.[0]||(profileOf(a)?relatoPerfil.respuesta(a,profileOf(a),norm(v),false):null)
    if(!alternativa)throw error
-   r=alternativa
+   r=gemma&&apoyo?expresion.alternativaBreve(a,apoyo,true):alternativa
+   a.ultimaGenerada=false
    a.fallosIA=(a.fallosIA||0)+1
    say('IA local no disponible. Se continúa con el guion.')
  }

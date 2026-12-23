@@ -48,7 +48,7 @@ function evaluar(a,s){
       return nota;
     }
     const disculpa=/\b(perdone|disculpe|rectifico|me equivoque|me he equivocado|lo siento|me corrijo)\b/.test(q);
-    const apoyo=/\b(sin prisa|no hay prisa|tomese (?:su |el )?tiempo|a su ritmo|me quedo con usted|estoy aqui con usted|le escucho|entiendo (?:su (?:miedo|preocupacion|angustia)|como se siente)|cuando pueda|puedo esperar)\b/.test(q)&&!/(?:no le escucho|no entiendo|no puedo esperar|no me quedo)/.test(q);
+    const apoyo=/\b(sin prisa|no hay prisa|tomese (?:su |el )?tiempo|a su ritmo|me quedo (?:aqui )?con usted|(?:estoy aqui|sigo) con usted|le (?:sigo escuchando|escucho)|entiendo (?:su (?:miedo|preocupacion|angustia)|como se siente)|cuando pueda|puedo esperar)\b/.test(q)&&!/(?:no le (?:sigo escuchando|escucho)|no sigo con usted|no estoy aqui con usted|no entiendo|no puedo esperar|no me quedo)/.test(q);
     const presion=/(?:dese prisa|espabile|no tengo (?:tiempo|todo el dia)|vaya al grano|termine ya|(?:hable|conteste|responda) mas rapido|^(?:a ver,? )?mas rapido|deje de llorar|no exagere|no es para tanto)/.test(q)&&!/(?:no se de prisa|no hace falta.*(?:rapido|prisa)|no tengo tiempo que perder)/.test(q);
     if(turno===1&&/(?:soy|me llamo|le habla|mi nombre es).{1,50}(?:teleasistencia|central)/.test(q))
       anotar('Acertado','Presentación','Se identifica y menciona el servicio.');

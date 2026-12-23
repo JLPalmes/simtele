@@ -137,9 +137,9 @@ const expresion=(()=>{
  }
  // Mantener la diferencia entre una preocupación y una incapacidad confirmada.
  const variantes=new Map([
-   ['Me preocupa no poder levantarme.',['Me da miedo no poder levantarme.','Lo que me inquieta es no poder ponerme en pie.']],
-   ['Necesito ayuda para levantarme.',['Necesito que alguien me ayude a levantarme.']],
-   ['Me asusta seguir en el suelo.',['Me da miedo quedarme aquí en el suelo.']],
+   ['Me preocupa no poder levantarme.',['Me da miedo no poder levantarme.','Lo que me inquieta es no poder ponerme en pie.','Me preocupa quedarme aquí sin poder levantarme.','Me da miedo no poder incorporarme.','Me preocupa no conseguir ponerme de pie.']],
+   ['Necesito ayuda para levantarme.',['Necesito que alguien me ayude a levantarme.','Que venga alguien a ayudarme a levantarme, por favor.','Me vendría bien ayuda para ponerme en pie.','Quisiera que me ayudaran a levantarme.','Necesitaría ayuda para incorporarme.']],
+   ['Me asusta seguir en el suelo.',['Me da miedo quedarme aquí en el suelo.','Me asusta estar así, en el suelo.','Seguir en el suelo me da miedo.','Me da miedo seguir aquí en el suelo.','Lo que me asusta es seguir en el suelo.']],
    ['Me preocupa el dolor de la pierna.',['Es la pierna lo que me preocupa, por el dolor.','Ese dolor en la pierna me tiene en vilo.']],
    ['Me hace ilusión ver a mi familia.',['Tengo muchas ganas de ver a mi familia.']],
    ['Me ha alegrado que se acordaran de mi aniversario.',['Me hace ilusión que se hayan acordado de mi aniversario.']],
@@ -151,11 +151,15 @@ const expresion=(()=>{
    const buscada=clave(r)
    return a.chat.some(([quien,texto])=>quien!=='Puesto 04'&&clave(texto)===buscada)
  }
- function alternativaBreve(a,apoyo){
-   return [apoyo,...(variantes.get(apoyo)||[])].find(frase=>!repetida(a,frase))||apoyo
+ function alternativaBreve(a,apoyo,rotar=false){
+   const opciones=[apoyo,...(variantes.get(apoyo)||[])]
+   const inicio=rotar?(a.tono||0)%opciones.length:0
+   return opciones.slice(inicio).concat(opciones.slice(0,inicio)).find(frase=>!repetida(a,frase))||apoyo
  }
  function ajustarTratamiento(apoyo,r){
    let frase=r.trim().replace(/,? (?:es lo mismo|es lo que ya le dije)[.!]?$/i,'.').replace(/^usted,\s*/i,'').replace(/\bcon mí(?=[.,! ]|$)/gi,'conmigo')
+   if(apoyo==='Necesito ayuda para levantarme.')frase=frase.replace(/^le gustaría que/i,'Me gustaría que')
+   if(apoyo==='Me asusta seguir en el suelo.')frase=frase.replace(/quedarme quiet[oa] /i,'quedarme ')
    if(apoyo.includes('aniversario'))frase=frase.replace(/\bacordaros\b/gi,'acordarse')
    if(apoyo.includes('familia'))frase=frase.replace(/\bmis familias\b/gi,'mi familia')
    if(/seguir ahí|oír su voz/.test(apoyo))frase=frase.replace(/\bdarle tiempo\b/gi,'darme tiempo')
@@ -165,6 +169,8 @@ const expresion=(()=>{
    if(!variantes.has(apoyo))return false
    const t=norm(r)
    if(/\b(?:nervios[oa]|asustad[oa]|preocupad[oa]|sol[oa]|agobiad[oa])\b/.test(t))return true
+   if(/\b(cama|silla|escalera|sofa|hospital)\b|me salgo|me levante usted/.test(t))return true
+   if(apoyo.includes('levantarme')&&!/levant|incorpor|ponerme (?:de pie|en pie)/.test(t))return true
    if(/me echa la mano|me venga a echar un cable|a su ritmo|estar (?:aqui |a mi )?al lado/.test(t))return true
    if(/nuestro aniversario|me qued[eo](?: con usted|[.!]|$)|\b(?:tu|tus|eres|puedes|gracias a ti)\b/.test(t))return true
    if(/no (?:puedo|consigo) (?:levantar|incorpor|ponerme)|me falta el aire|tengo dolor|me duele/.test(t)&&!apoyo.includes('pierna'))return true

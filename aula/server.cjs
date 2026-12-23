@@ -629,6 +629,12 @@ function start({ config, statePath, secureCookie = false, desktop = false, impor
             console:puesto2||cases[scenario].route==='Entrante',...(puesto2&&model?{puestoModel:model}:{}),audio,...(aiModel?{aiModel}:{}),guided:form.get('guided')==='yes',codeHash:digest,teacher:session.alias,assignedAt}};
         });
         store([...assignments,...entries.map(({assignment})=>assignment)]);
+        // Una sola precarga por grupo. El acceso sigue disponible sin Ollama.
+        if(puesto2&&model==='gemma4:e2b-it-qat'){
+          void fetch('http://127.0.0.1:11434/api/chat',{method:'POST',
+            body:JSON.stringify({model,messages:[],stream:false,options:{num_ctx:4096}}),
+            signal:AbortSignal.timeout(30000)}).then(r=>r.body?.cancel()).catch(()=>{});
+        }
         for (const {code,assignment} of entries) displayedCodes.set(assignment.id,code);
         return redirect(response);
       }

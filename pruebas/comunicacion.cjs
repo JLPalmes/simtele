@@ -108,3 +108,13 @@ test('Las fichas originales se recuperan aunque no viajen en el borrador',()=>{
  s.calls.push({p:12,contact:0,person:'Elena Rodríguez',source:'Aviso',returnTo:0,spoken:true,chat:[['Elena Rodríguez','Recibido']]});
  assert.equal(evaluar(a,s)[0].tipo,'Contrastar');
 });
+
+test('La escucha equivalente se reconoce sin premiar negaciones ni considerar esperas de IA',()=>{
+  for(const frase of ['Me quedo aquí con usted.','Le sigo escuchando.','Sigo con usted.','Le escucho.']){
+    const a=llamada(op(frase));
+    a.aiMs=17000;
+    assert.equal(evaluar(a,estado(a))[0].tema,'Escucha y acompañamiento');
+    const negativa=llamada(op('No '+frase.toLowerCase()));
+    assert.ok(!evaluar(negativa,estado(negativa)).some(n=>n.tema==='Escucha y acompañamiento'));
+  }
+});
