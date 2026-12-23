@@ -1,6 +1,6 @@
 {
-  "name": "simtele-docente",
-  "version": "3.0.0-beta.1",
+  "name": "simtele3-docente",
+  "version": "3.0.0-beta.2",
   "private": true,
   "description": "Simulador docente de teleasistencia",
   "author": "Juan Luis Palmés Martín",
