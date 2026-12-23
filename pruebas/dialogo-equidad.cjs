@@ -108,3 +108,77 @@ test('La caída actual no se convierte en una dificultad habitual',async t=>{
   await decir('¿Qué ha pasado?');
   assert.equal(await decir('¿Hay algo que le preocupe especialmente?'),'Me preocupa no poder levantarme.');
 });
+
+const gemma='gemma4:e2b-it-qat';
+
+test('Gemma conserva la diferencia entre el temor a no levantarse y la incapacidad confirmada',async t=>{
+  const {w,decir}=abrir(t,gemma,()=>new Response('No puedo levantarme. Me duele el pecho.'));
+  await decir('¿Qué ha pasado?');
+  assert.equal(await decir('¿Qué le preocupa más ahora mismo?'),'Me preocupa no poder levantarme.');
+  const estado=JSON.parse(w.eval('JSON.stringify(s)'));
+  estado.finished=true;
+  assert.equal(globalTurno(evaluar(estado),true).criticos.length,0);
+  assert.equal(w.eval('live().respuestasDescartadas'),1);
+});
+
+test('Gemma evita repetir incluso con otra puntuación y conserva el motivo',async t=>{
+  const respuestas=['Me preocupa no poder levantarme.','¡Me preocupa no poder levantarme!'];
+  const {w,decir}=abrir(t,gemma,()=>new Response(respuestas.shift()));
+  await decir('¿Qué ha pasado?');
+  assert.equal(await decir('¿Qué le preocupa?'),'Me preocupa no poder levantarme.');
+  assert.equal(await decir('¿Qué le preocupa?'),'Me da miedo no poder levantarme.');
+  assert.equal(w.eval('live().respuestasDescartadas'),1);
+});
+
+test('Gemma distingue la compañía por voz y la identidad de quien celebra el aniversario',async t=>{
+  const {w,decir}=abrir(t,gemma,()=>new Response('Me ayuda a calmarme.'));
+  await decir('¿Qué ha pasado?');
+  assert.equal(await decir('Me quedo aquí con usted.'),'Me ayuda a calmarme.');
+  assert.ok(w.eval("expresion.desviaSentido('Me ha alegrado que se acordaran de mi aniversario.', 'Gracias por recordar nuestro aniversario.')"));
+  assert.ok(w.eval("expresion.desviaSentido('Gracias por seguir ahí.', 'Qué alivio que me quede con usted.')"));
+});
+
+test('El resumen acepta una petición de ayuda sin dar por hecho el envío',async t=>{
+  const {w}=abrir(t,gemma);
+  const comprobar=texto=>w.eval("expresion.resumenIncompatible([['Persona','Que me ayuden a levantarme.']],"+JSON.stringify(texto)+")");
+  assert.equal(comprobar('Necesito ayuda para levantarme.'),false);
+  assert.equal(comprobar('Necesito ayuda para levantarme y ya han enviado al equipo.'),true);
+  assert.equal(comprobar('La ayuda está en camino.'),true);
+});
+
+test('Gemma admite equivalencias orales y mantiene el tratamiento de usted',t=>{
+  const {w}=abrir(t,gemma);
+  const ajustar=(apoyo,r)=>w.eval('expresion.ajustarTratamiento('+JSON.stringify(apoyo)+','+JSON.stringify(r)+')');
+  assert.equal(ajustar('Gracias por seguir ahí.','Gracias por estar con mí.'),'Gracias por estar conmigo.');
+  assert.equal(ajustar('Me ha alegrado que se acordaran de mi aniversario.','Gracias por acordaros de mi aniversario.'),'Gracias por acordarse de mi aniversario.');
+  assert.equal(ajustar('Me hace ilusión ver a mi familia.','Me ilusiona ver a mis familias.'),'Me ilusiona ver a mi familia.');
+  assert.equal(w.eval("expresion.desviaSentido('Me preocupa no poder levantarme.','Me preocupa no poder ponerme de pie.')"),false);
+  assert.equal(w.eval("expresion.desviaSentido('Me preocupa el dolor de la pierna.','Me preocupa que me duela la pierna.')"),false);
+});
+
+test('Solo Gemma recibe la intención de una intervención breve y el aviso de repetición',async t=>{
+  const responder=require('../puesto/dialogo.cjs');
+  const cuerpos=[];
+  t.mock.method(global,'fetch',async(_,opciones)=>{
+    cuerpos.push(JSON.parse(opciones.body));
+    return Response.json({message:{content:'Me da miedo seguir en el suelo.'}});
+  });
+  const apoyo='Me asusta seguir en el suelo.';
+  for(const model of [gemma,'qwen3.5:4b']){
+    await responder('/hablar',JSON.stringify({apoyo,repregunta:true,history:[[true,'¿Qué le da miedo?']]}),model,{end(){}});
+  }
+  assert.equal(cuerpos.length,2);
+  assert.ok(!cuerpos[0].messages.at(-1).content.includes(apoyo));
+  assert.match(cuerpos[0].messages.at(-1).content,/Reformula brevemente/);
+  assert.ok(cuerpos[1].messages.at(-1).content.endsWith(apoyo));
+});
+
+test('En las repreguntas se evita atribuir hábitos, presencia o género sin evidencia',t=>{
+  const {w}=abrir(t,gemma);
+  const sentido=(apoyo,frase)=>w.eval('expresion.desviaSentido('+JSON.stringify(apoyo)+','+JSON.stringify(frase)+')');
+  assert.ok(sentido('Me preocupa el dolor de la pierna.','Me tiene muy nervioso este dolor de pierna.'));
+  assert.ok(sentido('Gracias por seguir ahí.','Gracias por estar al lado.'));
+  assert.ok(sentido('Me ha alegrado que se acordaran de mi aniversario.','Qué bien que me acordara de mi aniversario.'));
+  assert.equal(sentido('Me preocupa el dolor de la pierna.','Me inquieta que me duela la pierna.'),false);
+  assert.ok(w.eval("expresion.resumenIncompatible([['Persona','Estoy en el suelo.']], 'Estoy en el suelo y me siento mal.')"));
+});

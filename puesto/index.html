@@ -720,7 +720,7 @@ function respuestaTurno(a,v){
    }else if(perfil.id==='ESC-6-03'){
      apoyo=/ilusion/.test(q)?'Me hace ilusión ver a mi familia.':'Me ha alegrado que se acordaran de mi aniversario.'
    }else apoyo=expresion.continuar(a,perfil,q)||lenguaje.apoyo(a,perfil,q)
-   if(!apoyo||previa(apoyo))apoyo='No sé qué más decirle.'
+   if(!apoyo||(previa(apoyo)&&aula.model!=='gemma4:e2b-it-qat'))apoyo='No sé qué más decirle.'
    return breve(apoyo)
  }
  return {r}
@@ -736,10 +736,12 @@ async function send(e){
  r=/gracias|hasta luego|adios/.test(norm(v))?'Gracias, hasta luego.':'¿Puede preguntármelo de otra forma?'
  }
  if(!r){
+ const gemma=aula.model==='gemma4:e2b-it-qat'
  const opciones=apoyo||reserva?undefined:relatoPerfil.opciones(profileOf(a),norm(v))
  try{
  const consulta={
    person:a.person,opciones,apoyo:intencion||apoyo,
+   repregunta:gemma&&apoyo&&a.chat.slice(0,-1).some(([quien,texto])=>quien==='Puesto 04'&&norm(texto)===norm(v)),
    status:apoyo?undefined:reserva?'Resume únicamente lo hablado en esta llamada. No des por hecha ninguna gestión.':context(a),
    history:apoyo?[[true,v]]:memoriaDialogo.historial(a)
  }
@@ -758,9 +760,12 @@ async function send(e){
    r=reserva
  }
  const movilidadInventada=profileOf(a)?.id==='ESC-1-01'&&/no (?:puedo|consigo|logro) (?:mover|levantar|incorpor|poner)/.test(norm(r))
- if(movilidadInventada||apoyo&&(expresion.incompatible(apoyo,r)||a.chat.some(([who,text])=>who!=='Puesto 04'&&norm(text)===norm(r)))){
+ if(gemma&&apoyo)r=expresion.ajustarTratamiento(apoyo,r)
+ const repetida=apoyo&&(gemma?expresion.repetida(a,r):a.chat.some(([who,text])=>who!=='Puesto 04'&&norm(text)===norm(r)))
+ const incoherente=gemma&&apoyo&&expresion.desviaSentido(apoyo,r)
+ if(incoherente||movilidadInventada||repetida||(apoyo&&expresion.incompatible(apoyo,r))){
    a.respuestasDescartadas=(a.respuestasDescartadas||0)+1
-   r=apoyo||relatoPerfil.base(profileOf(a))
+   r=(gemma&&apoyo?expresion.alternativaBreve(a,apoyo):apoyo)||relatoPerfil.base(profileOf(a))
  }
  if(profileOf(a)&&!opciones)r=r.replace(/\*[^*\n]+\*/g,'').trim()
  if(profileOf(a)&&!opciones&&(!r||expresion.revisar(profileOf(a),r,a)||lenguaje.fueraDePapel(profileOf(a),r)||/como modelo|como ia|rol de simulacion|dialogos ficticios|tu simulacion|no tengo acceso|datos personales|asistente virtual|mi ficha|en el expediente|en que (?:le )?puedo ayudar|soy (?:la |una )?(?:operadora?|vecina|conviviente)|(?:yo |le )?(?:avisare|llamare|voy a avisar|voy a llamar) (?:a |al )/.test(norm(r)))){

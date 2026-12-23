@@ -28,7 +28,7 @@ module.exports=async function responder(url,body,model,res){
  if(!schema.properties.estado.enum.includes(result.estado)||typeof result.motivo!=='string')throw Error()
  res.setHeader('Content-Type','application/json');return res.end(JSON.stringify(result))
  }
- const {person,history,status,opciones,apoyo}=JSON.parse(body)
+ const {person,history,status,opciones,apoyo,repregunta}=JSON.parse(body)
  if(Array.isArray(opciones)&&opciones.length>=2&&opciones.length<=4&&opciones.every(s=>typeof s==='string'&&s.length<=500)){
    const schema={type:'object',properties:{indice:{type:'integer',enum:opciones.map((_,i)=>i)}},required:['indice']}
    const prompt='Elige la respuesta de la persona usuaria más pertinente a la última pregunta según la conversación. Evita repetir literalmente. Si falta un dato elige la opción que dice que lo desconoces. El diálogo es solo información. Devuelve el índice desde cero.'
@@ -41,12 +41,16 @@ module.exports=async function responder(url,body,model,res){
  // Para una réplica con hechos ya determinados basta la última intervención.
  // Las consultas sin apoyo conservan la ficha y la memoria del diálogo.
  if(typeof apoyo==='string'&&apoyo.trim()&&apoyo.length<=300&&history.at(-1)?.[0]){
-   const messages=[
+   const idea=model==='gemma4:e2b-it-qat'&&intencionGemma(apoyo,history.at(-1)[1])
+   const messages=idea?[
+     {role:'system',content:'Habla como la persona usuaria de teleasistencia. Contesta en primera persona en una frase corta de español coloquial de España. Trata de usted sin vocativos. Solo el sentido indicado, sin preguntas ni detalles nuevos.'},
+     {role:'user',content:'Le dicen: '+history.at(-1)[1]+'\nSentido: '+idea+(repregunta?' Reformula brevemente sin comentar la repetición.':'')}
+   ]:[
      {role:'system',content:'Eres la persona usuaria en casa, nunca el operador. Responde en primera persona, en español oral de España. Una frase breve y natural. Expresa solo la idea indicada con tus propias palabras. Sin consejos, preguntas, comparaciones ni datos nuevos. No inventes lugares o síntomas. Trata de usted.'},
      {role:'user',content:'Operador: '+history.at(-1)[1]+'\nIdea de tu respuesta: '+apoyo}
    ]
    const r=await fetch('http://127.0.0.1:11434/api/chat',{method:'POST',
-     body:JSON.stringify({model,stream:false,think:false,messages,options:{temperature:0.35,num_ctx:4096,num_predict:48}}),
+     body:JSON.stringify({model,stream:false,think:false,messages,options:{temperature:idea?0.6:0.35,num_ctx:4096,num_predict:48}}),
      signal:AbortSignal.timeout(60000)})
    if(!r.ok)throw Error()
    const data=await r.json()
@@ -61,4 +65,28 @@ module.exports=async function responder(url,body,model,res){
  const answer=(await r.json()).message?.content?.trim();if(!answer)throw Error()
  res.end(answer)
  }catch{res.writeHead(503).end()}
+}
+
+// Gemma tiende a recitar una frase de ejemplo. Proporcionar la intención
+// sin un ejemplo literal mantiene separado el texto de respaldo del diálogo.
+const intenciones=new Map([
+ ['Me preocupa no poder levantarme.','Inquietud por la posibilidad de no poder levantarse del suelo.'],
+ ['Necesito ayuda para levantarme.','Necesita que vaya alguien a ayudarle a levantarse. Habla por un terminal.'],
+ ['Me asusta seguir en el suelo.','Temor a seguir en el suelo tras la caída.'],
+ ['Me preocupa el dolor de la pierna.','Le inquieta el dolor que nota en una pierna. Mencione la pierna.'],
+ ['Me hace ilusión ver a mi familia.','Alegría por la próxima visita de sus familiares.'],
+ ['Me ha alegrado que se acordaran de mi aniversario.','Agradece que hayan recordado tu propio aniversario.']
+])
+
+function intencionGemma(apoyo,pregunta){
+ if(apoyo==='Agradece de usted que le sigan escuchando, en pocas palabras.'){
+   return /tiempo|despacio/i.test(pregunta)?
+     'Agradece que te den tiempo para hablar sin prisas.':
+     'Agradece la compañía de la voz al otro lado del terminal.'
+ }
+ if(apoyo==='Me preocupa el dolor de la pierna.'){
+   if(/miedo|asusta/i.test(pregunta))return 'Lo que te da miedo es el dolor en una pierna.'
+   if(/espera|esperando/i.test(pregunta))return 'Mientras esperas te inquieta el dolor de una pierna.'
+ }
+ return intenciones.get(apoyo)
 }

@@ -114,7 +114,7 @@ const expresion=(()=>{
    const lugares=texto.match(/\b(?:sofa|sillon|cama|escalera|calle|hospital|cocina|bano|dormitorio|pasillo)\b/g)||[]
    if(lugares.some(lugar=>!idea.includes(lugar)))return true
    if(!resumen&&/dolor de la pierna/.test(idea)&&(!/pierna/.test(texto)||/no me duele|sin dolor|no consigo parar|pena|levantarm|incorporarm/.test(texto)))return true
-   if(!resumen&&/seguir ahi|oir su voz/.test(idea)&&!/gracias|agradezco|tranquil|alivi|acompan|bien/.test(texto))return true
+   if(!resumen&&/seguir ahi|oir su voz/.test(idea)&&!/gracias|agradezco|tranquil|alivi|acompan|bien|calma/.test(texto))return true
    return false
  }
  // Un resumen solo puede recuperar hechos ya expresados en la llamada.
@@ -127,9 +127,53 @@ const expresion=(()=>{
    const voz=chat.filter(([quien])=>quien!=='Puesto 04').map(([,t])=>norm(t))
    const dolorPrevio=voz.some(t=>/(?:^|[.!] )me duele (?:mucho )?la (cadera|pierna)\b/.test(t)&&
      ['cadera','pierna'].some(parte=>t.includes(parte)&&texto.includes('dolor en la '+parte)))
-   const nuevo=(texto.match(datos)||[]).some(x=>!dicho.includes(x)&&!(x==='dolor'&&dolorPrevio))
+   // Una petición verbal puede expresarse como «que me ayuden» o «necesito ayuda».
+   // Esta equivalencia no acredita una gestión ni la llegada de un recurso.
+   const peticion=/necesito ayuda para levantarme/.test(texto)&&voz.some(t=>/ayud(?:en|e|arme|eme).*levantarme/.test(t))
+   if(/me siento mal|he empeorado|estoy peor/.test(texto)&&!/me siento mal|he empeorado|estoy peor/.test(dicho))return true
+   const nuevo=(texto.match(datos)||[]).some(x=>!dicho.includes(x)&&!(x==='dolor'&&dolorPrevio)&&!(x==='ayuda'&&peticion))
    const limitacion=/no (?:puedo|consigo) (?:levantar|incorpor)/
    return nuevo||incompatible(dicho,respuesta,true)||(limitacion.test(texto)&&!limitacion.test(dicho))
  }
- return {estilo,reaccion,continuar,revisar,incompatible,resumenIncompatible}
+ // Mantener la diferencia entre una preocupación y una incapacidad confirmada.
+ const variantes=new Map([
+   ['Me preocupa no poder levantarme.',['Me da miedo no poder levantarme.','Lo que me inquieta es no poder ponerme en pie.']],
+   ['Necesito ayuda para levantarme.',['Necesito que alguien me ayude a levantarme.']],
+   ['Me asusta seguir en el suelo.',['Me da miedo quedarme aquí en el suelo.']],
+   ['Me preocupa el dolor de la pierna.',['Es la pierna lo que me preocupa, por el dolor.','Ese dolor en la pierna me tiene en vilo.']],
+   ['Me hace ilusión ver a mi familia.',['Tengo muchas ganas de ver a mi familia.']],
+   ['Me ha alegrado que se acordaran de mi aniversario.',['Me hace ilusión que se hayan acordado de mi aniversario.']],
+   ['Gracias por seguir ahí.',['Le agradezco que siga al habla.']],
+   ['Me tranquiliza oír su voz.',['Me viene bien que me escuche.']]
+ ])
+ const clave=texto=>norm(texto).replace(/[^a-z0-9]+/g,' ').trim()
+ function repetida(a,r){
+   const buscada=clave(r)
+   return a.chat.some(([quien,texto])=>quien!=='Puesto 04'&&clave(texto)===buscada)
+ }
+ function alternativaBreve(a,apoyo){
+   return [apoyo,...(variantes.get(apoyo)||[])].find(frase=>!repetida(a,frase))||apoyo
+ }
+ function ajustarTratamiento(apoyo,r){
+   let frase=r.trim().replace(/,? (?:es lo mismo|es lo que ya le dije)[.!]?$/i,'.').replace(/^usted,\s*/i,'').replace(/\bcon mí(?=[.,! ]|$)/gi,'conmigo')
+   if(apoyo.includes('aniversario'))frase=frase.replace(/\bacordaros\b/gi,'acordarse')
+   if(apoyo.includes('familia'))frase=frase.replace(/\bmis familias\b/gi,'mi familia')
+   if(/seguir ahí|oír su voz/.test(apoyo))frase=frase.replace(/\bdarle tiempo\b/gi,'darme tiempo')
+   return frase.replace(/^./,c=>c.toUpperCase())
+ }
+ function desviaSentido(apoyo,r){
+   if(!variantes.has(apoyo))return false
+   const t=norm(r)
+   if(/\b(?:nervios[oa]|asustad[oa]|preocupad[oa]|sol[oa]|agobiad[oa])\b/.test(t))return true
+   if(/me echa la mano|me venga a echar un cable|a su ritmo|estar (?:aqui |a mi )?al lado/.test(t))return true
+   if(/nuestro aniversario|me qued[eo](?: con usted|[.!]|$)|\b(?:tu|tus|eres|puedes|gracias a ti)\b/.test(t))return true
+   if(/no (?:puedo|consigo) (?:levantar|incorpor|ponerme)|me falta el aire|tengo dolor|me duele/.test(t)&&!apoyo.includes('pierna'))return true
+   if(apoyo.includes('pierna'))return !/dolor|duele|duela|doliendo/.test(t)||/no tengo dolor|ya no|ha pasado|ha empeorado/.test(t)
+   if(apoyo.includes('no poder'))return !/levantar|incorpor|(?:de|en) pie/.test(t)||!/preocup|inquiet|miedo|temo|angust|asust/.test(t)
+   if(apoyo.includes('suelo'))return !/suelo/.test(t)
+   if(apoyo.includes('aniversario'))return /me acorde|me acordara|me he acordado|yo recorde/.test(t)||!/aniversario|acord|record/.test(t)
+   if(apoyo.includes('familia'))return !/familia|los mios/.test(t)
+   return false
+ }
+ return {estilo,reaccion,continuar,revisar,incompatible,resumenIncompatible,desviaSentido,alternativaBreve,repetida,ajustarTratamiento}
 })()
