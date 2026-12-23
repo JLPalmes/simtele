@@ -14,7 +14,7 @@ trap cleanup EXIT
 
 for edition in Docente Alumno; do
   EDITION="$edition" node_modules/.bin/electron-builder --config escritorio/mac-build.cjs --mac dir --arm64 --publish never
-  name="SIMTELE 2 $edition"
+  name="SIMTELE 3 $edition"
   app="dist/mac-$edition/mac-arm64/$name.app"
   codesign --force --deep --sign - --timestamp=none "$app"
   mkdir "$work/$edition"

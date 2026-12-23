@@ -1,6 +1,6 @@
 {
   "name": "simtele-docente",
-  "version": "2.2.0",
+  "version": "3.0.0-beta.1",
   "private": true,
   "description": "Simulador docente de teleasistencia",
   "author": "Juan Luis Palmés Martín",
@@ -14,8 +14,8 @@
     "test:interfaz": "node --test \"pruebas/*.cjs\""
   },
   "build": {
-    "appId": "es.jlpalmes.simtele2.docente",
-    "productName": "SIMTELE 2 Docente",
+    "appId": "es.jlpalmes.simtele3.docente",
+    "productName": "SIMTELE 3 Docente",
     "files": [
       "LICENSE",
       "escritorio/main.cjs",
@@ -25,6 +25,7 @@
       "aula/cases.json",
       "prototipo/v0.14.5/index.html",
       "escritorio/alumno.cjs",
+      "escritorio/voz.cjs",
       "aula/audio.cjs",
       "aula/audio-client.js",
       "aula/aula-client.js",

@@ -17,6 +17,7 @@ function render(item,csrf){
   const options={criterio:require('./criterios-agenda.cjs')[profile],classroom:!!item.codeHash,id:item.id,csrf,variant,profile,guided:item.guided,model:item.puestoModel,draft:item.draft};
   return fs.readFileSync(path.join(__dirname,'index.html'),'utf8')
     .replace('/*CONVERSACION*/',()=>['alarmas.js','memoria.js','lenguaje.js','expresion.js','objetivos.js','relato.js'].map(file=>fs.readFileSync(path.join(__dirname,file),'utf8')).join('\n'))
+    .replace('/*ANTES_DE_DIBUJAR*/',()=>fs.readFileSync(path.join(__dirname,'voz.js'),'utf8'))
     .replace('/*SEGUIMIENTO*/',()=>fs.readFileSync(path.join(__dirname,'seguimiento.js'),'utf8'))
     .replace('/*DATOS*/',()=>literal(options)).replace('/*BANCO*/',()=>literal(bank));
 }
@@ -58,6 +59,7 @@ function detail(state,esc){
     '<details><summary>Decisiones, intentos y rectificaciones</summary>'+list([...flags,...prevented,...corrected])+'</details>'+
     '<details><summary>Relevo y gestiones pendientes</summary>'+list(Array.isArray(state.handover)?state.handover:[])+'</details>'+
     state.calls.map(a=>'<details><summary>'+esc([a.code,a.source,a.person].join(' · '))+'</summary>'+
+      (a.dictados?'<p>'+esc('Dictados reconocidos · '+a.dictados+' · Audio capturado · '+Math.round(a.audioSegundos)+' s · Espera de voz · '+Math.round(a.esperaVozMs/100)/10+' s')+'</p><p>El alumno puede corregir el dictado antes de enviar. Estos tiempos son informativos y no puntúan.</p>':'')+
       list(a.chat.map(pair=>pair.join(' · ')))+
       (a.semantic?'<p><strong>Valoración de agenda</strong> · '+esc([a.semantic.estado,a.semantic.motivo,a.semantic.origen].filter(Boolean).join(' · '))+'</p>':'')+'<pre>'+esc([a.eval?.category,a.eval?.priority,a.eval?.reason,a.eval?.notes,
         a.report?.motivo,a.report?.resultado,a.report?.summary].filter(Boolean).join('\n'))+'</pre></details>').join('')+

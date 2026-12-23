@@ -8,7 +8,7 @@ const {mkdirSync}=require('node:fs');
 const profile = app.commandLine.getSwitchValue('user-data-dir');
 if (profile) app.setPath('userData', profile);
 else if(app.getVersion().includes('-beta')){
-  const folder=join(app.getPath('appData'),'SIMTELE 2 Alumno Beta');
+  const folder=join(app.getPath('appData'),'SIMTELE 3 Alumno Beta');
   mkdirSync(folder,{recursive:true});
   app.setPath('userData',folder);
 }
@@ -20,7 +20,7 @@ if (!app.requestSingleInstanceLock()) {
   app.on('second-instance', () => studentWindow?.focus());
   app.whenReady().then(async () => {
     Menu.setApplicationMenu(process.platform==='darwin'
-      ? Menu.buildFromTemplate(require('./menu-mac.cjs').menuMac('SIMTELE 2 Alumno'))
+      ? Menu.buildFromTemplate(require('./menu-mac.cjs').menuMac('SIMTELE 3 Alumno'))
       : null);
     studentWindow = await openStudent();
   }).catch(error => {

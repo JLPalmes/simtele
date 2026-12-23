@@ -21,12 +21,16 @@ function classroomAddress(value) {
 }
 
 function localRelay(target) {
-  return createServer((incoming, outgoing) => {
+  const voz=require('./voz.cjs').servicio(
+    app.isPackaged?join(process.resourcesPath,'voz'):join(__dirname,'../voz'),
+    app.isPackaged?join(process.resourcesPath,'modelos'):join(__dirname,'../dist/voz'))
+  const servidor=createServer((incoming, outgoing) => {
     if (incoming.headers.host!=='127.0.0.1:'+incoming.socket.localPort ||
         !/^\/(?!\/)/.test(incoming.url) || !['GET','POST'].includes(incoming.method)) {
       outgoing.writeHead(400).end();
       return;
     }
+    if(incoming.url.startsWith('/voz-local/'))return voz.atender(incoming,outgoing);
     const headers = { host:target.host };
     for (const key of ['cookie','content-type','content-length','accept']) {
       if (incoming.headers[key]) headers[key]=incoming.headers[key];
@@ -50,6 +54,8 @@ function localRelay(target) {
     });
     incoming.pipe(upstream);
   });
+  servidor.once('close',voz.cerrar);
+  return servidor;
 }
 
 function allowMicrophone(contents, origin) {

@@ -242,7 +242,7 @@ let lastReal=performance.now()
 function trackReal(){
  const now=performance.now(),seconds=(now-lastReal)/1000
  lastReal=now
- if(s.teacherPaused||s.paused||s.finished||document.hidden||writing||dlg.open&&dlg.querySelector('h2')?.textContent.startsWith('Sesión'))return
+ if(s.teacherPaused||s.paused||s.finished||document.hidden||writing||globalThis.vozLocal?.esperando()||dlg.open&&dlg.querySelector('h2')?.textContent.startsWith('Sesión'))return
  const a=busy()
  if(a&&!a.automatic){const key=a.end?'reportReal':'talkReal';a[key]=(a[key]||0)+seconds}
 }
@@ -761,6 +761,7 @@ function respuestaTurno(a,v){
 const pendingReplies=new Set()
 async function send(e){
  e.preventDefault();let a=live(),v=$('#speech').value.trim(),token=epoch;if(!a||pendingReplies.has(a.id)||!v)return
+ globalThis.vozLocal?.antes()
  trackReal();pendingReplies.add(a.id);writing=true;s.input='';a.chat.push(['Puesto 04',v]);draw()
  try{
  let {r,apoyo,intencion,alternativa:reserva}=respuestaTurno(a,v),g=s.tasks[a.task]
@@ -817,7 +818,7 @@ async function send(e){
  }
  if(token!==epoch)return
  if(r.startsWith('['))a.silent=true;else a.spoken=true;if(!a.incoming&&P(a.p).home&&a.contact==null&&a.spoken)P(a.p).status='Regreso al domicilio confirmado'
- a.failed=false;a.chat.push([a.person,r]);noteFact(a,'voz',r);log(a.p,'Conversación · '+v+' / '+r,a)
+ a.failed=false;a.chat.push([a.person,r]);globalThis.vozLocal?.respuesta(a);noteFact(a,'voz',r);log(a.p,'Conversación · '+v+' / '+r,a)
  // El diálogo ya está registrado. La valoración solo escribe en el registro docente.
  if(g&&!r.startsWith('[')){
    draw()
@@ -1796,10 +1797,10 @@ function seconds(v){return v==null?'—':(Math.round(v*10)/10).toLocaleString('e
 function times(){
  trackReal()
  const calls=s.calls.filter(a=>!a.automatic)
- const real=calls.map(a=>[a.code,P(a.p).uid,seconds(a.talkReal),seconds(a.reportReal),seconds((a.aiMs||0)/1000)])
+ const real=calls.map(a=>[a.code,P(a.p).uid,seconds(a.talkReal),seconds(a.reportReal),seconds((a.aiMs||0)/1000),seconds((a.esperaVozMs||0)/1000)])
  const sim=calls.map(a=>[a.code,seconds(a.received!=null?a.start-a.received:null),seconds(a.end?a.end-a.start:null),seconds(a.registered?a.registered-a.end:null),seconds(a.skipped||0)])
  const jobs=s.jobs.filter(j=>!s.calls[j.call].automatic).map(j=>[s.calls[j.call].code,resourceNames[j.kind],seconds(j.requested==null?null:j.requested-s.calls[j.call].start),seconds(j.confirmed&&j.requested?j.confirmed-j.requested:null),seconds(j.arrived&&j.requested?j.arrived-j.requested:null)])
- pop('Tiempos de la práctica',box('Tiempo real con la ventana visible. Se excluyen pausas y espera del modelo. La espera técnica se muestra aparte.')+T('Ref.|Unidad|Comunicación|Registro|IA',real)+'<h3>Reloj simulado</h3>'+box('Incluye los avances manuales del turno · '+seconds(s.skipped||0))+T('Ref.|Espera|Comunicación|Registro|Avance manual',sim)+'<h3>Recursos · segundos simulados</h3>'+T('Ref.|Recurso|Hasta solicitud|Hasta aceptación¹|Hasta llegada¹',jobs)+'<small>¹ Desde la solicitud. — indica que el dato no está disponible.</small>')
+ pop('Tiempos de la práctica',box('Tiempo real con la ventana visible. Se excluyen pausas y esperas de IA y voz. La espera técnica se muestra aparte.')+T('Ref.|Unidad|Comunicación|Registro|IA|Voz',real)+'<h3>Reloj simulado</h3>'+box('Incluye los avances manuales del turno · '+seconds(s.skipped||0))+T('Ref.|Espera|Comunicación|Registro|Avance manual',sim)+'<h3>Recursos · segundos simulados</h3>'+T('Ref.|Recurso|Hasta solicitud|Hasta aceptación¹|Hasta llegada¹',jobs)+'<small>¹ Desde la solicitud. — indica que el dato no está disponible.</small>')
 }
 
 function setLayout(top,bottom,height){
@@ -2002,6 +2003,7 @@ function draw(){
  chat.onscroll=update;update()
  }
  for(let row of document.querySelectorAll('#list tbody tr')){row.style.cursor='pointer';row.setAttribute('aria-selected',row.classList.contains('ok'));row.onclick=e=>{if(!e.target.closest('button'))row.querySelector('button')?.click()}}
+ globalThis.vozLocal?.actualizar()
  if(['speech','query'].includes(focus)&&document.activeElement.id!==focus)$('#'+focus)?.focus()
  save()
 }

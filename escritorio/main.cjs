@@ -139,7 +139,7 @@ function showError(error) {
 const profile = app.commandLine.getSwitchValue('user-data-dir');
 if (profile) app.setPath('userData', profile);
 else if(app.getVersion().includes('-beta')){
-  const folder=join(app.getPath('appData'),'SIMTELE 2 Docente Beta');
+  const folder=join(app.getPath('appData'),'SIMTELE 3 Docente Beta');
   mkdirSync(folder,{recursive:true});
   app.setPath('userData',folder);
 }
@@ -155,7 +155,7 @@ if (!app.requestSingleInstanceLock()) {
       {label:'Restaurar copia del aula…',click:()=>restoreClassroom().catch(showError)}
     ]};
     if (!isMac) aula.submenu.push({type:'separator'},{label:'Salir',role:'quit'});
-    const template = isMac ? require('./menu-mac.cjs').menuMac('SIMTELE 2 Docente',[aula]) : [aula];
+    const template = isMac ? require('./menu-mac.cjs').menuMac('SIMTELE 3 Docente',[aula]) : [aula];
     Menu.setApplicationMenu(Menu.buildFromTemplate(template));
     const folder = app.getPath('userData');
     mkdirSync(folder, { recursive: true });
