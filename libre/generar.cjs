@@ -24,8 +24,8 @@ function insertar(html,key,value){
 let puesto=read('../puesto/index.html')
 puesto=bloque(puesto,'SINCRONIZACION',read('adaptador.js'))
 puesto=bloque(puesto,'INTERPRETACION','async function interpret(){return null}')
-const motor=['comunicacion.cjs','global.cjs','intervenciones.cjs'].map(file=>
- "local['./"+file+"']=(()=>{const module={exports:{}},require=id=>local[id];\n"+read('../puesto/'+file)+"\nreturn module.exports})();").join('\n')
+const motor=['comunicacion.cjs','global.cjs','intervenciones.cjs','formacion.cjs'].map(file=>
+ "local['./"+file+"']=(()=>{const module={exports:{}},require=id=>local[id];\n"+read(file==='formacion.cjs'?file:'../puesto/'+file)+"\nreturn module.exports})();").join('\n')
 puesto=insertar(puesto,'CONVERSACION',['alarmas','memoria','lenguaje','expresion','objetivos','relato'].map(x=>read('../puesto/'+x+'.js')).join('\n'))
 puesto=insertar(puesto,'BANCO',literal(bank))
 puesto=insertar(puesto,'SEGUIMIENTO','')
@@ -38,7 +38,7 @@ if(puesto.includes('fetch(')||!puesto.includes('/*DATOS*/'))throw Error('Plantil
 let html=insertar(read('inicio.html'),'APP',read('inicio.js'))
 html=insertar(html,'CATALOGO',literal(catalogo))
 html=insertar(html,'PUESTO',literal(puesto))
-const destino=path.resolve(__dirname,'../dist/libre/SIMTELE-Practica-Libre-2-PL-15.html')
+const destino=path.resolve(__dirname,'../dist/libre/SIMTELE-Practica-Libre-2-PL-16.html')
 fs.mkdirSync(path.dirname(destino),{recursive:true})
 fs.writeFileSync(destino,html)
 console.log(destino)

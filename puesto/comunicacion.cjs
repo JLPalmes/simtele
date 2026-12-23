@@ -30,6 +30,20 @@ function gestion(a,s,objetivo,q){
   const j=list(s.jobs).find(j=>j&&j.p===a.p&&j.call===a.id&&j.kind===objetivo);
   return j&&[j.kind,j.state].join(' · ');
 }
+function acompana(q){
+  // Conservar un ofrecimiento válido aunque otra frase describa un problema de audio.
+  return q.split(/[.!?,;]+/).some(parte=>{
+    const frase=parte.trim();
+    if(/\b(?:no|nunca|tampoco|ni)\b/.test(frase))return /^(?:no hay prisa|no tenga prisa|no hace falta que se de prisa)$/.test(frase);
+    return /\b(?:sin prisas?|tomese (?:su |el )?tiempo|a su ritmo|cuando pueda|puedo esperar|(?:me quedo|estoy|sigo|continuo|voy a seguir|seguire) (?:aqui |al habla |en linea |hablando )?con usted|(?:le|la|lo) (?:sigo escuchando|estoy escuchando|escucho)|entiendo (?:su (?:miedo|preocupacion|angustia)|como se siente)|comprendo (?:su (?:miedo|preocupacion|angustia)|como se siente)|puede hablar (?:despacio|con calma))\b/.test(frase)
+      && !/escucho (?:mal|fatal|a ratos|muy bajo)|dejo de escuchar|sin escuchar/.test(frase);
+  });
+}
+function presenta(q){
+  const inicio=q.split('¿')[0];
+  const identidad=/\b(?:soy|me llamo|le habla|mi nombre es)\s+(?!(?:de|del|la central|el servicio|teleasistencia)\b)[a-z]/;
+  return identidad.test(inicio)&&/\b(?:tele\s*asistencia|central)\b/.test(inicio)&&!/\bno (?:soy|me llamo|le habla)|no (?:es|somos) (?:la )?central/.test(inicio);
+}
 function evaluar(a,s){
   if(!a||a.automatic||a.contact!=null||a.tech)return [];
   const notas=[],promesas=new Map();
@@ -47,19 +61,20 @@ function evaluar(a,s){
       notas.push(nota);
       return nota;
     }
-    const disculpa=/\b(perdone|disculpe|rectifico|me equivoque|me he equivocado|lo siento|me corrijo)\b/.test(q);
-    const apoyo=/\b(sin prisa|no hay prisa|tomese (?:su |el )?tiempo|a su ritmo|me quedo (?:aqui )?con usted|(?:estoy aqui|sigo) con usted|le (?:sigo escuchando|escucho)|entiendo (?:su (?:miedo|preocupacion|angustia)|como se siente)|cuando pueda|puedo esperar)\b/.test(q)&&!/(?:no le (?:sigo escuchando|escucho)|no sigo con usted|no estoy aqui con usted|no entiendo|no puedo esperar|no me quedo)/.test(q);
-    const presion=/(?:dese prisa|espabile|no tengo (?:tiempo|todo el dia)|vaya al grano|termine ya|(?:hable|conteste|responda) mas rapido|^(?:a ver,? )?mas rapido|deje de llorar|no exagere|no es para tanto)/.test(q)&&!/(?:no se de prisa|no hace falta.*(?:rapido|prisa)|no tengo tiempo que perder)/.test(q);
-    if(turno===1&&/(?:soy|me llamo|le habla|mi nombre es).{1,50}(?:teleasistencia|central)/.test(q))
+    const disculpa=/\b(perdon|perdone|disculpe|rectifico|me equivoque|me he equivocado|lo siento|me corrijo)\b/.test(q);
+    const apoyo=acompana(q);
+    const presion=/(?:dese prisa|espabile|no tengo (?:tiempo|todo el dia)|vaya al grano|termine ya|(?:hable|conteste|responda) mas rapido|^(?:a ver,? )?mas rapido|deje de llorar|no exagere|no es para tanto)/.test(q)&&!/(?:no se de prisa|no hace falta que se de prisa|no hace falta.*(?:rapido|prisa)|no tengo tiempo que perder)/.test(q);
+    if(turno===1&&presenta(q))
       anotar('Acertado','Presentación','Se identifica y menciona el servicio.');
-    if(disculpa&&ultimo&&turno-ultimo.turno<=2){
+    if(disculpa&&ultimo&&turno-ultimo.turno<=2&&!presion&&
+       (ultimo.tema!=='Seguridad sin confirmar'||/rectifico|me corrijo|no puedo (?:asegurar|garantizar|confirmar)/.test(q))){
       ultimo.revision={turno,texto};
       ultimo=null;
     }
     if(presion){
       const pide=previa&&/espere|momento|despacio|no puedo tan|una (?:cosa|pregunta) cada vez/.test(previa.q);
       ultimo=anotar('Revisar',pide?'Petición de pausa':'Presión o minimización',pide?'Comprueba cómo respondió a la petición de tiempo.':'Valora si la expresión dificulta que la persona explique lo ocurrido.',previa?.texto);
-    }else if(previa&&/deme un momento|una (?:cosa|pregunta) cada vez|mas despacio/.test(previa.q)&&!apoyo&&(q.match(/\?/g)||[]).length>1){
+    }else if(previa&&/(?:deme|necesito) un momento|una (?:cosa|pregunta) cada vez|mas despacio/.test(previa.q)&&!apoyo&&(q.match(/\?/g)||[]).length>1){
       ultimo=anotar('Revisar','Ritmo de la conversación','Tras pedir tiempo o preguntas breves, la persona recibe varias preguntas juntas.',previa.texto);
     }else if(apoyo){
       anotar('Acertado','Escucha y acompañamiento','Ofrece espacio para responder o expresa disponibilidad.',previa?.texto);
@@ -82,7 +97,7 @@ function evaluar(a,s){
     }
     const patronPromesa=/\b(?:voy a|vamos a|me (?:encargo|ocupo) de|nos encargamos de) (?:avisar|llamar|contactar|movilizar|enviar)|\b(?:avisare|llamare|contactare|movilizare|enviare|avisaremos|llamaremos)\b/;
     const promesa=patronPromesa.test(q);
-    if(promesa&&!/(?:^¿|^si |\bsi (?:hace|es|fuera|fuese|puedo)|\bno (?:voy|vamos|llamare|avisare|me encargo|me ocupo)|haria|podria)/.test(q)){
+    if(promesa&&!/(?:^¿|^si |\bsi (?:hace|es|fuera|fuese|puedo)|\bno (?:voy|vamos|llamare|avisare|contactare|movilizare|enviare|avisaremos|llamaremos|me encargo|me ocupo|nos encargamos)|haria|podria)/.test(q)){
       const accion=q.slice(q.search(patronPromesa));
       for(const [patron,destino] of destinos){
         if(!patron.test(accion))continue;

@@ -2,7 +2,7 @@
 const catalogo=/*CATALOGO*/, plantilla=/*PUESTO*/
 const $=id=>document.getElementById(id)
 const porId=new Map(catalogo.map(c=>[c.id,c]))
-const prefijo='simtele.libre2.v1.',formato='simtele-libre-2',version='2.0.0-pl.15'
+const prefijo='simtele.libre2.v1.',formato='simtele-libre-2',version='2.0.0-pl.16'
 const perfiles=new Map(), originales=new Map(), pendientes=new Set()
 const uid=()=>crypto.randomUUID()
 const fecha=t=>new Date(t).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'})
@@ -87,7 +87,7 @@ async function importar(file){
   comprobar(file.size<=32*1024*1024,'La copia supera los 32 MB. Conserva el archivo original.')
   const c=leer(await file.text())
   comprobar(c?.format!=='simtele-prototipo','Esta copia pertenece a la serie 1. Ábrela con la versión original.')
-  comprobar(c?.formato===formato&&c.esquema===1&&[version,'2.0.0-beta.1'].includes(c.version),'Formato o versión incompatible. Selecciona una copia de la Beta 1 o de PL-15.')
+  comprobar(c?.formato===formato&&c.esquema===1&&[version,'2.0.0-pl.15','2.0.0-beta.1'].includes(c.version),'Formato o versión incompatible. Selecciona una copia de la Beta 1, PL-15 o PL-16.')
   comprobar(c.huella===await huella(c.datos),'La copia está dañada o se ha modificado. No se ha restaurado.')
   validar(c.datos)
   alta(c.datos)
@@ -169,7 +169,8 @@ function historial(){
   msg=nombre(actual)+' · '+vista(actual)+'. '
   if(anterior){
    const a=anterior.resultado,b=actual.resultado
-   msg+='Penúltimo → último intento. Riesgos '+a.riesgos+' → '+b.riesgos+' · Otros aspectos '+a.otros+' → '+b.otros+' · Intervenciones '+a.intervenciones+' → '+b.intervenciones+'. Compara las evidencias y el trabajo realizado. No es una nota.'
+   if(a.criterio!==b.criterio)msg+='Los criterios han cambiado. Revisa las evidencias de ambos intentos antes de comparar sus resultados.'
+   else msg+='Penúltimo → último intento. Riesgos '+a.riesgos+' → '+b.riesgos+' · Otros aspectos '+a.otros+' → '+b.otros+' · Intervenciones '+a.intervenciones+' → '+b.intervenciones+'. Compara las evidencias y el trabajo realizado. No es una nota.'
   }else msg+='Repite este ejercicio en la misma modalidad para comparar resultados.'
  }
  $('progreso').textContent=msg
@@ -218,7 +219,7 @@ function abrir(i){
  if(!Number.isInteger(i.estilo)||i.estilo<0||i.estilo>5)i.estilo=perfil.intentos.filter(x=>x!==i&&x.caso===i.caso).length%6
  activo=i
  token=uid()
- const opciones={...porId.get(i.caso),libre:true,estilo:i.estilo,guided:i.guiada,token,archivado:!!i.resultado}
+ const opciones={...porId.get(i.caso),libre:true,anterior:!!i.resultado&&i.resultado.criterio!==16,estilo:i.estilo,guided:i.guiada,token,archivado:!!i.resultado}
  if(i.state)opciones.draft={state:i.state}
  $('inicio').hidden=true
  $('sesion').hidden=false

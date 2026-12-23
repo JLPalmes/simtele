@@ -3,7 +3,7 @@ const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const path=require('node:path')
 const {pathToFileURL}=require('node:url')
-const url=pathToFileURL(path.resolve(__dirname,'../dist/libre/SIMTELE-Practica-Libre-2-PL-15.html')).href
+const url=pathToFileURL(path.resolve(__dirname,'../dist/libre/SIMTELE-Practica-Libre-2-PL-16.html')).href
 async function comprobar(){
  const browser=await chromium.launch({channel:process.argv[2]||'chrome'})
  try{

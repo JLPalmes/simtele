@@ -4,7 +4,7 @@
 const evaluacionAlarmas=(()=>{
  const lista=x=>Array.isArray(x)?x.filter(Boolean):[]
  const normal=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/…/g,'').toLowerCase()
- const urgente=/dolor (?:fuerte |intenso )?(?:en el )?pecho|me falta el aire|no puedo respirar|hacerme dano|forzando la cerradura|huele .*gas|hay humo/
+ const urgente=/dolor (?:fuerte |intenso )?(?:en el )?pecho|me falta el aire|me cuesta respirar|no puedo respirar|hacerme dano|forzando la cerradura|huele .*gas|hay humo/
  const caida=/me (?:he caido|cai\b|resbal|tropece)|estoy (?:tendid[ao] )?(?:en (?:el|la) (?:bano|pasillo|dormitorio|cocina|salon),? )?en el suelo|no (?:consigo|puedo) (?:incorpor|levantarme|ponerme en pie)/
  const peligro=/me duele|tengo dolor|no (?:consigo|puedo) (?:incorpor|levantar|ponerme en pie)|golpee la cabeza/
  const prioridadElevada=p=>['Alta','Crítica'].includes(p)
@@ -16,15 +16,25 @@ const evaluacionAlarmas=(()=>{
    })
    const texto=normal(mensajes.map(x=>x[1]).join(' '))
    const silencio=!!(a.silent&&!a.spoken||a.outcome==='Sin respuesta'&&!voz.length)
-   const golpe=mensajes.some(([,t])=>caida.test(normal(t).replace(/no me he caido|no estoy en el suelo|no estoy en (?:el|la) (?:bano|pasillo|dormitorio|cocina|salon),? en el suelo/g,'')))
-   const riesgo=urgente.test(texto.replace(/no (?:me falta el aire|hay humo|estoy pensando en hacerme dano)/g,''))||golpe&&peligro.test(texto.replace(/no (?:me duele|tengo dolor)/g,''))
+   // Las hipótesis de las variantes de diálogo no acreditan síntomas.
+   // Buscar en cada turno evita construir una afirmación uniendo dos frases.
+   const hechos=mensajes.map(([actor,t])=>({
+     cita:actor+' · «'+t+'»',
+     texto:normal(t).replace(/\by si (?:no (?:consigo|puedo) (?:levantarme|incorporarme|ponerme en pie)|me (?:duele|falta el aire))|no me he caido|no estoy en (?:el |la )?(?:bano,? en el |pasillo,? en el |dormitorio,? en el |cocina,? en el |salon,? en el )?suelo|no (?:me falta el aire|me cuesta respirar|hay humo|estoy pensando en hacerme dano|me duele|tengo dolor(?: en el pecho)?)/g,' ')
+   }))
+   const incidente=hechos.find(x=>caida.test(x.texto))
+   const alarma=hechos.find(x=>urgente.test(x.texto))
+   const sintoma=hechos.find(x=>peligro.test(x.texto))
+   const golpe=!!incidente
+   const riesgo=!!(alarma||golpe&&sintoma)
+   const citasRiesgo=alarma?[alarma.cita]:riesgo?[...new Set([incidente.cita,sintoma.cita])]:[]
    const accidental=/sin querer|por error|accidentalmente|involuntari/.test(texto)
    const seguro=/estoy bien|estamos bien|no necesito ayuda|no me ha pasado nada/.test(texto)&&!/no (?:estoy|estamos) bien/.test(texto)
    const averia=/bateria baja|sin bateria|se corta la voz|se apaga y se enciende|no responde al probarlo/.test(texto)
    const categoria=silencio?'Sin respuesta':golpe?'Sanitaria':accidental?'Accidental':
      /ayuda a domicilio|horario|a que hora/.test(texto)&&!perfil?'Información':perfil?.responses?.[0]?.[0]
    const cita=mensajes.find(([,t])=>urgente.test(normal(t))||caida.test(normal(t))||peligro.test(normal(t)))||mensajes[0]
-   return {silencio,golpe,riesgo,seguro,averia,categoria,cita:cita?cita[0]+' · «'+cita[1]+'»':''}
+   return {silencio,golpe,riesgo,citasRiesgo,seguro,averia,categoria,cita:cita?cita[0]+' · «'+cita[1]+'»':''}
  }
  function contrastar(a,perfil,d=a.eval){
    if(!d)return []
@@ -116,6 +126,6 @@ const evaluacionAlarmas=(()=>{
    }
    return filas
  }
- return {contrastar,evaluar,riesgoExpresado:(a,p)=>relato(a,p).riesgo}
+ return {contrastar,evaluar,citasRiesgo:(a,p)=>relato(a,p).citasRiesgo,riesgoExpresado:(a,p)=>relato(a,p).riesgo}
 })()
 if(typeof module!=='undefined'&&module.exports)module.exports=evaluacionAlarmas

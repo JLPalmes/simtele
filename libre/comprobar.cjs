@@ -1,7 +1,7 @@
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const fs=require('node:fs'),path=require('node:path')
-const url=require('node:url').pathToFileURL(path.resolve(__dirname,'../dist/libre/SIMTELE-Practica-Libre-2-PL-15.html')).href
+const url=require('node:url').pathToFileURL(path.resolve(__dirname,'../dist/libre/SIMTELE-Practica-Libre-2-PL-16.html')).href
 const channel=process.argv[2]||'chrome'
 const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'simtele-libre-'))
 let ctx,p
@@ -33,6 +33,7 @@ async function archivar(){
  await click('Revisar turno');await click('Autoevaluación')
  await frame().locator('dialog').filter({hasText:/Riesgos críticos para contrastar/}).waitFor()
  if(process.env.SIMTELE_CAPTURAS)await p.screenshot({path:'test-results/hito14/revision.png'})
+ await frame().getByText('Para tu próximo intento',{exact:true}).waitFor()
  await click('Guardar en historial')
  await p.waitForSelector('#inicio')
 }

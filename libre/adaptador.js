@@ -15,7 +15,7 @@ function enviar(tipo){
  if(tipo==='archivar'){
   const grupos=local['./intervenciones.cjs'].evaluar(s)
   const riesgos=local['./global.cjs'].globalTurno(grupos,true).criticos.length
-  resultado={riesgos,otros:grupos.reduce((n,g)=>n+g.balance.puntos.length,0)-riesgos,intervenciones:grupos.length}
+  resultado={criterio:16,riesgos,otros:grupos.reduce((n,g)=>n+g.balance.puntos.length,0)-riesgos,intervenciones:grupos.length}
  }
  parent.postMessage({tipo,state,resultado,token:aula.token},'*')
 }
@@ -27,14 +27,12 @@ addEventListener('message',e=>{
 setInterval(()=>{if(!s.finished&&!document.hidden)save()},5000)
 function deliver(){
  const grupos=local['./intervenciones.cjs'].evaluar(s)
- const balance=local['./global.cjs'].globalTurno(grupos,true)
- const total=grupos.reduce((n,g)=>n+g.balance.puntos.length,0)
- const consejo=balance.criticos.length?'Empieza por los riesgos. Contrasta qué oíste, qué solicitaste y qué asistencia se confirmó.':
- total?'Abre cada área para ver qué actuación puedes completar.':'Contrasta el registro con los objetivos de la práctica.'
- const informe=local['./intervenciones.cjs'].html(s,esc)
+ const formativa=local['./formacion.cjs'].html(grupos,esc)
+ const aviso=aula.anterior?box('Intento anterior a PL-16. Esta revisión aplica los criterios actuales. El historial conserva el resultado original.'):''
+ const informe=local['./intervenciones.cjs'].html(s,esc,grupos)
    .replace('El docente decide la valoración con la rúbrica.','Usa las evidencias para revisar tus decisiones. No se asigna una nota.')
    .replace('Las observaciones orientan la revisión docente.','Compara tus actuaciones con el diálogo.')
- pop('Mi autoevaluación',box(consejo)+informe+L(B('Seguir revisando','dlg.close()')+(aula.archivado?'':B('Guardar en historial','archivar()','go'))))
+ pop('Mi autoevaluación',aviso+formativa+'<details><summary>Ver evaluación completa por áreas e intervenciones</summary>'+informe+'</details>'+L(B('Seguir revisando','dlg.close()')+(aula.archivado?'':B('Guardar en historial','archivar()','go'))))
  dlg.style.width='min(850px,90vw)'
  dlg.addEventListener('close',()=>dlg.style.removeProperty('width'),{once:true})
 }

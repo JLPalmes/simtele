@@ -1,8 +1,14 @@
-# Práctica Libre · Serie 2 · PL-15
+# Práctica Libre · Serie 2 · PL-16
 
-El archivo de distribución es `dist/libre/SIMTELE-Practica-Libre-2-PL-15.html`. Se abre directamente en un navegador de escritorio. No precisa Node, servidor, Ollama ni conexión. Para generar el archivo desde el repositorio, ejecutar `node libre/generar.cjs`. Los módulos utilizados por Aula se integran en el HTML durante la generación. No distribuir los archivos fuente por separado como si fueran la aplicación.
+El archivo de distribución es `dist/libre/SIMTELE-Practica-Libre-2-PL-16.html`. Se abre directamente en un navegador de escritorio. No precisa Node, servidor, Ollama ni conexión. Para generar el archivo desde el repositorio, ejecutar `node libre/generar.cjs`. Los módulos utilizados por Aula se integran en el HTML durante la generación. No distribuir los archivos fuente por separado como si fueran la aplicación.
 
-## Conversación local de PL-15
+## Autoevaluación formativa de PL-16
+
+La revisión muestra riesgos críticos, aciertos, aspectos pendientes, rectificaciones y hasta tres propuestas para el próximo intento. El desplegable final conserva el detalle por áreas e intervenciones. Cada propuesta remite al identificador de su intervención. No hay calificación automática. Las reglas reconocen expresiones concretas y pueden pasar por alto formulaciones distintas.
+
+Es posible recuperar copias de la Beta 1, PL-15 y PL-16. Los resultados archivados conservan sus recuentos. Al abrirlos se indica si el análisis aplica criterios posteriores. El historial evita comparar cifras de dos versiones de criterios diferentes.
+
+## Conversación local
 
 Los intentos nuevos de un mismo ejercicio rotan entre seis estilos. El estilo y la reacción ante la presión quedan en el intento. Los turnos con caídas, la caída en el baño y el aniversario permiten ensayar repreguntas. También hay variantes para escucha, presión y disculpas en llamadas compatibles. Los casos con silencio, terceros o necesidades especiales conservan sus propias reglas.
 
@@ -33,4 +39,4 @@ No hay supervisión, envíos al docente, voz en directo ni IA en esta edición. 
 
 ## Comprobaciones de desarrollo
 
-Ejecutar `npm test`, generar el HTML y ejecutar `node libre/comprobar.cjs chrome` y `node libre/comprobar.cjs msedge`. Se requieren Playwright y los navegadores instalados para esas comprobaciones. Se usa una carpeta temporal creada para cada ejecución, con la red desactivada en el contexto de prueba. Las 152 aperturas por navegador comprueban el inicio de los casos, sin completar todos sus itinerarios. Para comprobar las conversaciones ejecuta también `node libre/dialogos.cjs chrome` y `node libre/dialogos.cjs msedge`. Las pruebas de interacción cubren el turno A, la agenda de aniversario y la caída en el baño.
+Ejecutar `npm test`, generar el HTML y ejecutar `node libre/comprobar.cjs chrome` y `node libre/comprobar.cjs msedge`. Se requieren Playwright y los navegadores instalados para esas comprobaciones. Se usa una carpeta temporal creada para cada ejecución, con la red desactivada en el contexto de prueba. Las 152 aperturas por navegador comprueban el inicio de los casos, sin completar todos sus itinerarios. La prueba de equidad se ejecuta con node libre/equidad.cjs chrome y node libre/equidad.cjs msedge. Para comprobar las conversaciones ejecuta también `node libre/dialogos.cjs chrome` y `node libre/dialogos.cjs msedge`. Las pruebas de interacción cubren el turno A, la agenda de aniversario y la caída en el baño.

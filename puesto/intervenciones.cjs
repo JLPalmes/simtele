@@ -49,6 +49,7 @@ function resumen(g,s){
     b.anotar(area,clave,texto,riesgo);
   }
   const poner=(titulo,filas)=>{if(filas.length)apartados.push({titulo,filas})};
+  const observaciones=[],objetivos=[];
   const actividad=[],consultas=[],dialogo=[],decision=[],recursos=[],registro=[],continuidad=[];
   const perfil=profiles.find(p=>p.id===principal.profile);
   const criterios=alarmas.evaluar(principal,perfil,g,!!s.finished);
@@ -94,6 +95,7 @@ function resumen(g,s){
       }
     }
     if(a.task!=null){
+      if(a.semantic?.estado==='Cumplido')objetivos.push(unir(cod,a.goal,a.semantic.motivo));
       if(a.semantic)b.observar('Protocolos',unir(cod,'Objetivo de la agenda',a.semantic.estado,a.semantic.motivo));
       if(a.report?.state)b.observar('Decisiones',unir(cod,'Agenda',a.report.state,a.report.resultado));
     }
@@ -101,9 +103,10 @@ function resumen(g,s){
     for(const e of lista(a.semantic?.evidencias))
       decision.push(unir(cod,e.nombre,'Intervención '+e.turno,'«'+e.texto+'»','Respuesta · «'+e.respuesta+'»'));
     for(const n of comunicacion.evaluar(a,s)){
+      observaciones.push({cod,...n});
       dialogo.push(unir(cod,n.tipo,n.tema,'Intervención '+n.turno+' · «'+n.texto+'»',
         n.revision&&'Rectificación · «'+n.revision.texto+'»',n.pauta));
-      if(n.revision)b.corregir(unir(cod,n.tema,'«'+n.revision.texto+'»'));
+      if(n.revision)b.corregir(unir(cod,n.tema,'«'+n.texto+'» → «'+n.revision.texto+'»'));
       else if(n.tipo==='Acertado')b.observar('Comunicación',unir(cod,n.tema,'«'+n.texto+'»'));
       if(n.tipo==='Revisar'&&!n.revision)marcar('Comunicación',cod+'/'+n.turno,cod+' · '+n.tema+' · intervención '+n.turno);
     }
@@ -173,11 +176,11 @@ function resumen(g,s){
   poner('Cierre y documentación',registro);
   poner('Agenda y seguimiento',continuidad);
   const resultado=b.cerrar();
-  return {titulo,balance:resultado,abierta:g.llamadas.some(a=>a.end==null),revisar:resultado.puntos.map(p=>p.datos.join(' / ')),apartados};
+  const formacion={observaciones,objetivos,criterios,citas:riesgo?alarmas.citasRiesgo(principal,perfil):[]};
+  return {titulo,formacion,balance:resultado,abierta:g.llamadas.some(a=>a.end==null),revisar:resultado.puntos.map(p=>p.datos.join(' / ')),apartados};
 }
 function listaDeIntentos(t){return Array.isArray(t.tries)?t.tries.length:0}
-function html(s,esc){
-  const grupos=evaluar(s);
+function html(s,esc,grupos=evaluar(s)){
   if(!grupos.length)return '';
   const listaHTML=filas=>'<ul>'+filas.map(f=>'<li>'+esc(f)+'</li>').join('')+'</ul>';
   const [cabecera,...resto]=secciones(globalTurno(grupos,s.finished));
