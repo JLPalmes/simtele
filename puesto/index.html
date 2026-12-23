@@ -23,6 +23,7 @@ dialog .requestRow{margin-bottom:8px}
 <script>
 const $=q=>document.querySelector(q),esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const aula=/*DATOS*/
+/*INICIO_SINCRONIZACION*/
 let revision=aula.draft?.revision||0,dirty=false,saving=false,submitting=false,scheduled,conflict=false
 const statusText=msg=>{$('#saved').textContent=msg}
 function post(action,values,signal){
@@ -71,6 +72,7 @@ window.addEventListener('beforeunload',event=>{
  if((dirty||saving)&&!submitting&&!conflict){event.preventDefault();event.returnValue=true}
 })
 
+/*FIN_SINCRONIZACION*/
 const B=(name,action,cl='')=>'<button type="button" class="'+cl+'" '+(action?'onclick="'+esc(action)+'"':'disabled')+'>'+name+'</button>'
 const L=(html,end=false)=>'<div class="line '+(end?'end':'')+'">'+html+'</div>',box=(msg,cl='box')=>'<div class="'+cl+'">'+msg+'</div>'
 const T=(cols,rows,cl='')=>'<table class="'+cl+'">'+(cols?'<thead><tr>'+cols.split('|').map(v=>'<th>'+v+'</th>').join('')+'</tr></thead>':'')+'<tbody>'+rows.map(r=>'<tr class="'+(r[0]==='!'?'warn':r[0]==='+'?'ok':'')+'">'+(r[0]==='!'||r[0]==='+'?r.slice(1):r).map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
@@ -478,6 +480,7 @@ function evidence(a,g){
  if(a.semantic)return a.semantic.estado==='Cumplido'?'':a.semantic.motivo
  return objectiveRules(a,g)
 }
+/*INICIO_INTERPRETACION*/
 async function interpret(a,data){
  const start=performance.now()
  try{
@@ -487,6 +490,7 @@ async function interpret(a,data){
  }catch{return null}
  finally{a.aiMs=(a.aiMs||0)+performance.now()-start}
 }
+/*FIN_INTERPRETACION*/
 function reconcile(a,g,model){
  const perfil=g.profile&&objetivosAgenda.evaluar(a,g.profile)
  if(perfil){
@@ -1772,19 +1776,19 @@ function getLayout(){
 }
 setLayout(...getLayout())
 function menu(){
- pop('Sesión · '+s.mode,B('Distribución del puesto','layout()')+B('Consultar protocolos','protocols()')+box('Los datos se guardan en el puesto docente. '+(aula.model?'Conversación con IA local. ':'Conversación con guion. ')+''+(continuous()?'El reloj sigue durante los formularios.':'Los formularios pausan el reloj.')+' En Sesión y mientras responde el modelo siempre se detiene.')+L(B('Ver tiempos','times()')+(s.mode==='Autónoma'?B(continuous()?'Pausar en formularios':'Continuar en formularios','s.continuous=!continuous();done()'):''))+L(B('Avanzar reloj','dlg.close();jump()')+'Ritmo de simulación '+[1,3,6,15,30].map(x=>B(x+'×','s.speed='+x+';done()',s.speed===x?'on':'')).join(''))+L(B(s.paused?'Reanudar':'Pausar','s.paused=!s.paused;done()')+B('Descargar registro','download()'))+L(B('Finalizar y revisar','confirmEnd()')))
+ pop('Sesión · '+s.mode,B('Distribución del puesto','layout()')+B('Consultar protocolos','protocols()')+box((aula.libre?'Práctica local. ':'Los datos se guardan en el puesto docente. ')+(aula.model?'Conversación con IA local. ':'Conversación con guion. ')+''+(continuous()?'El reloj sigue durante los formularios.':'Los formularios pausan el reloj.')+' En Sesión y mientras responde el modelo siempre se detiene.')+L(B('Ver tiempos','times()')+(s.mode==='Autónoma'?B(continuous()?'Pausar en formularios':'Continuar en formularios','s.continuous=!continuous();done()'):''))+L(B('Avanzar reloj','dlg.close();jump()')+'Ritmo de simulación '+[1,3,6,15,30].map(x=>B(x+'×','s.speed='+x+';done()',s.speed===x?'on':'')).join(''))+L(B(s.paused?'Reanudar':'Pausar','s.paused=!s.paused;done()')+B('Descargar registro','download()'))+L(B('Finalizar y revisar','confirmEnd()')))
 }
 function download(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:'application/json'}));a.download='SIMTELE-turno.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function openReview(){
  if(writing)return say('Espera a que termine la respuesta antes de revisar.')
- if(!s.calls.some(a=>!a.automatic))return pop('Entrega de la práctica',box('Atiende una alarma o realiza una llamada de agenda antes de entregar el ejercicio.')+B('Volver a la práctica','dlg.close()'))
+ if(!s.calls.some(a=>!a.automatic))return pop(aula.libre?'Revisión':'Entrega de la práctica',box('Atiende una alarma o realiza una llamada de agenda antes de '+(aula.libre?'revisar':'entregar')+' el ejercicio.')+B('Volver a la práctica','dlg.close()'))
  s.finished=true
  done()
 }
 function confirmEnd(){if(writing||!s.calls.some(a=>!a.automatic))return say('Realiza una comunicación antes de finalizar.');pop('¿Terminar el turno?',box('Se detendrá la práctica para revisar las decisiones y el trabajo pendiente.')+B('Terminar y evaluar','s.finished=true;done()'))}
 function teacherReview(){
  const {flags,corrected,prevented,phases}=s.assessment
- pop('Evaluación docente',[['Decisiones y omisiones para revisar',flags],['Intentos impedidos por la consola',prevented],['Rectificaciones',corrected],['Fases de las llamadas salientes sin identificar · Verificar en el diálogo',phases]].map(([label,rows])=>'<h3>'+label+'</h3><pre>'+esc(rows.join('\n')||'Ninguna')+'</pre>').join('')+L(B('Competencias','showCompetencies()','on')+B('Revisar agendas','semanticReview()')+B('Tiempos','times()')))
+ pop(aula.libre?'Mis observaciones':'Evaluación docente',[['Decisiones y omisiones para revisar',flags],['Intentos impedidos por la consola',prevented],['Rectificaciones',corrected],['Fases de las llamadas salientes sin identificar · Verificar en el diálogo',phases]].map(([label,rows])=>'<h3>'+label+'</h3><pre>'+esc(rows.join('\n')||'Ninguna')+'</pre>').join('')+L(B('Competencias','showCompetencies()','on')+B('Revisar agendas','semanticReview()')+B('Tiempos','times()')))
 }
 function showAudit(id){
  const a=s.calls[id],rows=conversationAudit(a)
@@ -1839,8 +1843,8 @@ function review(){
  if(a.incoming&&!a.tech&&!a.eval&&a.person!=='UM-02')flags.push(a.code+' · Sin valoración')
  }
  $('nav').className=''
- $('nav').innerHTML='Sin entregar · '+(busy()?'Comunicación o informe pendiente. ':'')+'Revisa el ejercicio antes de enviarlo. '+B('Volver al turno','s.finished=false;done()')
- $('main').innerHTML=panel('review','Relevo','',box(countLabel(s.queue.length,'alarma en cola','alarmas en cola')+' · '+countLabel(s.tasks.filter(g=>g.due<=s.t&&['Pendiente','Aplazada','En curso'].includes(g.state)).length,'tarea de agenda vencida','tareas de agenda vencidas'))+'<pre>'+esc(pending.join('\n')||'Sin gestiones pendientes.')+'</pre>'+L(B('Evaluación docente','teacherReview()','on')+B('Tiempos','times()')+B('Revisión de agendas','semanticReview()')+B('Descargar registro','download()')))+panel('records','Registro de comunicaciones','',history())+panel('trace','Diario','', '<pre>'+esc(s.log.join('\n'))+'</pre>')+panel('resources','Recursos y custodia','',s.jobs.map(j=>box(esc(P(j.p).uid+' · '+j.kind+' · '+j.state+' · '+P(j.p).keys))).join('')||'Sin movilizaciones')
+ $('nav').innerHTML=(aula.libre?'Revisión · ':'Sin entregar · ')+(busy()?'Comunicación o informe pendiente. ':'')+(aula.libre?'Puedes continuar o guardar el resultado. ':'Revisa el ejercicio antes de enviarlo. ')+B('Volver al turno','s.finished=false;done()')
+ $('main').innerHTML=panel('review','Relevo','',box(countLabel(s.queue.length,'alarma en cola','alarmas en cola')+' · '+countLabel(s.tasks.filter(g=>g.due<=s.t&&['Pendiente','Aplazada','En curso'].includes(g.state)).length,'tarea de agenda vencida','tareas de agenda vencidas'))+'<pre>'+esc(pending.join('\n')||'Sin gestiones pendientes.')+'</pre>'+L(B(aula.libre?'Observaciones':'Evaluación docente','teacherReview()','on')+B('Tiempos','times()')+B('Revisión de agendas','semanticReview()')+B('Descargar registro','download()')))+panel('records','Registro de comunicaciones','',history())+panel('trace','Diario','', '<pre>'+esc(s.log.join('\n'))+'</pre>')+panel('resources','Recursos y custodia','',s.jobs.map(j=>box(esc(P(j.p).uid+' · '+j.kind+' · '+j.state+' · '+P(j.p).keys))).join('')||'Sin movilizaciones')
 }
 const INCOMING_PROTOCOLS=[
  ['P02','Recepción de alarmas','Identificación, valoración inicial, clasificación y registro.'],
@@ -1910,7 +1914,7 @@ function draw(){
  $('#post').textContent='04 · '+s.mode+(aula.classroom?' · Supervisada':'')+(storage?'':' · Sin guardado')
  $('#tools').innerHTML=s.finished?'':(B('Guía','help()')+B('Protocolos','protocols()'))
  $('header>button').hidden=!!s.finished
- $('#submission').textContent=s.finished?'Entregar al docente':'Revisar y entregar'
+ $('#submission').textContent=aula.libre?(s.finished?'Autoevaluación':'Revisar turno'):(s.finished?'Entregar al docente':'Revisar y entregar')
  $('#submission').disabled=submitting||conflict
  $('#clock').disabled=!!s.finished
  if(s.finished){$('#reference')?.remove();save();return review()}
@@ -1955,6 +1959,7 @@ function draw(){
  if(['speech','query'].includes(focus)&&document.activeElement.id!==focus)$('#'+focus)?.focus()
  save()
 }
+/*ANTES_DE_DIBUJAR*/
 $('#clock').insertAdjacentHTML('beforebegin','<span id="tools"></span>')
 draw()
 setInterval(()=>{trackReal();const formActive=dlg.open&&continuous()&&!!dlg.querySelector('form,textarea')&&!live()?.ringing
