@@ -17,6 +17,10 @@ const conversacionLibre=(()=>{
   cierre:['Antes de colgar, ¿qué hago ahora?','¡Espere! ¿Va a venir alguien?','¿Y la ayuda?','Pero sigo en el suelo. ¿Qué hago si cuelga?','¿Ha pedido ayuda ya?','¿Podría seguir hablando conmigo un poco más?']
  }
  function responder(a,v){
+   if(a.contact!=null&&!a.ringing&&!a.lost&&!a.attempt){
+     const r=familiar(a,v)
+     if(r)return {r}
+   }
    if(a.tech||a.contact!=null||a.lost||a.ringing||a.automatic||a.other||a.attempt||a.silent||a.person==='UM-02')return
    const p=P(a.p),perfil=profileOf(a),id=perfil?.id
    const caida=!perfil&&a.incoming&&fall(p)
@@ -112,5 +116,104 @@ const conversacionLibre=(()=>{
    if(caida&&/^(?:que le gustaria que hiciera|que puedo hacer)(?: por usted| ahora)?$/.test(q))return frase(elegir('ayuda'))
    return
  }
- return {responder}
+ // La UM necesita una instrucción. Una descripción de la caída no basta.
+ function disponible(h,t){
+   const m=h.hours?.match(/^(\d\d?):(\d\d)[–-](\d\d?):(\d\d)$/)
+   if(!m)return true
+   const hora=t%86400,desde=m[1]*3600+m[2]*60,hasta=m[3]*3600+m[4]*60
+   return desde<=hasta?hora>=desde&&hora<hasta:hora>=desde||hora<hasta
+ }
+ function revisarSolicitud(tipo,texto,j){
+   const q=norm(texto).split(/rectifico|corrijo|en realidad/).at(-1).trim()
+   const negativa=/\b(?:no|ni) (?:es necesario que |hace falta que |se |deben |necesito que |solicito |quiero que |es necesario |hace falta |necesitamos |necesito )*(?:acud|vay|atiend|desplac|movil|interv|asist|env|atend|mand|abr|repar|avis|solicit|necesit|quiero|hace falta|llam)|\bcancel|\bsin (?:movilizar|enviar)/.test(q)
+   if(negativa)return j?.acceptedRequest!=null?'La solicitud ya fue transmitida. Este mensaje no cancela la salida.':'No se ha ordenado la salida. Confirme la actuación si desea solicitarla.'
+   if(j?.confirmed)return
+   if(/^(?:¿?)(?:est[aá]n disponibles|cuanto tardan|tienen disponibilidad|han salido|donde estan|pueden informarme)/.test(q))return 'Es una consulta de disponibilidad. Indique la actuación para solicitar el recurso.'
+   if(/^(?:hola|gracias|buenos dias|ok|vale|recibido)[.! ]*$/.test(q))return 'Indique la actuación solicitada.'
+   if(tipo==='Bomberos'&&!/abr|apertura|acceso|puerta|entrar|rescat|incendio|fuego|humo/.test(q))return '¿Qué acceso o apertura necesitan?'
+   if(tipo==='Servicio técnico'&&!/terminal|pulsador|equipo|bateria|averia|fall|revis|repar|averiad|audio|cobertura|linea|dispositivo|conexi|señal|senal|alarma|funciona/.test(q))return 'Indique el equipo o la avería que hay que revisar.'
+ }
+ function llegada(a){
+   const p=P(a.p)
+   a.enPortal=true
+   noteFact(a,'portal','Llegada al edificio confirmada. Acceso a vivienda sin confirmar.',a.person)
+   news(p.id,a.person+' está en el portal. Acceso al piso '+(p.inside||p.family||p.openedByFire?'ya disponible.':'pendiente.'),a)
+ }
+ function mision(info){
+   const ultima=info.split('puesto 04').at(-1).replace(/^[\s·]+/,'')
+   if(/\b(?:no|ni|sin) (?:es necesario que |hace falta que |se |deben |necesito que )*(?:acud|vay|atiend|desplac|movil|interv|asist|env|atend)|\bcancel/.test(ultima))return false
+   const orden=/acud|atiend|solicit|envi|movil|vayan|desplac|necesitamos que|dirijan|comprueben/.test(ultima)
+   if(!orden&&(/^(?:¿?)(?:tienen|tiene|llevan|dispone|disponen|hay|saben) /.test(ultima)||/sin (?:llaves|acceso)|no (?:tiene|hay|dispone de) llaves/.test(ultima)))return false
+   return /movilic|moviliz|trasladense|dirijanse|dirijase|envien|envie|manden|auxili|ayud|acceso|entrar|llave|abrir|apertura|comprob|verific|apoyo|auxilio|asist|localiz|visita|atend|atencion|acompan|\b(?:acud(?:a|an|id|ir|e)|atiend(?:a|an|e)|vaya(?:n)?|desplacense|desplacese|desplazamiento|personense|personese|intervengan|intervenga|socorran|auxilien)\b/.test(ultima)
+ }
+ function familiar(a,texto,finalidad=''){
+   const p=P(a.p),h=p.contacts[a.contact],q=norm(texto)
+   if(!h)return
+   const acceso=/acceso|abrir|abr[ae] (?:la |el )?|llaves?|puerta|portal/.test(q)
+   const acepta=a.ofreceViaje&&/^(?:si|de acuerdo|por favor|adelante|eso es|correcto)(?:,? por favor)?[.! ]*$/.test(q.trim())
+   a.ofreceViaje=false
+   const ir=acepta||/puede acercarse|puede desplazarse|puede llegar|le pido que pase|necesito que se persone/.test(q)||finalidad==='Solicitar desplazamiento'||/\b(?:vaya|ir|acud(?:a|ir|e)|acerquese|acerque|desplacese|desplace|venir|venga|dirijase|personese|pase por)\b/.test(q)
+   const negar=/\bno (?:es necesario que |hace falta que |se |quiero que |necesito que |tiene que |puede |debe |es necesario |hace falta )*(?:vaya|acud|venga|desplac|abra|ir|venir)|\bno (?:es necesario|hace falta)[.! ]*$/.test(q)
+   const viaje=s.calls.find(c=>c.p===a.p&&c.contact===a.contact&&c.horaPortal)
+   const tiempo=/cuanto|cuando llega|ha salido|en camino|va de camino|ha llegado|tardara|donde esta/.test(q)
+   if(/^(?:muchas gracias|gracias|hasta luego|adios)[!. ]*$/.test(q))return 'De acuerdo, hasta luego.'
+   if(!finalidad&&!acceso&&!ir&&!tiempo&&!negar){
+     if(p.home||p.transfer)return
+     if(p.confirmed&&p.id===3&&a.contact===0)return 'Estoy con José. Está bien, pero no le oía por el terminal.'
+     if(/quien|con quien|su nombre/.test(q))return 'Soy '+h.name+'.'
+     if(/como esta|esta bien|con ella|con el|estado|ocurrido|que ha pasado/.test(q))return p.arriving===h.name&&p.family?'Estoy en la vivienda. Voy a comprobar cómo está.':'No estoy en la vivienda. No puedo confirmar cómo está.'
+     if(/ha caido|accidente|alarma|necesita ayuda/.test(q)){notify(p);a.ofreceViaje=true;return 'Gracias por avisarme. ¿Quieren que me acerque al domicilio?'}
+     a.ofreceViaje=true
+     return a.chat.at(-2)?.[1]?.includes('desplazarme')?'¿Necesitan que compruebe algo o que vaya al domicilio?':'¿Me confirma si debo desplazarme?'
+   }
+   if(viaje){
+     if(viaje.enPortal)return 'Estoy en el portal. No puedo confirmar la entrada al piso.'
+     return 'Voy de camino al portal. Faltan unos '+Math.max(1,Math.ceil((viaje.horaPortal-s.t)/60))+' minutos. No cuenten conmigo para abrir el piso.'
+   }
+   if(p.family&&p.arriving===h.name)return 'Ya estoy en la vivienda. He abierto la puerta.'
+   if(p.transfer||p.home)return finalidad?'Gracias por avisar.':undefined
+   if(p.arriving===h.name&&p.travel){
+     const minutos=Math.max(1,Math.ceil((p.accessExpected-s.t)/60))
+     if(p.travel==='Llegada al edificio confirmada')return 'Estoy en el portal. Ahora subo a abrir.'
+     if(negar)return 'Ya estaba previsto mi desplazamiento. ¿Ha cambiado la situación?'
+     if(/llaves?|acceso/.test(q))return 'Llevo las llaves para abrir la vivienda. Aún no he entrado.'
+     return (p.travel==='Salida confirmada'?'Ya voy de camino.':'Salgo en unos minutos.')+' Calculo que llegaré en unos '+minutos+' minutos.'
+   }
+   if(negar)return 'De acuerdo, no me desplazo.'
+   if(!ir&&!acceso&&finalidad!=='Consulta de acceso'){
+     a.ofreceViaje=true
+     if(finalidad==='Comprobar situación')return 'No estoy allí y no puedo confirmar cómo está. ¿Quieren que me acerque?'
+     return finalidad?'Gracias por avisarme. ¿Necesitan que vaya?':'Todavía no he salido. ¿Quieren que vaya?'
+   }
+   // Dato ficticio del caso, confirmado por Elena durante la llamada, no por el contrato.
+   const elena=p.uid==='SIM-1001'&&a.contact===0&&/^Hija/.test(h.role)&&h.access==='Sin confirmar'&&h.has==='Sin confirmar'
+   const puede=elena||h.access==='Vivienda'&&h.has==='Propias'
+   if(!puede){
+     if(ir){
+       a.horaPortal=s.t+2400
+       later(2400,'contactoPortal',a.id)
+       if(h.access!=='Solo portal')notify(p)
+       noteFact(a,'disponibilidad','Acepta acudir al portal, sin confirmar el acceso a la vivienda.',h.name)
+       return 'Voy al edificio. Llegaré al portal en unos cuarenta minutos. Necesitan otra vía de acceso al piso.'
+     }
+     if(h.access==='Solo portal')return 'Solo puedo abrir el portal. No tengo acceso a la vivienda.'
+     a.ofreceViaje=true
+     if(h.has==='Sin confirmar')return 'No puedo confirmar que tenga las llaves. ¿Pueden consultar con otro contacto?'
+     return 'No puedo abrir la vivienda. Tendrán que coordinar el acceso con otra persona.'
+   }
+   const abrir=/puede (?:venir a |acercarse a )?abrir la puerta|necesitamos que nos abra|necesito que (?:nos )?abra|venga a abrir|abra la puerta/.test(q)
+   if(!ir&&!abrir){
+     a.ofreceViaje=true
+     return 'Tengo llaves de la vivienda y puedo abrir. ¿Quieren que vaya allí?'
+   }
+   if(p.arriving&&p.arriving!==h.name)return 'Ya hay otro contacto de camino. ¿Necesitan algo más de mí?'
+   notify(p)
+   p.accessExpected=s.t+2400;p.arriving=h.name;p.travel='Disponibilidad confirmada';p.travelCall=a.id
+   later(300,'depart',p.id);later(2340,'door',p.id);later(2400,'arrives',p.id)
+   const respuesta='Sí, tengo llaves. Voy para allá y abriré la puerta. Tardaré unos cuarenta minutos.'
+   noteFact(a,'disponibilidad',respuesta,h.name)
+   log(p.id,h.name+' confirma desplazamiento con llaves. Llegada pendiente.',a)
+   return respuesta
+ }
+ return {responder,familiar,mision,llegada,disponible,revisarSolicitud}
 })()

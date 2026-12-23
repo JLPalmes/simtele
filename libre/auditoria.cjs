@@ -3,7 +3,7 @@ const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const fs=require('node:fs'),path=require('node:path')
 const url=version=>require('node:url').pathToFileURL(path.resolve(__dirname,'../dist/libre/SIMTELE-Practica-Libre-'+version+'.html')).href
-const rc='2.0.0-RC1',canal=process.argv[2]||'chrome'
+const rc='2.0.0-RC3',canal=process.argv[2]||'chrome'
 async function auditar(){
  const browser=await chromium.launch({channel:canal})
  try{
@@ -110,14 +110,14 @@ async function auditar(){
   }
  }
  async function copias(){
-  for(const v of ['2-beta-1','2-PL-15','2-PL-16',rc]){
+  for(const v of ['2-beta-1','2-PL-15','2-PL-16','2.0.0-RC1','2.0.0-RC2',rc]){
    await p.goto(url(v))
    await nuevo('Origen '+v)
    await p.selectOption('#caso','P2-0');await p.click('#empezar')
    const m=p.frameLocator('iframe'),click=name=>m.getByRole('button',{name,exact:true}).first().click()
    await click('Atender');await m.locator('#speech').fill(inicio);await click('Enviar')
    await click('Revisar turno');await click('Autoevaluación')
-   if(v===rc)await click('Ver análisis')
+   if(v.includes('RC'))await click('Ver análisis')
    await click('Guardar en historial');await p.waitForSelector('#inicio')
    const descarga=p.waitForEvent('download');await p.click('#exportar')
    const data=fs.readFileSync(await (await descarga).path(),'utf8')

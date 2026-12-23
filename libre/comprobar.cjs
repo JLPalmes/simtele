@@ -1,7 +1,7 @@
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const fs=require('node:fs'),path=require('node:path')
-const url=require('node:url').pathToFileURL(path.resolve(__dirname,'../dist/libre/SIMTELE-Practica-Libre-2.0.0-RC1.html')).href
+const url=require('node:url').pathToFileURL(path.resolve(__dirname,'../dist/libre/SIMTELE-Practica-Libre-2.0.0-RC3.html')).href
 const channel=process.argv[2]||'chrome'
 const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'simtele-libre-'))
 let ctx,p

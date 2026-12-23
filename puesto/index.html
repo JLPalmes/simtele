@@ -890,6 +890,7 @@ function dispatchTech(){
  done()
 }
 function fire(e){
+ if(aula.libre&&e.type==='contactoPortal')return conversacionLibre.llegada(s.calls[e.id])
  if(e.type==='silence'||e.type==='recover'){
  const a=s.calls[e.id],p=P(a.p)
  if(a.end||p.care||p.inside){a.lost=false;return}
@@ -1081,6 +1082,10 @@ function jobForm(id,initial=''){
  let kind=j?.kind||initial,take=v.key==='Necesita acceso con llaves en custodia'
  if(j?.state==='Finalizado')return 'El recurso ha finalizado su actuación. Cierra la ventana para consultar la actualización.';
  if(!j&&s.jobs.some(x=>x.p===a.p&&x.kind===kind&&x.state!=='Finalizado'))return 'Ya existe solicitud para esta unidad.'
+ if(aula.libre){
+   const bloqueo=conversacionLibre.revisarSolicitud(kind,v.msg,j)
+   if(bloqueo)return bloqueo
+ }
  if(kind==='Servicio técnico'||kind==='Supervisión'){
  log(a.p,kind+' · '+v.msg,a)
  if(kind==='Servicio técnico')technical(a,v.msg)
@@ -1095,7 +1100,7 @@ function jobForm(id,initial=''){
  if(j?.take&&!take)return 'UM-02 ya conoce la necesidad de acceso.';
  if(take&&kind!=='UM-02')return 'Comunica la necesidad de acceso a UM-02.'
  if(take&&!j?.take&&p.keys!=='En depósito')return 'Llaves no disponibles en depósito.';
- if(!j&&kind==='UM-02'&&s.jobs.some(x=>x.kind===kind&&x.state!=='Finalizado'))return 'UM-02 está ocupada en otra intervención.'
+ if((!j||aula.libre&&j.state==='Requiere aclaración')&&kind==='UM-02'&&s.jobs.some(x=>x!==j&&x.kind===kind&&x.state!=='Finalizado'))return 'UM-02 está ocupada en otra intervención.'
  const conversation=[...(j?.exchange||[]),stamp(s.t)+' · Puesto 04 · '+v.msg]
  const info=norm(conversation.filter(x=>x.includes('Puesto 04')).join(' ')).split(/rectifico|corrijo|me equivoque|en realidad/).at(-1)
  const amended=norm(v.msg).split(/rectifico|corrijo|me equivoque|en realidad|ahora bien/).at(-1)
@@ -1105,7 +1110,7 @@ function jobForm(id,initial=''){
  const conflict=deniesFall&&a.disclosed&&fall(p)
  const hasEvent=/caid|suelo|lesion|dolor|caido|respir|no respond|sin respuesta|conscien|desorient|golpe|herid|urgencia|mareo|sangr|malestar|pecho|incorpor|levantar|accidente|atrapad|fractura|resbal|tropez/.test(info)
  const hasState=/dolor|duele|no (?:puede|logra|consigue|respond|respira)|conscien|fractura|sangr|herid|maread|sin respuesta|desorient|respira|inmovil|incorpor|levantarse|no se mueve/.test(info)
- const mission=/acceso|entrar|llave|abrir|apertura|comprob|verific|apoyo|auxilio|asist|localiz|visita|atend|atencion|acompan/.test(info)
+ const mission=aula.libre?conversacionLibre.mision(info):/acceso|entrar|llave|abrir|apertura|comprob|verific|apoyo|auxilio|asist|localiz|visita|atend|atencion|acompan/.test(info)
  let clarification=resourceProblem(a,p,v.msg,v.portal)
  if(clarification){
  ;(s.prevented??=[]).push(a.code+' · '+kind+' · '+clarification+' · '+v.msg)
@@ -1127,6 +1132,7 @@ function jobForm(id,initial=''){
  else if(kind==='UM-02'&&!mission&&model?.estado!=='Cumplido')clarification='¿Qué actuación necesita de la unidad?'
 
  }
+ if(aula.libre&&clarification&&j?.acceptedRequest!=null)return clarification
  if(!j){j={id:s.jobs.length,p:a.p,call:a.id,kind,state:'Solicitado',take,requested:s.t,exchange:[]};s.jobs.push(j)}
  j.exchange=conversation
  if(kind==='112'&&conflict&&!j.conflict){j.conflict=true;flag(a.p,a.code+' · El mensaje al 112 niega la caída comunicada por la persona.')}
@@ -1197,8 +1203,18 @@ function contact(i,id){
  const moving=v.purpose==='Solicitar desplazamiento'
  const can=h.access==='Vivienda'&&h.has==='Propias'
  let reply=moving?'Puedo acudir en cuarenta minutos. Acceso autorizado: '+h.access:v.purpose==='Consulta de acceso'?'Mi acceso autorizado es '+h.access+'. Llaves: '+h.has+'.':'Recibido el aviso.'
- if(id===0&&p.contacts[0].hours==='16:00–20:00'&&(s.t%86400<57600||s.t%86400>=72000)){
+ if(aula.libre?!conversacionLibre.disponible(h,s.t) : id===0&&p.contacts[0].hours==='16:00–20:00'&&(s.t%86400<57600||s.t%86400>=72000)){
  channel(i,v.purpose,h.name,{...link,ringing:true});later(60,'miss',live().id);done();return
+ }
+ if(aula.libre&&!(i===3&&id===0&&can&&v.purpose==='Comprobar situación')){
+   channel(i,v.purpose,h.name,link)
+   const llamada=live()
+   if(v.purpose==='Aviso'&&h.access!=='Solo portal')notify(p)
+   const respuesta=conversacionLibre.familiar(llamada,v.msg,v.purpose)
+   llamada.spoken=true
+   llamada.chat.push(['Puesto 04',v.msg],[h.name,respuesta])
+   noteFact(llamada,'voz',respuesta,h.name)
+   done();return
  }
  if(h.access!=='Solo portal'&&(v.purpose==='Aviso'||moving))notify(p)
  if(moving&&can){p.accessExpected=s.t+2400;p.arriving=h.name;p.travel='Disponibilidad confirmada';later(300,'depart',i);later(2400,'arrives',i)}
